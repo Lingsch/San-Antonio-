@@ -1,0 +1,9 @@
+'use strict';
+// ---------- no tree grows into a house: its crown (as the art chat draws it) ends at the wall, or the tree is not there ----------
+const CROWN = { oak: [3.9, 5.6], pecan: [3.2, 2.5], mesquite: [2.95, 4], myrtle: [2, 2.5], cypress: [2.7, 4.4], palm: [1.75, 1.7] };
+function crowns(c) {
+  if (!c.trees.length) return; const M = Map_, NC = M.NC, near = []; for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) { const i = c.i + u, j = c.j + v; if (i < 0 || j < 0 || i >= NC || j >= NC) continue; const k = j * NC + i; for (const L of M.lotsIn(k)) if (L.w && !/^(roofed|pavilion|tank|hut|shed)$/.test(BT[L.t])) near.push(L); for (const L of M.dtIn(k)) near.push(L); } if (!near.length) return;
+  const gap = (L, x, z) => { if (L.P) { let b = 1e9; const P = L.P; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length], dx = q[0] - p[0], dz = q[1] - p[1], t = clamp(((x - p[0]) * dx + (z - p[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1); b = Math.min(b, hyp(x - p[0] - dx * t, z - p[1] - dz * t)); } return inPoly(P, x, z) ? -b : b; } const a = L.a || 0, cs = Math.cos(a), s = Math.sin(a), dx = x - L.x, dz = z - L.z, u = Math.abs(dx * cs - dz * s) - L.w / 2, v = Math.abs(dx * s + dz * cs) - L.d / 2; return u < 0 && v < 0 ? Math.max(u, v) : hyp(Math.max(u, 0), Math.max(v, 0)); };
+  let gone = null; for (const t of c.trees) { const n = t[0], R = CROWN[n.slice(0, -1)]; if (!R) continue; const r = R[+n[n.length - 1]] || R[0]; let d = 1e9; for (const L of near) { const m = (L.P ? 60 : (L.w + L.d) / 2) + 9; if (Math.abs(L.x - t[1]) > m || Math.abs(L.z - t[2]) > m) continue; const g = gap(L, t[1], t[2]); if (g < d) d = g; } const w = r * t[4]; if (w <= d + .35) continue; const s = (d + .35) / r; if (d > .5 && s > .42) t[4] = s; else (gone || (gone = new Set())).add(t); }
+  if (gone) { c.trees = c.trees.filter(t => !gone.has(t)); c.cols = c.cols.filter(k => !(k.tree && gone.has(k.tree.t))); }
+}

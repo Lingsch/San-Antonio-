@@ -146,7 +146,7 @@ function* buildChunk(ci) { TGS.length = 0; TG = 0;
   // --- ceilings, so that a room is a room when you stand in it
   if (!FAR && !World.noLids) for (const B of c.blds) if (B.enter && B.units.length && !B.open) { s.push().at(B.x - X, 0, B.z - Zz, B.a); s.id = B.id; const big = /warehouse|hangar|workshop|autoshop|barn|garage/.test(B.kind), y = (B.wallH || 2.7) - .03; s.mat(big ? 'corrugate' : B.kind === 'house' ? 'stucco' : 'tilefloor', big ? 0xb9b6ae : 0xf4f0e6); for (const u of B.units) { if (u.k === 'patio' || u.sky) continue; if (u.poly) s.poly(u.poly, y, -1, .8); else s.quad([u.x0 - .12, y, u.z0 - .12], [u.x1 + .12, y, u.z0 - .12], [u.x1 + .12, y, u.z1 + .12], [u.x0 - .12, y, u.z1 + .12], { ao: [.8, .8, .8, .8] }); } s.pop(); s.id = 0; }
   // --- props, trees, cars
-  const G = new Geo(4000); G.ox = X; G.oz = Zz; dressChunk(c, { lots, dts, ops, segs, nodes, s, G, r, clipSeg, clipSeg0, X, Zz, edgeAt }); yield;
+  const G = new Geo(4000); G.ox = X; G.oz = Zz; dressChunk(c, { lots, dts, ops, segs, nodes, s, G, r, clipSeg, clipSeg0, X, Zz, edgeAt }); crowns(c); yield;
   function edgeAt(e, q) { let a = 1; while (a < e.n - 1 && e.s[a] < q) a++; const t = (q - e.s[a - 1]) / (e.s[a] - e.s[a - 1] || 1), dx = e.P[a * 2] - e.P[a * 2 - 2], dz = e.P[a * 2 + 1] - e.P[a * 2 - 1], l = hyp(dx, dz) || 1; return { x: lerp(e.P[a * 2 - 2], e.P[a * 2], t), z: lerp(e.P[a * 2 - 1], e.P[a * 2 + 1], t), dx: dx / l, dz: dz / l, nx: -dz / l, nz: dx / l }; }
   c.solid = uploadGeo(s); c.leaf = uploadGeo(G); for (const k of c.cols) World.addCol(k); for (const d of c.doors) doorCol(d);
   // group static props by model for instancing

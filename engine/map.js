@@ -1,4 +1,5 @@
 // The map: the whole city to drag and zoom, search, a way to follow, markers for the games, and a small map in the corner.
+//   X.map.mark(id, { bld, label })                    a building by its number: the pin stands at its front door
 //   X.map.mark(id, { x, z, label, color, icon, y })   a pin on both maps and on the rim of the small one   X.map.unmark(id)
 //   X.map.follow({ x, z, label } or a marker's id)     draws the way there and says the turns. follow(null) stops. Bus 'arrive' { id, x, z } when you get there
 //   X.map.show({ x, z } or id)                         opens the map there                                  X.mapActions.push(place => [{ label, act }])  more buttons on a place's card
@@ -45,8 +46,11 @@ function drawMap(g, w, h, x, z, mpp, a = 0) {
 const marks = new Map(); let way = null, wayT = 0, wayTo = null; X.mapActions ||= [];
 const target = t => typeof t === 'string' ? marks.get(t) : t;
 function plot(t) { const r = City.route({ x: P.x, z: P.z }, t, P.car ? 'car' : 'foot'); if (!r.points || r.points.length < 2) return null; const p = r.points, s = [0]; for (let i = 1; i < p.length; i++) s.push(s[i - 1] + hyp(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])); const turns = (r.turns || []).map(q => { let i = 1; while (i < s.length - 1 && s[i] < q.at) i++; const h = d => { let k = i; const goal = q.at + d; if (d > 0) while (k < s.length - 1 && s[k] < goal) k++; else while (k > 0 && s[k] > goal) k--; return p[k]; }, a = h(-22), b = h(22), m = p[i], g = wrapA(Math.atan2(b[0] - m[0], b[1] - m[1]) - Math.atan2(m[0] - a[0], m[1] - a[1])); return { at: q.at, street: q.street, g }; }); return { p, s, len: s[s.length - 1], turns, at: 0, minutes: r.minutes, foot: !P.car, edges: r.edges }; }
-const API = { marks, mark(id, m) { marks.set(id, { id, color: '#e2513c', ...m }); dirty = true; }, unmark(id) { marks.delete(id); if (wayTo && wayTo.id === id) API.follow(null); dirty = true; },
-  follow(t) { t = target(t); if (!t) { way = wayTo = null; hint(); dirty = true; return; } wayTo = { ...t }; if (!t.id) marks.set('goal', { id: 'goal', x: t.x, z: t.z, label: t.label || 'Your goal', color: '#2f7ad0' }); wayTo.id = t.id || 'goal'; way = plot(wayTo); wayT = 0; dirty = true; Bus.emit('follow', wayTo); return way; }, get way() { return way; }, get goal() { return wayTo; },
+// a mark for a building stands at its front door (bld: the building's number), found again once its square is there
+const door = m => { const d = m && m.bld && City.door(m.bld); if (d && Number.isFinite(d.x + d.z)) { m.x = d.x + Math.sin(d.yaw || 0) * .5; m.z = d.z + Math.cos(d.yaw || 0) * .5; m.atDoor = !!d.door; } return m; };
+let doorT = 0; onStep(dt => { if ((doorT -= dt) > 0) return; doorT = 1; for (const m of marks.values()) if (m.bld && !m.atDoor) { const x = m.x; door(m); if (m.x !== x) dirty = true; } }, 71);
+const API = { marks, mark(id, m) { marks.set(id, door({ id, color: '#e2513c', ...m })); dirty = true; }, unmark(id) { marks.delete(id); if (wayTo && wayTo.id === id) API.follow(null); dirty = true; },
+  follow(t) { t = target(t && t.bld ? door({ ...t }) : t); if (!t) { way = wayTo = null; hint(); dirty = true; return; } wayTo = { ...t }; if (!t.id) marks.set('goal', { id: 'goal', x: t.x, z: t.z, label: t.label || 'Your goal', color: '#2f7ad0' }); wayTo.id = t.id || 'goal'; way = plot(wayTo); wayT = 0; dirty = true; Bus.emit('follow', wayTo); return way; }, get way() { return way; }, get goal() { return wayTo; },
   show(t) { t = target(t); open(t || undefined); }, open: () => open(), close: () => shut(), tile: drawMap };
 X.map = API; Bus.on('showOnMap', t => API.show(t)); Bus.on('followThis', t => API.follow(t));
 const miles = m => m < 160 ? Math.max(10, Math.round(m * 3.281 / 10) * 10) + ' ft' : m < 1600 ? (m / 1609).toFixed(1) + ' mi' : (m / 1609).toFixed(m < 16000 ? 1 : 0) + ' mi';

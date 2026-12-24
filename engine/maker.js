@@ -1295,7 +1295,7 @@ function* buildChunk(ci) { TGS.length = 0; TG = 0;
   // --- ceilings, so that a room is a room when you stand in it
   if (!FAR && !World.noLids) for (const B of c.blds) if (B.enter && B.units.length && !B.open) { s.push().at(B.x - X, 0, B.z - Zz, B.a); s.id = B.id; const big = /warehouse|hangar|workshop|autoshop|barn|garage/.test(B.kind), y = (B.wallH || 2.7) - .03; s.mat(big ? 'corrugate' : B.kind === 'house' ? 'stucco' : 'tilefloor', big ? 0xb9b6ae : 0xf4f0e6); for (const u of B.units) { if (u.k === 'patio' || u.sky) continue; if (u.poly) s.poly(u.poly, y, -1, .8); else s.quad([u.x0 - .12, y, u.z0 - .12], [u.x1 + .12, y, u.z0 - .12], [u.x1 + .12, y, u.z1 + .12], [u.x0 - .12, y, u.z1 + .12], { ao: [.8, .8, .8, .8] }); } s.pop(); s.id = 0; }
   // --- props, trees, cars
-  const G = new Geo(4000); G.ox = X; G.oz = Zz; dressChunk(c, { lots, dts, ops, segs, nodes, s, G, r, clipSeg, clipSeg0, X, Zz, edgeAt }); yield;
+  const G = new Geo(4000); G.ox = X; G.oz = Zz; dressChunk(c, { lots, dts, ops, segs, nodes, s, G, r, clipSeg, clipSeg0, X, Zz, edgeAt }); crowns(c); yield;
   function edgeAt(e, q) { let a = 1; while (a < e.n - 1 && e.s[a] < q) a++; const t = (q - e.s[a - 1]) / (e.s[a] - e.s[a - 1] || 1), dx = e.P[a * 2] - e.P[a * 2 - 2], dz = e.P[a * 2 + 1] - e.P[a * 2 - 1], l = hyp(dx, dz) || 1; return { x: lerp(e.P[a * 2 - 2], e.P[a * 2], t), z: lerp(e.P[a * 2 - 1], e.P[a * 2 + 1], t), dx: dx / l, dz: dz / l, nx: -dz / l, nz: dx / l }; }
   c.solid = uploadGeo(s); c.leaf = uploadGeo(G); for (const k of c.cols) World.addCol(k); for (const d of c.doors) doorCol(d);
   // group static props by model for instancing
@@ -2818,6 +2818,16 @@ Own.weed = c => { const l = Own.touch(c.x, c.z); if (!l.length) return false; co
   for (const k of ['solid', 'leaf']) { const m = c[k]; if (!m) continue; const p = m.pos, ix = m.ix; let n = 0; for (let i = 0; i < m.ni; i += 3) { const a = ix[i] * 3, b = ix[i + 1] * 3, d = ix[i + 2] * 3; if (on(c.x + (p[a] + p[b] + p[d]) / 3, c.z + (p[a + 2] + p[b + 2] + p[d + 2]) / 3)) continue; ix[n++] = ix[i]; ix[n++] = ix[i + 1]; ix[n++] = ix[i + 2]; } if (n < m.ni) { m.ni = n; m.ix = ix.slice(0, n); } } return true; };
 // how high its even ground lies
 Own.y = l => l.y ?? (l.y = LAND && l.flats.length ? LAND.pad(l.flats[0]) : undefined);
+
+// ---- 24-crowns.js
+// ---------- no tree grows into a house: its crown (as the art chat draws it) ends at the wall, or the tree is not there ----------
+const CROWN = { oak: [3.9, 5.6], pecan: [3.2, 2.5], mesquite: [2.95, 4], myrtle: [2, 2.5], cypress: [2.7, 4.4], palm: [1.75, 1.7] };
+function crowns(c) {
+  if (!c.trees.length) return; const M = Map_, NC = M.NC, near = []; for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) { const i = c.i + u, j = c.j + v; if (i < 0 || j < 0 || i >= NC || j >= NC) continue; const k = j * NC + i; for (const L of M.lotsIn(k)) if (L.w && !/^(roofed|pavilion|tank|hut|shed)$/.test(BT[L.t])) near.push(L); for (const L of M.dtIn(k)) near.push(L); } if (!near.length) return;
+  const gap = (L, x, z) => { if (L.P) { let b = 1e9; const P = L.P; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length], dx = q[0] - p[0], dz = q[1] - p[1], t = clamp(((x - p[0]) * dx + (z - p[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1); b = Math.min(b, hyp(x - p[0] - dx * t, z - p[1] - dz * t)); } return inPoly(P, x, z) ? -b : b; } const a = L.a || 0, cs = Math.cos(a), s = Math.sin(a), dx = x - L.x, dz = z - L.z, u = Math.abs(dx * cs - dz * s) - L.w / 2, v = Math.abs(dx * s + dz * cs) - L.d / 2; return u < 0 && v < 0 ? Math.max(u, v) : hyp(Math.max(u, 0), Math.max(v, 0)); };
+  let gone = null; for (const t of c.trees) { const n = t[0], R = CROWN[n.slice(0, -1)]; if (!R) continue; const r = R[+n[n.length - 1]] || R[0]; let d = 1e9; for (const L of near) { const m = (L.P ? 60 : (L.w + L.d) / 2) + 9; if (Math.abs(L.x - t[1]) > m || Math.abs(L.z - t[2]) > m) continue; const g = gap(L, t[1], t[2]); if (g < d) d = g; } const w = r * t[4]; if (w <= d + .35) continue; const s = (d + .35) / r; if (d > .5 && s > .42) t[4] = s; else (gone || (gone = new Set())).add(t); }
+  if (gone) { c.trees = c.trees.filter(t => !gone.has(t)); c.cols = c.cols.filter(k => !(k.tree && gone.has(k.tree.t))); }
+}
 
 // ---- 32b-find.js
 // ---------- the real city on paper: roofs, parking, trails and names on the map, a search box, and picking your own front door ----------
