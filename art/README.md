@@ -15,12 +15,15 @@ import '../art/index.js';      // fills in the Art contract and lays the painted
 | `Art.has(id)`, `Art.size(id)`, `Art.info(id)` | is the model here; its box in meters; its line in `manifest.json` |
 | `Art.icon(id, color)` | address of a pictograph (`food_taco`, `veh_bus`, `taco`), or the engine's stand-in. `icon('taco')` of `engine/icons.js` knows them all too. See `art/icons/` |
 | `Art.clip(name)` | a motion |
-| `Folk.make(...)` then `f.wear = outfit`, `f.play('cook.stir', { speed, fade, done })`, `f.stop()`, `X.fists(f.m, right, left)` | a person in clothes of today, 199 motions, hands that close |
+| `Folk.make(...)` then `f.wear = outfit`, `f.play('cook.stir', { speed, fade, done })`, `f.stop()`, `X.fists(f.m, right, left)` | a person in clothes of today, 202 motions, hands that close |
 | `X.land.at('alamo')`, `X.land.near(x, z)` | the landmarks: `{ x, y, z, yaw, L }`, in `L`: `doors`, `lamps`, `top`, `r`. Plain data for a worker: `art/landmarks.js` (`LM`, `taken(x, z, m)`, `levelOut(L, x, z)`) |
 | `X.fire.at(id, { kind, x, y, z, w, d, h, power })`, `X.fire.out(id)` | something burns until you put it out. Kinds: `candle torch stove camp barrel pool grass car house block smoke steam` |
 | `X.fire.boom(x, y, z, r)`, `.sparks(...)`, `.puff(...)`, `.work(x, y, z, 'ball', color)`, `.rocket(x, y, z)` | a blast, sparks, a cloud, fireworks |
 | `X.air.set({ fog, hail, snow, leaves, dust, pollen, fireflies })`, `X.air.let('fog')`, `X.air.temp()` | what hangs and flies in the air, 0 to 1; without it the calendar decides. Degrees Fahrenheit |
+| `X.season()`, `await X.turnSeason('winter')`, `X.turnSeason(null)`, `Bus.on('season')` | which season it is; show another one; back to the calendar. `Art.get(id, { season: 'fall' })` gives a plant its colors or stands it bare |
 | `X.doorLeaf(d)` | the leaf for one of a shell's doors |
+
+Equal models share their geometry: clone it before you cut or bend one. In the manifest: `paint` names the places that take a color, `also` other names, `hold` how a hand holds it, `sit` the hips of the driver, `lamp` where a lamp shines. `SPEC[model].paints` and `.two` in `cars.js`: colors a vehicle may have, and whether it runs on two wheels.
 
 ## Buildings: `art/shell.js` (runs in a worker, no three.js)
 
@@ -37,8 +40,9 @@ Hand in your own floor plan's outside walls with `{ walls: [[...] per floor] }` 
 
 - Glass: `glassMat({ THREE, U, SKY })` where the rooms are really there, `glassMat({ ..., rooms: true })` where they aren't: it paints a room behind every pane, right from every angle, lit at night by its own hour.
 - Lettering: `art/letters.js`. Our own alphabet in nine faces, drawn as shapes. No fonts, no pictures.
+- Leaves: `art/leaf.js`. A corner with surface 99 shows one of 32 painted clusters; `leafy(material)` teaches a painted material to show them, `intoCity` gives the city's own grass and trees the same leaves, and the season with them (`art/seasons.js`).
 - Ground: `art/ground.js` and `art/surf.js`, eighteen kinds, any two fitted into each other by height.
 
 ## Make more
 
-`src/` holds the Blender scripts. `src/lib/kit.py` is the bench: shapes, tint zones, baked shade. `python3 src/m_kit.py` then `node src/pack.mjs kit --one`. Surfaces: `src/tiles/`.
+`src/` holds the Blender scripts. `src/lib/kit.py` is the bench: shapes, tint zones, baked shade. `python3 src/m_kit.py` then `node src/pack.mjs kit --one`. Surfaces: `src/tiles/`. `src/quick/` paints models, whole streets and people in seconds, without a browser: look there first.

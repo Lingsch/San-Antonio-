@@ -5,16 +5,16 @@ Owns: `art/`. Everything is made here with Blender scripts (`art/src`) and code.
 ## Done (times are 23 December)
 | What | Where |
 | --- | --- |
-| Building kit (87 pieces) and an outside for every building, from its record or its outline, at three distances | `art/kit/`, `art/shell.js` |
+| Building kit (87 pieces) and an outside for every building, from its record or its outline, at three distances. Buildings nobody can enter (kind `closed`) get a real outside too: offices, schools, warehouses, flats, by size and area, some for lease | `art/kit/`, `art/shell.js` |
 | 37 surfaces, 18 grounds, glass with rooms behind it, nine letterings with Spanish accents | `art/surf/`, `ground/`, `tex.js`, `glass.js`, `letters.js` |
-| 200 things that stand outdoors: signals, signs, lamps, benches, billboards; since 22:50 also camps and checkpoints, building sites, yards, carts, Fiesta, Christmas, graves, and the 14 pieces of a fort (`fort_wall` ...) | `art/street/`, made by `m_street.py` and `m_yard.py`, put into the city by `props.js` |
-| Plants: 69, with their colors in four seasons; crowns are cards of painted leaves, 200 to 3,400 triangles near, 400 to 1,100 in the city | `art/tree/`, `Art.season(id, 'fall')` |
+| 200 things that stand outdoors: signals, signs, lamps, benches, billboards, camps and checkpoints, building sites, yards, carts, Fiesta, Christmas, graves, and the 14 pieces of a fort (`fort_wall` ...) | `art/street/`, made by `m_street.py` and `m_yard.py`, put into the city by `props.js` |
+| Plants: 69, with their colors in four seasons. The city follows the game's calendar: lawns turn tan in winter, bluebonnets bloom in spring only, pecans and elms stand bare, corn dries and is cut (`seasons.js`); crowns are cards of painted leaves, 200 to 3,400 triangles near, 400 to 1,100 in the city | `art/tree/`, `Art.season(id, 'fall')` |
 | 91 vehicles with doors, wheels, lamps and a steering wheel that turn: cars, work trucks, machines, the army, the airport, boats, planes, three Fiesta floats, a freight train | `art/veh/`, on the road through `cars.js` and `fleet.js` |
 | 152 pieces of clothing, hats, bags, wounds and bandages; 56 outfits, 14 of them the story jobs | `art/wear/`, `outfits.js`, `people.js`, `folk.js` |
 | The dead, close by and by the hundred, with limbs that come off | `dead.js`, `crowd.js`, `art/crowd/` |
 | 77 weapons, tools and carried things, in every hand | `art/wpn/`, `arms.js` |
 | 202 motions | `motion.js` |
-| 33 landmarks, true to size, on the map's own outlines, by day and by night: the missions, the Alamo and the tower beside it, the market hall (walk in), the river theater, the arena, the airport, the Quadrangle, the tea garden, the flour mill, a park with a coaster that runs, the tall hotels of the skyline | `art/bld/`, `landmarks.js` (plain data), `land.js` |
+| 39 landmarks, true to size, on the map's own outlines, by day and by night: the missions, the Alamo and the tower beside it, the market hall (walk in), the river theater, the arena, the airport, the Quadrangle, the tea garden, the flour mill, a park with a coaster that runs, the tall hotels and towers of the skyline, City Hall, the Tobin Center, the Alameda, the Aztec and the Majestic with their signs lit at night, the museum in the old brewery, Saint Joseph's | `art/bld/`, `landmarks.js` (plain data), `land.js` |
 | 886 pictographs, no two alike | `art/icons/` (its page shows and searches them), `icons.js` |
 | Fire, smoke, embers, blasts, fireworks | `fire.js` |
 | Falling rain near and far, hail, snow, leaves, dust, cedar pollen, fireflies, fog | `weather.js`, started by `live.js` |
@@ -37,8 +37,13 @@ Owns: `art/`. Everything is made here with Blender scripts (`art/src`) and code.
 - Vehicles: `SPEC[model].paints` (colors it may have), `two` (two wheels). `livery` in `fleet.js` puts it right until the engine asks for it.
 - Houses: `facade(b).garage` says where the garage beside a two-story house stands.
 
+- Seasons: `X.season()` gives `winter`, `spring`, `summer` or `fall`, `Bus` says `season` when it changes. A season is 28 days of the game's clock, Last Flight Out starts in the third week of spring. `await X.turnSeason('winter')` shows another one, `X.turnSeason(null)` goes back to the calendar.
+- Equal models share their geometry (`pieces()` in `art.js`): never change a geometry from `Art.get` in place, clone it first. Unused ones are let go after half a minute, landmarks after three (on a phone after 15 seconds).
+- Sitting in a skirt, a robe or a long coat: `lap(m)` in `people.js` lays the cloth over the legs as soon as both thighs are up. Short hair fades into the neck, put-up hair has its hairline (`hairline`).
+- Glass of a landmark can be a hall that is lit all evening: `room=(HALL, floor)` in `arch.py`.
+
 ## Next
-More landmarks (the arena, Market Square, the Quadrangle, the tea garden), lamps and signs by night, whatever the test run and the other chats find.
+Rear doors on hatchbacks and vans, whatever the test runs and the other chats find.
 
 Known and open: a thin line may show where a shirt meets the trousers on some bodies; moustaches turn into scribbles on the lightest crowd shapes; `prop_signal` shows no lit lamp in the viewer; rocks show concrete lines close up.
 

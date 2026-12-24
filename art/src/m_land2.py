@@ -712,7 +712,7 @@ def botanical():
 def shaft(m,P,y0,y1,nf,c,bay=3.4,pier=None,pd=.28,pw=.5,every=1,bands=0,bandc=None,slab=None,seed=0,fin=0.,layer='windows'):      # a tall body: walls with windows painted on, ribs and bands standing out
     P=ccw(P); lt=LITE[0]
     for i in range(len(P)):
-        L_=edge(m,P,i); n=max(1,round(L_/bay)); u=seed*7+i*13; n=n if layer=='windows' else max(1,n//2)*2; k_=1 if layer=='windows' else .5; m.col(c,layer=layer); m.quad((-L_/2,y0,0),(L_/2,y0,0),(L_/2,y1,0),(-L_/2,y1,0),uv=((u,seed),(u+n*k_,seed),(u+n*k_,seed+nf),(u,seed+nf)))
+        L_=edge(m,P,i); n=max(1,round(L_/bay)); u=seed*7+i*13; n=n if layer=='windows' else max(1,n//2)*2; k_=1 if layer=='windows' else .5; m.col(c,layer=layer); m.ao=.3; m.quad((-L_/2,y0,0),(L_/2,y0,0),(L_/2,y1,0),(-L_/2,y1,0),uv=((u,seed),(u+n*k_,seed),(u+n*k_,seed+nf),(u,seed+nf)))
         if pier is not None and L_>4 and not(lt and every<2): m.surf('concrete',pier,1.6); [m.slab(-L_/2+k*L_/n-pw/2,-L_/2+k*L_/n+pw/2,y0,y1+fin,0,pd) for k in range(0,n+1,every if not lt else every*2)]
         if slab is not None and not lt: m.surf('concrete',slab,1.6); fh=(y1-y0)/nf; [m.slab(-L_/2,L_/2,y0+k*fh-.12,y0+k*fh+.16,0,.55 if L_>12 else .12) for k in range(1,nf+1)]
         if bands: m.surf('concrete',bandc if bandc is not None else c,1.6); [m.slab(-L_/2,L_/2,y-.35,y+.55,0,pd+.12) for y in np.linspace(y0,y1,bands+1)[1:]]

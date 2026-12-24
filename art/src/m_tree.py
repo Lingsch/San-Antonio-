@@ -301,20 +301,23 @@ def rock(name,v):
 # ---- the bare ones of winter: limbs and twigs
 def bare(src,fn,v):
     def f(name,_):
-        T=Tree.foliage; D=Tree.done
-        def fol(s,*a,**k):
+        T=Tree.foliage; D=Tree.done; K=Tree.cards
+        def twigs(s,*a,**k):      # where a clump of leaves was: the twigs that carried it
             if k.get('zone')==BLOOM: return s
-            m=s.m; m.surf('bark',0x86796a,.52)
+            m=s.m; m.col(0x7d7266); m.ao=.45; nt=(8,5,3)[LV]
             for c,r,_ in s.C:
-                for i in range(7): a=s.u(0,6.3); y=s.u(-.1,1); q=math.sqrt(max(0,1-y*y)); e=c+np.array([math.cos(a)*q,y,math.sin(a)*q])*r*s.u(.75,1.02); b=c-np.array([0,r[1]*.55,0]); mid=(b+e)/2+s.r.uniform(-.12,.12,3)*r[0]; m.tube([b,mid,e],lambda q:.022*(1-.75*q)+.004,n=3,caps=False)
+                rm=float((r[0]*r[1]*r[2])**(1/3)); R=(.026,.040,.062)[LV]*min(1.5,.45+rm*.6)
+                for i in range(nt):
+                    a=(i+s.u(0,.8))/nt*2*math.pi; y=s.u(-.08,1.) if i else .96; q=math.sqrt(max(0,1-y*y)); d=np.array([math.cos(a)*q,y,math.sin(a)*q]); b=c-np.array([0,r[1]*.6,0])+s.r.uniform(-.06,.06,3)*rm; e=c+d*r*s.u(.82,1.08); h=(b+e)/2+s.r.uniform(-.13,.13,3)*rm+np.array([0,-.04*rm,0]); m.tube([b,h,e],lambda t:R*(1-.8*t)+.004,n=3,caps=False)
+                    for j in range((3,1,0)[LV]): t=s.u(.30,.92); p=(b+(h-b)*t*2) if t<.5 else (h+(e-h)*(t*2-1)); g=nrmz((d+s.r.uniform(-.95,.95,3)+np.array([0,.25,0]))[None])[0]; m.tube([p,p+g*rm*s.u(.30,.62)],lambda t:R*.52*(1-.75*t)+.003,n=3,caps=False)
             return s
-        Tree.foliage=fol; Tree.done=lambda s,seasons=None,title='',paint=None: D(s,None,title+', bare',None)
+        Tree.foliage=twigs; Tree.cards=twigs; Tree.done=lambda s,seasons=None,title='',paint=None: D(s,None,title+', bare',None)
         try: fn(name,v)
-        finally: Tree.foliage=T; Tree.done=D
+        finally: Tree.foliage=T; Tree.done=D; Tree.cards=K
     ALL[src+'_bare']=(f,0)
 for n in('tree_mesquite1','tree_mesquite2','tree_elm1','tree_elm2','tree_pecan1','tree_pecan2','tree_cypress1','tree_cypress2','tree_myrtle1','tree_myrtle2','tree_redbud'): bare(n,*ALL[n])
 # which kinds are grown again for further off; the others are thinned by pack.mjs
-FAR=[n for n in ALL if re.match(r'tree_(palm|bluebonnet|liveoak|mesquite|elm|juniper|pecan|cypress|myrtle|redbud|magnolia|shrub|hedge|sage|lantana|rose|esperanza|bougain|brush)',n) and not n.endswith('_bare')]
+FAR=[n for n in ALL if re.match(r'tree_(palm|bluebonnet|liveoak|mesquite|elm|juniper|pecan|cypress|myrtle|redbud|magnolia|shrub|hedge|sage|lantana|rose|esperanza|bougain|brush)',n)]
 if __name__=='__main__':
     want=[a for a in sys.argv[1:]] or list(ALL)
     for n in want:
