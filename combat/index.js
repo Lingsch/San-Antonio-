@@ -14,13 +14,14 @@ import { CrowdView, setLight } from './view.js';
 import { Crowd, Body } from './crowd.js';
 import { Combat, W } from './combat.js';
 import { CityField, gateOf } from './ground.js';
+import { Floors } from './floors.js';
 import { FX } from './fx.js';
 import { FighterView } from './fighter.js';
 import { Held } from './arms.js';
 import { person } from './looks.js';
 import { Figure } from './figure.js';
 import { Allies } from './allies.js';
-export { Crowd, Combat, W, FX, Body, CityField, gateOf, Figure, FighterView, Allies };
+export { Crowd, Combat, W, FX, Body, CityField, gateOf, Figure, FighterView, Allies, Floors };
 const { sin, cos, min, max, abs, PI, atan2 } = Math, org = new THREE.Vector3();
 setLight({ vert: 'uniform mat4 uShM0, uShM1, uShMD; uniform float uShOff; varying vec3 vS0, vS1, vSD;', vmain: '{ vec4 so = vec4(vW + vN * uShOff, 1.); vS0 = (uShM0 * so).xyz; vSD = (uShMD * so).xyz; vS1 = (uShM1 * vec4(vW + vN * uShOff * 5., 1.)).xyz; }', frag: '#define CHAR\nuniform sampler2D uNz;\n' + LUME }, EU);
 
@@ -28,9 +29,9 @@ export const War = {
   on: false, field: null, view: null, held: null, fighters: new Map(), allies: [], time: 0, keysOn: true, shake: 0,
   // stands everything up. o: { cap: how many bodies at most, keys: false when the game reads the buttons itself }
   start(o = {}) {
-    if (this.on) return this; this.on = true; this.keysOn = o.keys !== false; const F = this.field = new CityField(), V = this.view = new CrowdView({ cap: o.cap || 1400, live: 28 }), H = this.held = new Held(); G.moving.add(V.group, H.group); G.scene.add(FX.use({ org, uniforms: EU, height: (x, z) => X.hgt(x, z) })); FX.group.renderOrder = 6; for (const c of FX.group.children) c.renderOrder = 6; H.group.name = 'held';
+    if (this.on) return this; this.on = true; this.keysOn = o.keys !== false; const F = this.field = new CityField(), V = this.view = new CrowdView({ cap: o.cap || 1400, live: 28 }), H = this.held = new Held(); G.moving.add(V.group, H.group); G.scene.add(FX.use({ org, uniforms: EU, height: (x, z) => P.lv > 0 && hyp(x - P.x, z - P.z) < 14 && Floors.at[P.lv] ? Floors.at[P.lv].y : X.hgt(x, z) })); FX.group.renderOrder = 6; for (const c of FX.group.children) c.renderOrder = 6; H.group.name = 'held';
     Object.assign(P, { lv: 0, sta: P.sta ?? 100, pitch: 0, hand: P.hand ?? null, push: (x, z) => { P.x += x; P.z += z; }, put: (x, z) => { P.x = x; P.z = z; } }); if (S.players?.[0]) P.hp = S.players[0].hp ?? 100;
-    Crowd.use({ field: F, view: V, players: () => this.players(), height: (x, z, lv, e) => e && hyp(x - P.x, z - P.z) < 36 ? floorAt(x, z, e.y, .16, .5) : X.hgt(x, z), night: () => G.env?.night || 0, rain: () => G.env?.rain || 0, emit: (n, d) => this.emit(n, d), drawMore: v => this.drawMore(v) });
+    Crowd.use({ field: F, view: V, players: () => this.players(), height: (x, z, lv, e) => lv > 0 && Floors.at[lv] ? Floors.at[lv].y : e && hyp(x - P.x, z - P.z) < 36 ? floorAt(x, z, e.y, .16, .5) : X.hgt(x, z), night: () => G.env?.night || 0, rain: () => G.env?.rain || 0, emit: (n, d) => this.emit(n, d), drawMore: v => this.drawMore(v) });
     Combat.use({ who: id => id === 'you' || id === P ? P : this.allies.find(a => a.id === id), height: (x, z) => X.hgt(x, z), emit: (n, d) => this.emit(n, d), noise: (x, z, r, by, type) => { Bus.emit('noise', { x, z, radius: r, by: by?.id ?? by, type, own: 1 }); Crowd.noise(x, z, r, by, type); }, has: (who, k) => this.has?.(who, k) ?? 999, spend: (who, k, n) => this.spend?.(who, k, n) ?? n });
     Bus.on('noise', d => { if (!d.own) Crowd.noise(d.x, d.z, d.radius || 10, d.by, d.type); }); const old = () => { this.stale = max(this.stale || 0, .7); }; Bus.on('square', old); Bus.on('gone', old); for (const n of ['opened', 'closed', 'broke', 'lock']) Bus.on(n, () => { for (const f of F.flows.values()) f.dirty = 1; }); Bus.on('slider', () => this.tune()); this.tune();
     F.fill(P.x, P.z); onStep(dt => this.step(dt), 18); onFrame((dt, a) => this.frame(dt, a), 40); return this;
@@ -66,10 +67,13 @@ export const War = {
     cam.aim = !!P.aiming && w.c === 'gun'; cam.wide = P.aiming && w.zoom > 1.6 ? -(62 - 62 / w.zoom - 18) : 0; const swing = f.w && f.t < f.T; P.face = P.aiming || w.c === 'gun' && P.ready > 0 ? cam.yaw : this.faceT > 0 ? P.face : null; P.slow = held ? .02 : (P.hurtLeg ? .62 : 1) * (P.load || 1) * (P.aiming ? .52 : swing ? (f.heavy ? .32 : .58) : 1); if (held && Input.hit('jump')) Input.clear?.();
     if (P.running) { P.sta = max(0, P.sta - 8.5 * (P.tireless || 1) * dt); P.staT = .8; } if (P.staT > 0) P.staT -= dt; else P.sta = min(P.staMax ?? 100, P.sta + 20 * (P.breath ?? 1) * dt); P.tired = P.sta < 1 ? 1 : P.tired && P.sta < 18 ? 1 : 0; if ((P.inv0 || 0) > 0) P.inv0 -= dt; const kd = Math.exp(-dt * 6); if (P.kx || P.kz) { P.x += P.kx * dt; P.z += P.kz * dt; P.kx *= kd; P.kz *= kd; if (abs(P.kx) + abs(P.kz) < .05) P.kx = P.kz = 0; Solid.push(P, P.r, 1.7, .46); } if (S.players?.[0]) S.players[0].hp = P.hp;
   },
+  // which floor you are on; and when a house is newly furnished or you climb a tall one, its floors are laid out again
+  level(dt) { P.lv = Floors.lv(P.x, P.z, P.y); P.stR = Floors.on(P); for (const a of this.allies) a.stR = a.st?.r || null; if ((this.lt = (this.lt || 0) - dt) > 0) return; this.lt = .6; const I = G.indoors?.house, f = I?.tall ? G.indoors.floor : 0, k = I?.floors?.length > 1 && I.parts?.[f]?.hard ? I.id + ':' + f : ''; let old = k && k !== this.hk; if (k) this.hk = k; if (!old) Solid.each(P.x, P.z, 18, c => { if (c.mine && c.bid !== undefined && !this.field.furnished.has(c.bid)) old = true; }); if (old) this.stale = max(this.stale || 0, .25); },
   // ---------- everybody, every picture ----------
   frame(dt) {
     if (!this.on) return; org.set(G.org.x, 0, G.org.z); if (!G.menu || G.menuRuns) {
-      const F = this.field; if (this.stale > 0) { this.stale -= dt; if (this.stale <= 0) this.cx1 = 1e9; } const far = P.car ? 40 : 20; if (hyp(P.x - (F.cx0 ?? 1e9), P.z - (F.cz0 ?? 1e9)) > far || this.cx1 === 1e9) { this.cx1 = 0; F.fill(P.x, P.z); this.gatesAt = 0; }
+      const F = this.field; if (this.stale > 0) { this.stale -= dt; if (this.stale <= 0) this.cx1 = 1e9; } const far = P.car ? 40 : 20; if (hyp(P.x - (F.cx0 ?? 1e9), P.z - (F.cz0 ?? 1e9)) > far || this.cx1 === 1e9) { this.cx1 = 0; F.eye = P; F.fill(P.x, P.z); this.gatesAt = 0; for (const e of Crowd.L) if (e.st) { const r = Floors.same(e.st.r); if (r) { e.st.r = r; if (!r.wait) e.lv = Floors.lv(e.x, e.z, e.y); } else { if (e.hidden) { e.hidden = 0; [e.x, e.y, e.z] = e.st.r.pts[0]; } e.lv = Floors.lv(e.x, e.z, e.y); e.st = null; } } else if (e.lv || Floors.at.length > 1) e.lv = Floors.lv(e.x, e.z, e.y); }
+      this.level(dt);
       const slow = Combat.slow > 0 ? .12 : 1, d = dt * slow; Combat.update(d); if (Combat.slow > 0) Combat.slow -= dt * (1 - slow); Crowd.update(d); FX.step(d); this.rattle(dt); this.lights(dt);
     }
     const a = P.at || P, ox = Math.round(P.x), oz = Math.round(P.z); this.dt = dt; this.held.group.position.set(ox, 0, oz); this.held.group.updateMatrixWorld(true); Crowd.draw({ x: cam.x, z: cam.z, fx: sin(cam.yaw), fz: cos(cam.yaw), far: this.far || 260, ox, oz }, dt); this.boards(); FX.draw();
