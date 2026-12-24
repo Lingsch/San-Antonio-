@@ -15,6 +15,8 @@ import { snap, roadPoint } from './sites.js';
 import { Crew, live, make } from './crew.js';
 import { ITEM, count, give, take, roll } from './items.js';
 import { prop, unprop, heli } from './effects.js';
+import { put } from './sets.js';
+import { Solid } from '../../engine/solid.js';
 import { Fort } from './fort.js';
 import { CALLS, NEWS, PROJECTS, KNOCK, TRADER, GRATEFUL, SICKTHANKS, LOOTERS, LIEHINT } from './story/after.js';
 import { FOUND, YELL } from './story/house.js';
@@ -59,14 +61,17 @@ export function call(k, at, o = {}) {
 }
 const mark = c => X.map?.mark?.('call' + c.id, { x: c.x, z: c.z, label: c.n + ': ' + (c.k === 'drop' ? 'a parachute' : c.name), color: '#f4b61f' }), unmark = c => { X.map?.unmark?.('call' + c.id); HUD.mark('call' + c.id, null); };
 const over = (c, how) => { c.over = how; unmark(c); const w = W(); w.calls = w.calls.filter(q => q !== c); clearScene(c); };
-const scenes = new Map(); function clearScene(c) { const s = scenes.get(c.id); if (!s) return; scenes.delete(c.id); for (const e of s.L || []) if (!e.gone && !e.follow && !e.folk) Crowd.drop(e); for (const p of s.props || []) unprop(p); }
+const scenes = new Map(); function clearScene(c) { const s = scenes.get(c.id); if (!s) return; scenes.delete(c.id); for (const e of s.L || []) if (!e.gone && !e.follow && !e.folk) Crowd.drop(e); for (const p of s.props || []) p.end ? p.end() : unprop(p); }
+// on the sidewalk in front of a place, facing the street: [x, z, yaw]
+function outside(x, z) { const r = K.Map_.roadNear(x, z, 90, e => e.k > 0 && !e.ramp); if (!r) return null; const w = r.e.hw || 5, sd = (x - r.px) * r.dz - (z - r.pz) * r.dx > 0 ? 1 : -1; for (const o of [3.4, 2.4, 5, 1.6]) for (const v of [0, 7, -7, 14, -14]) { const px = r.px + r.dx * v + r.dz * sd * (w + o), pz = r.pz + r.dz * v - r.dx * sd * (w + o); if (!City.inside(px, pz) && (X.depth?.(px, pz) || 0) < .05 && !blocked(px, pz)) return [px, pz, atan2(-r.dz * sd, r.dx * sd)]; } return null; }
+const blocked = (x, z) => { let b = false; Solid.each(x, z, 1.8, c => { if (!c.mover && c.y1 > X.hgt(x, z) + .4) b = true; }); return b; };
 // you come near a place somebody called from
 function arrive(c) {
-  const s = { L: [], props: [], t: 0 }; scenes.set(c.id, s); const B = City.inside(c.x, c.z) || City.near(c.x, c.z, 40)[0], q0 = B ? snap(...world(B, 0, (B.d || 10) / 2 + 3), P, { r: 8 }) : snap(c.x, c.z, P, { r: 12 }), at = q0 || [c.x, c.z]; s.at = { x: at[0], z: at[1] };
+  const s = { L: [], props: [], t: 0 }; scenes.set(c.id, s); const B = City.inside(c.x, c.z) || City.near(c.x, c.z, 40)[0], q0 = B ? snap(...world(B, 0, (B.d || 10) / 2 + 3), P, { r: 8 }) : snap(c.x, c.z, P, { r: 12 }), curb = c.k !== 'help' && c.k !== 'drop' ? outside(c.x, c.z) : null, at = curb || q0 || [c.x, c.z]; s.at = { x: at[0], z: at[1] };
   if (c.k === 'help') { const R = B ? roomsOf(B) : []; for (let i = 0; i <= c.m; i++) { const r = make(c.seed + i, i ? {} : { n: c.who }), o = R.length ? pick(R) : null, [x, z] = o ? world(B, (o.x0 + o.x1) / 2 + rnd(-1, 1), (o.z0 + o.z1) / 2 + rnd(-1, 1)) : at, e = addStranger(r, x, z, { bld: c.id + i, line: i ? undefined : 'You came. You actually came.' }); if (e) s.L.push(e); } for (let i = 0; i < 6 + min(14, age() * .5) * sl('zstreet'); i++) { const p = snap(at[0] + rnd(-9, 9), at[1] + rnd(-9, 9), P, { r: 4 }), z = p && Crowd.one(mixOf(), p[0], p[1], .4, {}); if (z) { z.horde = random() < .4 ? 1 : 0; z.story = 1; } } }
-  else if (c.k === 'drop') { const p = prop('box', at[0], at[1], { size: [1.6, 1.2, 1.6], tint: 0x6a7048 }); s.props.push(p); s.crate = 1; FX.smoke(at[0], P.y + 1, at[1], [.8, .3, .2], 1, 1); for (let i = 0; i < 5; i++) { const q = spotOut(18, 34); if (q) { const z = Crowd.one(mixOf(), q[0], q[1], .4, {}); if (z) z.horde = 1; } } }
+  else if (c.k === 'drop') { const yw = random() * 6.28; s.props.push(put('prop_supply', at[0], at[1], yw, { solid: 1 }), put('prop_chute', at[0] + sin(yw) * .8, at[1] + cos(yw) * .8, yw + .3)); { const m = s.props[1].m; m.rotation.order = 'YXZ'; m.rotation.x = 1.46; m.scale.set(1, 1, .24); m.position.y += .5; } s.crate = 1; for (let i = 0; i < 5; i++) { const q = spotOut(18, 34); if (q) { const z = Crowd.one(mixOf(), q[0], q[1], .4, {}); if (z) z.horde = 1; } } }
   else if (c.k === 'lie') { for (let i = 0; i < 3; i++) { const r = make(c.seed + 'l' + i, { role: pick(['mechanic', 'hunter', 'courier', 'carpenter']), hold: i ? 'bat' : 'shotgun' }), p = snap(at[0] + rnd(-4, 4), at[1] + rnd(-4, 4), P, { r: 4 }) || at, e = Crowd.one('person', p[0], p[1], 0, { look: Crew.lookOf(r), id: 'f.' + r.id, name: r.n, act: 'crossed' }); if (e) { e.script = 1; e.keep = 1; e.brave = 1; e.held = r.hold; e.stand = i ? 'idle' : 'low2'; s.L.push(e); } } }
-  else { const r = make(c.seed, { n: c.who }), e = Crowd.one('person', at[0], at[1], 0, { look: Crew.lookOf(r), id: 'f.' + r.id, name: r.n, act: c.k === 'trade' ? 'hold' : 'hips', yaw: random() * 6.28 }); if (e) { e.script = 1; e.keep = 1; e.safe = 1; e.brave = 1; s.L.push(e); } if (c.k === 'trade') s.props.push(prop('box', at[0] + 1.3, at[1], { size: [1.6, .8, .8], tint: 0x8a5a3a })); }
+  else { const r = make(c.seed, { n: c.who }), e = Crowd.one('person', at[0], at[1], 0, { look: Crew.lookOf(r), id: 'f.' + r.id, name: r.n, act: c.k === 'trade' ? 'hold' : 'hips', yaw: at[2] ?? random() * 6.28 }); if (e) { e.script = 1; e.keep = 1; e.safe = 1; e.brave = 1; s.L.push(e); } if (c.k === 'trade') { const yw = e?.yaw ?? 0, q = (u, v) => [at[0] + u * cos(yw) + v * sin(yw), at[1] - u * sin(yw) + v * cos(yw)]; s.props.push(put('prop_picnic', ...q(0, 1.55), yw + PI / 2, { solid: 1 }), put('prop_boxes', ...q(1.9, .5), yw + .4, { solid: 1 }), put('prop_crate', ...q(-1.8, .7), yw - .3, { solid: 1 })); } }
 }
 const VAL = id => { const i = ITEM[id]; if (!i) return 0; return i.arm ? (i.gun ? 40 : 14) : i.ammo ? .35 : i.fill || i.wet ? 2 + (i.fill || 0) * .12 : i.treats || i.heal ? 9 : 3; };
 export function* meetCaller(c, s) {
@@ -119,4 +124,6 @@ onStep(dt => {
 }, 64);
 // after a load the marks come back
 Bus.on('again', () => { if (!S.lf?.after || !L.on) return; for (const c of W().calls) mark(c); });
+// orange smoke over a crate that came down, so that you find it, and so does everybody else
+let smT = 0; onStep(dt => { if (!L.on || !scenes.size || (smT -= dt) > 0) return; smT = .16; for (const s of scenes.values()) if (s.crate && hyp(s.at.x - cam.x, s.at.z - cam.z) < 200) { const y = X.hgt(s.at.x, s.at.z); FX.add({ x: s.at.x + rnd(-.2, .2) + 1.1, y: y + .3, z: s.at.z + rnd(-.2, .2) + .8, vx: rnd(.5, 1), vy: rnd(1.6, 2.6), vz: rnd(-.4, .1), g: 0, life: 4.6, s: .28, s1: 2.6, c: [.86, .38, .10], a: .5, k: 1 }); } }, 64.5);
 export const After = { MS, W, call, populate, indoors, radio, projects, built, age, strangers, rescue, scenes, stepHerds, hour, mark, trapped, sosOf, reset() { for (const id of [...scenes.keys()]) clearScene({ id }); strangers.clear(); herdOn = null; hh = -1; mm = S.clock || 0; } };

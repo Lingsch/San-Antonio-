@@ -4,7 +4,7 @@ export const PEOPLE = [
   {
     id: 'cathedral', n: 'San Fernando', ic: 'candle', from: 5, land: 'sanfernando', u: 3, v: 35, color: '#e8e2d0',
     hear: 'The doors of San Fernando are open. All day, all night. Nobody asks you anything there. If you\'re tired, that\'s where I\'d go.',
-    boss: { n: 'Sister Pilar Duarte', first: 'Sister Pilar', g: 'f', body: 'f_long', L: { top: 0x2a2a30, hair: 0xb8b2a8, skin: 0xb67c54, age: .7 }, act: 'crossed' },
+    boss: { n: 'Sister Pilar Duarte', first: 'Sister Pilar', g: 'f', body: 'f_long', L: { top: 0x2a2a30, hair: 0xb8b2a8, skin: 0xb67c54, age: .7 }, outfit: { top: { k: 'wear_uniformdress', c: 0x2f3038, c2: 0xf2efe8 }, shoes: { k: 'wear_flats', c: 0x22242a }, hat: { k: 'wear_bandana', c: 0x33343c } }, act: 'crossed' },
     folk: [['m_old', 'sitground', -3, 1.5], ['f_shirt', 'talk', 4, 2.4], ['m_tee', 'pray', 6.5, -1], ['f_old', 'sitground', -6, 3], ['m_flannel', 'work', 8, 3.4], ['f_curly', 'talk', 5, 3.6]], guards: 1, arms: 'bat',
     first: 'Come up the steps, they\'re swept. I\'m Sister Pilar. We have soup, blankets and forty-one people who snore. What can we do for you?',
     again: ['You\'re still walking around. Good. Sit a minute.', 'There\'s soup. There is always soup. Some days that\'s all I know for certain.', 'We rang the bells yesterday. Did you hear them out where you are?'],

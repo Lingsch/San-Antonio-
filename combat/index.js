@@ -19,7 +19,7 @@ import { CityField, gateOf } from './ground.js';
 import { Floors } from './floors.js';
 import { FX } from './fx.js';
 import { FighterView } from './fighter.js';
-import { Held } from './arms.js';
+import { Held, armMat } from './arms.js';
 import { person } from './looks.js';
 import { Figure } from './figure.js';
 import { Allies } from './allies.js';
@@ -83,7 +83,7 @@ export const War = {
   drawMore(V) {
     const H = this.held, ox = V.ox, oz = V.oz; H.begin(); for (const e of Crowd.L) if (e.held && e.seen && !e.gone && !e.fig && e.f0 !== undefined) { V.boneAt(e.f0, 8, e.x - ox, e.y, e.z - oz, e.yaw, e.look.tall || 1, H.h); H.put(e.held, H.h, e.look.tall || 1); }
     for (const t of Combat.thrown) { const m = this.tm || (this.tm = new THREE.Matrix4()), q = this.tq || (this.tq = new THREE.Quaternion()), e = this.te || (this.te = new THREE.Euler()); q.setFromEuler(e.set(t.a, t.b, 0)); m.compose(new THREE.Vector3(t.x - ox, t.y + .06, t.z - oz), q, new THREE.Vector3(1, 1, 1)); H.put0(t.id, m); } H.end();
-    this.view.lens = G.eye; for (const [id, fv] of this.fighters) { if (id === 'you') this.view.you = fv.row; const p = id === 'you' ? P : this.allies.find(a => a.id === id); if (!p) continue; const at = p === P ? P.at || P : p; fv.hold(Combat.weapon(p.hand).id); if (p === P) { P.air = !P.ground && !P.swim && !P.act; P.poseName = P.act ? (P.act.name === 'climb' ? 'ladder' : 'vault') : P.car ? 'drive' : P.scenePose || null; const keep = P.pose; P.pose = P.poseName; fv.update(P, this.dt, V); P.pose = keep; fv.hidden = !!P.unseen; } else fv.update(p, this.dt, V); fv.draw(p, V, at.x, at.y, at.z, at.yaw ?? p.yaw, { head: !(p === P && cam.first), dt: this.dt, st: { talk: p.talkT > 0 }, org: { x: V.ox, y: 0, z: V.oz } }); if (fv.grp) fv.grp.position.set(V.ox, 0, V.oz); }
+    armMat().uniforms.uThin.value = cam.first ? 0 : 1; this.view.lens = G.eye; for (const [id, fv] of this.fighters) { if (id === 'you') this.view.you = fv.row; const p = id === 'you' ? P : this.allies.find(a => a.id === id); if (!p) continue; const at = p === P ? P.at || P : p; fv.hold(Combat.weapon(p.hand).id); if (p === P) { P.air = !P.ground && !P.swim && !P.act; P.poseName = P.act ? (P.act.name === 'climb' ? 'ladder' : 'vault') : P.car ? 'drive' : P.scenePose || null; const keep = P.pose; P.pose = P.poseName; fv.update(P, this.dt, V); P.pose = keep; fv.hidden = !!P.unseen; } else fv.update(p, this.dt, V); fv.draw(p, V, at.x, at.y, at.z, at.yaw ?? p.yaw, { head: !(p === P && cam.first), dt: this.dt, st: { talk: p.talkT > 0 }, org: { x: V.ox, y: 0, z: V.oz } }); if (fv.grp) fv.grp.position.set(V.ox, 0, V.oz); }
   },
   // your own body, with what your hands do. look: from looks.js or dress.js; figure: use the engine's body
   body(p = P, look, figure = !!this.faces) { const id = p === P ? 'you' : p.id, old = this.fighters.get(id); if (old) { old.fig?.free(); old.grp?.removeFromParent(); } const row = old?.row ?? Crowd.rows.pop(); this.view.look(row, look.L); const fv = new FighterView(look, row); if (figure) { const f = new Figure(look, id + (look.seed || '')); if (f.ok) fv.fig = f; } this.fighters.set(id, fv); G.moving.add(fv.grp); if (p === P) P.hidden = true; return fv; },

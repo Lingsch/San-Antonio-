@@ -32,20 +32,24 @@ Owns: `combat/ lastflight/`
 - 01:35 The city runs down (`ruin.js`, `scenes.js`, `burnt.js`, `wild.js`): grass to the knee in the second month and to the hip in the fifth, weeds in the cracks, paper and trash, burning blocks with smoke on the horizon, black houses, vines, dog packs you can scare off or feed (and one that stays), deer and hogs, birds. Every few blocks a place where somebody tried something: checkpoint, barricade, evacuation bus, pile-up, overturned truck, camp, field clinic, graves, a drop, words on the road. The same place always has the same thing.
 - 01:35 Cars (`garage.js`): look one over, siphon, fix, load the back, bolt on ram, plates, mesh, spikes, hatch, rack; make a van, bus or RV a home with bed, stove and water.
 - 01:35 A radio with a calendar, taps that run until the third week, people of the story look the same when they live with you.
+- 02:10 Other people (`others.js`, words in `story/others.js`): San Fernando from day 5, the Quadrangle at Fort Sam from day 7, Market Square from day 10, the Pearl from day 24, each with somebody who runs it, guards, goods that change by the day, four jobs, news that marks places on your map, a bed for the night, and help when your street gets loud. The Tow Yard charges for the roads and visits those who say no. The Vigil walks to the river with candles. People on the road, some of whom stay a night.
+- 02:10 Storms (`storm.js`): every week or two from the third week, with roofs torn open, limbs across the street to chop up, and sometimes a hole over your own back room (four boards, ten nails). Wasps over front doors from the fourth month (`wild.js`). Stores run bare after two weeks, kitchens after months.
+- 02:10 One bag (`bag.js`): what you take off a real shelf or out of a real trunk (things/, Chat 3) lands in the pack of this game as what it is good for, trunks hold what this game wants in there, and the builder of things/ costs boards, nails and hours.
+- 02:10 146 medals. All fourteen days played from beginning to end by the helper; a man in the river, an Alamo courtyard that never got quiet, and attackers stuck behind walls are mended.
 
 ## Next
 
-1. All fourteen days played once more from beginning to end, every way out, by the test player and by a helper that looks at pictures.
-2. The days after the weekend in play: saving and loading, going on as somebody else, the monthly helicopter, calls, traders, looters, projects, eight days in a row for the food numbers.
-3. Phone: 844 by 390, memory, everything a thumb has to reach.
-4. The fallen city: trash, wrecks, barricades, smoke, tall grass, month by month. Vehicles to armor and to live in. More of other people.
+1. The other ways out of every day (the helper is at it), and the weekend twice.
+2. Phone: 844 by 390 and upright, memory, everything a thumb has to reach.
+3. A look at every day with the eyes: a picture every twenty seconds, sheet by sheet.
+4. Radio calls that want to trade, letters between the places, a night visit, help at a raid.
 
 ## Where things are in `lastflight/js/`
 
 - `game.js` a run from beginning to end, `menu.js` pages, `hud.js` everything on the glass, `state.js` the flags (`L.F`) and small helpers, `save.js` slots.
 - `stage.js` `works.js` `works2.js` `weekendstage.js` act the scripts out (one method for each word of the script), `sites.js` `places.js` say where everything is, `crowds.js` fills places, `effects.js` `effects2.js` smoke, helicopters, wrecks, `kit.js` small models from code, `dress.js` clothes.
 - `sets.js` pieces a story needs and the city doesn't have (gates that shut, fences, asphalt, animals, tents, flags) and what clears a place for them (`clearLot`, `clearGreen`), `decks.js` floors that travel (boat, bus) or climb (airstairs), `riders.js` people in cars.
-- `ruin.js` what the ground is made of (`surfaceAt`), grass, weeds, litter; `scenes.js` places with a story (add one to `KIND`); `burnt.js` fires, soot, vines; `wild.js` animals; `garage.js` cars.
+- `ruin.js` what the ground is made of (`surfaceAt`), grass, weeds, litter; `scenes.js` places with a story (add one to `KIND`); `burnt.js` fires, soot, vines; `wild.js` animals; `garage.js` cars; `storm.js` weather damage; `others.js` other people; `bag.js` the bag and the trunk; `quiet.js` buttons of the city that stay away here. `parts.js` imports them all.
 - `needs.js` `items.js` `loot.js` `pack.js` body and belongings, `fort.js` building and raids, `crew.js` `people.js` those who live with you, `after.js` the days after, `later.js` going on as somebody else, `medals.js` `medals-data.js` medals, `across.js` from the other game.
 
 ## How the scripts work
@@ -68,10 +72,13 @@ Owns: `combat/ lastflight/`
 - The names of the eight new heroes are mine: Tito/Vero Casillas (barge), Isaac/Ivonne Quintero (airport), Ruben/Lety Arredondo (police), Joaquín/Marta Zamora (fire), Caleb/Nadia Brooks (airman), Walter/Yolanda Mendiola (bus), Emmett/Noor Salas (zoo), Eugene/Frances Pawelek (Alamo). Any you want changed?
 - Mr. Dávila can now be let in, let in behind a locked door, helped on the porch, or turned away. If you help him he walks the dead down the street, away from your house. Keep it?
 - If you never go to the pad the story ends with "You never went to the pad" and the game goes on without an end. Good?
-- Medals: every medal lets you carry one more pound, 130 make 58 more. Too much?
+- Medals: every medal lets you carry one more pound, 146 make 66 kilos more. Too much?
 - Going on as somebody else: your old self walks the city as one of the dead, with everything you carried. Your people talk about you for a few days. Keep it that way?
 - The transit yard, the fire station and the gate at Lackland: the yard and the station stand where the map has them, the gate is invented and lies on open ground by the runway. Good?
 - The fire station is the firefighter's home for the whole weekend, with the captain as the one who waits there. Keep it?
 - The airline is called Lone Star Air, so no real airline has a plane full of the dead.
 - In the days after there is no end. A helicopter comes every four weeks and one person can leave. Should there be one that ends the game for good?
+- The four places where people live again have invented leaders (Sister Pilar Duarte at San Fernando, First Sergeant Lorraine Pickett at the Quadrangle, Amparo Quiroga at Market Square, Ellis Moreau, a cook, at the Pearl). The Tow Yard are the bad neighbors: they take a toll, they don't kill for fun. Is that the tone you want?
+- The Vigil are people who walk to the river at dusk with candles. They don't harm anybody and nobody harms them. Keep them?
+- Fires, storms, dogs, wildlife, bare shelves, other people: each has a slider under "The city". Too many?
 - When you come over from Two-One-Oh, the one you go home to is your wife or husband from there only for the four jobs whose story has one. For the others it stays the one the story needs (Pops, Abuela Nena, Rafa ...). Good?
