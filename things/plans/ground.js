@@ -3,6 +3,7 @@
 import { KIND } from '../kinds/index.js';
 import { openings } from './lay.js';
 import { rng, hashOf, clamp } from './rand.js';
+import { facade } from '../../art/shell.js';
 const HALF = 29952, SQ = 48, NSQ = 1248, cellOf = (x, z) => Math.floor((z + HALF) / SQ) * NSQ + Math.floor((x + HALF) / SQ), cells = new Map(); let K = null, ready = false;
 export const useMaker = k => { K = k; };
 // the maker keeps 100 and 26000 in front of its lots and outlines; everybody else has them without (engine/worker.js)
@@ -12,7 +13,12 @@ function cell(ci) { let c = cells.get(ci); if (c) { cells.delete(ci); cells.set(
 export const raw = b => { if (!K) return null; const c = cell(cellOf(b.x, b.z)); return c.get(b.id) || null; };
 // ---------- the outside walls ----------
 const OP = { win: 'window', shop: 'window', door: 'door', dbl: 'door', garage: 'garage', gap: 'gap' };
+// a home as the art chat draws it: its style decides, not the word 'house' (engine/shells.js does the same)
+export const dressed = r => r.kind === 'house' ? { ...r, kind: 'bungalow' } : r;
+// two-story homes with a garage beside them: the house itself is narrower than its lot, and stands where the outside has it. null for all others
+export function winged(B) { const r = B.rec || B.lot?._r; if (!r || B.kind !== 'house' || !/^(twostory|stoneoak)$/.test(r.style || '')) return null; let F; try { F = facade(dressed(r)); } catch { return null; } if (F.main.w > r.w - .05) return null; let y = 0; const W = F.walls.map((l, i) => { const h = F.h[i] ?? 2.65, o = l.map(w => ({ x0: w.x0, z0: w.z0, x1: w.x1, z1: w.z1, t: .2, out: true, y, h, open: w.open.filter(q => q.w > .3).map(q => ({ type: q.type === 'door' ? 'door' : q.type === 'gap' ? 'gap' : 'window', kind: q.kind === 'door' ? 'door' : q.kind === 'window' ? 'win' : q.kind, at: q.at, w: q.w, y0: q.y0, y1: q.y1 })) })); y += h; return o; }); return Object.assign(W, { main: F.main, w: r.w, d: r.d }); }
 export function outside(B) {
+  const W1 = winged(B); if (W1) return W1;
   if (B.ow && B.ow.length) { const by = new Map(); for (const w of B.ow) { const f = w.y0 < 1 ? 0 : Math.max(1, Math.round((w.y0 - (B.wallH || 2.7)) / 3) + 1); (by.get(f) || by.set(f, []).get(f)).push({ x0: w.ax, z0: w.az, x1: w.bx, z1: w.bz, t: w.th, out: true, y: w.y0, h: w.h, open: w.ops.map(o => ({ type: OP[o.k] || 'window', kind: o.k, glass: o.glass, at: o.t, w: o.w, y0: Math.max(0, o.y0 - w.y0), y1: o.y1 - w.y0 })) }); } return [...by.keys()].sort((a, b) => a - b).map(k => by.get(k)); }
   // until the maker says where its windows are: the footprint, with the doors we know of
   let P = B.poly; if (!P) { let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const u of B.units) { x0 = Math.min(x0, u.x0); z0 = Math.min(z0, u.z0); x1 = Math.max(x1, u.x1); z1 = Math.max(z1, u.z1); } const m = B.kind === 'house' ? .16 : .2; x0 -= m; z0 -= m; x1 += m; z1 += m; P = [[x0, z1], [x1, z1], [x1, z0], [x0, z0]]; }
