@@ -428,10 +428,10 @@ def rockpile():
     for k in range(n): a=F0+9.1+k*(F1-F0-18.2)/n; b=a+(F1-F0-18.2)/n; C(GR[k%2]); m.quad((-W2,UP_,b),(W2,UP_,b),(W2,UP_,a),(-W2,UP_,a))
     for a,b,t in((F0,F0+9.1,'ALAMO'),(F1-9.1,F1,'STADIUM')):
         C(0x8a2f3a if a<0 else 0x2f5a8a); m.quad((-W2,UP_,b),(W2,UP_,b),(W2,UP_,a),(-W2,UP_,a))
-        if not lt: m.push((0,UP_+.012,(a+b)/2),(-math.pi/2,0,0 if a>0 else math.pi)); C(0xf4efe0); say(m,t,(0,0,0),5.2,'block',max=42); m.pop()
+        if not lt: m.push((0,UP_+.012,(a+b)/2),(0,0 if a>0 else math.pi,0)); m.push((0,0,0),(-math.pi/2,0,0)); C(0xf4efe0); say(m,t,(0,0,0),5.2,'block',max=42); m.pop(); m.pop()
     if not lt:
         C(0xf4f4ec); L2=lambda x0,x1,z0,z1: m.quad((x0,UP_+.014,z1),(x1,UP_+.014,z1),(x1,UP_+.014,z0),(x0,UP_+.014,z0)); [L2(-W2,W2,z-.06,z+.06) for z in np.linspace(F0+9.1,F1-9.1,21)]; [L2(s*W2-.12,s*W2+.12,F0,F1) for s in(-1,1)]; [L2(-W2,W2,z-.12,z+.12) for z in(F0,F1)]; [L2(s*8.-.3,s*8.+.3,z-.05,z+.05) for s in(-1,1) for z in np.linspace(F0+9.1,F1-9.1,41)]
-        for j in range(1,10): z=F0+9.1+j*(F1-F0-18.2)/10; q=str(min(j,10-j)*10); [ (m.push((s*15.5,UP_+.014,z),(-math.pi/2,0,s*math.pi/2)),say(m,q,(0,0,0),1.9,'block'),m.pop()) for s in(-1,1)]
+        for j in range(1,10): z=F0+9.1+j*(F1-F0-18.2)/10; q=str(min(j,10-j)*10); [ (m.push((s*15.5,UP_+.014,z),(0,s*math.pi/2,0)),m.push((0,0,0),(-math.pi/2,0,0)),say(m,q,(0,0,0),1.9,'block'),m.pop(),m.pop()) for s in(-1,1)]
     # the track round it
     K=8 if lt else 18; R0,R1,SZ=33.,40.,42.
     def oval(r): return [(math.cos(t)*r,SZ+math.sin(t)*r) for t in np.linspace(0,math.pi,K+1)]+[(-math.cos(t)*r,-SZ-math.sin(t)*r) for t in np.linspace(0,math.pi,K+1)]
