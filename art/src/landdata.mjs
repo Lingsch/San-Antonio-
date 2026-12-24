@@ -25,6 +25,17 @@ const AT = {
   waxworks: { name: 'The old opera house', x: -96.8, z: 69.25, yaw: 83.55, skin: 1, bid: 3e8 + 264 },
   oddities: { name: 'House of Oddities', x: -94.95, z: 54.95, yaw: 81.1, skin: 1, bid: 3e8 + 265 },
   menger: { name: 'The grand old hotel', x: -35.35, z: 133.85, yaw: -107.66, skin: 1, bid: 3e8 + 283 },
+  // a basilica, a synagogue, temples, a planetarium, a picture house; ruins, a playground, a deck by the lake (m_land8.py)
+  littleflower: { name: 'The basilica of the Little Flower', x: -3815.15, z: -2227.2, yaw: 82.97, skin: 1, bid: 223060480 },
+  bethel: { name: 'Temple Beth-El', x: -1143.53, z: -2513.13, yaw: 270, skin: 1, bid: 222822656 },
+  stsophia: { name: 'Saint Sophia', x: -121.98, z: -2611.76, yaw: 277.03, skin: 1, bid: 222743456 },
+  buddhist: { name: 'The Buddhist temple', x: -11918.31, z: -12738.64, yaw: 182.81, skin: 1, bid: 214309090 },
+  hindutemple: { name: 'The Hindu temple', x: -22807.15, z: -21249.13, yaw: 206.72, skin: 1, bid: 207233152 },
+  planetarium: { name: 'The planetarium at the college', x: -1113.98, z: -2141.18, yaw: 351.56, skin: 1, bid: 223142147 },
+  josephine: { name: 'The small picture house on Saint Mary’s Street', x: 18.64, z: -2376.09, yaw: 246.09, skin: 1, bid: 222943232 },
+  hotwells: { name: 'The bathhouse ruins at the Hot Wells', x: 1432, z: 6492, yaw: 180, clear: [[-27, -17, 27, 17]], bare: [[-30, -22, 30, 23]] },
+  pearsall: { name: 'The playground at Pearsall Park', x: -10180, z: 8130, yaw: 0, clear: [[-27, -22, 27, 22]], bare: [[-30, -24, 30, 24]] },
+  mitchell: { name: 'The birdwatchers’ deck at Mitchell Lake', x: -738, z: 13503, yaw: -70, y: -40.0, bare: [[-6.5, -31, 6.5, 6]] },
   // hotels, theaters and halls downtown (m_land7.py)
   gunter: { name: 'The Gunter Hotel', x: -473.75, z: -67.05, yaw: -0.12, skin: 1, bid: 300000203 },
   stanthony: { name: 'The Saint Anthony Hotel', x: -291.05, z: -121.3, yaw: -0.23, skin: 1, bid: 300000206 },
@@ -120,6 +131,7 @@ const AT = {
   bigstore: { name: 'The big store on Alamo Plaza', x: -73, z: 211.4, yaw: 257.316, jacket: 1, y: -2.39 },
   rolling: { name: 'The mall on the northeast side', x: 13138.2, z: -18964.7, yaw: 304.8, jacket: 1, y: 60.58 }
 };
+{ const OL = JSON.parse(fs.readFileSync(ART + '/src/outlines.json', 'utf8')); for (const id in OL) if (M['bld_dt' + id]) AT['dt' + id] = { name: 'Downtown, house ' + id, x: OL[id].x, z: OL[id].z, yaw: OL[id].yaw, skin: 1, bid: 3e8 + +id }; }      // the ordinary houses downtown (m_block.py)
 const out = {}, jack = {}; for (const k in AT) { const q = AT[k], id = 'bld_' + (q.model || k), m = M[id]; if (!m) continue; const d = D[id] || {}, B = m.box; if (d.at) { q.x = d.at[0]; q.z = d.at[1]; } if (d.bare) q.bare = [...(q.bare || []), ...d.bare]; const a = rad(q.yaw), r = Math.max(...[B[0][0], B[1][0]].flatMap(x => [B[0][2], B[1][2]].map(z => Math.hypot(x, z))), ...(q.bare || []).flatMap(b => [Math.hypot(b[0], b[1]), Math.hypot(b[2], b[3]), Math.hypot(b[0], b[3]), Math.hypot(b[2], b[1])])); for (const p of d.props || []) if (!M[p[0]]) console.log('landdata:', k, 'asks for', p[0], 'which does not exist'); if (d.props) d.props = d.props.filter(p => M[p[0]]); const { key, more, clear, old, skin, bare, model, ...o } = q, far = d.cols ? [...d.cols] : []; for (const p of d.props || []) { const e = D[p[0]]; if (!e?.cols) continue; const c = Math.cos(p[4]), n = Math.sin(p[4]); for (const [u, v, w, dd, t, y0, y1, kind] of e.cols) far.push([+(p[1] + u * c + v * n).toFixed(2), +(p[3] - u * n + v * c).toFixed(2), w, dd, +(t + p[4]).toFixed(4), y0 - 3, y1, kind]); } (q.jacket ? jack : out)[key || k] = { id, ...o, yaw: +a.toFixed(5), r: Math.ceil(r), top: Math.ceil(B[1][1]), box: [B[0][0], B[0][2], B[1][0], B[1][2]].map(v => +v.toFixed(1)), clear: [...(clear || []), ...(more || []), ...(bare || [])], flat: skin ? [] : [...(clear || []), ...(more || [])], ...(old ? { old } : {}), ...(skin ? { skin } : {}), cols: skin ? [] : far, doors: d.doors || [], lamps: d.lamps || [], props: d.props || [], ...(d.ride ? { ride: d.ride } : {}) }; }
 fs.writeFileSync(ART + '/landmarks.js', `// art/landmarks.js (Chat 2, made by src/landdata.mjs): the landmarks of San Antonio, true to size. Plain data: no three.js, no page.
 // LM[key] = { id, name, x, z, yaw, r (how far it reaches), top, box [x0, z0, x1, z1], clear and flat [[x0, z0, x1, z1], ...]: what has to be empty and level (in its own meters, like everything below),

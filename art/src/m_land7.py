@@ -17,6 +17,10 @@ def canopy(m,x,w,y,dep,c=0x2c3230,lit=0xffe2ac):      # a flat roof of iron and 
     m.col(c); m.slab(x-w/2,x+w/2,y,y+.34,0,dep); m.col(lit,NIGHT); m.slab(x-w/2+.12,x+w/2-.12,y-.02,y,.15,dep-.15) 
     if not LITE[0]: m.col(c); [m.tube([(x+q*w*.42,y+.3,dep-.15),(x+q*w*.42,y+2.6,.05)],.025,4) for q in(-1,1)]; lamp(m,x,y-.4,dep*.5,0xffd890,11,1.2)
 def high(m,L_,y0,y1,nb,rows,layer,wc,FR,REV,tc,u,d=.3,tr=True):      # rows of windows far above the street: flat sills and bars, a third of the triangles
+    if not LITE[0] and len(rows)>3 and len(rows)*nb>30:      # a few floors at a time: cutting two hundred holes into one wall takes long
+        q=sorted(rows,key=lambda r:r[0]); y=y0
+        for k in range(0,len(q),2): e=y1 if k+2>=len(q) else (q[k+1][0]+q[k+1][2]+q[k+2][0])/2; high(m,L_,y,e,nb,q[k:k+2],layer,wc,FR,REV,tc,u,d,tr); y=e
+        return
     X,bw,hs=rowwall(m,L_,y0,y1,nb,rows,layer,wc,FR,REV,tc,u,trims=0,bars=(1,1),d=d)
     if LITE[0]: return
     for h in hs:

@@ -38,7 +38,7 @@ def tower_(m,u,v,w,h,ST,TR,RF,layer,cap,capc,pt=1,ch=9.,y0=0.,belfry=5.2,clock=0
     if cap=='tile': m.surf('tileroof',capc); hipped(m,rect(w+1.1,w+1.1),rect(.3,.3),h,h+ch); m.surf('ashlar',TR); lid(m,ccw(rect(w+1.,w+1.)),h,False); cross_(m,0,h+ch-.1,0,1.7,0x3a3028)
     if cap=='dome': m.surf('seam',capc); R=w*.46; m.lathe([(R,h),(R,h+1.6),(R*1.08,h+1.7)]+[(R*math.cos(t),h+1.8+R*1.1*math.sin(t)) for t in np.linspace(0,math.pi/2-.06,3 if lt else 7)],8 if lt else 16,(0,0,0),caps=False); cross_(m,0,h+1.8+R*1.1,0,1.7,0xc9a24a)
     sol(m,-w/2,w/2,-w/2,w/2,-1,h); lamp(m,0,h-belfry*.5,w*.7,0xffe2b0,12,.5); m.pop()
-def church(name,O,naves,towers,ST,TR,RF,layer='ashlar',low=6.4,pt=1,stl='shingle',seed=1,door=0.,wide=2.7,skips=(),lamps=True,dc=0x5a3422,win=(1.35,3.6),plain=0,pr=(),dw=2.,floors=()):
+def church(name,O,naves,towers,ST,TR,RF,layer='ashlar',low=6.4,pt=1,stl='shingle',seed=1,door=0.,wide=2.7,skips=(),lamps=True,dc=0x5a3422,win=(1.35,3.6),plain=0,pr=(),dw=2.,floors=(),more=None):
     m=new(name); lt=LITE[0]; ST=stains(ST,.08,.18,600+seed,.10,0,.05); Q=ccw(O); m.surf('ashlar',TR); walls(m,O,-4.,.05); ed,ud=outside(O,door if isinstance(door,tuple) else (door,-.05)); DK=0x3a2c22; hid=lambda i,x,L_: (lambda p: any(abs(p[0]-t[0])<t[2]/2+.7 and abs(p[1]-t[1])<t[2]/2+.7 for t in towers))(np.array(Q[i])*(.5-x/L_)+np.array(Q[(i+1)%len(Q)])*(.5+x/L_))
     for i in range(len(O)):
         L_=edge(m,O,i); f=i==ed; n=max(1,round((L_-1.)/4.7)); bw=L_/n; hs=[]
@@ -60,6 +60,7 @@ def church(name,O,naves,towers,ST,TR,RF,layer='ashlar',low=6.4,pt=1,stl='shingle
     for a in naves: gable(m,*a[:4],low-.15,*a[4:7],ST,TR,RF,layer,pt=pt,stl=stl,**(a[7] if len(a)>7 else {}))
     for t in towers: tower_(m,*t[:4],ST,TR,RF,layer,*t[4:6],pt=pt,stl=stl if t[4]!='octo' or stl!='tileroof' else 'seam',wl=low+1.1,**(t[6] if len(t)>6 else {}))
     if not lt: [prop(m,*p) for p in pr]
+    if more: more(m)
     finish(m,reach=2.2)
 G,LS,SLATE,TILE,COP=0xeee4cc,0xd6c7a2,0x565e66,0xb0583a,0x5f8f7e
 @land
