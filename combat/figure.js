@@ -11,7 +11,7 @@ export function driveM(f, M, up = 0) {
   if (B.wR) B.wR.quaternion.identity(); body.quaternion.identity(); f.hip ??= B.pelvis.position.y; const s = f.hip / .95; body.position.set(M[3] * s, M[7] * s - f.hip + up, M[11] * s);
 }
 // a look from the stories or from a crowd (skin, hair, top ...) as the engine's people maker wants it
-export const lookOf = w => ({ look: { female: !!w.f, old: (w.L.age || 0) > .55, skin: w.L.skin, hair: w.L.hair, beard: w.L.beard && !w.f ? ['', 'stubble', 'mustache', 'full', 'goatee', 'short'][w.L.beard] || 'full' : undefined, height: (w.tall || 1) * 1.75, ...(w.face || {}) }, wear: { top: w.L.top, legs: w.L.pants, shoes: w.L.shoes } });
+export const lookOf = w => ({ look: { female: !!w.f, old: (w.L.age || 0) > .55, skin: w.L.skin, hair: w.L.hair, beard: w.L.beard && !w.f ? ['', 'stubble', 'mustache', 'full', 'goatee', 'short'][w.L.beard] || 'full' : undefined, height: (w.tall || 1) * 1.75, ...(w.face || {}) }, wear: w.outfit && Folk.before ? w.outfit : { top: w.L.top, legs: w.L.pants, shoes: w.L.shoes } });
 export class Figure {
   constructor(w, seed, made) { this.w = w; const q = lookOf(w); this.f = made || Folk.make(seed, q.look, q.wear); this.root = this.f.root; this.ok = !!(this.f.m && this.f.m.B); if (this.ok) this.f.m.root.scale.setScalar((w.tall || 1) * 1.75 / 1.76); this.on = false; this.M = newMats(); this.now = newPose(); this.from = newPose(); this.fade = 0; this.clip = null; this.armId = null; }
   place(on) { if (on === this.on) return; this.on = on; if (on) (G.moving || G.root).add(this.root); else this.root.removeFromParent(); }

@@ -30,7 +30,7 @@ export class Site {
   by(f, out = .75) { const a = f.a || 0, k = (f.d || .6) / 2 + out; return [f.x + Math.sin(a) * k, f.z + Math.cos(a) * k, a + PI]; }
   has(name) { return !!this.spots[name]; }
   at(name) {
-    if (!name) return null; if (typeof name === 'object') return name; if (name === 'you') return P; if (this.got[name]) return this.got[name]; let q = this.spots[name] || this.guess(name); if (!q || !isFinite(q.x) || !isFinite(q.z)) return null; const F = War.field; if (!q.raw && F && F.inside(q.x, q.z, 2)) { const p = snap(q.x, q.z, this.anchor || P); if (p) q = { ...q, x: p[0], z: p[1] }; } q = { ...q, y: q.y ?? floorAt(q.x, q.z, X.hgt(q.x, q.z) + (q.up || 0) + .4) }; if (F && F.inside(q.x, q.z, 2) || q.raw) this.got[name] = q; return q;
+    if (!name) return null; if (typeof name === 'object') return name; if (name === 'you') return P; if (this.spots[name]?.fn) { const q = this.spots[name].fn(); if (q) return q; } if (this.got[name]) return this.got[name]; let q = this.spots[name] || this.guess(name); if (!q || !isFinite(q.x) || !isFinite(q.z)) return null; const F = War.field; if (!q.raw && F && F.inside(q.x, q.z, 2)) { const p = snap(q.x, q.z, this.anchor || P); if (p) q = { ...q, x: p[0], z: p[1] }; } q = { ...q, y: q.y ?? floorAt(q.x, q.z, X.hgt(q.x, q.z) + (q.up || 0) + .4) }; if (F && F.inside(q.x, q.z, 2) || q.raw) this.got[name] = q; return q;
   }
   // words every building can answer to
   guess(name) {
@@ -85,7 +85,9 @@ const lineOut = s => { const g = s.frame, D = s.fronts; for (let i = 0; i < 12; 
 
 const landmark = key => { const l = K.Map_.lm.find(q => q.key === key); return l && { x: l.x, z: l.z, a: l.a || 0, w: l.w || 30, d: l.d || 24, key, lm: l }; };
 // which place belongs to a job. o: { store: name of the store }
+export const SITES = {};
 export function siteOf(job, o = {}) {
+  if (SITES[job.site.set || job.site]) return SITES[job.site.set || job.site](job, o);
   if (job.site.set === 'store') { const L = stores(), q = L.find(s => s.name === o.store) || L.find(s => /Olmos Park/.test(s.name)) || L[0], s = new Site({ key: q.key, name: q.name, x: q.l.x, z: q.l.z, a: q.l.a, w: q.l.w, d: q.l.d, set: 'store' }); s.id = idNear(q.l.x, q.l.z, /market|bigbox/); return store(s, q.l); }
   const lm = { college: 'nvc', office: 'usaa', hospital: 'stoneoak', park: 'seaworld', mall: 'rolling', alamo: 'alamo', airport: 'sat', zoo: 'zoo' }[job.site.set]; const q = lm && landmark(lm); if (q) { const s = new Site({ ...q, set: job.site.set, name: job.site.find[0], id: idNear(q.x, q.z), floor: job.site.floor }); PLACES[s.set]?.(s); return s; }
   for (const t of job.site.find) { const f = City.find(t)[0]; if (f) { const b = City.near(f.x, f.z, 90)[0]; return new Site({ key: job.site.set, set: job.site.set, name: f.name || t, x: b?.x ?? f.x, z: b?.z ?? f.z, a: b?.yaw || 0, w: b?.w || 20, d: b?.d || 14, id: b?.id }); } } return new Site({ set: job.site.set, name: job.place });
