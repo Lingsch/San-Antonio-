@@ -131,10 +131,8 @@ def bandstand():
         for q in range(5): t=-1.2+q*.6; prop(m,'prop_bench',math.sin(t)*10.5,math.cos(t)*10.5,t+math.pi)
         prop(m,'prop_lampold',-6.4,5.6); prop(m,'prop_lampold',6.4,5.6)
     finish(m,reach=2.)
-# ============================================================ KIDDIE PARK: a carousel that turns, a small wheel, cars that go round in circles, since 1925
-@land
-def kiddie():
-    m=new('kiddie'); lt=LITE[0]; RD=0xc23a2f; YE=0xf0c23a; WH=0xf6efdc; TE=0x2f8f8a; BL=0x2f62a8; PK=0xd8588c; R=random.Random(9); cx,cz=-4.5,-1.
+def carousel(m,cx,cz,pal):      # twelve horses under a striped top; it turns by itself (part carousel)
+    lt=LITE[0]; RD,WH,YE,TE,PK,BL=pal
     m.surf('planks',0xb08a5e); m.lathe([(6.5,-.3),(6.5,.32),(.01,.32)],10 if lt else 28,(cx,0,cz),caps=False); sol(m,cx-5.6,cx+5.6,cz-5.6,cz+5.6,-.3,.32,'floor'); m.col(YE); m.cyl(.34,5.4,(cx,.3,cz),n=8 if lt else 14); sol(m,cx-.4,cx+.4,cz-.4,cz+.4,0,5)
     if not lt: m.part('carousel',(cx,0,cz))
     m.push((cx,0,cz)); n=8 if lt else 16
@@ -152,6 +150,11 @@ def kiddie():
     for k in range(6 if lt else 12): a=TAU*k/(6 if lt else 12); r=5.3 if k%2 else 3.9; horse(math.sin(a)*r,math.cos(a)*r,a+math.pi/2,.32+.34*(k%3),*P_[k%6])
     m.pop()
     if not lt: m.node=''
+# ============================================================ KIDDIE PARK: a carousel that turns, a small wheel, cars that go round in circles, since 1925
+@land
+def kiddie():
+    m=new('kiddie'); lt=LITE[0]; RD=0xc23a2f; YE=0xf0c23a; WH=0xf6efdc; TE=0x2f8f8a; BL=0x2f62a8; PK=0xd8588c; R=random.Random(9); cx,cz=-4.5,-1.
+    carousel(m,cx,cz,(RD,WH,YE,TE,PK,BL))
     # the little wheel
     wx,wz,cy,r=8.2,-3.,4.9,3.7; m.col(TE); [m.tube([(wx+s*2.,0,wz+q*.9),(wx,cy,wz+q*.75)],.08,5) for s in(-1,1) for q in(-1,1)]; m.tube([(wx,cy,wz-.8),(wx,cy,wz+.8)],.10,6); sol(m,wx-2.2,wx+2.2,wz-1.2,wz+1.2,0,2.4)
     if not lt: m.part('wheel',(wx,cy,wz))
@@ -477,6 +480,245 @@ def rockpile():
     for x,z in((-58.,-52.),(-58.,52.),(57.5,-44.),(57.5,44.)):
         y0=8.; m.col(0x9aa2a6); m.lathe([(.42,-1.),(.22,31.)],5 if lt else 9,(x,0,z),caps=False); m.push((x,31.,z),(0,math.atan2(-x,-z*.35),0)); m.col(0x6a7276); [m.slab(-2.6,2.6,y-.07,y+.07,-.1,.1) for y in(0,1.3,2.6)]; m.slab(-.1,.1,-.5,2.7,-.1,.1); m.col(0xfff6dc,NIGHT); [m.slab(u-.42,u+.42,y-.42,y+.42,.14,.34) for u in(-2.1,-1.05,0,1.05,2.1) for y in(0,1.3,2.6)] if not lt else m.slab(-2.5,2.5,-.4,3.,.1,.3); m.pop(); sol(m,x-.5,x+.5,z-.5,z+.5,0,30); lamp(m,x*.62,15.,z*.7,0xfff2d8,46,1.2)
     finish(m,reach=2.,floor=None)
+# ============================================================ THE TOWER AT THE TOP OF THE TRAIL: five decks of timber, stairs between them, the whole city below
+@land
+def eisentower():
+    m=new('eisentower'); lt=LITE[0]; WD=0xa07c56; W2=0x7d5f42; r=2.6; H=2.9; N=4
+    for x in(-r,r):
+        for z in(-r,r): m.surf('concrete',0xc4baa6); m.box((.7,.5,.7),(x,.1,z)); m.surf('planks',W2); m.box((.28,N*H+3.4,.28),(x,(N*H+3.4)/2+.2,z)); sol(m,x-.2,x+.2,z-.2,z+.2,0,N*H+3)
+    for k in range(1,N+1):
+        y=k*H; m.surf('planks',W2); [m.slab(-r-.2,r+.2,y-.42,y-.14,z-.08,z+.08) for z in(-r,r)]; [m.slab(x-.08,x+.08,y-.42,y-.14,-r-.2,r+.2) for x in(-r,r)]; m.surf('planks',WD,1.4); s=1 if k%2 else -1
+        # a deck with a hole for the stairs
+        if k<N or 1:
+            a0,a1=(-r-.35,r+.35); hz0,hz1=(-r+.1,r-1.15) ; hx=(1.15 if s>0 else -2.25,2.25 if s>0 else -1.15)
+            for x0,x1,z0,z1 in((a0,a1,hz1,a1),(a0,a1,a0,hz0),(a0,hx[0],hz0,hz1),(hx[1],a1,hz0,hz1)): m.slab(x0,x1,y-.14,y,z0,z1); sol(m,x0,x1,z0,z1,y-.14,y,'floor')
+        # the flight up to it
+        sx=(hx[0]+hx[1])/2; n=11; z0=r-1.15 if 1 else 0; 
+        for j in range(n): yy=(k-1)*H+(j+1)*H/(n+0); zz=hz1-.02-(n-j)*((hz1-hz0)/n) if s<0 else hz0+(n-j)*((hz1-hz0)/n); m.surf('planks',WD); z_a,z_b=(zz,zz+.36) if s<0 else (zz-.36,zz); m.slab(hx[0]+.06,hx[1]-.06,yy-.07,yy,z_a,z_b) if not lt else None; sol(m,hx[0],hx[1],z_a,z_b,yy-.1,yy,'step') if j<n-1 else None
+        if not lt: 
+            for q in hx: A=(q,(k-1)*H+.0,hz1 if s>0 else hz0); B=(q,k*H-.1,hz0 if s>0 else hz1); m.surf('planks',W2); m.tube([A,B],.09,4); m.tube([(A[0],A[1]+.95,A[2]),(B[0],B[1]+.95,B[2])],.04,4)
+            for a,b,c,d in((a0,a1,a0,a0),(a0,a1,a1,a1),(a0,a0,a0,a1),(a1,a1,a0,a1)): L_=max(abs(b-a),abs(d-c)); m.surf('planks',W2); [m.slab(min(a,b)-.04,max(a,b)+.04,y+q,y+q+.09,min(c,d)-.04,max(c,d)+.04) for q in(.35,.65,.98)]; sol(m,min(a,b)-.05,max(a,b)+.05,min(c,d)-.05,max(c,d)+.05,y,y+1.05)
+            for s2 in(-1,1): m.surf('planks',W2); m.tube([(-r,y-H+.2,s2*r),(r,y-.5,s2*r)],.06,4); m.tube([(s2*r,y-H+.2,r),(s2*r,y-.5,-r)],.06,4)
+    y=N*H; m.surf('seam',0x6f7f74); hipped(m,[(-r-1.1,r+1.1),(r+1.1,r+1.1),(r+1.1,-r-1.1),(-r-1.1,-r-1.1)],[(-.1,.1),(.1,.1),(.1,-.1),(-.1,-.1)],y+3.3,y+4.9); m.surf('planks',WD); lid(m,ccw(rect(2*r+2.1,2*r+2.1)),y+3.28,False)
+    if not lt: 
+        m.surf('planks',W2); m.box((.14,1.9,.14),(-5.2,.95,4.4)); m.box((.14,1.9,.14),(-3.4,.95,4.4)); m.col(0x5a3f2a); m.box((2.1,.8,.08),(-4.3,1.5,4.46)); m.col(0xf2e4c0); say(m,'TOP OF THE TRAIL',(-4.3,1.64,4.51),.15,'slab',max=1.9); say(m,'1.9 MILES',(-4.3,1.36,4.51),.12,'slab',max=1.8); prop(m,'prop_bench',4.6,4.4,-.4); prop(m,'prop_trashcan',6.,3.4)
+    finish(m,reach=1.6)
+# ============================================================ WHERE A TRAIL BEGINS: a shelter of stone and timber, a map on a board, a rail to lean on
+@land
+def trailhead():
+    m=new('trailhead'); lt=LITE[0]; LS=stains(0xd8c59c,.09,.4,531,.10); WD=0xa07c56; W2=0x76593e; m.surf('concrete',0xcabfa8); m.slab(-4.4,4.4,-.5,.10,-3.2,3.2); sol(m,-4.4,4.4,-3.2,3.2,-.5,.1,'floor')
+    for x in(-3.6,3.6):
+        for z in(-2.4,2.4): m.surf('limestone',LS); m.box((.7,1.5,.7),(x,.75,z)); m.surf('planks',W2); m.box((.26,1.4,.26),(x,2.1,z)); sol(m,x-.35,x+.35,z-.35,z+.35,0,2.8)
+    m.surf('planks',W2); [m.slab(-4.7,4.7,2.75,3.0,z-.1,z+.1) for z in(-2.4,2.4)]; m.surf('seam',0x6f8076); 
+    for s in(-1,1): q=[(-5.2,2.72,s*3.5),(5.2,2.72,s*3.5),(5.2,4.3,0),(-5.2,4.3,0)]; m.quad(*(q if s>0 else q[::-1])); m.surf('planks',WD); q=[(-5.2,2.64,s*3.5),(5.2,2.64,s*3.5),(5.2,4.2,0),(-5.2,4.2,0)]; m.quad(*(q[::-1] if s>0 else q)); m.surf('seam',0x6f8076)
+    m.surf('planks',WD); [m.mesh([(s*4.6,2.98,2.4),(s*4.6,2.98,-2.4),(s*4.6,4.15,0)],[(0,1,2) if s>0 else (2,1,0)]) for s in(-1,1)]; [m.mesh([(s*4.56,2.98,2.4),(s*4.56,2.98,-2.4),(s*4.56,4.15,0)],[(2,1,0) if s>0 else (0,1,2)]) for s in(-1,1)]
+    if not lt:
+        m.push((0,0,-2.1)); m.surf('planks',W2); [m.box((.14,2.2,.14),(x,1.1,0)) for x in(-1.6,1.6)]; m.col(0x3f5f4a); m.slab(-1.5,1.5,.85,2.2,-.04,.04); m.col(0xe8dcb8); m.slab(-1.35,.35,.98,2.07,.04,.06); m.col(0x8fae7a); m.mesh([(-1.25,1.1,.065),(.2,1.05,.065),(.25,1.9,.065),(-.6,2.0,.065),(-1.2,1.7,.065)],[(0,1,2,3,4)]); m.col(0xb5432f); m.tube([(-1.1,1.2,.07),(-.7,1.5,.07),(-.3,1.35,.07),(0,1.75,.07)],.015,4); m.col(0x4a8fb0); m.tube([(-1.2,1.55,.07),(-.6,1.75,.07),(.2,1.5,.07)],.02,4); m.col(0xf2e4c0); [m.slab(.5,1.35,y,y+.05,.04,.055) for y in(1.9,1.78,1.66,1.54,1.42,1.3)]; say(m,'TRAILS',(.92,2.05,.05),.13,'slab'); m.pop()
+        for z in(.6,): m.surf('planks',WD); m.box((2.2,.09,.8),(0,.85,z)); [m.box((2.2,.07,.3),(0,.5,z+s*.75)) for s in(-1,1)]; m.surf('planks',W2); [m.box((.12,.8,1.5),(x,.42,z)) for x in(-.8,.8)]; sol(m,-1.1,1.1,z-.9,z+.9,0,.88)
+        m.surf('planks',W2); [m.tube([(x,0,z),(x,1.05,z)],.08,6) for x,z in((-9,4),(-7,4.2),(-5,4.1),(5,4.1),(7,4.2),(9,4))]; [m.tube([(a,y,4.1),(b,y,4.1)],.06,6) for a,b in((-9.3,-4.7),(4.7,9.3)) for y in(.5,.92)]; prop(m,'prop_trashcan',4.9,-1.2); prop(m,'tree_agave',-6.4,2.6); prop(m,'tree_yucca',6.6,2.4); prop(m,'tree_prickly1',-7.6,-2.2) if 0 else None; m.surf('rubble',LS); [m.ball(.5+.2*(k%2),(-6.4+k*.9,.1,-3.4-.3*(k%2)),7,4,(1.2,.7,1.)) for k in range(3)]
+    finish(m,reach=1.6)
+# ============================================================ THE STOCKYARDS: a gate, pens of plank and pipe, a chute, one bull who has not heard that they closed
+@land
+def stockyards():
+    m=new('stockyards'); lt=LITE[0]; WD=0x9a7c5c; W2=0x6f563c; R=random.Random(5)
+    for s in(-1,1): m.surf('planks',W2); m.lathe([(.26,-.6),(.22,5.6)],6 if lt else 10,(s*4.2,0,0),caps=False); sol(m,s*4.2-.25,s*4.2+.25,-.25,.25,0,5)
+    m.surf('planks',W2); m.slab(-5.4,5.4,5.5,5.85,-.2,.2); m.col(0x5a2f22); m.slab(-3.9,3.9,4.35,5.45,-.06,.06)
+    if not lt:
+        for q in(0,1): m.push((0,0,0),(0,q*math.pi,0)); m.col(0xf0e2bc); say(m,'UNION STOCK YARDS',(0,5.05,.07),.52,'slab',max=7.2); say(m,'1889',(0,4.58,.07),.26,'slab'); m.pop()
+        m.col(0xe8dcc0); m.ball(.34,(0,6.35,0),9,6,(.9,1.15,.8)); m.tube([(-.25,6.5,0),(-.95,6.55,0),(-1.35,7.0,.05)],.10,6); m.tube([(.25,6.5,0),(.95,6.55,0),(1.35,7.0,.05)],.10,6); m.col(0x2a2420); [m.ball(.07,(s*.14,6.4,.25),5,3) for s in(-1,1)]
+    # pens: 3 by 2, a lane down the middle
+    X=(-19.,-11.,-3.); Z0=5.
+    def fence(x0,z0,x1,z1,gate=0):
+        L_=math.hypot(x1-x0,z1-z0); m.push(((x0+x1)/2,0,(z0+z1)/2),(0,math.atan2(-(z1-z0),x1-x0),0)); n=max(1,round(L_/2.6)); m.surf('planks',W2); [m.box((.18,1.75,.18),(-L_/2+k*L_/n,.8,0)) for k in range(n+1)]; m.surf('planks',WD,1.6)
+        [m.slab(-L_/2,L_/2,y,y+.17,.09,.14) for y in((.4,.95,1.4) if not lt else (.6,1.3))]; [m.slab(-L_/2,L_/2,y,y+.17,-.14,-.09) for y in(.4,1.4)] if not lt else None; sol(m,-L_/2,L_/2,-.14,.14,0,1.6); m.pop()
+    for s in(-1,1):
+        a,b=s*1.9,s*19.; 
+        for z in(Z0,Z0+9.,Z0+18.): fence(a,z,b,z)
+        fence(b,Z0,b,Z0+18.); fence(s*10.5,Z0,s*10.5,Z0+18.); [ (fence(a,Z0+z_,a,Z0+z_+5.6)) for z_ in(0,9.)]; [fence(a,Z0+z_+8.4,a,Z0+z_+9.) for z_ in(0,9.)]
+    if not lt:
+        for z_ in(5.6,14.6):      # gates of pipe, one of them open
+            for s in(-1,1): m.push((s*1.9,0,Z0+z_),(0,(-.9 if (s>0 and z_>9) else 0)+math.pi/2*1,0)); m.col(0x4f6a5a); [m.tube([(0,y,0),(-2.7,y,0)],.035,5) for y in(.35,.7,1.05,1.4)]; [m.tube([(x,.35,0),(x,1.4,0)],.035,5) for x in(0,-1.35,-2.7)]; m.pop()
+        # the chute
+        m.push((0,0,Z0+20.4)); m.surf('planks',WD); m.quad((-.8,.02,-2.),(.8,.02,-2.),(.8,1.15,2.),(-.8,1.15,2.)) if 0 else m.quad((-.8,1.15,2.),(.8,1.15,2.),(.8,.02,-2.),(-.8,.02,-2.)); [m.slab(-.8,.8,.06+k*.14,.12+k*.14,-1.8+k*.5,-1.72+k*.5) for k in range(8)]; m.surf('planks',W2); [m.box((.14,2.7,.14),(s*.9,1.3,z)) for s in(-1,1) for z in(-2.,0.,2.)]; m.surf('planks',WD); [m.quad(*(f if s>0 else f[::-1])) for s in(-1,1) for y in(.35,.9,1.45) for f in([(s*.98,y-.3+.0,2.0+.0),(s*.98,y-.6+.0-.55,-2.),(s*.98,y-.42-.55,-2.),(s*.98,y-.12,2.0)],)] if 0 else [m.tube([(s*.9,y,-2.),(s*.9,y+1.13,2.)],.07,4) for s in(-1,1) for y in(.35,.8,1.25)]; sol(m,-1.1,-.8,-2.,2.,0,2.2); sol(m,.8,1.1,-2.,2.,0,2.2); [sol(m,-.8,.8,-2.+k*.5,-1.5+k*.5,-.2,.08+k*.14,'step') for k in range(8)]; m.pop()
+        # a trough, hay, the bull
+        prop(m,'prop_stocktank',-14.6,Z0+4.4,0,1.); prop(m,'prop_hay',15.6,Z0+3.2,.4); prop(m,'prop_hay',14.,Z0+13.8,1.2); prop(m,'prop_hay',-6.4,Z0+15.,.2)
+        m.push((6.2,0,Z0+4.6),(0,-.7,0)); BK=0x2c2624; m.col(BK); S=[(1.02,.36,.24,-1.15),(1.12,.52,.42,-.8),(1.12,.56,.50,-.2),(1.20,.62,.52,.35),(1.34,.60,.44,.75),(1.36,.40,.32,1.05),(1.30,.30,.24,1.25)]; n=11; V=[(math.sin(TAU*i/n)*w,y+math.cos(TAU*i/n)*h,z_) for y,h,w,z_ in S for i in range(n)]; m.mesh(V,[(a*n+i,(a+1)*n+i,(a+1)*n+(i+1)%n,a*n+(i+1)%n) for a in range(len(S)-1) for i in range(n)]+[tuple(range(n))[::-1] if 0 else tuple(range(n))])
+        S=[(1.28,.26,.22,1.2),(1.18,.25,.22,1.45),(1.04,.19,.17,1.7),(.96,.15,.15,1.86)]; V=[(math.sin(TAU*i/n)*w,y+math.cos(TAU*i/n)*h,z_) for y,h,w,z_ in S for i in range(n)]; m.mesh(V,[(a*n+i,(a+1)*n+i,(a+1)*n+(i+1)%n,a*n+(i+1)%n) for a in range(len(S)-1) for i in range(n)]+[tuple((len(S)-1)*n+i for i in range(n))[::-1]]); [m.tube([(s*.30,.95,z),(s*.30,.5,z+.02),(s*.30,.04,z)],.10,6) for s in(-1,1) for z in(-.85,.62)]; m.tube([(0,1.3,-1.15),(0,.9,-1.3),(0,.45,-1.28)],.035,5); m.col(0xe8dcc0); [m.tube([(s*.18,1.42,1.38),(s*.62,1.46,1.42),(s*.85,1.74,1.55)],.06,6) for s in(-1,1)]; m.col(0xc9a24a); [m.ball(.035,(s*.17,1.24,1.62),5,3) for s in(-1,1)]; sol(m,-.5,.5,-1.2,1.8,0,1.6); m.pop()
+        m.push((-6.4,0,1.2),(0,.3,0)); m.surf('planks',W2); [m.box((.12,1.5,.12),(x,.7,0)) for x in(-.9,.9)]; m.col(0xf0e2bc); m.slab(-1.05,1.05,.75,1.45,-.03,.03); m.col(0x5a2f22); say(m,'SALE EVERY WEDNESDAY',(0,1.22,.04),.13,'slab',max=1.9); say(m,'1889 - 2001',(0,.96,.04),.15,'slab',max=1.7); m.pop()
+    finish(m,reach=1.8)
+# ============================================================ THE AQUEDUCT ON THE OLD DITCH: two arches of the 1740s, and the water still goes where they told it to
+@land
+def aqueduct():
+    m=new('aqueduct'); lt=LITE[0]; RB=stains(0xc4b08c,.13,.6,541,.10); W=2.0; H=3.1; L_=26.
+    for s in(-1,1): m.push((0,0,s*W/2),(0,0 if s>0 else math.pi,0)); big(m,'rubble',RB,1.5,.7); wall(m,[(-L_/2,-1.5),(L_/2,-1.5),(L_/2,H),(-L_/2,H)],[dict(p=arch(q*3.4,-1.4,4.6,3.6,2.1),d=W/2,fill=None,rev=0xa8946e,open=1) for q in(-1,1)]); m.pop()
+    m.surf('ashlar',0xd6c6a2,1.5); [m.slab(-L_/2,L_/2,H,H+.55,s*W/2-(.42 if s>0 else 0),s*W/2+(.42 if s<0 else 0)) for s in(-1,1)]; [m.slab(s*(L_/2-.2)-.2,s*(L_/2-.2)+.2,-1.5,H+.2,-W/2,W/2) for s in(-1,1)]
+    for k in range(4 if lt else 13): a=-L_/2+k*L_/(4 if lt else 13); b=a+L_/(4 if lt else 13); m.col((0x3f8f9a,0x4a9ca4,0x3a8691)[k%3]); m.quad((a,H+.34,W/2-.42),(b,H+.34,W/2-.42),(b,H+.34,-W/2+.42),(a,H+.34,-W/2+.42))
+    sol(m,-L_/2,L_/2,-W/2,W/2,1.9,H+.55,'floor'); [sol(m,a,b,-W/2,W/2,-1.5,H) for a,b in((-L_/2,-5.7),(-1.1,1.1),(5.7,L_/2))]
+    # the creek under it, stones, reeds, the ditch on both sides
+    n=6 if lt else 22; w=lambda z: (5.0+.6*math.sin(z*.6))*math.sqrt(max(.0,1-(abs(z)/11.7)**5)); Rw=random.Random(3); WC=stains(0x4b979f,.13,.55,542,.0); nc=2 if lt else 7
+    for k in range(n):
+        z0=-11+k*22/n; z1=z0+22/n
+        for c in range(nc): u0,u1=-1+2*c/nc,-1+2*(c+1)/nc; m.col(WC); m.ao=.25; m.quad((w(z1)*u0,.05,z1),(w(z1)*u1,.05,z1),(w(z0)*u1,.05,z0),(w(z0)*u0,.05,z0))
+        if not lt and k%2: m.col(0xb9dcdc,ao=0.); u=Rw.uniform(-.6,.6); zm=(z0+z1)/2; m.quad((w(zm)*u-.55,.058,zm),(w(zm)*u+.0,.058,zm+.045),(w(zm)*u+.55,.058,zm),(w(zm)*u+.0,.058,zm-.045))
+    if not lt:
+        R=random.Random(8); m.surf('rubble',RB)
+        for k in range(34): z=R.uniform(-11,11); s=R.choice((-1,1)); q=.25+.4*R.random(); m.ball(q,(s*(5.1+.7*math.sin(z*.6)+R.uniform(-.2,.6)),.02,z),6,4,(1.2,.7,1.))
+        [prop(m,'tree_grass_tall',s*6.4,z,z,1.) for s in(-1,1) for z in(-8.,-4.4,5.,9.)]; [prop(m,'tree_fern',s*5.9,z,z,1.) for s in(-1,1) for z in(-2.2,2.4)]; prop(m,'tree_cypress1',-9.4,6.8,0,.9); prop(m,'tree_pecan1',10.6,-6.4,0,.8); prop(m,'prop_bench',10.2,7.4,-2.2)
+        m.push((8.4,0,9.8),(0,.2,0)); m.surf('limestone',0xdccaa4); m.box((1.5,1.05,.3),(0,.52,0)); m.col(0x4a3f30); m.box((1.2,.62,.04),(0,.62,.16)); m.col(0xe8d9a8); say(m,'ACEQUIA',(0,.76,.185),.14,'slab'); say(m,'1745',(0,.5,.185),.14,'slab'); m.pop()
+    finish(m,reach=1.8,floor=None)
+# ============================================================ THE LAND BRIDGE: a hill with trees on it goes over the parkway, so that the deer can, too. The road runs along x, the way over it along z
+@land
+def landbridge():
+    m=new('landbridge'); lt=LITE[0]; CN=stains(0xcbbfa6,.08,.35,551,.08); LS=stains(0xd2bf98,.12,.5,552,.10); GR=0x6f9048; U=19.; H=8.6; V=64.; A=((-6.9,11.2),(6.9,11.2)); 
+    top=lambda z: H*(1-max(0.,(abs(z)-21.)/(V-21.))**1.25) if abs(z)<V else 0.
+    # two mouths on each side, faced with stone
+    for s in(-1,1):
+        m.push((s*U,0,0),(0,s*math.pi/2,0)); hs=[dict(p=arch(-z*s,-.3,w,6.9,3.1,n=8 if lt else 18),d=2.6,fill=None,rev=0xb5a98e,open=1) for z,w in A]; Z=np.linspace(-26,26,5 if lt else 13); P_=[(-26.,-2.),(26.,-2.)]+[(z,top(z)+.5) for z in Z[::-1]]; big(m,'limestone',LS,1.5,.6)
+        # the face in strips, so that the arches cut cleanly
+        wall(m,[(-26.,-2.),(26.,-2.),(26.,top(26)+.4),(-26.,top(26)+.4)],hs); m.surf('ashlar',0xddcba4,1.5); [trim(m,h['p'],.75,.25,0,True) for h in hs]
+        for a,b in zip(Z,Z[1:]): m.surf('limestone',LS); m.quad((a,top(26)+.4,0),(b,top(26)+.4,0),(b,max(top(26)+.41,top(b)+.9),0),(a,max(top(26)+.41,top(a)+.9),0)); m.surf('ashlar',0xddcba4); q=[(a,top(a)+.9,.2),(b,top(b)+.9,.2),(b,top(b)+.9,-.6),(a,top(a)+.9,-.6)]; m.quad(*q); m.quad((a,top(a)+.55,.2),(b,top(b)+.55,.2),(b,top(b)+.9,.2),(a,top(a)+.9,.2)); q=[(b,top(b)-.4,-.6),(a,top(a)-.4,-.6),(a,top(a)+.9,-.6),(b,top(b)+.9,-.6)]; m.surf('limestone',LS); m.quad(*q)
+        if not lt: m.col(0x5a4632); say(m,'DEER CROSSING',(0,top(0)-.55,.05),.62,'slab')
+        # wing walls going down with the ground
+        for q in(-1,1): 
+            R_=[(26+k*(V-26)/(3 if lt else 8)) for k in range((3 if lt else 8)+1)]; m.surf('limestone',LS)
+            for a,b in zip(R_,R_[1:]): f=[(q*a,-2.5,0),(q*b,-2.5,0),(q*b,top(b)+.55,0),(q*a,top(a)+.55,0)]; m.quad(*(f if q>0 else f[::-1])); f=[(q*a,top(a)+.55,0),(q*b,top(b)+.55,0),(q*b,top(b)+.55,-.5),(q*a,top(a)+.55,-.5)]; m.quad(*(f if q>0 else f[::-1]))
+        m.pop()
+    # the vaults, walls between them
+    n=8 if lt else 18
+    for z,w in A:
+        P_=arch(z,-.3,w,6.9,3.1,n=n); m.surf('concrete',CN,1.8)
+        for a,b in zip(P_[1:],P_[2:]+P_[:1]): 
+            if abs(a[1]-b[1])<1e-6 and a[1]<0: continue
+            f=[(-U+2.6,b[1],b[0]),(U-2.6,b[1],b[0]),(U-2.6,a[1],a[0]),(-U+2.6,a[1],a[0])]; m.quad(*f[::-1],uv=((0,0),(12,0),(12,.4),(0,.4)))
+        if not lt: m.col(0xffe6b8,NIGHT); [m.box((.7,.08,.25),(x,6.45,z)) for x in np.linspace(-13,13,6)]; [lamp(m,x,5.6,z,0xffe0b0,13,.9) for x in(-10,0,10)]
+        [sol(m,-U,U,z+s*w/2-(.2 if s>0 else .8),z+s*w/2+(.8 if s>0 else .2),-1,5.) for s in(-1,1)]
+    # earth and grass on top, a path, trees
+    GS=stains(0x7f9c4e,.22,.16,553,.0); K=8 if lt else 32; Z=np.linspace(-V,V,K+1); X=np.linspace(-U+.5,U-.5,3 if lt else 9); hump=lambda x,z: top(z)+(.55*math.sin(x*.32+1)*math.sin(z*.21)+.25*math.sin(x*.9+z*.5))*(1 if abs(z)<V-8 else 0)+.02
+    for a,b in zip(Z,Z[1:]):
+        for x0,x1 in zip(X,X[1:]): t=.5+.5*math.sin(x0*1.3+a*.7); path=abs((x0+x1)/2-3*math.sin(a*.06))<2.0 and not lt; m.surf('adobe',0xc9b083,1.) if path else m.surf('carpet',GS,1.); m.ao=.3; m.quad((x0,hump(x0,b),b),(x1,hump(x1,b),b),(x1,hump(x1,a),a),(x0,hump(x0,a),a),uv=((x0/1.7,-b/1.7),(x1/1.7,-b/1.7),(x1/1.7,-a/1.7),(x0/1.7,-a/1.7)))
+    if not lt:
+        for a,b in zip(Z,Z[1:]): sol(m,-U+.4,U-.4,a,b,max(6.9,top((a+b)/2)-1.2) if abs((a+b)/2)<17 else -2,top((a+b)/2)+.05,'step')
+        for s in(-1,1): 
+            for a,b in zip(Z[::2],Z[2::2]): sol(m,s*(U-.3)-.35,s*(U-.3)+.35,a,b,-2 if abs((a+b)/2)>17 else 6.9,top((a+b)/2)+1.1)
+        R=random.Random(12)
+        for k in range(15): z=-46+k*6.6+R.uniform(-2,2); x=R.choice((-1,1))*R.uniform(6.5,15.5); prop(m,('tree_mesquite1','tree_oak1','tree_yucca','tree_bush1','tree_grass_tall','tree_prickly' if 0 else 'tree_agave')[k%6],round(x,1),round(z,1),k,.62 if k%6<2 else 1.,round(hump(x,z)-.05,2))
+        m.push((6.,hump(6,2),2.),(0,.6,0)); deer_(m,0xa9825a); m.pop(); m.push((8.6,hump(8.6,5),5.),(0,-.9,0),.82); deer_(m,0xb58e64,0); m.pop()
+    finish(m,reach=2.,floor=None)
+def deer_(m,c,horns=1):      # white-tailed, standing still, ears up
+    n=9; S=[(.98,.16,.10,-.62),(1.0,.24,.17,-.45),(.98,.26,.19,0),(1.02,.25,.18,.35),(1.12,.20,.13,.52)]; loft=lambda S: m.mesh([(math.sin(TAU*i/n)*w,y+math.cos(TAU*i/n)*h,z_) for y,h,w,z_ in S for i in range(n)],[(a*n+i,(a+1)*n+i,(a+1)*n+(i+1)%n,a*n+(i+1)%n) for a in range(len(S)-1) for i in range(n)]+[tuple(range(n)),tuple((len(S)-1)*n+i for i in range(n))[::-1]])
+    m.col(c); loft(S); m.tube([(0,1.08,.46),(0,1.36,.66),(0,1.55,.74)],.095,7); loft([(1.62,.09,.075,.66),(1.63,.10,.085,.78),(1.58,.065,.05,.98),(1.56,.04,.035,1.06)]); [m.tube([(s*.09,.86,z),(s*.09,.48,z+(.05 if z<0 else -.02)),(s*.09,.02,z)],.042,5) for s in(-1,1) for z in(-.44,.38)]; [m.mesh([(s*.05,1.70,.70),(s*.20,1.82,.66),(s*.08,1.66,.64)],[(0,1,2),(2,1,0)]) for s in(-1,1)]; m.col(0xf4efe4); m.ball(.09,(0,1.0,-.66),6,4,(.7,1.2,.6)); m.col(0x1c1614); m.ball(.022,(0,1.57,1.08),5,3); [m.ball(.018,(s*.075,1.65,.84),5,3) for s in(-1,1)]
+    if horns: m.col(0xc9b48a); [(m.tube([(s*.05,1.71,.74),(s*.17,1.92,.66),(s*.20,2.10,.80)],.018,4),m.tube([(s*.17,1.92,.66),(s*.27,2.06,.60)],.014,4),m.tube([(s*.19,2.02,.73),(s*.11,2.16,.74)],.012,4)) for s in(-1,1)]
+# ============================================================ THE POWER STATION AT CALAVERAS LAKE: boilers as tall as a cathedral, two stacks that one can see from half the county
+@land
+def powerplant():
+    m=new('powerplant'); lt=LITE[0]; C1=stains(0xc2ccd0,.05,.12,561,.05); C2=stains(0x9fb0ba,.06,.12,562,.05); DK=0x59666e; ST=0x7d8a90; CN=stains(0xd4cdbf,.07,.2,563,.05); WH=0xeae6da; RD=0xb83a2c
+    def hall(cx,cz,w,d,h,c,rib=5.,band=None,y0=0.):
+        P=[(cx-w/2,cz-d/2),(cx+w/2,cz-d/2),(cx+w/2,cz+d/2),(cx-w/2,cz+d/2)]
+        for i in range(4):
+            L_=edge(m,P,i); big(m,'corrugate',c); m.quad((-L_/2,y0,0),(L_/2,y0,0),(L_/2,h,0),(-L_/2,h,0),uv=((0,0),(L_/3.,0),(L_/3.,(h-y0)/6),(0,(h-y0)/6)))
+            if band and not lt or band and lt: [ (m.col(q),m.slab(-L_/2,L_/2,a,b,0,.12)) for a,b,q in band]
+            if not lt: m.col(DK); [m.slab(x-.16,x+.16,y0,h,0,.3) for x in np.linspace(-L_/2,L_/2,max(2,round(L_/rib))+1)]
+            m.pop()
+        m.surf('flatroof',0xa8a69c); lid(m,ccw(P),h); m.col(DK); molding(m,P,h,[(0,-.4),(.4,-.35),(.4,.6),(0,.6)]); 
+        if y0==0: sol(m,cx-w/2,cx+w/2,cz-d/2,cz+d/2,-2,h)
+    # turbine hall, two boiler houses of steps, the filters behind, ducts to the stacks
+    hall(2.,24.,96.,30.,27.,C1,6.,((1.,4.,0x4a5a62),(19.,22.6,0x6f8c96)))
+    if not lt:
+        for s in(1,): m.push((2.,0,39.2)); [pane(m,x-1.9,x+1.9,19.2,22.4,.14,HALL,14.) for x in np.arange(-45,45.1,4.4)]; [ (m.col(0x4a5560),m.slab(x-3.2,x+3.2,0,6.6,0,.16),m.col(0x8a959b),[m.slab(x-3.1,x+3.1,y,y+.12,.16,.22) for y in np.arange(.5,6.5,.7)]) for x in(-30,0,30)]; m.pop()
+        m.col(0xf2efe4); m.push((2.,0,39.36)); say(m,'CALAVERAS LAKE',(-26.,12.6,.0),3.0,'block',max=40); say(m,'POWER STATION',(-26.,8.9,.0),2.4,'block',max=40); m.pop()
+    for cx,h,c in((-24.,60.,C2),(27.,69.,C1)):
+        hall(cx,-16.,42.,40.,h*.62,c,7.); hall(cx,-18.,34.,32.,h,C1 if c is C2 else C2,7.,((h*.62+4,h*.62+7,0x4a5a62),(h-6,h-3.5,RD if cx>0 else 0x2f5f8a)),h*.62)
+        m.surf('corrugate',0xaab4b6); hall(cx,-52.,30.,14.,24.,C2,5.,None,8.); m.col(ST); [m.slab(cx+x-.5,cx+x+.5,-1,8.2,-52+z-.5,-52+z+.5) for x in(-13,-4.4,4.4,13) for z in(-6,6)]; [sol(m,cx+x-.6,cx+x+.6,-52+z-.6,-52+z+.6,0,8) for x in(-13,-4.4,4.4,13) for z in(-6,6)]
+        if not lt: m.col(0x9aa6aa); [m.lathe([(3.2,3.),(.5,8.2)][::1],8,(cx+x,0,-52.+z),caps=False) for x in(-9,0,9) for z in(-3,3)] if 0 else [m.mesh([(cx+x-3.6,8.1,-52+z-3.),(cx+x+3.6,8.1,-52+z-3.),(cx+x+3.6,8.1,-52+z+3.),(cx+x-3.6,8.1,-52+z+3.),(cx+x,3.4,-52+z)],[(1,0,4),(2,1,4),(3,2,4),(0,3,4)]) for x in(-11,-3.7,3.7,11) for z in(-3.2,3.2)]
+        m.surf('corrugate',0xb0babd); m.push((cx,0,-40.)); q=[(-5,18,0),(5,18,0),(5,28,0),(-5,28,0)]; m.box((10.,8.5,10.),(0,22.,.5)); m.pop(); m.box((7.,7.,16.),(cx,19.,-66.))
+        # the stack
+        H_=(156.,214.)[cx>0]; r0,r1=(6.2,4.0) if cx<0 else (8.,4.8); n=10 if lt else 24; m.surf('concrete',CN,3.); rr=lambda y: r0+(r1-r0)*(y/H_)**.8; Y=[0,H_*.3,H_*.6,H_*.80]; m.lathe([(rr(y),y-(1 if y==0 else 0)) for y in Y],n,(cx,0,-80.),caps=False); nb=5
+        for k in range(nb): a,b=H_*(.80+.20*k/nb),H_*(.80+.20*(k+1)/nb); m.surf('concrete',(RD,WH)[(k+1)%2],3.); m.lathe([(rr(a),a),(rr(b),b)],n,(cx,0,-80.),caps=False)
+        m.col(0x2a2c2e); m.lathe([(r1,H_),(r1-.8,H_),(r1-.8,H_-3)],n,(cx,0,-80.),caps=False); sol(m,cx-r0*.8,cx+r0*.8,-80-r0*.8,-80+r0*.8,-1,60)
+        if not lt:
+            m.col(ST); [m.lathe([(rr(y)+.1,y),(rr(y)+1.3,y),(rr(y)+1.3,y+.15),(rr(y)+.1,y+.15)],n,(cx,0,-80.),caps=False) for y in(H_*.5,H_*.8,H_-4)]; [m.lathe([(rr(y)+1.28,y+1.1),(rr(y)+1.28,y+1.2)],n,(cx,0,-80.),caps=False) for y in(H_*.5,H_*.8,H_-4)]
+        for y in(H_*.5,H_*.8,H_-3.4): m.col(0xff4a3c,NIGHT); [m.ball(.75 if lt else .55,(cx+math.sin(t)*(rr(y)+1.3),y+1.4,-80+math.cos(t)*(rr(y)+1.3)),5,3) for t in(0,TAU/3,2*TAU/3)]
+        if not lt: 
+            for k in range(7): a=k*h*.62/7; b=(k+1)*h*.62/7; zz=4.8; xx=cx+(-1 if cx<0 else 1)*21.4; m.col(ST); m.tube([(xx,a,zz-9*(k%2)),(xx,b,zz-9*((k+1)%2))],.18,4); m.slab(xx-1.2,xx+1.2,b-.15,b,zz-10,zz+1)      # stairs on the outside
+            m.col(0xffe6b0,NIGHT); [m.box((.5,.3,.3),(cx+x,y,-16+20.35)) for x in(-17,-6,6,17) for y in(8,20,32)]
+    # the belt that brings the coal, the coal, the yard of transformers
+    A_,B_=np.array((-60.,4.,62.)),np.array((-24.,52.,-4.)); d=B_-A_; L_=np.linalg.norm(d); yaw=math.atan2(-d[2],d[0]); pit=math.atan2(d[1],math.hypot(d[0],d[2])); m.push(tuple((A_+B_)/2),(0,yaw,pit)); m.surf('corrugate',0xb7bfc0); m.box((L_,3.2,3.4),(0,0,0)); m.pop()
+    if not lt:
+        for t in(.18,.42,.66): p=A_+d*t; m.col(ST); [m.tube([(p[0]+q*2.2,-1,p[2]+q*1.4),(p[0]+q*.8,p[1]-1.4,p[2]+q*.5)],.3,5) for q in(-1,1)]; m.slab(p[0]-1.6,p[0]+1.6,p[1]*.5,p[1]*.5+.3,p[2]-.3,p[2]+.3)
+    m.col(0x26282a); [m.lathe([(r,-.3),(r*.62,h*.55),(r*.2,h)],8 if lt else 18,(x,0,z),caps=False) for x,z,r,h in((-62,74,13,8.),(-46,82,11,6.6),(-78,84,12,7.))]; [m.ball(1.8,(x,h-.3,z),7,4,(1,.5,1)) for x,z,h in((-62,74,8),(-46,82,6.6),(-78,84,7.))]; [sol(m,x-r*.6,x+r*.6,z-r*.6,z+r*.6,-1,3) for x,z,r in((-62,74,13),(-46,82,11),(-78,84,12))]
+    if not lt:
+        for x in range(4): prop(m,'prop_transformer',18+x*9.,52.,0,2.4)
+        for x in(13.,29.,45.,54.): m.col(0xa8b0b2); [m.slab(x+q*.8-.12,x+q*.8+.12,0,14.,58.,58.24) for q in(-1,1)]; m.slab(x-1.,x+1.,13.8,14.1,57.9,58.3)
+        m.slab(12,55,13.4,13.8,57.9,58.3); m.col(0x3a3f44); [m.tube([(x,13.4,58.1),(x,9.,55.),(x,4.,52.)],.06,3) for x in np.arange(17,48,3.)]; [prop(m,'prop_powertower',62.,z,0,1.) for z in(66.,)]
+        for x in np.arange(-44,50,11.): lamp(m,x,7,42.,0xffd8a0,15,.8)
+        m.col(0xffe6b0,NIGHT); [m.box((.6,.3,.3),(x,7.4,39.4)) for x in np.arange(-44,50,11.)]
+    finish(m,reach=4.,floor=None)
+# ============================================================ THE TRUCK PLANT on the south side: a hall as long as two blocks, a water tower, a lot full of trucks that nobody has driven yet
+def truck_(m,x,z,a,c):
+    m.push((x,0,z),(0,a,0))
+    if LITE[0]: m.col(c); m.box((1.95,.8,5.6),(0,.85,0)); m.box((1.7,.7,1.9),(0,1.55,.35)); m.pop(); return
+    m.col(c); m.box((1.96,.62,5.6),(0,.88,0),bevel=.05); m.mesh([(sx*.93,1.19,z_) for z_ in(1.55,-.75) for sx in(-1,1)]+[(sx*.76,1.86,z_) for z_ in(.85,-.55) for sx in(-1,1)],[(0,1,5,4),(3,2,6,7),(4,5,7,6),(2,0,4,6),(1,3,7,5)]); m.box((1.9,.28,.10),(0,1.32,-2.74)); [m.box((.10,.28,1.95),(s*.92,1.32,-1.75)) for s in(-1,1)]
+    m.col(0x22282e); m.quad((-.80,1.27,1.50),(.80,1.27,1.50),(.70,1.80,.93),(-.70,1.80,.93)); m.quad((.72,1.80,-.56),(-.72,1.80,-.56),(-.82,1.27,-.74),(.82,1.27,-.74))if 0 else None; [m.quad(*(q if s>0 else q[::-1])) for s in(-1,1) for q in([(s*.925,1.25,1.25),(s*.925,1.25,-.62),(s*.785,1.79,-.48),(s*.785,1.79,.74)],)]; m.box((1.6,.03,1.9),(0,1.18,-1.75)); m.box((1.7,.20,.06),(0,.92,2.80)); [m.lathe([(.37,-.12),(.37,.12)],9,(s*.88,.37,z_),(0,0,math.pi/2)) for s in(-1,1) for z_ in(1.75,-1.65)]; m.col(0xc8ccd0); m.box((1.98,.16,.10),(0,.62,2.80)); m.box((1.98,.16,.10),(0,.62,-2.80)); [m.lathe([(.2,-.13),(.2,.13)],7,(s*.88,.37,z_),(0,0,math.pi/2)) for s in(-1,1) for z_ in(1.75,-1.65)]; m.col(0xf6f2e2); [m.box((.34,.16,.05),(s*.76,.98,2.80)) for s in(-1,1)]; m.pop()
+@land
+def truckplant():
+    m=new('truckplant'); lt=LITE[0]; WH=stains(0xe6e6e0,.04,.10,571,.05); RD=0xb8322a; DK=0x4a5258; H=13.; X0,X1,Z0,Z1=-115.,115.,-231.,-33.; R=random.Random(21); P=[(X0,Z0),(X1,Z0),(X1,Z1),(X0,Z1)]
+    for i,s_ in sides([(x,z+132.) for x,z in P]):
+        L_=edge(m,P,i); big(m,'corrugate',WH); n=4 if lt else 16; [m.quad((-L_/2+k*L_/n,-1.,0),(-L_/2+(k+1)*L_/n,-1.,0),(-L_/2+(k+1)*L_/n,H,0),(-L_/2+k*L_/n,H,0),uv=((k*L_/n/3,0),((k+1)*L_/n/3,0),((k+1)*L_/n/3,3),(k*L_/n/3,3))) for k in range(n)]; m.col(RD); m.slab(-L_/2,L_/2,9.6,10.5,0,.08); m.col(DK); m.slab(-L_/2,L_/2,-1.,1.1,0,.10); m.slab(-L_/2-.1,L_/2+.1,H,H+.5,-.4,.2)
+        if s_=='f':
+            for k,x in enumerate(np.arange(-108,-30,6.5)): m.col(0xc2c8ca); m.slab(x-1.9,x+1.9,1.1,5.,0,.12); m.col(DK); m.slab(x-2.2,x+2.2,1.0,5.3,0,.06); m.col(0x2a2c2e); [m.slab(x+q*1.5-.2,x+q*1.5+.2,.5,1.2,.1,.4) for q in(-1,1)] if not lt else None
+            if not lt:
+                for x in(52.,66.,80.): m.col(0x59656c); m.slab(x-4.6,x+4.6,0,8.2,0,.14); m.col(0x8a959b); [m.slab(x-4.5,x+4.5,y,y+.14,.14,.2) for y in np.arange(.6,8.,.8)]; m.col(0xf0c23a); [m.lathe([(.14,0),(.14,1.1)],7,(x+q*4.9,0,.9),caps=False) for q in(-1,1)]
+                m.col(DK); say(m,'TRUCK PLANT',(-66.,7.6,.12),3.2,'block',max=44) if 0 else None
+        elif not lt: m.col(DK); [m.slab(x-1.,x+1.,0,2.6,0,.12) for x in np.linspace(-L_/2+12,L_/2-12,5)]
+        m.pop()
+    m.surf('flatroof',0xc6c2b6); lid(m,ccw(P),H+.05); sol(m,X0,X1,Z0,Z1,-1,H)
+    for z in np.linspace(Z0+22,Z1-26,3 if lt else 6):      # long lanterns on the roof
+        m.surf('seam',0xb4babc); q=[(X0+8,H+.05,z-6),(X0+8,H+3.4,z-2.4),(X0+8,H+3.4,z+2.4),(X0+8,H+.05,z+6)]; w_=X1-X0-16; [m.quad(q[k+1],(q[k+1][0]+w_,)+q[k+1][1:],(q[k][0]+w_,)+q[k][1:],q[k]) for k in range(3)]; m.col(DK); m.mesh(q,[(3,2,1,0)] if 0 else [(0,1,2,3)]); m.mesh([(a+w_,b,c) for a,b,c in q],[(3,2,1,0)])
+        if not lt: m.col(0x9fc0c8); [m.quad((x,H+.9,z+5.12),(x+9,H+.9,z+5.12),(x+9,H+2.9,z+2.96),(x,H+2.9,z+2.96)) for x in np.arange(X0+14,X1-20,14)]; [prop(m,'kit_rtu_l',x,z+10,0,1.,H+.05) for x in(-70,0,70)] if z<-60 else None
+    # offices of glass at the corner, the name on the roof edge
+    m.push((78.,0,-33.)); [glassface(m,(-16,.2,9.),(16,.2,9.),(16,9.,9.),(-16,9.,9.),12,2,OFFICE,0xdfe4e4,.09,0x5a6a72,.24,seed=3)]; [glassface(m,A,B,C,D,4,2,OFFICE,0xdfe4e4,.09,0x5a6a72,.24,seed=5) for A,B,C,D in(((-16,.2,0),(-16,.2,9.),(-16,9.,9.),(-16,9.,0)),((16,.2,9.),(16,.2,0),(16,9.,0),(16,9.,9.)))]; m.col(0xe6e6e0); m.slab(-16.4,16.4,9.,9.7,-.2,9.8,.04); sol(m,-16,16,0,9,0,9); m.pop() if 1 else None
+    if not lt:
+        m.push((-20.,H+.6,-33.6)); m.col(DK); [m.slab(x-.1,x+.1,0,5.4,-.1,.1) for x in np.linspace(-24,24,9)]; m.slab(-25,25,1.,1.2,-.1,.1); m.slab(-25,25,5.2,5.4,-.1,.1); m.col(RD,SIGN); say(m,'TRUCK PLANT',(0,3.2,.14),3.5,'block',max=48); m.pop()
+        for x,id_ in((40.,'prop_flag_tx'),(46.,'prop_flag_us')): prop(m,'prop_flagpole',x,-16.); prop(m,id_,x,-16.,0,1.3,8.5)
+    # the water tower
+    tx,tz=-92.,-8.; m.col(0xd4d8d8); [m.tube([(tx+math.sin(t)*6.4,-.5,tz+math.cos(t)*6.4),(tx+math.sin(t)*5.2,27.,tz+math.cos(t)*5.2)],.36,4 if lt else 7) for t in np.linspace(0,TAU,7)[:-1]]; m.cyl(.8,27.,(tx,0,tz),n=8); m.surf('stucco',0xe9ece8); m.lathe([(.8,25.),(5.,27.),(6.6,29.6),(6.6,34.),(5.2,36.6),(2.,38.4),(.2,39.)],10 if lt else 24,(tx,0,tz),caps=False); m.col(RD); m.lathe([(6.65,30.6),(6.65,31.4)],10 if lt else 24,(tx,0,tz),caps=False); [sol(m,tx+math.sin(t)*6.3-.5,tx+math.sin(t)*6.3+.5,tz+math.cos(t)*6.3-.5,tz+math.cos(t)*6.3+.5,0,26) for t in np.linspace(0,TAU,7)[:-1]]
+    if not lt: [(m.push((tx,33.,tz),(0,a,0)),m.col(0x2f5f9a),m.mesh(*star(1.5,(0,0,6.62))),m.pop()) for a in(0,TAU/3,2*TAU/3)]; [m.tube([(tx+math.sin(t)*5.8,13.6,tz+math.cos(t)*5.8),(tx+math.sin(t+TAU/6)*5.8,13.6,tz+math.cos(t+TAU/6)*5.8)],.14,4) for t in np.linspace(0,TAU,7)[:-1]]; m.col(0xff4a3c,NIGHT); m.ball(.3,(tx,39.3,tz),6,4)
+    # the lot
+    m.surf('concrete',0x6a6a66,2.); m.quad((-62,.04,92),(62,.04,92),(62,.04,31),(-62,.04,31),uv=((0,0),(40,0),(40,20),(0,20))); CL=(0xf2f0ea,0xf2f0ea,0xb9bec2,0x2a2d32,0x8f1f22,0x24467a,0x6d7276,0xc9a24a,0x3f5a48)
+    for r,z in enumerate((37.4,45.4,57.4,65.4,77.4,85.4)):
+        for k in range(17):
+            x=-56+k*7.; 
+            if R.random()<.10: continue
+            truck_(m,x,z,(0 if r%2 else math.pi)+R.uniform(-.02,.02),CL[R.randrange(9)]); sol(m,x-1.,x+1.,z-2.8,z+2.8,0,1.8) if not lt else None
+            if not lt: m.col(0xf0ece0); m.quad((x+3.44,.055,z+3.),(x+3.56,.055,z+3.),(x+3.56,.055,z-3.),(x+3.44,.055,z-3.))
+    if not lt: [ (prop(m,'prop_lamp_twin',x,z)) for x in(-40.,0.,40.) for z in(51.4,71.4)]; [prop(m,'prop_fence_panel',x,94.,0) for x in np.arange(-60,61,3.) if abs(x)>5]; prop(m,'prop_boomgate',-2.,94.)
+    for x in(-90,-60,-30,60,80): lamp(m,x,6.,-29.,0xffe0b0,16,.8)
+    finish(m,reach=3.,floor=None)
+# ============================================================ A PARK WHERE EVERYBODY CAN RIDE: a butterfly for a gate, a carousel with places for wheelchairs, sails for shade
+@land
+def morgan():
+    m=new('morgan'); lt=LITE[0]; PU=0x7a4aa0; YE=0xf0c23a; TE=0x2f9a94; PK=0xe0608c; BL=0x3a7ac0; OR=0xe8803a; WH=0xf6efdc; GN=0x6ab04a; m.surf('concrete',0xd2c8b4); lid(m,ccw([(-17,-13),(17,-13),(17,14),(-17,14)]),.05); carousel(m,-6.,-3.,(PU,WH,YE,TE,PK,BL))
+    # the butterfly over the way in: four wings, each with eyes of color
+    m.push((0,0,13.)); [m.lathe([(.28,-.4),(.22,3.4)],6 if lt else 10,(s*3.6,0,0),caps=False) or sol(m,s*3.6-.3,s*3.6+.3,-.3,.3,0,4) for s in(-1,1)]; m.col(0x3a3350); m.slab(-3.9,3.9,3.3,3.6,-.2,.2)
+    for s in(-1,1):
+        for (cx,cy,rx,ry,tilt,c0,c1,c2) in((s*2.9,6.6,2.7,1.75,s*.55,PU,PK,YE),(s*2.1,4.75,1.75,1.2,-s*.45,TE,BL,WH)):
+            for k,(f,c) in enumerate(((1.,c0),(.74,c1),(.36,c2))):
+                n=10 if lt else 26; V=[(cx+math.cos(t)*rx*f*math.cos(tilt)-math.sin(t)*ry*f*math.sin(tilt),cy+math.cos(t)*rx*f*math.sin(tilt)+math.sin(t)*ry*f*math.cos(tilt)) for t in np.linspace(0,TAU,n+1)[:-1]]; m.col(c); m.mesh([(x,y,.10+.03*k) for x,y in V],[tuple(range(n))]); m.mesh([(x,y,-.10-.03*k) for x,y in V],[tuple(range(n))[::-1]])
+                if k==0: [m.quad((V[i][0],V[i][1],-.1),(V[(i+1)%n][0],V[(i+1)%n][1],-.1),(V[(i+1)%n][0],V[(i+1)%n][1],.1),(V[i][0],V[i][1],.1)) for i in range(n)]
+    m.col(0x3a3350); m.tube([(0,3.6,0),(0,7.4,0)],.24,8); m.ball(.36,(0,7.6,0),8,6); [m.tube([(s*.1,7.8,0),(s*.5,8.7,0),(s*.95,9.0,0)],.05,5) for s in(-1,1)]
+    m.col(0x4a3a78); m.slab(-3.4,3.4,2.55,3.3,-.08,.08)
+    if not lt: m.col(YE,SIGN); say(m,'EVERYBODY RIDES',(0,2.93,.095),.55,'round',max=6.4); m.push((0,2.93,-.095),(0,math.pi,0)); say(m,'EVERYBODY RIDES',(0,0,0),.55,'round',max=6.4); m.pop(); m.col(0xfff0b8,NIGHT); [m.ball(.07,(s*(3.9-.0),y,.2),5,3) for s in(-1,1) for y in np.arange(.6,3.3,.5)]
+    m.pop()
+    # sails
+    for (x,z,c,h) in((8.,-6.,YE,4.6),(11.4,1.6,TE,4.1),(6.4,5.2,PK,3.8)):
+        Q=[(x-3.6,h+.9,z-3.),(x+3.6,h-.3,z-3.4),(x+3.2,h+.8,z+3.2),(x-3.4,h-.4,z+3.)]; c_=(x,h-.15,z); m.col(c); [m.mesh([Q[i],Q[(i+1)%4],c_],[(1,0,2)]) for i in range(4)]; [m.mesh([(a[0],a[1]-.03,a[2]) for a in(Q[i],Q[(i+1)%4],c_)],[(0,1,2)]) for i in range(4)]; m.col(0xe8e6de); [m.tube([(q[0]*1.0+(q[0]-x)*.06,0,q[2]+(q[2]-z)*.06),q],.07,5) for q in Q]
+    if not lt:
+        # a swing for a wheelchair, a xylophone as tall as a child, benches
+        m.push((9.6,0,-6.)); m.col(BL); [m.tube([(s*1.7,0,q*1.0),(s*1.7,3.,0)],.06,6) for s in(-1,1) for q in(-1,1)]; m.tube([(-1.8,3.,0),(1.8,3.,0)],.07,6); m.col(OR); m.box((1.3,.08,1.5),(0,.42,0)); [m.box((.06,.6,1.5),(s*.62,.72,0)) for s in(-1,1)]; m.col(0x8a9094); [m.tube([(s*.62,.46,q*.7),(s*.62,2.96,0)],.02,4) for s in(-1,1) for q in(-1,1)]; sol(m,-.8,.8,-.9,.9,0,1.1); m.pop()
+        m.push((12.,0,3.),(0,-.8,0)); [ (m.col((PK,OR,YE,GN,TE,BL,PU)[k]),m.box((.16,1.5-.12*k,.05),(-.75+k*.25,.95,0))) for k in range(7)]; m.col(0xa07c56); m.box((2.1,.1,.12),(0,.35,-.05)); m.box((2.1,.1,.12),(0,1.4,-.05)); [m.box((.1,1.6,.1),(s*1.,.8,-.05)) for s in(-1,1)]; sol(m,-1.,1.,-.15,.1,0,1.6); m.pop()
+        [prop(m,'prop_bench',x,z,a) for x,z,a in((-14.6,3.,1.4),(3.4,-11.4,0),(15.2,-1.,-1.5),(-9.,10.,math.pi))]; prop(m,'prop_popcorn',-12.6,9.4,2.6); [prop(m,'prop_planter',s*5.4,12.2,0,1.) for s in(-1,1)]; [prop(m,'prop_lamp_park',x,z) for x,z in((-15,-10),(2.6,-3),(15,10))]
+        m.meta['ride']=dict(spin=[dict(part='carousel',turn=.30)])
+    lamp(m,-6,4.6,0,0xffe0a0,12,1.2); lamp(m,0,3.,12.,0xffe0c0,9,.9); finish(m,reach=2.,floor=None)
 if __name__=='__main__':
     names=[a for a in sys.argv[1:] if a in L] or list(L)
     for n in names:
