@@ -1,0 +1,15 @@
+// Rooms and objects (Chat 3), plugged into the engine: import '../things/index.js' before start(). Fills in the Plan and Things contracts.
+import { X, Bus, onFrame, G, fail } from '../engine/core.js';
+import { FLAGS } from '../engine/flags.js';
+import { own, Plan, City } from '../engine/contracts.js';
+import { floorsOf, useMaker } from './plans/index.js';
+import { loadManifest, want } from './models/load.js';
+import { startRooms, plan, build, Houses, houseAt, stats, lamps } from './view/rooms.js';
+import { burns } from './use/power.js';
+const rec = b => typeof b === 'object' ? b : City.building(b);
+own(Plan, { of(b, floor = 0) { const r = rec(b); if (!r) return null; if (X.K) useMaker(X.K); const F = floorsOf(r, X.folkOf?.(r.id)); return F[floor] || null; }, floors(b) { const r = rec(b); if (!r) return 0; if (X.K) useMaker(X.K); return floorsOf(r).length; } }, 'things');
+lamps.on = burns; let on = false, t = 0, lt = 0; const models = want('all').catch(e => { fail('models', e); });
+async function begin() { if (on || !FLAGS.rooms) return; await models; startRooms(); on = true; plan(); }
+Bus.on('ready', begin); if (G.ready) begin();
+onFrame(dt => { if (!on) return; if ((t -= dt) <= 0) { t = .3; plan(); } if ((lt -= dt) <= 0) { lt = 1.1; for (const h of Houses.values()) h.shine(); } const t0 = performance.now(), n = build(G.test ? 60 : 5); if (n) { stats.ms = performance.now() - t0; stats.list++; } }, 72);
+export { Houses, houseAt, stats, begin, plan, build };

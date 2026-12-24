@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Rooms in the city</title><link rel="icon" href="data:,"></head><body><canvas id="c" tabindex="0"></canvas>
+<script type="module">
+// The city with rooms and objects switched on. ?x= z= yaw= h= as in engine/index.html, &test for pictures
+import { FLAGS } from '../engine/flags.js'; FLAGS.rooms = true;
+import * as T from './index.js'; import { start } from '../engine/boot.js'; window.T = T;
+const q = new URLSearchParams(location.search), n = k => q.has(k) ? +q.get(k) : undefined;
+start({ at: q.has('x') ? { x: n('x'), z: n('z'), yaw: n('yaw') || 0 } : undefined, clock: q.has('h') ? n('h') * 60 : undefined, still: q.has('test'), test: q.has('test'), tex: n('tex') }).catch(e => { console.error(e); document.querySelector('#uload span').textContent = 'It did not start: ' + e.message; });
+</script></body></html>
