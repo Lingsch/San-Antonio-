@@ -12,7 +12,7 @@ Owns: `people/ twooneoh/`
 
 - `people/host.js` is the only file that knows the engine. Plug the real parts in with `host.attach({ Bus, S, City, Act, Things, Cars, Save, Slider, Art })`.
 - `await People.load('../city/buildings.bin.gz')`, then `People.of(bld)`, `People.get(id)`, `People.at(id, clock)`, `People.make(seed, hints)`.
-- Building ids are `2e8 + cell * 32 + place in the cell`, as in the top-down game. Downtown blocks with outlines are `3e8 + number`.
+- Building ids are the ones of `City.building`: `200000100 + cell * 32 + place in the cell`, and `26000 + number` for the downtown blocks with outlines.
 - A person's id is `building.household.member`, `w:name` for the written ones, `x:seed` for one made on the spot.
 - Saved in `S.people`: only what changed about somebody (`chg`), what they think of you (`mind`), and where the written people live (`placed`).
 
