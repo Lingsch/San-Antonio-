@@ -4,15 +4,16 @@
 // U and SKY are the shader's shared values (toon.js). Geometry comes from shell.js (glass) or Art (…_glass): attributes position, normal, uv, color, aFx.
 // aFx.z >= 4 marks a window of a building: uv is metres (from the middle of the opening, above the floor), color holds the pane (half its width / 4, bottom / 4, top / 8),
 // and aFx.z - 4 is the number of the room behind it: 0-199 a home, 200-399 a shop, 400-599 an office, 600-799 nobody in, 800-999 a hall or lobby (lit all evening). Rooms light up with U.uGlow (night), each at its own hour.
+import { AGE } from './age.js';
 export function glassMat({ THREE: T, U, SKY, rooms = false, dark = null }) {
   const m = new T.ShaderMaterial({ transparent: !rooms, depthWrite: rooms, side: T.DoubleSide, defines: rooms ? { ROOMS: 1 } : {}, vertexColors: true,
-    uniforms: { uTime: U.uTime, uSunDir: U.uSunDir, uSunCol: U.uSunCol, uShade: U.uShade, uFogCol: U.uFogCol, uFogNear: U.uFogNear, uFogFar: U.uFogFar, uFogMax: U.uFogMax, uCamPos: U.uCamPos, uGlow: U.uGlow, uTop: SKY.uTop, uMid: SKY.uMid, uBot: SKY.uBot, uPower: { value: 1 }, uDark: { value: dark ?? 0 } },
+    uniforms: { uTime: U.uTime, uSunDir: U.uSunDir, uSunCol: U.uSunCol, uShade: U.uShade, uFogCol: U.uFogCol, uFogNear: U.uFogNear, uFogFar: U.uFogFar, uFogMax: U.uFogMax, uCamPos: U.uCamPos, uGlow: U.uGlow, uTop: SKY.uTop, uMid: SKY.uMid, uBot: SKY.uBot, uPower: { value: 1 }, uDark: { value: dark ?? 0 }, uAge: AGE },
     vertexShader: /* glsl */`attribute vec3 aFx; varying vec3 vC, vN, vW; varying vec2 vU; varying float vD; flat varying float vR; void main(){ vec4 p = vec4(position, 1.); vec3 n = normal;
       #ifdef USE_INSTANCING
         p = instanceMatrix * p; n = mat3(instanceMatrix) * n;
       #endif
       p = modelMatrix * p; vW = p.xyz; vN = mat3(modelMatrix) * n; vC = color; vU = uv; vR = aFx.z; vec4 q = viewMatrix * p; vD = -q.z; gl_Position = projectionMatrix * q; }`,
-    fragmentShader: /* glsl */`precision highp float; uniform vec3 uSunDir, uSunCol, uShade, uFogCol, uCamPos, uTop, uMid, uBot; uniform float uTime, uFogNear, uFogFar, uFogMax, uGlow, uPower, uDark; varying vec3 vC, vN, vW; varying vec2 vU; varying float vD; flat varying float vR;
+    fragmentShader: /* glsl */`precision highp float; uniform vec3 uSunDir, uSunCol, uShade, uFogCol, uCamPos, uTop, uMid, uBot; uniform float uTime, uFogNear, uFogFar, uFogMax, uGlow, uPower, uDark, uAge; varying vec3 vC, vN, vW; varying vec2 vU; varying float vD; flat varying float vR;
       float h1(float n){ return fract(sin(n * 91.345 + 3.7) * 47453.5453); }
       vec3 pick(float k){ k = floor(k * 9.); return k < 1. ? vec3(.86, .80, .68) : k < 2. ? vec3(.72, .78, .74) : k < 3. ? vec3(.84, .72, .60) : k < 4. ? vec3(.66, .74, .80) : k < 5. ? vec3(.88, .84, .78) : k < 6. ? vec3(.80, .62, .52) : k < 7. ? vec3(.90, .82, .60) : k < 8. ? vec3(.70, .66, .74) : vec3(.62, .72, .60); }
       #ifdef ROOMS
@@ -40,6 +41,7 @@ export function glassMat({ THREE: T, U, SKY, rooms = false, dark = null }) {
           float rf = clamp(.20 + f * .75, 0., .92) * (1. - .75 * lit); c = mix(base, sky * mix(1., .55, uGlow), rf) + gl * mix(uSunCol, uShade, uGlow) * (1. - lit) * .8 + sun * uSunCol * 1.4; a = 1.;
         #else
           vec3 tint = win ? vec3(.36, .49, .56) : vC; float rf = clamp(.16 + f * .8, 0., .95); c = mix(tint * mix(uShade, uSunCol, .5) * .7, sky, clamp(rf * 1.25 + .15, 0., 1.)) + sun * uSunCol * 1.4; a = clamp(rf + .10 + uDark + gl * 1.6 + sun, 0., .97); c = mix(c, uSunCol, clamp(gl * 2., 0., .6));
+          if (uAge > .001) { float du = pow(uAge, .62) * (.50 + .16 * sin(vW.x * 7.3 + vW.z * 5.1) * sin(vW.y * 6.1 + vW.x * 3.7)); c = mix(c, vec3(.66, .58, .45) * mix(uShade, uSunCol, .55), du); a = mix(a, 1., du * .8); }      // nobody has wiped it (age.js)
         #endif
         c = min(c, .82) + .18 * (1. - exp(-max(c - .82, 0.) * 4.2)); c = mix(c, uFogCol, smoothstep(uFogNear, uFogFar, vD) * uFogMax); gl_FragColor = vec4(c, a); }` });
   m.name = rooms ? 'glass, rooms behind' : 'glass'; return m; }

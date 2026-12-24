@@ -298,6 +298,29 @@ def rock(name,v):
     if v<3: one((0,0,0),((.42,.30,.36),(.80,.55,.62),(1.5,1.0,1.2))[v],v*3.3)
     else: [one((t.u(-.8,.8),0,t.u(-.6,.6)),(q,q*.7,q*.85),i*2.1) for i,q in enumerate((.42,.30,.24,.18,.34))]
     t.done(None,('Rock','Boulder','Big boulder','Rocks')[v])
+# ---- vines on a wall (the wall is the plane z = 0, they are seen from +z): hanging from a ledge, climbing from the ground, a long curtain, a corner that has been taken over
+def vine(name,title,W,H,lines,seed=0):
+    def f(nm,_):
+        t=Tree(nm,seed); m=t.m; step=(.20,.36,.62)[LV]; size=(.40,.62,1.0)[LV]; GRAY=.74; at=lambda i,u,v: np.stack([1+(i%4+u)/4,(i//4+v)/4],-1); PP=[];NN=[];UU=[];CC=[]; stems=[]
+        for x0,y0,x1,y1,thick in lines(t)[::1 if LV<2 else 2]:      # from the root to the tip
+            L=math.hypot(x1-x0,y1-y0); n=max(2,int(L/step)); ph=t.u(0,6.3); sw=t.u(.05,.16); P=[np.array([x0+(x1-x0)*k/n+math.sin(ph+k*step*2.1)*sw*min(1,k/2),y0+(y1-y0)*k/n,.05+.03*math.sin(ph*2+k*step*3)]) for k in range(n+1)]; stems.append((P,thick))
+            for k in range(n+1):
+                f_=k/n; many=2 if (thick>.012 and f_<.75 and LV<2) else 1
+                for j in range(many):
+                    p=P[k]+np.array([t.u(-.16,.16),t.u(-.10,.10),t.u(.02,.11)]); N=nrmz(np.array([t.u(-.55,.55),t.u(-.05,.60),1.0])); a=t.u(-.9,.9); up=np.array([math.sin(a),math.cos(a),0]); A=nrmz(np.cross(up,N)); B=np.cross(N,A); h=size*.5*t.u(.72,1.15)*(1-.38*f_); V=[p-A*h-B*h,p+A*h-B*h,p+A*h+B*h,p-A*h+B*h]; V=[np.array([v[0],max(v[1],.02),max(v[2],.012)]) for v in V]; c=(11,11,3)[t.r.randint(3)]; b=np.clip(.62+.30*(p[1]/max(H,.1))+t.u(-.14,.18),.45,1.2); fl=t.r.rand()<.5; uv=[at(c,(.004 if fl==(q in(0,3)) else .996),(.996 if q<2 else .004)) for q in range(4)]
+                    for tri in((0,1,2),(0,2,3)):
+                        for q in tri: PP.append(V[q]); NN.append(nrmz(N*.6+np.array([0,.45,.5]))); UU.append(uv[q]); CC.append(b*(.82 if q<2 else 1.08))
+        m.tint(LEAF,1.,'card'); PP=np.array(PP); F=np.arange(len(PP)).reshape(-1,3); p=raw(m,PP,np.array(NN),F,cast=False); p.C=np.repeat(np.clip(np.array(CC)/2/GRAY,0,1)[:,None],3,1); p.U=np.array(UU); p.ao=.3
+        if LV<2:
+            m.surf('bark',0x6e5a44,.5)
+            for P,th in stems: m.tube([tuple(q) for q in P[::(1 if LV==0 else 2)]]+([] if (len(P)-1)%(1 if LV==0 else 2)==0 else [tuple(P[-1])]),lambda q,th=th: th*(1-.75*q)+.003,n=3,caps=False)
+        if name.endswith('1'): m.meta['also']=['tree_ivy']
+        t.done(dict(spring=['#7ba64a'],summer=['#58843a'],fall=['#a8622e'],winter=['#7d7248']),title,['#58843a'])
+    ALL[name]=(f,0)
+vine('tree_ivy1','Vines from a ledge',3.0,3.2,lambda t:[(x,3.15+t.u(-.05,.05),x+t.u(-.25,.25),3.15-t.u(.9,2.9),.010) for x in np.linspace(-1.35,1.35,11)]+[(-1.5,3.1,1.5,3.1,.018)],1)
+vine('tree_ivy2','Vines up a wall',2.8,3.4,lambda t:[(t.u(-.25,.25),0,q*1.25+t.u(-.2,.2),t.u(1.9,3.3),.020) for q in(-1,-.6,-.25,.1,.4,.75,1)]+[(q*.5,1.1+t.u(-.2,.2),q*1.4,1.6+t.u(-.4,.7),.012) for q in(-1,-.8,.7,1)],2)
+vine('tree_ivy3','A curtain of vines',2.4,6.2,lambda t:[(x,6.1+t.u(-.1,.1),x+t.u(-.3,.3),6.1-t.u(2.6,5.9),.011) for x in np.linspace(-1.05,1.05,9)]+[(-1.2,6.05,1.2,6.05,.018)],3)
+vine('tree_ivy4','A wall the vines have taken',4.6,4.4,lambda t:[(-2.1+t.u(-.1,.3),0,-2.1+q*4.0,4.3-3.0*q**1.4+t.u(-.4,.3),.022) for q in np.linspace(0,1,9)]+[(-1.9+q*1.9,1.0+t.u(-.3,.3),-1.6+q*2.4,2.2+t.u(-.6,1.1),.013) for q in np.linspace(0,1,8)]+[(-2.2,.3,-1.0+t.u(0,1.6),t.u(.4,1.2),.014) for _ in range(4)],4)
 # ---- the bare ones of winter: limbs and twigs
 def bare(src,fn,v):
     def f(name,_):
@@ -317,7 +340,7 @@ def bare(src,fn,v):
     ALL[src+'_bare']=(f,0)
 for n in('tree_mesquite1','tree_mesquite2','tree_elm1','tree_elm2','tree_pecan1','tree_pecan2','tree_cypress1','tree_cypress2','tree_myrtle1','tree_myrtle2','tree_redbud'): bare(n,*ALL[n])
 # which kinds are grown again for further off; the others are thinned by pack.mjs
-FAR=[n for n in ALL if re.match(r'tree_(palm|bluebonnet|liveoak|mesquite|elm|juniper|pecan|cypress|myrtle|redbud|magnolia|shrub|hedge|sage|lantana|rose|esperanza|bougain|brush)',n)]
+FAR=[n for n in ALL if re.match(r'tree_(palm|bluebonnet|liveoak|mesquite|elm|juniper|pecan|cypress|myrtle|redbud|magnolia|shrub|hedge|sage|lantana|rose|esperanza|bougain|brush|ivy)',n)]
 if __name__=='__main__':
     want=[a for a in sys.argv[1:]] or list(ALL)
     for n in want:

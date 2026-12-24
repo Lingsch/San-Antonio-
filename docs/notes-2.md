@@ -14,7 +14,7 @@ Owns: `art/`. Everything is made here with Blender scripts (`art/src`) and code.
 | The dead, close by and by the hundred, with limbs that come off | `dead.js`, `crowd.js`, `art/crowd/` |
 | 77 weapons, tools and carried things, in every hand | `art/wpn/`, `arms.js` |
 | 202 motions | `motion.js` |
-| 39 landmarks, true to size, on the map's own outlines, by day and by night: the missions, the Alamo and the tower beside it, the market hall (walk in), the river theater, the arena, the airport, the Quadrangle, the tea garden, the flour mill, a park with a coaster that runs, the tall hotels and towers of the skyline, City Hall, the Tobin Center, the Alameda, the Aztec and the Majestic with their signs lit at night, the museum in the old brewery, Saint Joseph's | `art/bld/`, `landmarks.js` (plain data), `land.js` |
+| 44 landmarks, true to size, on the map's own outlines, by day and by night: the missions, the Alamo and the tower beside it, the market hall (walk in), the river theater, the arena, the airport, the Quadrangle, the tea garden, the flour mill, a park with a coaster that runs, the tall hotels and towers of the skyline, City Hall, the Tobin Center, the Alameda, the Aztec and the Majestic with their signs lit at night, the museum in the old brewery, the convention center, Saint Joseph's | `art/bld/`, `landmarks.js` (plain data), `land.js` |
 | 886 pictographs, no two alike | `art/icons/` (its page shows and searches them), `icons.js` |
 | Fire, smoke, embers, blasts, fireworks | `fire.js` |
 | Falling rain near and far, hail, snow, leaves, dust, cedar pollen, fireflies, fog | `weather.js`, started by `live.js` |
@@ -37,10 +37,13 @@ Owns: `art/`. Everything is made here with Blender scripts (`art/src`) and code.
 - Vehicles: `SPEC[model].paints` (colors it may have), `two` (two wheels). `livery` in `fleet.js` puts it right until the engine asks for it.
 - Houses: `facade(b).garage` says where the garage beside a two-story house stands.
 
-- Seasons: `X.season()` gives `winter`, `spring`, `summer` or `fall`, `Bus` says `season` when it changes. A season is 28 days of the game's clock, Last Flight Out starts in the third week of spring. `await X.turnSeason('winter')` shows another one, `X.turnSeason(null)` goes back to the calendar.
+- Seasons: `X.season()` gives `winter`, `spring`, `summer` or `fall`, `Bus` says `season` (0 winter to 3 fall) when it changes. A season is 28 days of the game's clock, Last Flight Out starts in the third week of spring. `await X.turnSeason('winter')` shows another one, `X.turnSeason(null)` goes back to the calendar.
 - Equal models share their geometry (`pieces()` in `art.js`): never change a geometry from `Art.get` in place, clone it first. Unused ones are let go after half a minute, landmarks after three (on a phone after 15 seconds).
 - Sitting in a skirt, a robe or a long coat: `lap(m)` in `people.js` lays the cloth over the legs as soon as both thighs are up. Short hair fades into the neck, put-up hair has its hairline (`hairline`).
 - Glass of a landmark can be a hall that is lit all evening: `room=(HALL, floor)` in `arch.py`.
+- Cars: `X.carAge = 0..1` (dust, then rust; `age.js` puts it into the city's material by the flag `CAR` and into `Mats.car`), `Art.get(id, { burnt: 1 })`. In the viewer: "Condition" on every vehicle.
+- Vines: `tree_ivy1` to `tree_ivy4`, flat against a wall at z = 0.
+- A test in Safari's engine: `apt-get install webkit2gtk-driver xvfb`, then drive `/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/MiniBrowser --automation` through `WebKitWebDriver`. The style page runs there without a warning.
 
 ## Next
 Rear doors on hatchbacks and vans, whatever the test runs and the other chats find.

@@ -515,6 +515,220 @@ def aztec():
     m.surf('flatroof',0xaca290); lid(m,O,H-2.); m.surf('brick',BR); T=rect(22,15,-2,-10); walls(m,T,H-2,H+4.4); m.surf('flatroof',0xb0a898); lid(m,T,H+4.4)
     if not lt: prop(m,'kit_rtu_l',16,6,0,1.,H-2.); prop(m,'kit_rtu_l',-20,8,0,1.,H-2.); prop(m,'prop_newsbox',9.5,23.9); prop(m,'prop_lampold',-16,25.6)
     finish(m,reach=2.2)
+# ============================================================ THE CONVENTION CENTER on Market Street: a hall of glass under a white wing of a roof, stone to one side, copper to the other, fins in the colors of Fiesta
+@land
+def convention():
+    m=new('convention'); lt=LITE[0]; ST=stains(0xe8dabc,.07,.3,201,.07); CP=0xa8583a; WH=0xeeebe2; DK=0x2f3a3e; CC=stains(0xc9c2b2,.05,.12,202,.05); FI=(0xc2356e,0xe0762c,0xe8b43c,0x4f9a4e,0x2a8f9a,0x3a5fa8,0x7a3f92)
+    A=[(-72.6,-80.4),(3.6,-80.4),(3.6,-46.4),(72.6,-46.4),(72.6,0),(-72.6,0)]; m.surf('concrete',0xb8b0a0); walls(m,A,-5.,.08); m.surf('slab' if 'slab' in LAYERS else 'concrete',0xcfc6b2); hw,he,hc,hb=13.6,15.2,18.6,13.
+    # ---- west: blocks of limestone with tall slots of glass and fins of colored glass standing out from them
+    x0,x1=30.5,72.6; w=x1-x0; m.push(((x0+x1)/2,0,0)); nb=9; bw=w/nb; X=[-w/2+(k+.5)*bw for k in range(nb)]
+    if lt: m.col(ST,layer='windows'); m.quad((-w/2,0,0),(w/2,0,0),(w/2,hw,0),(-w/2,hw,0),uv=((0,0),(nb,0),(nb,3),(0,3)))
+    else:
+        big(m,'ashlar',ST); wall(m,[(-w/2,0),(w/2,0),(w/2,hw),(-w/2,hw)],[dict(p=arch(x,.8,2.1,10.6,0),d=.7,fill='glass',room=(HALL if k%3==1 else OFFICE,.1),frame=DK,bars=(2,5),rev=0xd8c8a4) for k,x in enumerate(X)])
+        for k,x in enumerate(X):
+            for q in(-1,1): m.col(FI[(k*2+(q>0))%7],SIGN); m.slab(x+q*1.2-.05,x+q*1.2+.05,.8,11.9,.02,1.05)
+    m.surf('ashlar',ST); m.slab(-w/2,w/2,hw-.5,hw,-.3,.35); m.pop()
+    # ---- east: copper panels, folded, over a glazed foot
+    x0,x1=-72.6,-27.; w=x1-x0; m.push(((x0+x1)/2,0,0)); r=rnd('copper',7)
+    if lt: m.surf('seam',CP); m.quad((-w/2,0,0),(w/2,0,0),(w/2,he,0),(-w/2,he,0),uv=((0,0),(20,0),(20,7),(0,7)))
+    else:
+        glassface(m,(-w/2,0,-.9),(w/2,0,-.9),(w/2,4.6,-.9),(-w/2,4.6,-.9),14,1,HALL,DK,.12,DK,.06,mz=.1); m.surf('concrete',WH); [m.cyl(.28,4.6,(x,0,-.4),n=10) for x in np.linspace(-w/2+1.5,w/2-1.5,7)]; m.quad((-w/2,4.6,-.9),(w/2,4.6,-.9),(w/2,4.6,.5),(-w/2,4.6,.5))
+        n=18; bw=w/n
+        for k in range(n):
+            a=-w/2+k*bw; z0,z1=(.1,.95) if k%2 else (.95,.1); c=CP if r.random()<.72 else r.choice((0x8f4a34,0xc07a4e,0x9a6a4a)); m.surf('seam',c,1.); m.ao=.4; S=1.6; m.quad((a,4.6,z0),(a+bw,4.6,z1),(a+bw,he,z1),(a,he,z0),uv=((0,0),(bw/S,0),(bw/S,6.6),(0,6.6))); m.quad((a,4.6,-.9),(a+bw,4.6,-.9),(a+bw,4.6,z1),(a,4.6,z0)) if False else None
+            if k%4==2: m.col(0xffdca0,NIGHT); m.quad((a+bw*.48,5.2,(z0+z1)/2+.02),(a+bw*.52,5.2,(z0+z1)/2+.02),(a+bw*.52,he-.8,(z0+z1)/2+.02),(a+bw*.48,he-.8,(z0+z1)/2+.02))
+        m.surf('concrete',WH); m.mesh([(-w/2,4.6,-.9),(w/2,4.6,-.9)]+[(-w/2+k*bw,4.6,(.95 if k%2==0 else .1)) for k in range(n,-1,-1)],[tuple(range(n+3))[::-1]])
+        m.col(0x23282c); m.slab(-7.,7.,7.0,12.6,.98,1.25); m.col(0x2f7f9a,SIGN); m.slab(-6.8,6.8,7.2,12.4,1.25,1.28); m.col(0xe8b43c,SIGN); m.quad((-6.8,7.2,1.29),(6.8,7.2,1.29),(6.8,8.1,1.29),(-6.8,8.1,1.29)); m.col(0xfff6e0,SIGN); say(m,'BIENVENIDOS',(0,10.7,1.30),1.15,'block',max=12.4); say(m,'WELCOME',(0,9.2,1.30),.75,'round',max=12)
+    m.surf('concrete',WH); m.slab(-w/2,w/2,he,he+.5,-.6,1.15); m.pop()
+    # ---- the hall: 57 meters of glass, white trees of steel, the wing
+    x0,x1=-27.,30.5; w=x1-x0; cx=(x0+x1)/2; m.push((cx,0,-2.2)); glassface(m,(-w/2,0,0),(w/2,0,0),(w/2,hc-1.4,0),(-w/2,hc-1.4,0),24 if not lt else 8,5,HALL,0xdfe3e2,.13,0xdfe3e2,.05,mz=.16)
+    if not lt:
+        for x in(-14,-7,0,7,14): m.col(0xdfe3e2); m.slab(x-1.6,x+1.6,0,3.2,0,.5); pane(m,x-1.4,x-.05,.12,2.7,.52,HALL,0); pane(m,x+.05,x+1.4,.12,2.7,.52,HALL,0); m.col(0x8a9296); [m.slab(x+q*.16-.03,x+q*.16+.03,1.,1.6,.52,.6) for q in(-1,1)]; door_at(m,x,.55,2.6,2.6,0,'convention')
+    m.pop()
+    for s_ in(-1,1): m.push((x0 if s_<0 else x1,0,-1.1),(0,-s_*math.pi/2,0)); m.surf('ashlar',ST); m.quad((-1.1,0,0),(1.1,0,0),(1.1,hc-1.4,0),(-1.1,hc-1.4,0),uv=((0,0),(.9,0),(.9,7),(0,7))); m.pop()
+    k=5 if lt else 14; prof=lambda t: hc-1.2+2.6*math.sin(math.pi*(t*.92+.04))+.9*t      # the wing: low at one end, high at the other, thin at its edge
+    zf,zb=8.2,-15.; V=[(x0-2.5+(w+5)*t,prof(t)+d+(0 if z<0 else .55),z) for d in(0,.62) for z in(zf,zb) for t in [j/k for j in range(k+1)]]; n=k+1; m.col(WH); m.ao=.5
+    F=[(j+1,j,n+j,n+j+1) for j in range(k)]+[(2*n+j,2*n+j+1,3*n+j+1,3*n+j) for j in range(k)]+[(j,j+1,2*n+j+1,2*n+j) for j in range(k)]+[(n+j+1,n+j,3*n+j,3*n+j+1) for j in range(k)]+[(0,2*n,3*n,n),(k,n+k,3*n+k,2*n+k)]; m.mesh(V,[f[::-1] if False else f for f in F],keep=False,angle=30)
+    m.ao=1.
+    for x in np.linspace(x0+3.5,x1-3.5,6 if not lt else 3):
+        t=(x-x0+2.5)/(w+5); top=prof(t); m.col(WH); m.cyl(.30,7.6,(x,0,5.0),n=10 if not lt else 5); sol(m,x-.35,x+.35,4.6,5.4,0,8)
+        if not lt: [m.tube([(x,7.4,5.0),(x+a*2.6,prof((x+a*2.6-x0+2.5)/(w+5))+.05+.45*(1 if b>0 else .2),5.0+b*2.6)],.11,6) for a in(-1,1) for b in(-1,1)]; m.col(0xffe6b8,NIGHT); m.lathe([(.34,7.3),(.34,7.5)],10,(x,0,5.0)); lamp(m,x,7.0,6.2,0xffe2b0,12,.9) if int(x*10)%2==0 or True else None
+    m.col(0x2b3338); m.slab(cx-13.5,cx+13.5,3.55,5.25,-2.1,-1.5); m.col(0xfff2d0,SIGN); say(m,'CONVENTION CENTER',(cx,4.4,-1.48),1.05,'block',max=25) if not lt else None
+    # ---- sides, back, roofs
+    Q=ccw(A)
+    for i in range(6):
+        L_=edge(m,A,i); a,b=np.array(Q[i]),np.array(Q[(i+1)%6]); md=(a+b)/2
+        if abs(md[1])<.1: m.pop(); continue
+        big(m,'concrete',CC); nb=max(2,round(L_/9.)); bw=L_/nb; back=md[1]<-40 and abs(b[1]-a[1])<1; hs=[dict(p=arch(-L_/2+(k+.5)*bw,1.1 if back else .2,3.6,3.8,0),d=.35,fill=0x8c9498 if back else 0x6a7478,rev=0xaaa294) for k in range(nb) if back or k%3==1]; wall(m,[(-L_/2,0),(L_/2,0),(L_/2,hb),(-L_/2,hb)],hs if not lt else [])
+        if not lt: m.surf('concrete',CC); [m.slab(-L_/2+k*bw-.35,-L_/2+k*bw+.35,0,hb,0,.4) for k in range(1,nb)]; m.col(FI[i]); m.slab(-L_/2,L_/2,hb-1.6,hb-1.1,0,.12); [ (m.col(0x2a2c30),m.slab(h['p'][0][0]-.1,h['p'][1][0]+.1,.5,1.1,0,.35)) for h in hs if back]
+        m.surf('concrete',WH); m.slab(-L_/2,L_/2,hb,hb+.45,-.4,.15); m.pop()
+    m.surf('flatroof',0xc6beae); lid(m,ccw(A),hb-.05); P=[(-72.6,-14.),(-27.,-14.),(-27.,0),(-72.6,0)]; lid(m,ccw(P),he+.1); m.surf('ashlar',ST); P2=[(30.5,-12.),(72.6,-12.),(72.6,0),(30.5,0)]; lid(m,ccw(P2),hw-.05)
+    for P_,y0,y1 in((P,hb-.1,he+.45),(P2,hb-.1,hw)): m.surf('concrete',CC); molding(m,P_,0,[(-.02,y0),(-.02,y1)])
+    G=[(x0,-16.),(x1,-16.),(x1,-2.3),(x0,-2.3)]; m.surf('concrete',WH); molding(m,G,0,[(-.02,hb-.1),(-.02,hc-1.3)]); lid(m,ccw(G),hc-1.35)
+    if not lt:
+        for k in range(5): x=-62+k*13.5; m.push((x,hb,-52.)); m.col(0xdfe3e0); m.slab(-4.2,4.2,0,.6,-20,20); m.col(0xb8d4dc,GLASS); m.quad((-4.,.62,20),(0,2.4,20),(0,2.4,-20),(-4.,.62,-20)); m.quad((0,2.4,20),(4.,.62,20),(4.,.62,-20),(0,2.4,-20)); m.col(0xdfe3e0); [m.mesh([(-4.,.6,z),(4.,.6,z),(0,2.4,z)],[(0,1,2)] if z>0 else [(1,0,2)]) for z in(20,-20)]; m.pop()
+        for x,z in((-50,-24),(-20,-26),(12,-30),(40,-28),(58,-30)): prop(m,'kit_rtu_l',x,z,0,1.,hb)
+        for q in range(7): x=-66+q*6.6; prop(m,'prop_flagpole',x,5.6); prop(m,('prop_flag_us','prop_flag_tx')[q%2],x,5.6,0,1.3,8.5) if q<2 else None
+        for q in range(8): prop(m,'tree_palm2',34+q*5.2,5.2,q*1.3,1.); prop(m,'tree_redyucca',36.6+q*5.2,4.9) if q<7 else None
+        [prop(m,'prop_planter',x,6.9,0,1.2) for x in(-19.5,23.)]; [prop(m,'prop_bench',x,6.4,0) for x in(-10.,12.)]; [prop(m,'prop_lampold',x,9.4) for x in(-44,-24,28,50,70)]
+    sol(m,-72.6,72.6,-46.4,-2.,-3,hc); sol(m,-72.6,3.6,-80.4,-46.4,-3,hb); sol(m,30.5,72.6,-2.,1.1,-3,hw); sol(m,-72.6,-27.,-1.,1.,4.6,he) 
+    finish(m,reach=2.4)
+def rowwall(m,L_,y0,y1,nb,rows,layer,wc,FR=0x3a3632,REV=0xc8b898,tc=0xe8dcc0,u=0,d=.4,skip=None,trims=True,x0=0.,uvs=1.,bars=None):      # a wall with rows of equal windows: rows [(foot, width, height, 0 square 1 round .3 flat arch, room), ...]
+    lt=LITE[0]; bw=L_/nb; X=[x0-L_/2+(k+.5)*bw for k in range(nb)]
+    if lt: nf=max(1,len(rows)); m.col(wc,layer='windows'); m.quad((x0-L_/2,y0,0),(x0+L_/2,y0,0),(x0+L_/2,y1,0),(x0-L_/2,y1,0),uv=((u,0),(u+nb,0),(u+nb,nf),(u,nf))); return X,bw,[]
+    hs=[dict(p=arch(x,y,min(w,bw-.5),h,(min(w,bw-.5)/2 if a==1 else a),n=6 if a==1 else 3),d=d,fill='glass',room=(kd,y-.9),frame=FR,bars=bars or (2,3 if h>2.6 else 2),rev=REV) for k,x in enumerate(X) for y,w,h,a,kd in rows if not(skip and skip(x,y))]
+    big(m,layer,wc,uvs); wall(m,[(x0-L_/2,y0),(x0+L_/2,y0),(x0+L_/2,y1),(x0-L_/2,y1)],hs)
+    if trims:
+        m.surf('ashlar',tc)
+        for h in hs: p=h['p']; m.slab(p[0][0]-.14,p[1][0]+.14,p[0][1]-.2,p[0][1],0,.16); trim(m,p,.18,.09) if trims>1 else m.slab(p[0][0]-.1,p[1][0]+.1,max(c[1] for c in p)-.02,max(c[1] for c in p)+.24,0,.10)
+    return X,bw,hs
+def shopfront(m,x0,x1,h,col,sign,sc,awn=None,seed=0,glass=SHOP,door=None):      # iron columns, tall panes, a lettered band over them; an awning in stripes
+    lt=LITE[0]; w=x1-x0; n=max(2,round(w/2.3)); bw=w/n
+    if lt: m.col(0x5a6a70,layer='glass'); m.quad((x0,.0,.02),(x1,.0,.02),(x1,h-.9,.02),(x0,h-.9,.02)); m.col(col); m.slab(x0,x1,h-.9,h,0,.15); return
+    m.col(col); m.slab(x0,x1,0,.55,-.32,-.12)
+    for k in range(n):
+        a=x0+k*bw; 
+        if door is not None and a-.3<door<a+bw+.3 and abs(door-(a+bw/2))<bw/2+.01: continue
+        pane(m,a+.12,a+bw-.12,.58,h-1.55,-.22,glass,0.); pane(m,a+.12,a+bw-.12,h-1.42,h-.98,-.22,glass,0.); m.col(col); m.slab(a+.06,a+bw-.06,h-1.55,h-1.42,-.28,-.12)
+    m.col(col); [m.slab(x0+k*bw-.07,x0+k*bw+.07,0,h-.9,-.3,.02) for k in range(n+1) if not(door is not None and abs(x0+k*bw-door)<1.2)]; m.slab(x0,x1,h-.95,h-.05,-.3,.12); m.slab(x0-.05,x1+.05,h-.05,h+.12,-.3,.30)
+    if sign: m.col(sc,SIGN); say(m,sign,((x0+x1)/2,h-.5,.135),.46,('slab','block','round','narrow')[seed%4],max=w-.8)
+    if awn:
+        k=max(4,round(w/.55)); q=w/k
+        for j in range(k): m.col(awn[j%2]); a=x0+j*q; m.quad((a,h-1.75,1.55),(a+q,h-1.75,1.55),(a+q,h-.98,.12),(a,h-.98,.12)); m.quad((a+q,h-1.75,1.55),(a,h-1.75,1.55),(a,h-.98,.12),(a+q,h-.98,.12)); m.quad((a,h-2.05,1.56),(a+q,h-2.05,1.56),(a+q,h-1.75,1.56),(a,h-1.75,1.56))
+# ============================================================ THE OLD ROW ON ALAMO PLAZA: five limestone fronts of 1882 with iron below, a picture palace, a five and dime at the corner
+@land
+def plazawest():
+    m=new('plazawest'); lt=LITE[0]; LS=stains(0xe6d6b2,.08,.35,211,.08,0,.05); L2=stains(0xd9b98c,.08,.35,212,.08,0,.05); BB=stains(0xd2a672,.07,.4,213,.07); WS=stains(0xf0e8d8,.04,.3,214,.06); SB=stains(0xb8886a,.09,.4,215,.10); FR=0x3a342c
+    O=[(-22.66,0),(22.66,0),(22.67,3.42),(55.34,3.73),(58.72,1.71),(54.34,-31.41),(52.84,-31.33),(51.21,-42.41),(8.89,-35.82),(4.22,-31.93),(-19.52,-33.41),(-19.53,-25.05),(-22.03,-24.95)]; Q=ccw(O); m.surf('ashlar',0xb0a488); walls(m,O,-4.,.04); H=15.6
+    # ---- the five fronts
+    uw=45.32/5; IR=(0x2f5a4c,0x7a2f2a,0x24303a,0x3a4a6a,0x5a3a22); TX=('HATS & BOOTS','CURIOS','',"SALTWATER TAFFY",'SOUVENIRS'); AW=((0xb8442c,0xf0e6d0),None,None,(0x2f7f86,0xf0e6d0),(0xd89a30,0xf0e6d0))
+    for k in range(5):
+        x=(k-2)*uw; wc=LS if k%2==0 else L2; m.push((x,0,0)); rowwall(m,uw,4.75,H-1.1,3,[(5.7,1.35,3.7,1,OFFICE),(10.6,1.3,3.0,.35,OFFICE)],'ashlar',wc,FR,0xd2c29c,0xf0e6cc,k*7,trims=2)
+        if k!=2: shopfront(m,-uw/2+.35,uw/2-.35,4.6,IR[k],TX[k],0xf4e6b8,AW[k],k)
+        else:      # the way into the building
+            shopfront(m,-uw/2+.35,-1.5,4.6,IR[k],'',0,None,k); shopfront(m,1.5,uw/2-.35,4.6,IR[k],'',0,None,k)
+            if not lt: real_door(m,0,-.02,top=3.4,wide=3.0,c=IR[k]); m.col(IR[k]); m.slab(-1.5,1.5,3.4,4.62,-.3,.12); m.slab(-1.9,1.9,3.35,3.55,0,1.8,.03); m.col(0xffe2ac,NIGHT); m.slab(-1.5,1.5,3.31,3.35,.3,1.5); lamp(m,0,3.1,1.2,0xffd890,9,1.); m.col(0xf4e6b8,SIGN); say(m,'VISITOR CENTER',(0,4.08,.135),.38,'slab',max=2.8); door_at(m,0,.1,2.,2.3,0,'open')
+        if not lt:
+            m.surf('ashlar',0xf0e6cc); [m.slab(a-.32,a+.32,0,H-1.1,0,.24) for a in(-uw/2+.02,uw/2-.02)]; [m.slab(-uw/2,uw/2,y,y+.24,0,.2) for y in(5.25,10.1)]; [m.slab(a-.13,a+.13,9.3,9.95,0,.26) for a in(-uw/3,0,uw/3)]
+        cc=(0xe8dcc0,0x4f6a58,0xe8dcc0,0x8a3f30,0xe8dcc0)[k]; m.col(cc); m.slab(-uw/2,uw/2,H-1.15,H-.7,0,.34); m.slab(-uw/2,uw/2,H-.7,H-.15,0,.18); m.slab(-uw/2,uw/2,H-.15,H+.12,-.3,.78); m.slab(-uw/2,uw/2,H+.12,H+.3,-.3,.62)
+        if not lt: [m.slab(a-.09,a+.09,H-.72,H-.15,.1,.62) for a in np.linspace(-uw/2+.3,uw/2-.3,11)]
+        if k%2==0: wedge(m,0,H+.3,4.4,1.5,.5); m.col(0xf4ecd8); wedge(m,0,H+.52,3.2,1.0,.56); m.col(0x4a3c28); say(m,'1882',(0,H+.82,.57),.42,'slab') if not lt else None
+        elif not lt: m.col(cc); [m.lathe([(.14,H+.3),(.2,H+.5),(.1,H+.8),(.18,H+1.1),(.02,H+1.5)],6,(a,0,.2)) for a in(-uw/2+.3,0,uw/2-.3)]
+        m.pop()
+    # ---- the picture palace and the five and dime
+    i=[k for k in range(len(Q)) if abs(Q[k][1]-3.4)<.6 and abs(Q[(k+1)%len(Q)][1]-3.4)<.6][0]; L_=edge(m,O,i); a0=-L_/2; pw=10.4
+    m.push((a0+pw/2,0,0)); HP=16.6; G=[(-pw/2,0),(pw/2,0),(pw/2,HP-3.2)]+[(pw/2-1.2*math.sin(math.pi/2*t/3),HP-3.2+1.3*(1-math.cos(math.pi/2*t/3))) for t in(1,2,3)]+[(2.6,HP-1.9),(2.6-1.0*.7,HP-.6),(0,HP),(-1.9,HP-.6),(-2.6,HP-1.9)]+[(-pw/2+1.2*math.sin(math.pi/2*t/3),HP-3.2+1.3*(1-math.cos(math.pi/2*t/3))) for t in(3,2,1)]+[(-pw/2,HP-3.2)]
+    big(m,'stucco',WS); wall(m,G,[dict(p=arch(0,.05,6.0,5.4,2.4),d=1.3,fill=None,rev=0xe8d8b8,open=1)]+[dict(p=arch(q*2.7,7.0,1.5,3.6,.75),d=.5,fill='glass',room=(HOME,6.),frame=0x5a3a28,bars=(2,3),rev=0xe0d0b0) for q in(-1,0,1)]+([dict(p=ring(0,13.2,.9,16),d=.4,fill='stained',seed=8,rev=0xe0d0b0)] if not lt else []))
+    m.push((0,0,-1.3)); m.col(0x8a2f3a); m.quad((-3.0,0,0),(3.0,0,0),(3.0,5.5,0),(-3.0,5.5,0)); 
+    if not lt:
+        for q in range(4): x=-2.25+q*1.5; m.col(0xc99a4a); m.slab(x-.7,x+.7,.05,2.75,.01,.08); pane(m,x-.58,x-.05,.35,2.6,.09,HALL,0); pane(m,x+.05,x+.58,.35,2.6,.09,HALL,0)
+        m.col(0xffe6ae,NIGHT); [m.ball(.06,(math.sin(t)*2.75,3.05+max(0,math.cos(t))*2.2,1.32),5,3) for t in np.linspace(-1.5,1.5,19)]
+    m.pop(); m.surf('stucco',0xe8c890); 
+    if not lt: trim(m,arch(0,.05,6.0,5.4,2.4),.45,.2,0,True); [trim(m,arch(q*2.7,7.0,1.5,3.6,.75),.24,.12) for q in(-1,0,1)]; trim(m,ring(0,13.2,.9,16),.3,.16); [column(m,q*4.35,.3,.0,6.2,.24,'solomonic',10) for q in(-1,1)]; m.slab(-pw/2,pw/2,6.2,6.5,0,.5,.03)
+    m.col(0x24606c); m.slab(-3.6,3.6,5.6,6.6,.3,2.6,.04) if not lt else None; m.col(0xf8f0d8,SIGN); m.slab(-3.4,3.4,5.75,6.45,2.6,2.64) if not lt else None; m.col(0x2a2420,SIGN); say(m,'FIESTA TONIGHT',(0,6.1,2.65),.40,'block',max=6.4) if not lt else None
+    m.push((-pw/2+.7,0,0)); m.col(0x8a2f3a); m.slab(-.18,.18,7.2,15.4,.3,1.8,.04); [ (m.push((q*.19,0,1.05),(0,q*math.pi/2,0)),[(m.col((0xffd97a,0xf6e6c0)[j%2],SIGN),say(m,ch,(0,14.4-j*1.28,.02),.98,'neon')) for j,ch in enumerate('PALACE')],m.pop()) for q in(-1,1)] if not lt else None; m.pop(); lamp(m,0,4.6,1.6,0xffd890,11,1.2); lamp(m,0,10,4,0xffd8a8,11,.7); m.pop()
+    dw=L_-pw; m.push((a0+pw+dw/2,0,0)); HD=14.2
+    def dime(w,nb,u):
+        rowwall(m,w,4.75,HD-1.0,nb,[(5.6,3.0,2.5,0,OFFICE),(9.4,3.0,2.5,0,OFFICE)],'brick',BB,0x2f4a40,0xc09a68,0x3f7a62,u,trims=2)
+        m.surf('ashlar',0xe9dcc0); m.slab(-w/2,w/2,HD-1.0,HD+.1,0,.24); m.slab(-w/2,w/2,HD+.1,HD+.4,-.35,.5); m.col(0x3f7a62); m.slab(-w/2,w/2,4.5,4.8,0,.2); 
+        if not lt: [m.slab(-w/2+k*w/nb-.12,-w/2+k*w/nb+.12,HD-.9,HD,.24,.32) for k in range(nb+1)]
+    dime(dw,5,31); shopfront(m,-dw/2+.2,dw/2-.2,4.5,0x2f4a40,'FIVE AND DIME',0xffe08a,(0x9a2f2a,0xf0e6d0),1); m.pop(); m.pop()
+    for i in range(len(O)):
+        L_=edge(m,O,i); md=(np.array(Q[i])+np.array(Q[(i+1)%len(Q)]))/2
+        if abs(md[1])<.05 or abs(md[1]-3.58)<.1: m.pop(); continue
+        if md[0]>55.5 and md[1]>-31:      # the corner and Houston Street
+            dime(L_,max(1,round(L_/4.6)),40+i)
+            if L_>10: shopfront(m,-L_/2+.2,L_/2-.2,4.5,0x2f4a40,'SODA FOUNTAIN',0xffe08a,(0x9a2f2a,0xf0e6d0),2)
+            else: shopfront(m,-L_/2+.1,L_/2-.1,4.5,0x2f4a40,'',0,None,2)
+        elif L_>7: rowwall(m,L_,0,13.8,max(2,round(L_/4.8)),[(1.4,1.3,2.0,.25,OFFICE),(5.4,1.3,2.0,.25,OFFICE),(9.4,1.3,2.0,.25,OFFICE)],'brick',SB,FR,0x9a7458,0xc8b090,50+i,trims=1); m.surf('ashlar',0xc8b898); m.slab(-L_/2,L_/2,13.8,14.05,-.3,.1)
+        else: big(m,'brick',SB); m.quad((-L_/2,0,0),(L_/2,0,0),(L_/2,13.9,0),(-L_/2,13.9,0),uv=((0,0),(L_/2,0),(L_/2,7),(0,7)))
+        m.pop()
+    m.surf('flatroof',0xb2a894); lid(m,O,13.5); P=[(-22.6,-9.),(22.6,-9.),(22.6,-.1),(-22.6,-.1)]; m.surf('brick',SB); molding(m,P,0,[(0,13.4),(0,14.6)]); m.surf('flatroof',0xb2a894); lid(m,P,14.4)
+    if not lt: [prop(m,'kit_rtu_s',x,z,0,1.,13.5) for x,z in((-10,-20),(14,-24),(34,-14),(44,-26))]; prop(m,'prop_newsbox',-16,2.6); prop(m,'prop_bench',14.,3.4,0); prop(m,'prop_planter',-5.6,2.6,0,.9); prop(m,'prop_planter',5.6,2.6,0,.9); prop(m,'prop_lampold',30.,9.)
+    finish(m,reach=2.2)
+# ============================================================ THE OLD OPERA HOUSE at the corner of Crockett Street: red brick and brownstone, a round tower with a copper hat. Wax figures live in it now
+@land
+def waxworks():
+    m=new('waxworks'); lt=LITE[0]; RB=stains(0xb0563e,.09,.35,221,.09,0,.05); BS=stains(0xc89a74,.08,.4,222,.08); FR=0x2c2622; O=[(-12.58,-3.11),(-8.91,0),(8.91,0),(-2.72,-66.31),(-22.96,-62.92)]; Q=ccw(O); m.surf('ashlar',BS); walls(m,O,-4.,.05); H=16.8; ed,ud=outside(O,(-17.62,-33.03))
+    for i in range(5):
+        L_=edge(m,O,i); a,b=np.array(Q[i]),np.array(Q[(i+1)%5]); md=(a+b)/2
+        if L_<6: big(m,'brick',RB); m.quad((-L_/2,0,0),(L_/2,0,0),(L_/2,H,0),(-L_/2,H,0),uv=((0,0),(L_/2,0),(L_/2,8),(0,8))); m.pop(); continue
+        north=md[1]>-40 and md[0]>0 and L_>40; nb=max(3,round(L_/4.4)); front=L_<20 and md[1]>-1; bw=L_/nb
+        if north or md[1]<-60: rowwall(m,L_,0,H-1.,nb,[(1.4,1.3,2.2,.25,OFFICE),(5.6,1.3,2.2,.25,OFFICE),(9.9,1.3,2.2,.25,OFFICE)],'brick',RB,FR,0x8a4a36,0xc89a74,i*9,trims=1)
+        else:
+            on=i==ed; rowwall(m,L_,4.9,H-1.4,nb,[(5.8,1.7,4.0,1,OFFICE),(11.1,1.4,2.9,1,OFFICE)],'brick',RB,FR,0x8a4a36,0xd8b088,i*9,trims=2)
+            if front: shopfront(m,-L_/2+.5,L_/2-.5,4.75,0x3a2a4a,'WAX MUSEUM',0xffd97a,(0x5a2f7a,0xe8c86a),0)
+            else:
+                shopfront(m,-L_/2+.5,ud-1.5,4.75,0x5a2f26,'',0,(0x7a2f2a,0xf0e6d0),0); shopfront(m,ud+1.5,L_/2-.5,4.75,0x5a2f26,'',0,(0x7a2f2a,0xf0e6d0),0)
+                if not lt: real_door(m,ud,-.02,top=3.4,wide=3.0,c=0x5a2f26); m.col(0x5a2f26); m.slab(ud-1.5,ud+1.5,3.4,4.8,-.3,.12); m.slab(ud-2.,ud+2.,3.4,3.62,0,1.9,.03); m.col(0xffe2ac,NIGHT); m.slab(ud-1.6,ud+1.6,3.36,3.4,.3,1.6); lamp(m,ud,3.1,1.3,0xffd890,9,1.); m.col(0xffd97a,SIGN); say(m,'WAX MUSEUM',(ud,4.2,.135),.44,'slab',max=2.8); door_at(m,ud,.1,2.,2.3,0,'open'); m.col(0xf4e6b8,SIGN); [say(m,t,(x,4.25,.135),.46,f,max=9) for t,x,f in(('TAMALES',ud-14,'brush'),('POSTCARDS',ud+13,'slab'))]
+            if not lt:
+                m.surf('ashlar',BS); [m.slab(-L_/2+k*bw-.26,-L_/2+k*bw+.26,4.9,H-1.4,0,.26) for k in range(0,nb+1)]; [m.slab(-L_/2,L_/2,y,y+.3,0,.3) for y in(5.0,10.3)]; [m.slab(-L_/2+(k+.5)*bw-.12,-L_/2+(k+.5)*bw+.12,H-1.35,H-.4,0,.5) for k in range(nb)]
+        m.surf('ashlar',BS); m.slab(-L_/2,L_/2,H-1.4,H-.9,0,.24); m.slab(-L_/2,L_/2,H-.4,H,-.3,.62); m.slab(-L_/2,L_/2,H,H+.9,-.3,.1)
+        if front and not lt: wedge(m,0,H+.9,6.,1.9,.5); m.col(0x4a2a20); say(m,'1886',(0,H+1.5,.52),.6,'slab')
+        m.pop()
+    m.surf('flatroof',0xa89c88); lid(m,O,H-.2)
+    m.push((-10.4,0,-1.9)); n=8 if lt else 20; m.surf('brick',RB); m.ao=.4; m.lathe([(2.6,0),(2.6,19.8)],n,caps=False); m.surf('ashlar',BS); [m.lathe([(2.6,y),(2.85,y+.05),(2.85,y+.35),(2.6,y+.42)],n,caps=False) for y in(4.7,10.2,15.8)]; m.lathe([(2.6,19.3),(3.15,19.7),(3.15,20.1),(2.4,20.15)],n,caps=False); m.surf('seam',0x4f8a76); m.lathe([(3.1,20.1),(2.75,21.4),(1.5,23.4),(.55,25.2),(.1,28.2)],n,caps=False); m.col(0xc99a4a); m.ball(.22,(0,28.3,0),8,5)
+    if not lt:
+        for y,h in((6.,3.4),(11.4,3.2),(16.7,2.2)):
+            for t in(-1.9,-1.0,-.1,.8): m.push((math.sin(t-.55)*2.58,0,math.cos(t-.55)*2.58),(0,t-.55,0)); m.surf('ashlar',BS); trim(m,arch(0,y,1.05,h,.52,n=5),.16,.12); pane(m,-.52,.52,y,y+h-.35,.06,OFFICE,y-.9); m.pop()
+    m.pop()
+    if not lt: prop(m,'prop_lampold',4.,3.4); prop(m,'prop_planter',-4.,2.4,0,.9); prop(m,'kit_rtu_s',-10,-30,0,1.,H-.2); prop(m,'kit_rtu_s',-14,-50,0,1.,H-.2)
+    finish(m,reach=2.2)
+# ============================================================ THE HOUSE OF ODDITIES: eleven meters wide, every meter painted
+@land
+def oddities():
+    m=new('oddities'); lt=LITE[0]; TQ=stains(0x2f8f8c,.06,.3,231,.08); BR=stains(0xb8886a,.09,.4,232,.10); O=[(5.13,-27.68),(-10.7,-24.08),(-5.52,0),(5.52,0)]; Q=ccw(O); H=17.2; m.surf('ashlar',0xb0a488); walls(m,O,-4.,.05); ed,ud=outside(O,(.03,-.1))
+    for i in range(4):
+        L_=edge(m,O,i)
+        if i!=ed: rowwall(m,L_,0,H-1.6,max(2,round(L_/5.)),[(1.4,1.2,2.0,.25,EMPTY),(5.6,1.2,2.0,.25,OFFICE),(9.8,1.2,2.0,.25,OFFICE)],'brick',BR,0x3a342c,0x8a6a50,0xc8b090,i*5,trims=1); m.pop(); continue
+        G=[(-L_/2,4.7),(L_/2,4.7),(L_/2,H-2.2),(L_/2-1.4,H-2.2),(L_/2-1.4,H-1.1),(L_/2-2.8,H-1.1),(L_/2-2.8,H),(-L_/2+2.8,H),(-L_/2+2.8,H-1.1),(-L_/2+1.4,H-1.1),(-L_/2+1.4,H-2.2),(-L_/2,H-2.2)]
+        big(m,'stucco',TQ); wall(m,G,[dict(p=ring(0,11.4,2.1,24 if not lt else 8),d=.45,fill=0xf4ecd8,rev=0xe8b43c)]+([dict(p=arch(q*3.9,6.2,1.5,2.6,.75),d=.4,fill='glass',room=(HOME,5.3),frame=0xe8b43c,bars=(2,2),rev=0xe8b43c) for q in(-1,1)]))
+        if not lt:      # an eye as tall as a man, looking at the Alamo
+            m.col(0xe8b43c); trim(m,ring(0,11.4,2.1,24),.42,.24); m.col(0x2f6f9a); flat(m,ring(.15,11.4,1.1,20),-.42); m.col(0x1a1c22); flat(m,ring(.2,11.4,.52,16),-.40); m.col(0xffffff); flat(m,ring(.45,11.75,.17,10),-.38); m.col(0xc2356e); [within(m,(0,11.4,.05),(0,0,-t),lambda: m.slab(-.13,.13,2.7,3.5,0,.14)) for t in [TAU*k/16 for k in range(16)]]
+            m.col(0xe8b43c); [m.slab(a,b,y-.02,y+.2,-.3,.3) for a,b,y in((-L_/2,-L_/2+1.5,H-2.2),(L_/2-1.5,L_/2,H-2.2),(-L_/2+1.3,-L_/2+2.9,H-1.1),(L_/2-2.9,L_/2-1.3,H-1.1),(-L_/2+2.7,L_/2-2.7,H))]; m.col(0xffe6ae,NIGHT); [m.ball(.07,(math.sin(t)*2.32,11.4+math.cos(t)*2.32,.26),5,3) for t in [TAU*k/20 for k in range(20)]]
+            shopfront(m,-L_/2+.2,ud-1.45,4.7,0x7a2f6a,'',0,None,0,HOME); shopfront(m,ud+1.45,L_/2-.2,4.7,0x7a2f6a,'',0,None,0,HOME); real_door(m,ud,-.02,top=3.4,wide=2.9,c=0x7a2f6a); m.col(0x7a2f6a); m.slab(-L_/2,L_/2,3.75,4.75,-.3,.5); m.col(0xffd97a,SIGN); say(m,'ODDITIES',(0,4.25,.52),.74,'slab',max=L_-1.2); m.slab(ud-1.46,ud+1.46,3.4,3.8,-.3,.1); lamp(m,ud,3.2,1.2,0xffd890,9,1.1); lamp(m,0,11,3.2,0xffd0a0,10,.8); door_at(m,ud,.1,2.,2.3,0,'open')
+        else: m.col(0x5a3a5a); m.quad((-L_/2,0,.02),(L_/2,0,.02),(L_/2,4.7,.02),(-L_/2,4.7,.02))
+        m.pop()
+    m.surf('flatroof',0xb0a490); lid(m,O,H-2.4); finish(m,reach=2.2)
+# ============================================================ THE GRAND OLD HOTEL beside the Alamo: cream plaster, green shutters, galleries of white iron over the plaza
+@land
+def menger():
+    m=new('menger'); lt=LITE[0]; CR=stains(0xf0e2c0,.05,.3,241,.07,0,.05); WH=0xf6f1e4; GR=0x3f6a54; FR=0x4a3a2c; REV=0xe0d0ac; O=[(32.8,0),(30.68,-105.53),(-47.52,-92.39),(-32.8,0)]; Q=ccw(O); H=17.4; m.surf('ashlar',0xc8b894); walls(m,O,-4.,.5); ed,ud=outside(O,(.01,-.15))
+    def gallery(x0,x1,y,dep=2.4,roof=False):      # an iron gallery: thin posts, lace, a rail
+        w=x1-x0; n=max(2,round(w/3.05)); m.col(WH); m.slab(x0,x1,y-.2,y,0,dep); 
+        if lt: return
+        for k in range(n+1): x=x0+k*w/n; m.cyl(.055,3.55,(x,y,dep-.08),n=6); [m.tube([(x,y+2.9,dep-.08),(x+q*.42,y+3.35,dep-.08)],.025,4) for q in(-1,1) if x0-.01<=x+q*.42<=x1+.01]
+        m.slab(x0,x1,y+3.45,y+3.62,dep-.14,dep-.02); m.slab(x0,x1,y+.98,y+1.05,dep-.12,dep-.04); m.slab(x0,x1,y+.12,y+.17,dep-.10,dep-.06); s_=.42; q=int(w/s_)
+        for j in range(q): a=x0+(j+.5)*w/q; m.quad((a-.02,y+.15,dep-.08),(a+.02,y+.15,dep-.08),(a+.02,y+1.,dep-.08),(a-.02,y+1.,dep-.08)); 
+        for j in range(int(w/.76)): a=x0+(j+.5)*w/int(w/.76); m.mesh([(a-.34,y+3.45,dep-.07),(a+.34,y+3.45,dep-.07),(a,y+3.06,dep-.07)],[(1,0,2)]); m.mesh([(a-.34,y+3.45,dep-.09),(a+.34,y+3.45,dep-.09),(a,y+3.06,dep-.09)],[(0,1,2)])
+    for i in range(4):
+        L_=edge(m,O,i); a,b=np.array(Q[i]),np.array(Q[(i+1)%4]); md=(a+b)/2; front=i==ed; plaza=front or md[0]<-20; nb=round(L_/(3.55 if plaza else 4.7)); nb+=(nb+1)%2 if front else 0; bw=L_/nb
+        rows=[(5.6,1.15,2.7,0,HOME),(9.5,1.15,2.6,0,HOME),(13.3,1.1,1.9,.3,HOME)]; rowwall(m,L_,4.8,H-1.,nb,rows,'stucco',CR,FR,REV,0xf6f1e4,i*11,trims=1 if plaza else 0,bars=None if plaza else (1,2))
+        X=[-L_/2+(k+.5)*bw for k in range(nb)]
+        if plaza: 
+            hs=[dict(p=arch(x,.55,2.1,3.4,1.05),d=.45,fill='glass',room=(HALL if front else SHOP,.1),frame=FR,bars=(2,3),rev=REV) for x in X if not(front and abs(x-ud)<bw*.6)]+([dict(p=arch(ud,0,2.7,3.5,0),d=.16,fill=None,rev=REV,open=1)] if front else [])
+            big(m,'ashlar',stains(0xe6d6b2,.06,.35,242,.08)); wall(m,[(-L_/2,0),(L_/2,0),(L_/2,4.8),(-L_/2,4.8)],hs if not lt else [])
+            if not lt: m.surf('ashlar',WH); [trim(m,h['p'],.2,.1) for h in hs if h['fill']]
+        else: rowwall(m,L_,0,4.8,nb,[(1.4,1.1,2.1,0,OFFICE)],'stucco',CR,FR,REV,0xf6f1e4,i*11+5,trims=0,bars=(1,2))
+        if not lt and plaza:      # shutters
+            m.col(GR)
+            for x in X:
+                for y,w_,h,_,_k in rows:
+                    for q in(-1,1): m.slab(x+q*(w_/2+.32)-.26,x+q*(w_/2+.32)+.26,y,y+h-.1,.01,.07)
+        m.surf('ashlar',WH); m.slab(-L_/2,L_/2,4.6,4.95,0,.3); m.col(WH); m.slab(-L_/2,L_/2,H-1.,H-.5,0,.22); m.slab(-L_/2,L_/2,H-.2,H+.1,-.3,.8); m.slab(-L_/2,L_/2,H-.5,H-.2,0,.4)
+        if not lt and plaza: [m.slab(x-.08,x+.08,H-.62,H-.2,.1,.66) for x in np.linspace(-L_/2+.3,L_/2-.3,int(L_/.95))]
+        if front:
+            gallery(-13.6,13.6,5.0); gallery(-13.6,13.6,8.9); m.col(0x6a8a7a); m.quad((-13.9,12.6,2.75),(13.9,12.6,2.75),(13.9,13.25,0),(-13.9,13.25,0)); m.col(WH); m.slab(-13.7,13.7,12.45,12.62,2.2,2.55)
+            if not lt:
+                m.col(WH); [m.cyl(.13,4.8,(x,0,2.3),n=10) for x in np.linspace(-13.4,13.4,9)]; [sol(m,x-.15,x+.15,2.15,2.45,0,5) for x in np.linspace(-13.4,13.4,9)]; real_door(m,ud,0.,top=3.5,c=0x5a3a22); lamp(m,ud,3.6,1.3,0xffd890,11,1.2); lamp(m,-9,3.8,1.3,0xffd890,9,.8); lamp(m,9,3.8,1.3,0xffd890,9,.8); door_at(m,ud,.1,2.,2.3,0,'open'); m.col(0xffe2ac,NIGHT); [m.ball(.13,(x,4.0,1.3),6,4) for x in(-9,-4.5,0,4.5,9)]
+                m.col(WH); wedge(m,0,H+.1,11.,2.6,.6); m.col(0x4a3a28); say(m,'GRAND HOTEL',(0,H+.72,.62),.72,'slab',max=7.6); say(m,'1859',(0,H+1.55,.62),.42,'slab')
+        elif plaza: gallery(-8.,8.,5.0); gallery(-8.,8.,8.9); m.col(0x6a8a7a); m.quad((-8.3,12.6,2.75),(8.3,12.6,2.75),(8.3,13.25,0),(-8.3,13.25,0)); [m.cyl(.13,4.8,(x,0,2.3),n=8) for x in np.linspace(-7.8,7.8,5)] if not lt else None
+        m.pop()
+    m.surf('flatroof',0xc0b49c); lid(m,O,H-.3); C=[(-22,-26),(12,-24),(10,-72),(-28,-68)]
+    if not lt:
+        for z in(-30,-52,-74): prop(m,'kit_rtu_s',18,z,0,1.,H-.3); prop(m,'kit_rtu_s',-26,z,0,1.,H-.3)
+        for q in(-1,1): prop(m,'tree_palm2',q*18.5,4.6,q,1.); prop(m,'tree_palm1',q*27,4.6,q,1.); prop(m,'prop_planter',q*3.4,3.4,0,.9); prop(m,'prop_bench',q*9.,3.6,0); prop(m,'prop_lampold',q*14.8,4.8); prop(m,'prop_flagpole',q*22.5,4.8) ; prop(m,'prop_flag_tx' if q>0 else 'prop_flag_us',q*22.5,4.8,0,1.3,8.5)
+    finish(m,reach=2.2)
 if __name__=='__main__':
     names=[a for a in sys.argv[1:] if a in L] or list(L)
     for n in names:

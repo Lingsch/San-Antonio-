@@ -1,5 +1,5 @@
 // art/seasons.js (Chat 2): the four seasons of San Antonio. Trees and shrubs take the colors of the season or stand bare (index.js, land.js), lawns and fields change with it, bluebonnets bloom in spring only, wild flowers until fall.
-//   X.season() -> 'winter' | 'spring' | 'summer' | 'fall'     Bus 'season' { s } when it changes
+//   X.season() -> 'winter' | 'spring' | 'summer' | 'fall'     Bus 'season' with 0 winter, 1 spring, 2 summer, 3 fall when it changes
 // It goes by the game's own clock: a season is 28 days, day 1 is the first of winter (people/host.js). Last Flight Out counts from the outbreak, which is in Fiesta week, in April. X.artSeason = 'fall' for a picture
 import { S, X, Bus, onFrame } from '../engine/core.js';
 export const NAMES = ['winter', 'spring', 'summer', 'fall']; const LONG = 28 * 1440, FIESTA = LONG + 15 * 1440;
@@ -15,7 +15,7 @@ const TREES = [[1, 1, 0], [0, 0, 0], [0, 0, 1], [.75, 0, .1]]; export const TURN
 const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), ss = t => t * t * (3 - 2 * t);
 // now: { grass: [r, g, b], ... } for repaint() in tex.js. The change takes the last six days of a season
 export function lawn() { const y = year(), i = Math.floor(y) % 4, j = (i + 1) % 4, k = ss(Math.max(0, Math.min(1, (y - Math.floor(y) - .78) / .22))), o = {}, set = (u, L, keep) => { const v = mix(L[i], L[j], k); if (keep >= 0) v[keep] = L[i][keep]; for (let e = 0; e < v.length; e++) u.value[e] = v[e]; }; for (const n in LAWN[i]) o[n] = mix(LAWN[i][n], LAWN[j][n], k).map(v => Math.round(v * 200) / 200); set(GROW, GROWS, 1); set(TURN, TREES); return o; }
-let was = '', is = 'spring', wait = 0, hand = null; const look = () => { const s = season(), l = lawn(), k = JSON.stringify(l); let done = null; if (hand && k !== was) { was = k; done = hand(l); } if (s !== is) { is = s; Bus.emit('season', { s }); } return done; };
+let was = '', is = 'spring', wait = 0, hand = null; const look = () => { const s = season(), l = lawn(), k = JSON.stringify(l); let done = null; if (hand && k !== was) { was = k; done = hand(l); } if (s !== is) { is = s; Bus.emit('season', NAMES.indexOf(s)); } return done; };
 // paint(colors): lays the lawns anew; laid: the colors they have
 export function follow(paint, laid = lawn()) { was = JSON.stringify(laid); hand = paint; onFrame(dt => { if ((wait -= dt) > 0) return; wait = 2; look(); }, 97); }
 // by hand: await X.turnSeason('winter'), and X.turnSeason(null) goes back to the calendar
