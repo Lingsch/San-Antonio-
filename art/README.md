@@ -1,6 +1,6 @@
 # Art (Chat 2)
 
-Look at it: `art/style/` in the site (the style sheet: a street, a person, a car, a room, colors, materials, proportions).
+Look at it: `art/style/` in the site (the style sheet: a street, a person, a car, a room, colors, materials, proportions), `art/look/` (every model, person, motion, fire and weather, one at a time, to be turned; `art/look/#veh_tractor` opens one), `art/icons/` (pictographs).
 
 ## Use it
 

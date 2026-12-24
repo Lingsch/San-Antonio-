@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>San Antonio: every model</title><link rel="icon" href="data:,">
+<style>
+:root{--ink:#26292e;--soft:#6b665c;--paper:#f6f0e3;--card:#fffaf0;--line:#e2d8c4;--clay:#b4532f}
+@media(prefers-color-scheme:dark){:root{--ink:#f1e9da;--soft:#a99f8e;--paper:#1c1a18;--card:#282421;--line:#3b352e;--clay:#e08a5c}}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;grid-template:"side view" 1fr "side tools" auto / 320px minmax(0,1fr);height:100dvh;overflow:hidden}
+#side{grid-area:side;min-width:0;display:flex;flex-direction:column;border-right:1px solid var(--line);min-height:0}
+#top{padding:14px 14px 8px}h1{font-size:19px;margin:0 0 8px;letter-spacing:-.01em}input[type=search]{width:100%;font:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit}
+#sets{display:flex;gap:6px;overflow-x:auto;padding:4px 14px 10px;scrollbar-width:none;flex:none}#sets::-webkit-scrollbar{display:none}
+button{font:600 14px/1 system-ui;padding:10px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap}button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}button:focus-visible,input:focus-visible{outline:3px solid var(--clay);outline-offset:2px}
+#list{overflow:auto;padding:0 8px 20px;flex:1;min-height:0}#list button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;border-radius:9px;padding:7px 8px;font-weight:500;text-align:left;white-space:normal;line-height:1.25}#list button:hover{background:var(--card)}#list button[aria-pressed=true]{background:var(--ink);color:var(--paper)}#list i{width:24px;height:24px;flex:none;background:currentColor;-webkit-mask:var(--p) center/contain no-repeat;mask:var(--p) center/contain no-repeat;opacity:.85}#list i.no{background:none;border:1px dashed currentColor;border-radius:6px;opacity:.25;width:18px;height:18px;margin:3px}
+#view{grid-area:view;position:relative;min-width:0;min-height:0}canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;background:#9fc4e6}
+#say{position:absolute;left:14px;top:12px;background:rgba(20,24,28,.62);color:#fff;padding:8px 12px;border-radius:10px;font-size:14px;max-width:calc(100% - 28px)}#say b{display:block;font-size:16px}#say:empty{display:none}
+#tools{grid-area:tools;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}#tools label{display:flex;align-items:center;gap:8px;color:var(--soft);font-size:14px}input[type=range]{accent-color:var(--clay);width:150px}select{font:inherit;font-size:16px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:inherit}input[type=color]{width:38px;height:34px;padding:2px;border:1px solid var(--line);border-radius:9px;background:var(--card)}
+@media(max-width:760px){body{grid-template:"view" minmax(0,1fr) "tools" auto "side" 38dvh / minmax(0,1fr)}#side{border-right:0;border-top:1px solid var(--line)}#top{padding:10px 12px 4px}h1{display:none}#sets{padding:4px 12px 6px}#tools{padding:8px 12px;gap:6px 10px}input[type=range]{width:110px}}
+</style></head><body>
+<div id="view"><canvas id="c" aria-label="The model. Drag to turn it, pinch or scroll to come closer"></canvas><div id="say" role="status">Loading</div></div>
+<div id="tools"><label>Hour <input id="hour" type="range" min="5" max="23.5" step=".25" value="15.5"></label><span id="more" style="display:contents"></span></div>
+<div id="side"><div id="top"><h1>Every model</h1><input id="q" type="search" placeholder="Find one: tractor, Alamo, taco" aria-label="Find a model"></div><div id="sets"></div><div id="list"></div></div>
+<script type="module" src="look.js"></script></body></html>

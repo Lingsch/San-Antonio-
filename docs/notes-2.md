@@ -9,7 +9,7 @@ Owns: `art/`. Everything is made here with Blender scripts (`art/src`) and code.
 | 37 surfaces, 18 grounds, glass with rooms behind it, nine letterings with Spanish accents | `art/surf/`, `ground/`, `tex.js`, `glass.js`, `letters.js` |
 | 200 things that stand outdoors: signals, signs, lamps, benches, billboards; since 22:50 also camps and checkpoints, building sites, yards, carts, Fiesta, Christmas, graves, and the 14 pieces of a fort (`fort_wall` ...) | `art/street/`, made by `m_street.py` and `m_yard.py`, put into the city by `props.js` |
 | Plants: 69, with their colors in four seasons | `art/tree/`, `Art.season(id, 'fall')` |
-| 87 vehicles with doors, wheels, lamps and a steering wheel that turn: cars, work trucks, machines, the army, the airport, boats, planes, three Fiesta floats, a freight train | `art/veh/`, on the road through `cars.js` and `fleet.js` |
+| 91 vehicles with doors, wheels, lamps and a steering wheel that turn: cars, work trucks, machines, the army, the airport, boats, planes, three Fiesta floats, a freight train | `art/veh/`, on the road through `cars.js` and `fleet.js` |
 | 152 pieces of clothing, hats, bags, wounds and bandages; 56 outfits, 14 of them the story jobs | `art/wear/`, `outfits.js`, `people.js`, `folk.js` |
 | The dead, close by and by the hundred, with limbs that come off | `dead.js`, `crowd.js`, `art/crowd/` |
 | 77 weapons, tools and carried things, in every hand | `art/wpn/`, `arms.js` |
@@ -36,7 +36,7 @@ More landmarks (the arena, Market Square, the Quadrangle, the tea garden), sheet
 Known and open: a thin line may show where a shirt meets the trousers on some bodies; moustaches turn into scribbles on the lightest crowd shapes; `prop_signal` shows no lit lamp in the viewer; rocks show concrete lines close up.
 
 ## How to test
-- `python3 -m http.server` in the repository, then `/art/style/` and `/art/icons/`.
+- `python3 -m http.server` in the repository, then `/art/style/`, `/art/look/` (every model, person, motion and effect by itself) and `/art/icons/`.
 - Build again (in `art/src`, needs `pip install bpy numpy shapely` and gltf-transform, meshoptimizer in `art/src/node_modules`):
   - `python3 m_kit.py && node pack.mjs kit --one`, `python3 m_street.py [names]`, `python3 m_yard.py [names] && node pack.mjs street [prop_name ...]`, `m_tree.py` to `tree`, `m_veh.py`, `m_rig.py`, `m_ride.py`, `m_work.py` to `veh`, `m_wpn.py` to `wpn`
   - `python3 m_land.py [names] && node pack.mjs bld [bld_name ...] && node landdata.mjs`
