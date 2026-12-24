@@ -14,6 +14,7 @@ import { HUD, el } from './hud.js';
 import { Snd } from './snd.js';
 import { Site, snap, placeOf, roadPoint, siteOf } from './sites.js';
 import { FXS, prop } from './effects.js';
+import { KIND } from '../../things/kinds/index.js';
 import { itemOf, give, take, count, roll, lootOf, ITEM } from './items.js';
 const { sin, cos, PI, random, min, max, atan2, abs } = Math, rnd = (a, b) => a + random() * (b - a), pick = a => a[Math.floor(random() * a.length)];
 const V = Stage.prototype;
@@ -26,15 +27,21 @@ V.enterSite = function* (id, spot = 'front') { const q = placeOf(id, L); if (!q)
 V.gather = function () { for (const e of this.followers()) { const p = snap(P.x + rnd(-1.8, 1.8), P.z + rnd(-1.8, 1.8), P, { r: 4 }) || [P.x + rnd(-1, 1), P.z + rnd(-1, 1)]; this.put(e, { x: p[0], z: p[1], yaw: P.yaw }); e.state = 'follow'; e.hidden = 0; } };
 V.place = function* (s) {
   if (L.place === s.id && this.site === placeOf(s.id, L) && this.skip) return; const was = L.place; L.place = s.id; const same = { hebin: 'heb', heb: 'hebin' }[s.id] === was; if (this.skip) { this.site = placeOf(s.id, L); this.pending = s.id; return; } if (!same) { for (const e of Crowd.L.slice()) if (!e.follow) Crowd.drop(e); FXS.clear(); }
-  const q = placeOf(s.id, L), far = hyp(P.x - q.x, P.z - q.z) > hyp(q.W, q.D) / 2 + 40; if (far) { HUD.fade(1); this.lock(); yield .75; } yield* this.enterSite(s.id, { work: 'home', home: 'porch', heb: 'line9', hebin: 'front', dome: 'street', church: 'street', pad: 'street' }[s.id] || 'front'); if (far) { HUD.fade(0); this.unlock(); } for (const id of ['kin']) if (s.id !== 'work' && this.kinHere(s.id)) this.cast({ id, at: s.id === 'home' ? 'kitchen' : 'you' });
+  const q = placeOf(s.id, L), far = hyp(P.x - q.x, P.z - q.z) > hyp(q.W, q.D) / 2 + 40; if (far) { HUD.fade(1); this.lock(); yield .75; } yield* this.enterSite(s.id, { work: 'home', home: 'porch', heb: 'line9', hebin: 'front', dome: 'street', church: 'street', pad: 'street' }[s.id] || 'front'); if (s.id === 'home') this.homeLights(); if (far) { HUD.fade(0); this.unlock(); } for (const id of ['kin']) if (s.id !== 'work' && this.kinHere(s.id)) this.cast({ id, at: s.id === 'home' ? 'kitchen' : 'you' });
 };
 // whoever you go home to is at home until the two of you leave; after that they are with you
 V.kinHere = function (id) { if (id === 'home') return true; return !!L.F.kinout || this.who.get('kin')?.follow; };
 V.day = function* (s) {
-  const d = s.n, world = { past: 0, stage: s.stage ?? L.world.stage }; S.clock = (d - 1) * 1440 + s.hour * 60; L.F.day = d; if (this.skip) { this.pendingWorld = world; return; } this.lock(); HUD.fade(1, words(s.a), words(s.b)); yield 1; this.bodies(); if (world.past !== L.world.past || world.stage !== L.world.stage) { FXS.clear(); yield* this.travelTo(P.x, P.z, P.yaw, world); this.gather(); if (this.site) this.site.got = {}; } S.dark = world.stage >= 2 || L.F.power === 0 ? 1 : 0; if (world.stage >= 2) L.F.power = 0; yield 1.7; HUD.fade(0); yield .5; this.unlock(); L.save?.('day');
+  const d = s.n, world = { past: 0, stage: s.stage ?? L.world.stage }; S.clock = (d - 1) * 1440 + s.hour * 60; L.F.day = d; if (this.skip) { this.pendingWorld = world; return; } this.lock(); HUD.fade(1, words(s.a), words(s.b)); yield 1; this.bodies(); if (world.past !== L.world.past || world.stage !== L.world.stage) { FXS.clear(); yield* this.travelTo(P.x, P.z, P.yaw, world); this.gather(); if (this.site) this.site.got = {}; } S.dark = world.stage >= 2 || L.F.power === 0 ? 1 : 0; if (world.stage >= 2) L.F.power = 0; this.powerOut(!!S.dark); if (L.place === 'home') this.lamps(S.dark ? 'off' : s.hour > 18 ? 'on' : 'off'); yield 1.7; HUD.fade(0); yield .5; this.unlock(); L.save?.('day');
 };
 V.stage = function (s) { if (this.skip) { this.pendingWorld = { past: 0, stage: s.n }; return; } return function* () { if (L.world.past === 0 && L.world.stage === s.n) return; HUD.fade(1); this.lock(); yield .7; yield* this.travelTo(P.x, P.z, P.yaw, { past: 0, stage: s.n }); this.gather(); HUD.fade(0); this.unlock(); }.call(this); };
 V.home = function () { };
+V.homeLights = function () { this.lamps(S.dark ? 'off' : hourNow() > 17.5 || hourNow() < 7 ? 'on' : 'off'); };
+
+// the lamps of the house: 'on' for the rooms people sit in, 'off' for all, 'candles' once the power is gone
+V.lamps = function (m, site = L.home) { const p = site?.plan; if (!p) return; for (const t of p.things) { const d = KIND[t.k]; if (!d.lamp) continue; const flame = /candle|veladora|lantern/.test(t.k), main = /ceiling|chandelier|pendant/.test(t.k), day = /^(living|kitchen|dining|hall)/.test(p.rooms[t.room]?.kind || ''); if (/tv|screen/.test(t.k)) continue; const on = m === 'on' ? main && day || /lamp/.test(t.k) && day && t.seed % 2 : m === 'candles' ? flame && day : 0; (t.st ||= {}).on = on ? 1 : 0; } };
+// no street in the whole city has power any more (things/use/power.js asks by the name of the area)
+V.powerOut = function (out) { const T = S.things ||= {}; T.dead = out ? new Proxy({}, { get: (o, k) => typeof k === 'string' && k !== 'toJSON' ? 1 : undefined }) : {}; };
 
 // ---------- the road ----------
 V.travel = function* (s, T, stops, runStop) {

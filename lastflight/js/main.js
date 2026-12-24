@@ -9,6 +9,7 @@ import { Slider } from '../../engine/contracts.js';
 import { P } from '../../engine/walk.js';
 import { cam } from '../../engine/cam.js';
 import { K } from '../../engine/city.js';
+import { Stream } from '../../engine/stream.js';
 import { War, Crowd, Combat, FX } from '../../combat/index.js';
 import { HUD } from './hud.js';
 import { Game } from './game.js';
@@ -17,8 +18,11 @@ import { L } from './state.js';
 import { Saves } from './save.js';
 // "The dead": how many, how fast, how they notice you
 const Z = (id, name, min, max, step, value) => Slider.add({ id, group: 'The dead', name, min, max, step, value }); Z('zmax', 'How many at once', 20, 800, 10, G.low ? 110 : 240); Z('zspeed', 'How fast', .4, 2.4, .1, 1); Z('zstrong', 'How strong', .3, 3, .1, 1); Z('zhear', 'How well they hear', 0, 2.5, .1, 1); Z('zsee', 'How well they see', .2, 2.5, .1, 1); Z('zrun', 'Runners', 0, 4, .1, 1); Z('zgather', 'How much they gather', 0, 2, .1, 1); Z('zcorpses', 'Bodies left lying', 0, 300, 10, 60);
-// the floor plans ask the city maker with other building numbers than the engine's until things/plans knows them (docs/requests.md, 23 Dec 19:40)
-async function ids() { try { const t = await (await fetch(new URL('../../things/plans/ground.js', import.meta.url))).text(); if (/pub\s*\(|2e8|200000000/.test(t)) return; } catch (e) { return; } const pub = id => id === undefined || id === null ? id : id >= 2e8 ? id - 100 : id >= 26000 && id < 40000 ? 3e8 + id - 26000 : id, k = X.K; if (!k || k.pubbed) return; k.pubbed = 1; const bc = k.buildChunk; k.buildChunk = function* (ci, ...a) { const r = yield* bc.call(this, ci, ...a), c = k.World.ch.get(ci); if (c) for (const B of c.blds) B.id = pub(B.id); return r; }; }
+// Homes get the floor plans and objects of things/. Shops keep the city maker's own shelves until things/ has models for them: they look better today.
+// It also hands things/ the shared building numbers, until its own code knows them (docs/requests.md, 23 Dec 19:40).
+const HOME = /^(house|apartments|duplex)$/;
+async function ids() { let known = false; try { known = /pub\s*\(|2e8|200000000/.test(await (await fetch(new URL('../../things/plans/ground.js', import.meta.url))).text()); } catch (e) { } const pub = id => known || id === undefined || id === null ? id : id >= 2e8 ? id - 100 : id >= 26000 && id < 40000 ? 3e8 + id - 26000 : id, k = X.K; if (!k || k.pubbed) return; k.pubbed = 1; const bc = k.buildChunk; k.buildChunk = function* (ci, ...a) { const r = yield* bc.call(this, ci, ...a), c = k.World.ch.get(ci); if (c) for (const B of c.blds) { B.id = pub(B.id); if (!HOME.test(B.kind)) B.enter = false; } return r; }; }
+if (FLAGS.rooms) { Bus.on('square', q => { if (q.blds.some(B => HOME.test(B.kind))) q.inn = 3; }); setInterval(() => { if (Stream.rooms === -1) Stream.rooms = G.low ? 48 : 72; }, 300); }
 const early = setInterval(() => { if (X.K) { clearInterval(early); ids(); } }, 5);
 const n = (k, d) => q.has(k) ? +q.get(k) : d, test = q.has('test');
 await start({ at: { x: n('x', 15), z: n('z', 40), yaw: n('yaw', 3.42) }, clock: n('h', 19.2) * 60, past: 1, stage: 0, still: test, test, tex: n('tex', test ? 512 : undefined) });
