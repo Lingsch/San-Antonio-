@@ -1,0 +1,29 @@
+// Starts Last Flight Out: the city, the crowds, the glass, the title. ?job=store goes straight to work, ?test stops the clock for pictures.
+import { FLAGS } from '../../engine/flags.js';
+const q = new URLSearchParams(location.search); FLAGS.rooms = !q.has('norooms');
+import '../../things/index.js';
+import '../../art/index.js';
+import { start } from '../../engine/boot.js';
+import { G, S, X, Bus, onFrame } from '../../engine/core.js';
+import { Slider } from '../../engine/contracts.js';
+import { P } from '../../engine/walk.js';
+import { cam } from '../../engine/cam.js';
+import { K } from '../../engine/city.js';
+import { War, Crowd, Combat, FX } from '../../combat/index.js';
+import { HUD } from './hud.js';
+import { Game } from './game.js';
+import { Menu } from './menu.js';
+import { L } from './state.js';
+import { Saves } from './save.js';
+// "The dead": how many, how fast, how they notice you
+const Z = (id, name, min, max, step, value) => Slider.add({ id, group: 'The dead', name, min, max, step, value }); Z('zmax', 'How many at once', 20, 800, 10, G.low ? 110 : 240); Z('zspeed', 'How fast', .4, 2.4, .1, 1); Z('zstrong', 'How strong', .3, 3, .1, 1); Z('zhear', 'How well they hear', 0, 2.5, .1, 1); Z('zsee', 'How well they see', .2, 2.5, .1, 1); Z('zrun', 'Runners', 0, 4, .1, 1); Z('zgather', 'How much they gather', 0, 2, .1, 1); Z('zcorpses', 'Bodies left lying', 0, 300, 10, 60);
+// the floor plans ask the city maker with other building numbers than the engine's until things/plans knows them (docs/requests.md, 23 Dec 19:40)
+async function ids() { try { const t = await (await fetch(new URL('../../things/plans/ground.js', import.meta.url))).text(); if (/pub\s*\(|2e8|200000000/.test(t)) return; } catch (e) { return; } const pub = id => id === undefined || id === null ? id : id >= 2e8 ? id - 100 : id >= 26000 && id < 40000 ? 3e8 + id - 26000 : id, k = X.K; if (!k || k.pubbed) return; k.pubbed = 1; const bc = k.buildChunk; k.buildChunk = function* (ci, ...a) { const r = yield* bc.call(this, ci, ...a), c = k.World.ch.get(ci); if (c) for (const B of c.blds) B.id = pub(B.id); return r; }; }
+const early = setInterval(() => { if (X.K) { clearInterval(early); ids(); } }, 5);
+const n = (k, d) => q.has(k) ? +q.get(k) : d, test = q.has('test');
+await start({ at: { x: n('x', 15), z: n('z', 40), yaw: n('yaw', 3.42) }, clock: n('h', 19.2) * 60, past: 1, stage: 0, still: test, test, tex: n('tex', test ? 512 : undefined) });
+War.start({}); HUD.make(); HUD.show(false); Object.assign(window, { War, Crowd, Combat, FX, HUD, Game, Menu, L, Saves, P, cam, G, S, X });
+window.run = (k = 30, dt = 1 / 30) => { for (let i = 0; i < k; i++) sa.frame(dt); };
+if (q.has('job')) { await Game.begin({ job: q.get('job'), g: q.get('g') || 'm', store: q.get('store') || undefined, seed: n('seed', 7) }); if (q.has('at')) await Game.jump(q.get('at'), Object.fromEntries((q.get('f') || '').split(',').filter(Boolean).map(t => { const [k, v] = t.split(':'); return [k, v === undefined ? 1 : isNaN(+v) ? v : +v]; }))); } else Menu.title();
+if (q.has('bot') || test) await import('./bot.js');
+window.ready = 1;
