@@ -30,6 +30,8 @@ import './use/garden.js';
 import './view/pool.js';
 import './view/street.js';
 import './use/swim.js';
+import './view/screens.js';
+import './use/shows.js';
 import './view/carbody.js';
 import './use/trunk.js';
 import './use/carwork.js';

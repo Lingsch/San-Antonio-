@@ -60,4 +60,4 @@ function vines() {
   plants(want); ivy.count = n; ivy.visible = n > 0; ivy.instanceMatrix.needsUpdate = true; ivy.instanceColor.needsUpdate = true;
 }
 let at = [1e9, 0, 0]; onFrame(() => { const on = L.on && S.lf?.endless && L.world && !L.world.past; if (!on) { grp.visible = false; was = ''; if (pots.size) plants(new Map()); return; } grp.visible = true; const k = (vineAge() * 30 | 0) + '|' + Slider.get('lfgrass'), d = hyp(cam.x - at[0], cam.z - at[1]); if (k === was && d < 9 && !(dirty && G.time - at[2] > 1.2)) return; dirty = 0; was = k; at = [cam.x, cam.z, G.time]; vines(); }, 90);
-export const Burnt = { blockAt, burnOf, wallsOf, sootOn, black, burning, far, vineAge, get ivy() { return ivy; } };
+export const Burnt = { blockAt, burnOf, wallsOf, sootOn, black, burning, far, vineAge, get ivy() { return ivy; }, pots };

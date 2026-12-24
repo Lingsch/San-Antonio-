@@ -1,35 +1,44 @@
 # Chat 3: Rooms and objects
 
-Owns: `things/`. Last written: Wed 23 Dec, 23:41.
+Owns: `things/`. Last written: Thu 24 Dec, 03:55.
 
 ## Done
-- **The object list**: 1,319 kinds with size, weight, material, price, uses and food values (`things/kinds/`). Work list 1.
-- **Models**: every kind has one (1,319 of 1,319), made by short scripts in `things/src/m_*.mjs`, baked with shade, 9.7 MB in 12 packs. Work list 2.
+- **The object list**: 1,428 kinds with size, weight, material, price, uses and food values (`things/kinds/`). Work list 1.
+- **Models**: every kind has one (1,428 of 1,428), made by short scripts in `things/src/m_*.mjs`, baked with shade, 11.7 MB in 12 packs. Work list 2.
 - **Plans**: every ground floor of the city maker, homes with stairs and upper floors, and every floor of apartments, offices, hotels, hospitals and towers with corridors, stairwells and elevators that run. Buildings downtown keep to their real outline (`plans/outline.js`). Rooms that would be too big are divided (`share` in `plans/house.js`) and every room has a door (`reachable`). Work list 3.
 - **Furnishing** by room, neighborhood, wealth and who lives there. Every drawer, cabinet, refrigerator and shelf holds something. Work list 4.
-- **Using and carrying**: about 100 verbs, tapped or held to do it by hand. Lifting, footprints, stacking, throwing, breaking, pushing, storing in anything that holds things. Work list 5 and 6. Open: the trunks of cars.
+- **Using and carrying**: about 100 verbs, tapped or held to do it by hand. Lifting, footprints, stacking, throwing, breaking, pushing, storing in anything that holds things. Work list 5 and 6. 
 - **Stores**: single goods on every shelf in four levels of detail, carts, registers, self-checkout, machines, the warehouse store, shoplifting as an event. Work list 7.
 - **Power and water** by neighborhood, building and room: breakers, outlets, cords, generators, batteries, water heaters as a last tank, brown water. Work list 8.
 - **Cooking** in three settings: pans on burners, food with two sides, ovens, microwaves, toasters, coffee, grease fires, food that goes bad. Work list 9.
 - **Boarding up and breaking**: planks with nails on doors and windows from both sides, bars, furniture that holds a door, glass that breaks and can be replaced, climbing through, locks to pick, force, change and mend, doors to hang; furniture chopped into boards and scrap, appliances that stop running and are repaired; ladders lead to the roof. Work list 10.
+- **Building mode** (key K, or the hammer on a phone): inside walls, doors, windows, rooms, floors, paint, furniture from a catalog of every kind, outside walls and rooms added to the house with a roof of their own. In Two-One-Oh it costs money, in Last Flight Out boards, nails and hours. Undo for everything.
+- **Garages** beside two-story homes (232 near the start) with a door that lifts, a workbench, tools. Not yet: the ones in front of ranch homes and narrow two-story homes.
+- **Cars part by part**: open the hood of any parked car, take out, swap, fill up and mend 14 parts, change wheels with a jack, tires, spare wheels in the trunk; trunks hold real things.
+- **Gardens**: dig a patch with a shovel, 17 crops that sprout, grow, dry out, get ripe and are picked; pots and raised beds; rain waters them.
+- **Pools**: the painted pools of the city are real now, about one home in ten has one behind it. Jump in, swim, climb out, turn on the lamp, skim leaves, clear green water; hot tubs that bubble; round pools above the ground; dig your own in building mode; hydrants that can be opened with a wrench.
+- **Street objects**: benches, bins, dumpsters, swings, mailboxes, carts, barrels, barriers, planters of the city maker are things as soon as you touch them or a car hits them.
+- **Cinemas, theaters, museums**: halls with a program (eight invented films, painted live on the screen), tickets from a machine, dark while the film runs, "Watch it to the end"; stages with curtains that close, scenery, lights and a play, a band or a recital set up; museums cut into galleries by subject, 16 painted pictures, labels and panels to read, a bell to ring, a wall of gears. Televisions show programs by the hour, six channels.
 
 ## Next
-1. Building mode: walls, doors, windows, rooms, floors, paint, furniture to buy and place. 2. Garages beside two-story homes, engines part by part, trunks. 3. Pools and gardens. 4. Museums and theaters. 5. From 07:05 on only fixes.
+1. Garages in front of ranch homes and narrow two-story homes. 2. Check everything again with fresh eyes, both games. 3. From 07:05 on only fixes. If there is time: swinging on swings, curtains that keep the light out, hotel pools, arcade screens.
 
 ## How it fits together
 - `kinds/index.js`: `KIND.skillet` and so on. No three.js in there, any chat can import it. Extras are explained at the top of `kinds/core.js`. `n` is the name, `pcs` how many are in a box.
 - `models/load.js`: `await loadManifest(); await want(['kit_skillet'])` or `want('all')`; `model('kit_skillet')`.
 - `plans/`: `floorsOf(building record)` gives the floors (walls, rooms, stairs, things). `house.js` homes, `ground.js` the maker's shops, `tower.js` upper floors, `outline.js` real outlines, `furnish.js` and `homes.js` furniture, `fill.js` what is in every drawer, `shopfit.js` lamps and signs, `skin.js` floors and wall colors. All of it comes out of the seed. `floorsOf.steps` does the same in bites.
 - `view/`: `rooms.js` builds what is near in bites of a few milliseconds (`plan`, `build`; a house outlives its square, `relink`), `walls.js`, `glow.js` light in a room, `goods.js` store shelves, `mat.js` the material, `boards.js` planks and shards, `outside.js` what the city maker's outside must give up so that my rooms fit (ceilings, slabs, eaves, panes).
-- `use/`: `state.js` what has changed (`S.things`), `aim.js` what you point at, `hands.js` arms and motions, `verbs.js` the uses, `live.js` things that move, `fall.js`, `place.js`, `act.js` keys, buttons and touch, `panel.js` lists, `shop.js` stores, `grid.js` power and water, `power.js` lamps, `cook.js` and `cookbook.js`, `lift.js` elevators, `openings.js` doors and windows, `breaking.js` breaking, mending, ladders.
+- `use/`: `state.js` what has changed (`S.things`), `aim.js` what you point at, `hands.js` arms and motions, `verbs.js` the uses, `live.js` things that move, `fall.js`, `place.js`, `act.js` keys, buttons and touch, `panel.js` lists, `shop.js` stores, `grid.js` power and water, `power.js` lamps, `cook.js` and `cookbook.js`, `lift.js` elevators, `openings.js` doors and windows, `breaking.js` breaking, mending, ladders, `builder.js` + `building.js` building mode (`plans/edit.js` puts the changes into a plan, `view/built.js` and `view/outside.js` draw the outside), `trunk.js`, `carwork.js` (`view/carbody.js` cuts hoods and lids out of the city's cars), `garden.js`, `swim.js`, `shows.js` films, tickets, curtains, bells.
+- `plans/garage.js` garages, `plans/culture.js` cinemas, theaters, museums. `view/pool.js` water, `view/street.js` turns the city's street props into things (`CITY` says which is what), `view/screens.js` everything with a picture on it, `view/film.js` the films and programs, `view/art.js` paintings and scenery, `use/exhibits.js` what is written in museums.
 - **Things** (contract, all real): `near use put give inside get kind`, and more: `spot(id, 'seat', n)`, `taken`, `held(who)`, `count(who, kind)`, `draw(who, kind)`, `turn(id, kind)`, `mark(id, state)`, `label(id)`, `bill pay price tab`, `grid.power(area, on)`, `grid.water(area, on)`, `grid.why(id)`, `spent(id)` (above 1 it is spoiled), `judge(id)`, `hit(id, damage, who)`, `broken(id)`.
 - **Doors and windows** (`use/openings.js`), also as `Act.do(who, verb, { key })` or without a key for the nearest: `board unboard smash glaze through newlock picklock ram mend hangdoor unhinge bar`. `openingsOf(house, floor)`, `stateOf(o)`, `holds(o)`, `hurt(o, damage, who)`, `shines(bld)` how much light shows outside (0 to 1).
-- **Hooks a game may fill in** (`X.` name): `gain(who, needs)`, `skillOf(who, name)` (0 to 100: `woodwork`, `lockpicking`, `cooking`), `cookSkill(who)`, `powered(thing)`, `water(thing)`, `sleep`, `wallet`, `priceOf(kind, building)`, `lawless()`, `hasKey(door, who)`, `bank`, `phone`, `computer`, `dress`, `carryMore(who)`, `struck`, `placed`, `weaponId(kind)`, `moreUses` (list), `folkOf(building)`, `leftOver`, `gridPlan`, `kitchen`.
-- **Bus**: `take put use switch locked slept power water breaker built broke fire refuel elevator ride thing gonething`, `paid { who, to, sum, for }`, `crime { who, what: 'shoplifting' | 'breakin', to, x, y, z }`.
-- **Settings**: `loose` (how many loose objects are drawn), `cooking` (0 press once, 1 a few steps, 2 by hand).
+- **Hooks a game may fill in** (`X.` name): `gain(who, needs)`, `skillOf(who, name)` (0 to 100: `woodwork`, `lockpicking`, `cooking`), `cookSkill(who)`, `powered(thing)`, `water(thing)`, `sleep`, `wallet`, `priceOf(kind, building)`, `lawless()`, `hasKey(door, who)`, `bank`, `phone`, `computer`, `dress`, `carryMore(who)`, `struck`, `placed`, `weaponId(kind)`, `moreUses` (list), `folkOf(building)`, `leftOver`, `gridPlan`, `kitchen`, `mayBuild(who, building, order)`, `buildPrice`, `buildTime(who, minutes)`, `tvShow(thing, channel)` (a name out of `SHOWS` in `view/film.js`: `alert`, `static`, `news` …), `dimLamp`.
+- **Offered to others**: `X.inPool(x, z, y)`, `X.splash(x, y, z, size)`, `X.burst(hydrant)`, `Pools`, `showing(building, hall)` and `later()` in `view/screens.js`, `X.knock` also throws street things.
+- **Bus**: `take put use switch locked slept power water breaker built broke fire refuel elevator ride thing gonething`, `paid { who, to, sum, for }`, `crime { who, what: 'shoplifting' | 'breakin', to, x, y, z }`, `carfix`, `grown`, `knocked`, `building`, `film { bld, hall, film, left }`.
+- **Settings**: `loose` (how many loose objects are drawn), `cooking` (0 press once, 1 a few steps, 2 by hand), `screens` (pictures a second on screens, 0 stands still).
 
 ## Keys
-E use, hold E to lift or do it by hand, T take, R everything else it is good for (at a door or window: boards, bar, lock, glass), G put down, left click throw, Q use what you hold. A second button for something else in reach is Z, a third U. On a phone: tap, hold, drag, flick.
+E use, hold E to lift or do it by hand, T take, R everything else it is good for (at a door or window: boards, bar, lock, glass), G put down, left click throw, Q use what you hold. A second button for something else in reach is Z, a third U. K building mode. On a phone: tap, hold, drag, flick.
 
 ## How to test
 - `node things/kinds/check.mjs` checks the list. `node things/src/build.mjs` builds what changed, `--check` only looks.
@@ -46,3 +55,8 @@ E use, hold E to lift or do it by hand, T take, R everything else it is good for
 - Lock picks are a thing in the game: a bar that fills, better with skill, loud when they break. Nothing of it explains how a real lock is opened. Keep it?
 - One dead needs a few minutes for a boarded front door, ten need under a minute. More, or less?
 - A broken window can be glazed with a pane from the hardware store ($24). Should landlords or insurance pay for that in Two-One-Oh?
+- Vegetables are ripe after 6 to 12 days of the game (a day is 48 minutes). Slower?
+- Garages belong to two-story homes that stand far enough from the next one, and one in five is unlocked. Right?
+- Street things belong to the building they stand next to: taking a bench from a front yard is theft, a barrier from the road is not.
+- The eight films, their titles and posters are invented (`FILMS` in `view/film.js`), so are the paintings. Do you want other titles? You may simply write them into that list.
+- Museums keep the real names of the city, but what hangs in them is invented. Real pieces of a real museum would need their permission.

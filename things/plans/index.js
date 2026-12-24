@@ -7,6 +7,7 @@ import { inside } from './lay.js';
 import { raw, rawSteps, convert, outside, upstairs, useMaker, missing } from './ground.js';
 import { rng, hashOf } from './rand.js';
 import { shopfit } from './shopfit.js';
+import { culture } from './culture.js';
 import { heightsOf, makeTower, closeUp } from './tower.js';
 import { addGarage } from './garage.js';
 // how high the floors of this building are, as it is drawn from outside
@@ -23,5 +24,5 @@ function* make(rec, B, folk) {
   if (!B || !B.enter || !B.units.length) return []; B.rec = rec; const id = rec.id, rich = rec.rich ?? .5;
   if (B.kind === 'house') { const W0 = outside(B), up = W0.length > 1 ? W0.slice(1) : upstairs(B) ? [upstairs(B)] : [], walls = [W0[0], ...up], H = heights(rec, B) || [], hs = walls.map((w, i) => Math.min(H[i] ?? (i ? 2.65 : 2.75), i ? 2.9 : 3.3) - (i ? .1 : .05)); yield; const F = houseFloors({ walls, hs, r: rng(11, id), rich }); yield; let y = 0; F.forEach((P, i) => { P.y = y; y += (H[i] ?? (i ? 2.65 : 2.75)) + (i ? 0 : .03); P.floor = i; P.lid = i < F.length - 1; P.h -= i ? .06 : .1; }); for (const P of F) for (const l of P.links) if (l.type === 'stairs' && !l.from) l.rise = (H[P.floor] ?? 2.75) + (P.floor ? 0 : .03); if (W0.garage && F[0]) try { addGarage(F[0], W0, rng(29, id)); } catch (e) { console.error('garage', id, e); } skinHome(F.flatMap(P => P.rooms), { id, rich }); yield* furnishSteps(F, { id, rich, area: rec.area, folk }); for (const P of F) P.home = 1; return F; }
   if ((rec.floors || 1) > 1) { const F = makeTower(rec, B, outside(B)[0], { folk }); if (F) return F; }
-  const P = convert(B, rec); yield; const H = heights(rec, B); closeUp(P); if (H) P.h = Math.max(2.45, Math.min(H[0], P.h)); P.h -= .13; yield; shopfit(P, B, id); skinShop(P.rooms, { id }); P.lid = false; return [P];
+  const P = convert(B, rec); yield; const H = heights(rec, B); closeUp(P); if (H) P.h = Math.max(2.45, Math.min(H[0], P.h)); P.h -= .13; yield; try { culture(P, rec); } catch (e) { console.error('culture', id, e); } yield; shopfit(P, B, id); skinShop(P.rooms, { id }); P.lid = false; return [P];
 }

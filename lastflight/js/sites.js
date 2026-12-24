@@ -107,6 +107,7 @@ export function placeOf(id, L) {
   if (id === 'church') { const q = landmark('sanfernando'); return L.church ||= church(new Site({ ...q, id: idNear(q.x, q.z), set: 'church', name: 'San Fernando Cathedral' })); }
   if (id === 'pad') { const z = K.Map_.lz?.[L.base], q = z ? { x: z[0], z: z[1], a: 0 } : landmark('taj'); return L.pad ||= pad(new Site({ ...q, w: 120, d: 80, set: 'pad', name: L.base === 'lackland' ? 'Lackland' : 'Randolph' })); }
 }
-const dome = s => s.many({ gate: [0, 26, PI], desk: [4, 18, PI], ward: [-18, 6, H], band: [10, 4, PI], cot: [-6, 8, PI], row9: [-8, -2, 0], dock: [24, -6, H], out: [34, -8, H], west: [-28, 0, -H], north: [0, -26, PI], dome: [0, 0, 0], street: [0, 40, 0] });
+// how the Alamodome lies: domeSpots of dome.js, put here from there (it needs this file, so it hands them over itself)
+export const LATE = {}; const dome = s => LATE.dome && (s.W || 0) > 120 ? LATE.dome(s) : s.many({ gate: [0, 26, PI], desk: [4, 18, PI], ward: [-18, 6, H], band: [10, 4, PI], cot: [-6, 8, PI], row9: [-8, -2, 0], dock: [24, -6, H], out: [34, -8, H], west: [-28, 0, -H], north: [0, -26, PI], dome: [0, 0, 0], street: [0, 40, 0] });
 const church = s => s.many({ step: [0, 8.6, 0], pew: [-2.4, 1.5, PI], church: [0, 0, 0], bed: [-2.4, 1.5, PI], front: [0, 5.8, 0], street: [0, 16, 0] });
 const pad = s => s.many({ fence: [0, 44, PI], h: [0, 0, 0], hangar: [-34, -18, H], ramp: [3, 5, PI], heli: [0, -4, 0], lift: [0, 0, 0] });
