@@ -115,7 +115,7 @@ const uni = () => ({ ...U, ...CU });
 const base = (o = {}) => new THREE.ShaderMaterial({ uniforms: uni(), vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, ...o });
 export const cityMat = base(), leafMat = base({ fragmentShader: LEAFF, defines: { LEAF: 1 } });
 // the ground is drawn first, in its own order: every layer is pulled a hair towards the lens, so that paint lies on asphalt and asphalt on dirt
-export const groundMat = base({ vertexShader: VERT.replace('attribute vec2 aIdf;', 'attribute vec2 aIdf; attribute float aLay;').replace('(1.5e-5 + vAO0)', '(aLay * (1.3e-6 + 9e-5 / max(gl_Position.w * gl_Position.w, .05)))'), defines: { GROUNDS: 1 } }); groundMat.vertexShader = groundMat.vertexShader; cityMat.vertexShader = VERT.replace('(1.5e-5 + vAO0)', '0.'); leafMat.vertexShader = cityMat.vertexShader;
+export const groundMat = base({ vertexShader: VERT.replace('attribute vec2 aIdf;', 'attribute vec2 aIdf; attribute float aLay;').replace('(1.5e-5 + vAO0)', '(aLay * .2 * (1.3e-6 + 9e-5 / max(gl_Position.w * gl_Position.w, .05)))'), defines: { GROUNDS: 1 } }); groundMat.vertexShader = groundMat.vertexShader; cityMat.vertexShader = VERT.replace('(1.5e-5 + vAO0)', '0.'); leafMat.vertexShader = cityMat.vertexShader;
 CU.uNearM = { value: dark }; CU.uTileM = { value: dark };
 const farOf = (m, d) => { const f = new THREE.ShaderMaterial({ uniforms: uni(), vertexShader: cityMat.vertexShader, fragmentShader: m.fragmentShader, side: THREE.DoubleSide, defines: { ...m.defines, FARV: 1, ...d } }); return f; };
 export const farMat = farOf(cityMat, {}), farLeafMat = farOf(leafMat, {}), horizonMat = farOf(cityMat, { HORIZON: 1 });

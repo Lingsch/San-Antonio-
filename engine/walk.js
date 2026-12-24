@@ -32,5 +32,5 @@ function climb(q) { const a = [P.x, P.y, P.z], high = q.up > 1.2; P.vx = P.vz = 
 onStep(move, 20);
 Act.verb('goto', (who, a) => { teleport(a.x, a.z, a.yaw); return true; });
 // the picture between two steps
-onFrame((dt, a) => { const x = lerp(P.px, P.x, a), y = lerp(P.py, P.y, a), z = lerp(P.pz, P.z, a), yaw = P.pyaw + wrapA(P.yaw - P.pyaw) * a; P.at = { x, y, z, yaw }; if (!body) return; const r = body.root; r.position.set(x, y, z); r.rotation.y = yaw; r.visible = !P.hidden && !(cam.first && !cam.showMe); if (P.car && P.seat) { r.position.set(P.seat.x, P.seat.y, P.seat.z); r.rotation.y = P.seat.yaw; }
+onFrame((dt, a) => { const x = lerp(P.px, P.x, a), y = lerp(P.py, P.y, a), z = lerp(P.pz, P.z, a), yaw = P.pyaw + wrapA(P.yaw - P.pyaw) * a; P.at = { x, y, z, yaw }; if (!body) return; const r = body.root; r.position.set(x, y, z); r.rotation.y = yaw; r.visible = !P.hidden && !(cam.first && !cam.showMe); if (P.car && P.seat) { r.position.set(P.seat.x, P.seat.y - .46, P.seat.z); r.rotation.y = P.seat.yaw; }
   body.tick(dt, P.pose ? { ...P.pose } : { speed: P.car ? 0 : P.speed || 0, air: !P.ground && !P.swim && !P.act, swim: P.swim, sneak: P.duck > .5, sit: P.car ? 1 : 0, climb: !!P.act }); }, 20);
