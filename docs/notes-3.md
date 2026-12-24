@@ -1,6 +1,6 @@
 # Chat 3: Rooms and objects
 
-Owns: `things/`. Last written: Thu 24 Dec, 06:50.
+Owns: `things/`. Last written: Thu 24 Dec, 07:35.
 
 ## Done
 - **The object list**: 1,430 kinds with size, weight, material, price, uses and food values (`things/kinds/`). Work list 1.
@@ -28,10 +28,11 @@ Check everything with fresh eyes, both games, phone and PC; from 07:00 on only r
 
 ## Known and open
 - In four of 362 houses downtown a wall stands less than a meter behind one leaf of a double door (300000021, 300000127, 300000137, 300000208).
-- In one room of 150 somebody has to squeeze past the furniture (mostly small bedrooms with a big bed, kitchens with a door behind the counter).
+- In 698 homes checked, 24 of 6,730 rooms on the ground floors can't be walked into past the furniture (small bedrooms with a big bed, a powder room with the toilet behind the door); five of them are rooms whose only door goes to the garage. One front door (214348897) is blocked. In small baths the tub begins half a meter behind the door.
 - Narrow two-story homes (three in a hundred) keep a garage door that is only drawn.
 - An elevator's panel has no numbers on it, the floors are chosen from a list. The original windows of a house cannot be walled up by hand, only boarded up.
-- Two pay buttons stand at a register in Two-One-Oh, mine with tax and the game's own (asked of Chat 5).
+- Five main doors downtown lie in a wall between two houses, so one leaves one house into the lobby of the next (300000086 and 087, 173 into 172, 211 into 204, 349 into 348; found by Chat 2, `st` in `art/src/outlines.json` tells which edges look at a street). In 300000142 a few rooms reach across the gap between two wings.
+- Where a passage meets a crooked front, a corner of its floor lies up to 40 cm out on the pavement, flat.
 - 73 mapped pools lie inside buildings and are left out, about twenty lie on ground too steep for one and stay painted.
 - Engines of trucks and minivans look small under their hoods.
 
@@ -57,7 +58,7 @@ E use, hold E to lift or do it by hand, T take, R everything else it is good for
 - `things/src/sheet.html?tag=kitchen` shows models side by side, `&open=1` opens every door and drawer, `&ids=a,b,c` picks some.
 - `things/try.html?test&x=2600&z=1500` puts you into the city with rooms on.
 - In the page: `(await import('/things/index.js')).stats`, `.Houses`, and `bites` in `view/rooms.js` (longest piece of work per kind, in ms).
-- What I ran last: 2,385 buildings planned (583,943 things, 0 bad), 1,980 homes (0 rooms without a door), 5,700 rooms walked through between their furniture (0.4% with a door cut off, before 3%), 352 ranch homes with garages, 362 buildings downtown with all 718 doors, 30 landmark buildings, 1,293 mapped pools; in the browser every use of every kind (1,838, 0 errors), stores, cooking, power, elevators, boards and locks, breaking and ladders, garages with cars, cinemas, museums, pools, saving and loading (in the running city, too, and with something in the hands).
+- What I ran last: 2,385 buildings planned (583,943 things, 0 bad), 1,980 homes (0 rooms without a door), 698 homes walked through on a grid with the true width of the body (24 of 6,730 rooms out of reach, before 89), 352 ranch homes with garages, 362 buildings downtown with all 718 doors, 30 landmark buildings, 1,293 mapped pools; in the browser every use of every kind (1,838, 0 errors), stores, cooking, power, elevators, boards and locks, breaking and ladders, garages with cars, cinemas, museums, pools, saving and loading (in the running city, too, and with something in the hands).
 
 ## Questions for Rod
 - Labels show only what is inside (MILK, BEANS), no brand names. Real store names stay on the stores in Last Flight Out. Right?

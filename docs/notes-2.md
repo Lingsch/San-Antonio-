@@ -58,6 +58,7 @@ In this order, if somebody goes on from here:
 Known and open:
 - Six places along the River Walk where a house of the map stands on the water and nobody gets past on that side: (-436, 83), (-276, 50), (-304, 71), (-278, 63), (-202, 202), (-322, 358). `quick/passage.py` finds them. Three restaurants stand partly on the walk (224979745, 224979776, 225099619): five meters back would open it.
 - Small wedges of bare ground beside a bed near (-243, 62) and at the foot of a house near (-199, 205).
+- Five main doors downtown lie in the wall between two houses (86 and 87, 173, 211, 349 of `outlines.json`): the city's door data, see `docs/requests.md` of 07:26. Thirteen of the 261 houses are parking garages in the city's records (`SHUT` in `m_block.py`); they look like offices with shut doors, open decks would be truer.
 - A thin line may show where a shirt meets the trousers on some bodies; moustaches turn into scribbles on the lightest crowd shapes; `prop_signal` shows no lit lamp in the viewer; rocks show concrete lines close up.
 
 ## How to test
