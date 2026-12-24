@@ -58,7 +58,7 @@ void main(){
     #else
       vec4 lm = texture2D(uLm, clamp(vLu, uLmC.xy, uLmC.zw)); lm = vec4(lm.rgb * 1.9922, lm.a * 1.275);
     #endif
-    float grey = dot(uShade, vec3(.33)); vec3 seep = mix(uShade, vec3(grey) * vec3(1.10, 1., .88), .8) * .42, day = mix(vec3(grey), uSunCol, .5) * lm.a * 1.28; shd = (seep + day) * form; el = lm.rgb * mix(1., form, .6) * 1.25 + lamps(n) * .5; c = b * mix(shd, max(shd, uSunCol * .96), lit * smoothstep(.02, .1, lm.a)) + b * el;
+    float grey = dot(uShade, vec3(.33)); vec3 seep = mix(uShade, vec3(grey) * vec3(1.10, 1., .88), .8) * .42, day = mix(vec3(grey), uSunCol, .5) * lm.a * 1.28; shd = (seep + day) * form; el = lm.rgb * mix(1., form, .6) * 1.25 + lamps(n) * .5; float top = max(shd.r + el.r, max(shd.g + el.g, shd.b + el.b)); if (top > .7) { float k = (.7 + (top - .7) / (1. + (top - .7) * 2.2)) / top; shd *= k; el *= k; } c = b * mix(shd, max(shd, uSunCol * .96), lit * smoothstep(.02, .1, lm.a)) + b * el;
   #endif
   vec3 v = normalize(uCamPos - vW); float f = 1. - max(dot(n, v), 0.); c += b * smoothstep(.6, .98, f) * .07 * (shd + el);
   if (vS.x > 4.5 && vS.x < 5.5) { float hi = pow(max(dot(reflect(-v, n), normalize(vec3(.2, 1., .3))), 0.), 14.); c += (.16 * hi + .05 * smoothstep(.2, .9, f)) * (shd + el); }

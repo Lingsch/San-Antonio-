@@ -8,6 +8,6 @@ export function dice(seed) { let a = seed >>> 0; const r = () => { a = a + 0x6d2
   r.int = n => Math.floor(r() * n); r.range = (x, y) => x + r() * (y - x); r.among = (x, y) => x + Math.floor(r() * (y - x + 1)); r.is = p => r() < p; r.pick = l => l[Math.floor(r() * l.length)]; r.bell = (m = 0, s = 1) => m + s * ((r() + r() + r()) / 1.5 - 1);
   r.weigh = (list, w = x => x[1]) => { let t = 0; for (const x of list) t += w(x); let v = r() * t; for (const x of list) if ((v -= w(x)) <= 0) return x; return list[list.length - 1]; };
   r.shuffle = l => { const a = l.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }; r.some = (l, n) => r.shuffle(l).slice(0, n); return r; }
-export const rng = (seed, id, salt = '') => dice(hash(seed, id, salt));
+export const rng = (seed, id, salt = '', ...more) => dice(hash(seed, id, salt, ...more));
 export const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
 export const lerp = (a, b, t) => a + (b - a) * t;

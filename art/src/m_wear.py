@@ -756,6 +756,93 @@ def gloves_work(s): gloves(s,.770,.0170); s.dt=[0xc89a5a]
 def gloves_medical(s): gloves(s,.730,.0030); s.dt=[0x5a8fc0]
 @wear('watch','Watch','extra',3)
 def watch(s): sh=region('arms').clip(lambda c: c.P[:,0]); sh.P=sh.P+sh.SN*.002; s.tg=sh; s.zone(0); s.line([(u,0) for u in np.linspace(-pi,pi,15)],'armL',0,.712,.014,rad=1,step=0,lift=.0030); q=s.at('armL',[pi/2],.712); s.paint(0xc9ccd0); s.disc(q[0][0],q[1][0],.0125,.007,10,q[2][0],q[3][0]); s.paint(0xf6f4ee); s.disc(q[0][0]+q[1][0]*.0062,q[1][0],.0095,.0012,10,q[2][0],q[3][0]); s.dt=[0x2a1c14]
+# ------------------------------------------------------------------ wounds, blood, bandages (dark flat colours, painted; for the dead, and bandages for the living)
+BLOOD=(0x4a0d10,0x6e1417,0x2c0709)
+def blob(seed,r,n=13,rough=.38,stretch=(1,1)): q=rnd(seed); return [(math.sin(a)*r*stretch[0]*(1-rough*q.random()),math.cos(a)*r*stretch[1]*(1-rough*q.random())) for a in np.linspace(0,TAU,n+1)[:-1]]
+def gash(s,base,th,y,r,seed,lift=.0030,st=(1,1),teeth=0):      # torn skin: a dark rim, red inside, darker still in the middle
+    def lay(p,l,c):
+        s.paint(c)
+        try: s.patch(p,base,th,y,lift=l,g=max(.02,r*.7))
+        except ValueError: pass
+    lay(blob(seed,r,15,.34,st),lift,BLOOD[0]); lay(blob(str(seed)+'m',r*.72,13,.30,st),lift+.0014,BLOOD[1]); lay(blob(str(seed)+'i',r*.36,9,.30,st),lift+.0026,BLOOD[2]); q=rnd(str(seed)+'t'); s.paint(BLOOD[0])
+    for k in range(teeth):
+        a=k/teeth*TAU
+        try: s.patch(blob(f'{seed}{k}',r*.13,6,.2),base,th+math.sin(a)*r*1.35*st[0]/s.rad(base,th,y),y+math.cos(a)*r*1.25*st[1],lift=lift,g=1)
+        except ValueError: pass
+def runs(s,base,th,y,n,ln,seed,lift=.0026,w=.006,spread=.05):      # what has run down from it
+    q=rnd(seed); s.paint(BLOOD[0])
+    for k in range(n):
+        u=(k-(n-1)/2)*spread/max(1,n-1)*2+q.uniform(-.006,.006); l=ln*q.uniform(.45,1.)
+        try: s.line([(u,0),(u+q.uniform(-.004,.004),-l*.5),(u+q.uniform(-.006,.006),-l)],base,th,y,w*q.uniform(.7,1.2),lift=lift,taper=False,step=.04)
+        except ValueError: pass
+def wound(name,title,base,th,y,r,st=(1,1),teeth=0,run=0,ln=.10,what='trunk',lift=.0030):
+    def f(s): s.lo=1.; s.hi=1.; skinof(s,what,0.); s.hang=None; run and runs(s,base,th,y-r*.6,run,ln,name,spread=r*.8); gash(s,base,th,y,r,name,lift,st,teeth)
+    wear(name,title,'wound',.2)(f)
+wound('wound_shoulder','Bite, shoulder','T',1.15,1.135,.036,(1.1,.8),9,3,.09); wound('wound_chest','Wound, chest','T',-.45,1.02,.050,(1.1,1.),0,4,.13); wound('wound_belly','Wound, belly','T',.30,.90,.058,(1.2,.85),0,4,.12); wound('wound_back','Wound, back','T',pi-.4,1.03,.052,(1.,1.2),0,3,.14)
+wound('wound_arm_l','Bite, left arm','armL',1.2,.800,.030,(1.1,1.),8,2,.06,'arms'); wound('wound_arm_r','Bite, right arm','armR',-1.2,.990,.030,(1.1,1.),8,3,.10,'arms'); wound('wound_leg_l','Gash, left leg','legL',.5,.50,.036,(.7,1.5),0,3,.12,'low'); wound('wound_leg_r','Gash, right leg','legR',-.6,.26,.030,(.7,1.4),0,3,.09,'low')
+def hblob(s,p,th,v,d,c,H=Hm): s.paint(c); P=np.array(p); V=H(th+P[:,0]/(.165*max(.4,math.sin(v*pi))),v+P[:,1]/(.165*pi),d); V=np.vstack([V,H(np.array([th]),np.array([v]),d)]); n=len(P); F=np.array([(i,(i+1)%n,n) for i in range(n)]); F=F if np.cross(V[F[0][1]]-V[F[0][0]],V[F[0][2]]-V[F[0][0]])@(V[n]-HC)>0 else F[:,::-1]; s.add(V,F,kind=1,cover=False,flat=True)
+def hgash(s,th,v,r,seed,d=.0030,st=(1,1)): hblob(s,blob(seed,r,15,.34,st),th,v,d,BLOOD[0],H_); hblob(s,blob(str(seed)+'m',r*.70,13,.3,st),th,v,d+.0016,BLOOD[1],H_); hblob(s,blob(str(seed)+'i',r*.34,9,.3,st),th,v,d+.0028,BLOOD[2],H_)
+def hruns(s,pts,w=.006,d=.0026,c=0): s.paint(BLOOD[c]); [hstrip(s,H_(np.linspace(a[0],b[0],5),np.linspace(a[1],b[1],5),d),np.linspace(w,w*.6,5)) for a,b in pts]
+@wear('wound_cheek','Torn cheek','wound',5)
+def wound_cheek(s):
+    s.lo=1.; s.hi=1.; hgash(s,.92,.330,.044,'ck',st=(1.2,.85)); s.paint(0xd8cfb0); [hstrip(s,H_(np.array([a,a+.012]),np.array([.332,.332]),.0070),.017) for a in np.linspace(.80,1.02,6)]; hruns(s,[((.86,.29),(.84,.20)),((.98,.29),(1.0,.21)),((.92,.28),(.92,.16))])
+@wear('wound_brow','Cut over the eye','wound',5)
+def wound_brow(s): s.lo=1.; s.hi=1.; hgash(s,-.42,.635,.034,'bw',st=(1.4,.6)); hruns(s,[((-.36,.61),(-.62,.40)),((-.44,.61),(-.74,.36)),((-.50,.61),(-.88,.42))],.0065)
+@wear('wound_scalp','Wound on the head','wound',5)
+def wound_scalp(s): s.lo=1.; s.hi=1.; hgash(s,1.1,.760,.046,'sc',.020); hruns(s,[((1.12,.70),(1.18,.50)),((1.02,.70),(.98,.44)),((1.22,.70),(1.34,.52))],.007,.006)
+@wear('wound_throat','Bite, throat','wound',5)
+def wound_throat(s): s.lo=1.; s.hi=1.; skinof(s,'trunk',0.); a=np.linspace(-.1,1.2,9); hgash(s,.55,.120,.036,'th',st=(1.3,.8)); runs(s,'T',.45,1.150,5,.17,'thr',spread=.055)
+@wear('blood_mouth','Blood, mouth','wound',5)
+def blood_mouth(s):
+    s.lo=1.; s.hi=1.; s.paint(BLOOD[0]); q=rnd('bm'); n=26; A=np.linspace(0,TAU,n+1)[:-1]; O=np.array([(math.sin(a)*(.40+.10*q.random()),.268+math.cos(a)*(.062+.030*q.random())-(.045*q.random() if math.cos(a)<-.3 else 0)) for a in A]); I=np.array([(math.sin(a)*.17,.292+math.cos(a)*.018) for a in A]); d=.0022; V=np.vstack([H_(O[:,0],O[:,1],d),H_(I[:,0],I[:,1],d)]); F=np.array([t for i in range(n) for j in[(i+1)%n] for t in((i,j,n+j),(i,n+j,n+i))]); F=F if np.cross(V[F[0][1]]-V[F[0][0]],V[F[0][2]]-V[F[0][0]])@(V[0]-HC)>0 else F[:,::-1]; s.add(V,F,kind=1,cover=False,flat=True); hruns(s,[((.10,.22),(.10,.13)),((-.12,.22),(-.13,.11)),((-.02,.22),(-.02,.15)),((.24,.24),(.27,.17))],.008,.0024)
+def splash(s,base,th,y,R,seed,lift,n=9):      # over whatever is worn: one large stain and drops round it
+    q=rnd(seed); s.paint(BLOOD[0])
+    for k in range(n):
+        a=q.uniform(0,TAU); d=0 if k==0 else R*q.uniform(.75,1.7); r=R if k==0 else R*q.uniform(.06,.24)
+        try: s.patch(blob(f'{seed}{k}',r,17 if k==0 else 8,.45 if k==0 else .3,(1.,1.25) if k==0 else (1,1.3)),base,th+math.sin(a)*d/s.rad(base,th,y),y+math.cos(a)*d*1.1,lift=lift,g=.03)
+        except ValueError: pass
+@wear('blood_front','Blood, front','wound',3.4)
+def blood_front(s): s.lo=1.; s.hi=1.; skinof(s,'trunk',.0135); splash(s,'T',.10,1.060,.066,'bf',.0024,12); runs(s,'T',.10,1.03,5,.15,'bfr',.0024,.009,.07)
+@wear('blood_side','Blood, side','wound',3.4)
+def blood_side(s): s.lo=1.; s.hi=1.; skinof(s,'trunk',.0135); splash(s,'T',-1.1,.930,.060,'bs',.0024,10); runs(s,'T',-1.0,.90,4,.10,'bsr',.0024,.009,.06)
+@wear('blood_legs','Blood, legs','wound',1.4)
+def blood_legs(s): s.lo=1.; s.hi=1.; skinof(s,'low',.0150); splash(s,'legL',.3,.50,.044,'bl',.0024,7); splash(s,'legR',-.4,.34,.036,'bm2',.0024,6); splash(s,'legR',.5,.56,.030,'bm3',.0024,4)
+@wear('blood_hands','Blood, hands','wound',.3)
+def blood_hands(s): s.lo=1.; s.hi=1.; s.glove=dict(z=255,c=[.62,.13,.12]); s.paint(BLOOD[0]); sh=region('arms').clip(lambda c: .770-.022*np.sin(np.arctan2(c.P[:,0]-np.sign(c.P[:,0])*.17,c.P[:,2])*5)-c.P[:,1]).clip(lambda c: c.P[:,1]-.655); sh.P=sh.P+sh.SN*.0016; s.sheet(sh,cover=False)
+def wrap(s,base,y0,y1,d,th0=.4,tilt=.012,z=0xf0ebdc,n=None):      # a bandage: turns of cloth, one over the other
+    s.paint(z); w=.017; m=max(3,int((y1-y0)/(w*.72)))
+    for k in range(m):
+        y=y0+(y1-y0)*k/(m-1); a=np.linspace(-pi,pi,17); s.paint(z if k%2 else 0xe4dcc8); s.line([(u,tilt*math.sin(u+th0+k*.5)) for u in a],base,0,y,w,rad=1,step=0,lift=d+(k%2)*.0010)
+@wear('bandage_arm_l','Bandage, left arm','bandage',.4)
+def bandage_arm_l(s): skinof(s,'arms',0.); wrap(s,'armL',.765,.865,.0040); s.paint(BLOOD[1]); s.patch(blob('ba',.014,9),'armL',1.3,.815,lift=.0066,g=1)
+@wear('bandage_arm_r','Bandage, right arm','bandage',.4)
+def bandage_arm_r(s): skinof(s,'arms',0.); wrap(s,'armR',.955,1.040,.0040); s.paint(BLOOD[1]); s.patch(blob('bb',.014,9),'armR',-1.3,.995,lift=.0066,g=1)
+@wear('bandage_leg_l','Bandage, left leg','bandage',1.5)
+def bandage_leg_l(s): skinof(s,'low',.0120); wrap(s,'legL',.455,.560,.0040); s.paint(BLOOD[1]); s.patch(blob('bc',.016,9),'legL',.4,.51,lift=.0066,g=1)
+@wear('bandage_leg_r','Bandage, right leg','bandage',1.5)
+def bandage_leg_r(s): skinof(s,'low',.0120); wrap(s,'legR',.200,.300,.0040); s.paint(BLOOD[1]); s.patch(blob('bd',.016,9),'legR',-.4,.25,lift=.0066,g=1)
+@wear('bandage_head','Bandage, head','bandage',5)
+def bandage_head(s):
+    L=hl(.655,.560,.600); a=np.linspace(-pi,pi,33)
+    for k in range(4): s.paint(0xf0ebdc if k%2 else 0xe4dcc8); hstrip(s,H_(a,L(a)+.012+k*.022+.010*np.sin(a+k*.8),.0060+(k%2)*.0012),.022)
+    s.paint(BLOOD[1]); hblob(s,blob('bh',.018,10),.55,.70,.0095,BLOOD[1],H_)
+@wear('bandage_chest','Bandage, chest','bandage',.4)
+def bandage_chest(s): skinof(s,'trunk',0.); wrap(s,'T',.900,1.040,.0042); s.paint(BLOOD[1]); s.patch(blob('be',.022,11),'T',-.45,.99,lift=.0070,g=1)
+@wear('splint_leg','Splint','bandage',1.6)
+def splint_leg(s): skinof(s,'low',.0130); s.paint(0xa8804e); [s.box((.026,.34,.010),(lambda q:(q[0][0]+q[1][0]*.007,q[1][0],(0,1,0)))(s.at('legR',[a],.33)),bevel=.003) for a in(pi/2,-pi/2)]; [wrap(s,'legR',y,y+.026,.0120) for y in(.20,.32,.44)]
+@wear('sling','Arm sling','bandage',3.6)
+def sling(s): skinof(s,'trunk',.020); s.paint(0xe8e0cc); T=[np.array((.060,1.208,.020)),s.at('T',[.35],1.10)[0][0],s.at('T',[.80],.98)[0][0]]; s.strap(spline(T,4),.040,.003); s.strap(spline([np.array((.060,1.208,.020)),np.array((0,1.204,-.088)),np.array((-.062,1.205,-.030)),s.at('T',[-.5],1.09)[0][0],s.at('T',[.1],.97)[0][0]],4),.040,.003)
+@wear('boils','Boils','wound',.1)
+def boils(s):
+    s.lo=1.; s.hi=1.; q=rnd('boils')
+    def dome_(p,n,r,c,I,W): s.paint(0x7c7a48); s.disc(p-n*.002,n,r*1.35,r*.25,9,I,W); s.paint(c); s.disc(p,n,r,r*.75,9,I,W,dome=1.2)
+    for what,base,ths,ys,m in(('trunk','T',(-1.3,1.3),(.84,1.10),13),('arms','armL',(0,2.4),(.74,1.06),6),('arms','armR',(-2.4,0),(.74,1.06),6)):
+        skinof(s,what,0.)
+        for k in range(m):
+            try: P,N,I,W=s.at(base,[q.uniform(*ths)],q.uniform(*ys))
+            except ValueError: continue
+            dome_(P[0],N[0],q.uniform(.008,.021),(0xa9ad62,0x9aa35a,0xb8b074)[k%3],I[0],W[0])
+    for k in range(7): a=q.uniform(-1.3,1.3); v=q.uniform(.22,.74); r=q.uniform(.008,.017); p=H_(np.array([a]),v,0.)[0]; n=(p-HC)/np.linalg.norm(p-HC); s.paint(0x7c7a48); s.disc(p-n*.002,n,r*1.35,r*.25,9,kind=1); s.paint((0xa9ad62,0x9aa35a,0xb8b074)[k%3]); s.disc(p,n,r,r*.75,9,kind=1,dome=1.2)
 #--more--
 def main(want):
     for n in want or list(ALL):

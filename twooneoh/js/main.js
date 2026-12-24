@@ -26,7 +26,7 @@ const q = new URLSearchParams(location.search), TEST = q.has('test');
 X.pay = pay; host.tell = t => UI.tell(t); X.money = money;
 // a year here is 112 days; the sun keeps to it, so summer is bright and winter evenings are early
 Sky.date = (d = Math.floor((S.clock || 0) / 1440)) => new Date(Date.UTC(2027, 0, 1) + (d - 5) * 864e5 * 365 / 112);
-const PARTS = [];
+const PARTS = ['./jobs.js', './shop.js', './places.js', './cook.js', './phone.js', './homeview.js'];
 const extras = []; export const add = p => { extras.push(p); return p; };      // the parts that come with this game: each may have begin(), step(dt)
 export async function boot() {
   document.title = 'Two-One-Oh'; addOptions(); const saved = !TEST && Sv.peek() ? Sv.read() : null; void saved; await start({ at: { x: -330, z: -58, yaw: 4.6 }, clock: 29 * 1440 + 18.7 * 60, past: 1, still: TEST, test: TEST, tex: q.has('tex') ? +q.get('tex') : undefined }); hud(); loadPeople(); X.menuBase = pause; Screen.menu = pause; window.two = { mine, two, S, skip, settle, newLife, Sv, People, Street, host, meWindow, go: begin };
