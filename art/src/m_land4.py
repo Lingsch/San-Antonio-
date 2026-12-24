@@ -79,7 +79,7 @@ def usaa():
     glassface(m,(7,Y0+FH,-3.6),(-7,Y0+FH,-3.6),(-7,H,-3.6),(7,H,-3.6),6,3,HALL,0xe4e0d4,.1,0x54727c,.16,seed=6); m.surf('seam',0x8a9a94); m.slab(-7.9,7.9,H,H+.45,-4.5,z+1.6,.04); m.surf('ashlar',WH); [m.slab(q*7.05-.4,q*7.05+.4,Y0-.1,H,z-.5,z+.25) for q in(-1,1)]; m.slab(-7.3,7.3,Y0-.35,Y0,z-.6,z+.3)
     if not lt:
         for x in np.arange(-30,31,4.6):
-            if abs(x)>8.4: prop(m,('tree_bush1','tree_bougainvillea1','tree_rosemary1')[int(abs(x))%3] if False else 'prop_planter',x,8.9,0,1.,T1)
+            if abs(x)>8.4: prop(m,('tree_shrub1','tree_bougainvillea1','tree_rosemary1')[int(abs(x))%3] if False else 'prop_planter',x,8.9,0,1.,T1)
         [prop(m,'kit_rtu_l',x,-4.,0,1.,T3) for x in(-13,13)]
     lamp(m,0,4.2,13.5,0xffe6b8,14,1.1); lamp(m,0,12,6,0xffe6b8,16,.5); finish(m,reach=2.4,floor=None)
 # ============================================================ THE COLLEGE AT THE EDGE OF THE HILLS: a second storey of limestone and glass under a wide metal roof

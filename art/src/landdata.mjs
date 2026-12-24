@@ -25,6 +25,19 @@ const AT = {
   waxworks: { name: 'The old opera house', x: -96.8, z: 69.25, yaw: 83.55, skin: 1, bid: 3e8 + 264 },
   oddities: { name: 'House of Oddities', x: -94.95, z: 54.95, yaw: 81.1, skin: 1, bid: 3e8 + 265 },
   menger: { name: 'The grand old hotel', x: -35.35, z: 133.85, yaw: -107.66, skin: 1, bid: 3e8 + 283 },
+  // the banks of the river downtown (m_river.py): place and bare ground come from the model
+  river_0: { name: 'The River Walk', yaw: 0, y: 0 },
+  river_1: { name: 'The River Walk', yaw: 0, y: 0 },
+  river_a: { name: 'The River Walk', yaw: 0, y: 0 },
+  river_b: { name: 'The River Walk', yaw: 0, y: 0 },
+  river_c: { name: 'The River Walk', yaw: 0, y: 0 },
+  river_d: { name: 'The River Walk', yaw: 0, y: 0 },
+  river_e: { name: 'The River Walk', yaw: 0, y: 0 },
+  river_f: { name: 'The River Walk', yaw: 0, y: 0 },
+  river_g: { name: 'The River Walk', yaw: 0, y: 0 },
+  river_h: { name: 'The River Walk', yaw: 0, y: 0 },
+  river_i: { name: 'The River Walk', yaw: 0, y: 0 },
+  river_j: { name: 'The River Walk', yaw: 0, y: 0 },
   // the smaller sights (m_land5.py)
   lookout: { name: 'Comanche Lookout', x: 11506.07, z: -17653.27, yaw: 219.37, skin: 1, bid: 210251232 },
   confluence: { name: 'Confluence Park', x: -1080.47, z: 3710.12, yaw: 209.53, clear: [[-19, -13, 19, 13]] },
@@ -96,7 +109,7 @@ const AT = {
   bigstore: { name: 'The big store on Alamo Plaza', x: -73, z: 211.4, yaw: 257.316, jacket: 1, y: -2.39 },
   rolling: { name: 'The mall on the northeast side', x: 13138.2, z: -18964.7, yaw: 304.8, jacket: 1, y: 60.58 }
 };
-const out = {}, jack = {}; for (const k in AT) { const q = AT[k], id = 'bld_' + (q.model || k), m = M[id]; if (!m) continue; const d = D[id] || {}, B = m.box, a = rad(q.yaw), r = Math.max(...[B[0][0], B[1][0]].flatMap(x => [B[0][2], B[1][2]].map(z => Math.hypot(x, z))), ...(q.bare || []).flatMap(b => [Math.hypot(b[0], b[1]), Math.hypot(b[2], b[3]), Math.hypot(b[0], b[3]), Math.hypot(b[2], b[1])])); const { key, more, clear, old, skin, bare, model, ...o } = q, far = d.cols ? [...d.cols] : []; for (const p of d.props || []) { const e = D[p[0]]; if (!e?.cols) continue; const c = Math.cos(p[4]), n = Math.sin(p[4]); for (const [u, v, w, dd, t, y0, y1, kind] of e.cols) far.push([+(p[1] + u * c + v * n).toFixed(2), +(p[3] - u * n + v * c).toFixed(2), w, dd, +(t + p[4]).toFixed(4), y0 - 3, y1, kind]); } (q.jacket ? jack : out)[key || k] = { id, ...o, yaw: +a.toFixed(5), r: Math.ceil(r), top: Math.ceil(B[1][1]), box: [B[0][0], B[0][2], B[1][0], B[1][2]].map(v => +v.toFixed(1)), clear: [...(clear || []), ...(more || []), ...(bare || [])], flat: skin ? [] : [...(clear || []), ...(more || [])], ...(old ? { old } : {}), ...(skin ? { skin } : {}), cols: skin ? [] : far, doors: d.doors || [], lamps: d.lamps || [], props: d.props || [], ...(d.ride ? { ride: d.ride } : {}) }; }
+const out = {}, jack = {}; for (const k in AT) { const q = AT[k], id = 'bld_' + (q.model || k), m = M[id]; if (!m) continue; const d = D[id] || {}, B = m.box; if (d.at) { q.x = d.at[0]; q.z = d.at[1]; } if (d.bare) q.bare = [...(q.bare || []), ...d.bare]; const a = rad(q.yaw), r = Math.max(...[B[0][0], B[1][0]].flatMap(x => [B[0][2], B[1][2]].map(z => Math.hypot(x, z))), ...(q.bare || []).flatMap(b => [Math.hypot(b[0], b[1]), Math.hypot(b[2], b[3]), Math.hypot(b[0], b[3]), Math.hypot(b[2], b[1])])); for (const p of d.props || []) if (!M[p[0]]) console.log('landdata:', k, 'asks for', p[0], 'which does not exist'); if (d.props) d.props = d.props.filter(p => M[p[0]]); const { key, more, clear, old, skin, bare, model, ...o } = q, far = d.cols ? [...d.cols] : []; for (const p of d.props || []) { const e = D[p[0]]; if (!e?.cols) continue; const c = Math.cos(p[4]), n = Math.sin(p[4]); for (const [u, v, w, dd, t, y0, y1, kind] of e.cols) far.push([+(p[1] + u * c + v * n).toFixed(2), +(p[3] - u * n + v * c).toFixed(2), w, dd, +(t + p[4]).toFixed(4), y0 - 3, y1, kind]); } (q.jacket ? jack : out)[key || k] = { id, ...o, yaw: +a.toFixed(5), r: Math.ceil(r), top: Math.ceil(B[1][1]), box: [B[0][0], B[0][2], B[1][0], B[1][2]].map(v => +v.toFixed(1)), clear: [...(clear || []), ...(more || []), ...(bare || [])], flat: skin ? [] : [...(clear || []), ...(more || [])], ...(old ? { old } : {}), ...(skin ? { skin } : {}), cols: skin ? [] : far, doors: d.doors || [], lamps: d.lamps || [], props: d.props || [], ...(d.ride ? { ride: d.ride } : {}) }; }
 fs.writeFileSync(ART + '/landmarks.js', `// art/landmarks.js (Chat 2, made by src/landdata.mjs): the landmarks of San Antonio, true to size. Plain data: no three.js, no page.
 // LM[key] = { id, name, x, z, yaw, r (how far it reaches), top, box [x0, z0, x1, z1], clear and flat [[x0, z0, x1, z1], ...]: what has to be empty and level (in its own meters, like everything below),
 //   old [[x, z, r], ...]: a small one elsewhere that goes (world), skin 1: only the walls are new and the real building with its rooms and doors stays,

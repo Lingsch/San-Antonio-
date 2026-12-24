@@ -4,6 +4,10 @@
 - `node land.mjs arena [R] [step]` writes the ground round a landmark for it: height, streets, water and the neighbors as plain blocks, all as the city maker makes them after the landmark has taken its place.
 - `node plan.mjs name x z R` and `python3 draw.py name`: a plan of any place in the city, north up. `node h.mjs x0 x1 dx z0 z1 dz`: heights. `node spot.mjs x z`: what stands there. `node find.mjs "words"`: where something is.
 
+- `node lot.mjs x z [R]`: every real building near a point with its size, floor height, doors and signs in its own meters. `python3 outline.py PLAN STREET n ...`: the same for the outlines downtown (after `plan.mjs` and `street.mjs`). For skins and jackets.
+- `python3 shader.py` compiles the city's materials in every form in ten seconds and prints what is wrong with them. Run it before you publish whenever shader code was touched (`art/age.js`, `art/gloss.js`, `art/glass.js`, `engine/citymat.js`).
+- `node river.mjs x0 z0 x1 z1`: the River Walk step by step, with the exact ground beside it, for `m_river.py`. After a change of the ground: run it again, then `python3 m_river.py`, `node pack.mjs bld bld_river_0 ...` and `node landdata.mjs`.
+
 The last look belongs to the real thing: `/art/look/` and the game.
 
 **Streets.** The worker that builds the city runs in Node, so any piece of it can be painted with all my models in it:
