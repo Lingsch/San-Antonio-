@@ -44,7 +44,7 @@ vec3 lamps(vec3 n){
     if (gGloss > 0.) o += uPLc[i].rgb * a * s * gGloss * pow(max(dot(n, normalize(d / max(l, .001) + gV)), 0.), 46.) * 2.2;      // a wet floor shows you the torch
   }
   // the city's own lamps, headlights and signs: gathered in one picture of the light round you, seen from above (engine/light.js)
-  if (uLR.z > 0.) { vec2 lp = (vW.xz + n.xz * .5 - uLR.xy) * uLR.z + .5, le = abs(lp - .5); if (max(le.x, le.y) < .495) { vec3 la = texture(uLA, lp).rgb, lb = texture(uLB, lp).xyz; float bl = length(lb); vec3 ld = bl > 1e-4 ? lb / bl : vec3(0., 1., 0.); o += la * max(clamp(dot(n, ld) * .72 + .28, 0., 1.), .7 * smoothstep(.5, .9, -n.y)) * smoothstep(uLR.w + 9., uLR.w + 2.6, vW.y); } }
+  if (uLR.z > 0.) { vec2 lp = (vW.xz + n.xz * .5 - uLR.xy) * uLR.z + .5, le = abs(lp - .5); if (max(le.x, le.y) < .495) { vec3 la = texture(uLA, lp).rgb, lb = texture(uLB, lp).xyz; float bl = length(lb); vec3 ld = bl > 1e-4 ? lb / bl : vec3(0., 1., 0.); o += la * max(clamp(dot(n, ld) * .72 + .28, 0., 1.), .7 * smoothstep(.5, .9, -n.y)) * (1. - smoothstep(uLR.w + 2.6, uLR.w + 9., vW.y)) * (1. - smoothstep(.41, .495, max(le.x, le.y))); } }
   return o;
 }`;
 
