@@ -1,5 +1,8 @@
 // The everyday things: sleeping, washing, the bathroom, sitting down, a glass of water, the television. What is in front of you says what it is for.
-import { G, S, X, Bus, onStep, clockText } from '../../engine/core.js';
+import { G, S, X, Bus, onStep, clockText, hyp } from '../../engine/core.js';
+import { City } from '../../engine/contracts.js';
+import { Street } from '../../people/index.js';
+import { TalkView } from '../../people/talkview.js';
 import { P } from '../../engine/walk.js';
 import { People } from '../../people/maker.js';
 import { T, host } from '../../people/host.js';
@@ -25,8 +28,10 @@ export const nextShift = who => { let b = null; for (const j of mine(who).jobs) 
 // ---------- the spots ----------
 const busy = (who, name, min, st, after, small) => { P.pose = pose = st.pose || { work: 1 }; const t0 = now(); void t0; if (min <= 12) { S.clock += min; settle(); after(); setTimeout(stand, G.test ? 0 : 700); return true; } pass(min, small || name, d => skip(who, d, st)).then(() => { stand(); after(); }); return true; };
 const wash = (who, spot) => { if (cutOff(who, 'water')) { tell('Nothing comes out. The water is shut off.'); return; } busy(who, 'Shower', 14, { alone: 1 }, () => { shift(who, 'clean', 100); shift(who, 'comfort', 14); shift(who, 'calm', 6); const m = mine(who); (m.use ||= {}).water = (m.use.water || 0) + .35; tell('Clean again.'); host.emit('washed', { who }); }, 'In the shower'); void spot; };
+// somebody sits on your bed: they get up when you want to sleep
+const onBed = s => [...Street.Actors.values()].filter(a => (a.st?.sit || a.st?.lie) && !a.st.sleep && Math.abs((a.e.y ?? P.y) - P.y) < 1 && hyp(a.e.x - s.x, a.e.z - s.z) < Math.max(s.w || 1.4, s.d || 2) * .62), offBed = a => { a.st = {}; a.do = 'stand'; const d = City.door(G.indoors?.id ?? -1); TalkView.say?.(a.id, ['Sorry. It\'s all yours.', 'Oh. I\'ll sit somewhere else.', 'Right. Sleep well.'][Math.floor(Math.random() * 3)], 2400); if (d) Street.walk(a, [[d.x, d.z]], b => Street.drop(b.id)); };
 function offers(who) { const s = facing(); if (!s) return []; const L = [], add = (label, icon, act, top = 0) => L.push({ label, icon, act, top, d: .6 }), my = s.bid != null && isMine(who, s.bid), home = s.bid != null && People.isHome(s.bid);
-  if (s.thing) { if (s.use === 'tv') add('Watch TV', 'fun', () => watch(who, s)); if (s.use === 'closet' && my) add('Change clothes', 'hanger', () => closetWindow(who)); } else switch (s.use) {
+  if (s.thing) { if (s.use === 'tv') add('Watch TV', 'fun', () => watch(who, s)); if (s.use === 'closet' && my) add('Change clothes', 'hanger', () => closetWindow(who)); if (s.use === 'bed' && home && guest(who, s.bid) && !P.sits) { const on = onBed(s); add('Sleep', 'bed', () => { for (const a of on) offBed(a); sleep(who, { quality: my ? homeOf(who)?.bedq || .85 : .7 }); }, 1.2); } } else switch (s.use) {
     case 'bed': add('Sleep', 'bed', () => { if (!guest(who, s.bid)) { tell('That\'s somebody\'s bed.'); return; } sleep(who, { quality: my ? homeOf(who)?.bedq || .85 : .7 }); }); add('Sit down', 'chair', () => sit(who, s)); break;
     case 'toilet': add('Use the bathroom', 'toilet', () => busy(who, 'Bathroom', 5, {}, () => { shift(who, 'bathroom', 100); shift(who, 'clean', -2); host.emit('toilet', { who }); })); break;
     case 'shower': add('Take a shower', 'shower', () => wash(who, s)); break;
