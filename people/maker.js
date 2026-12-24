@@ -72,7 +72,10 @@ function staff(bld, firm) { const k = C.k(bld); if (k < 0 || !M?.ready) return [
 export const People = {
   ready: false, style: 'made', C: () => C, match: () => M,
   // src: the address of city/buildings.bin.gz, its bytes, or a city already read. onStep(0..1) while the city is counted
-  async load(src, onStep) { if (!C) C = src && src.n0 ? src : await readCity(src); if (!M) M = makeMatch(C, seed(), { isHome: H.isHome, count: (k, o) => H.countWorkers(C, seed(), k, o) }); while (M.step(14) < 1) { onStep?.(M.step(0)); await new Promise(r => setTimeout(r, 0)); } onStep?.(1); place(); People.ready = true; host.emit('people', { ready: true }); return People; },
+  async load(src, onStep) { if (!C) C = src && src.n0 ? src : await readCity(src); if (!M) M = makeMatch(C, seed(), { isHome: H.isHome, count: (k, o) => H.countWorkers(C, seed(), k, o) }); while (M.step(14) < 1) { onStep?.(M.step(0)); await new Promise(r => setTimeout(r, 0)); } onStep?.(1); place();
+    // those written by hand get their places of work now, in bites. It is a second altogether, and it used to stop the game at the first shop somebody passed
+    for (const key in WRITTEN) { const t = performance.now(); try { People.get('w:' + key); } catch (e) { console.error('written', key, e); } if (performance.now() - t > 6) await new Promise(r => setTimeout(r, 0)); }
+    People.ready = true; host.emit('people', { ready: true }); return People; },
   loadNow(city) { C = city; M = makeMatch(C, seed(), { isHome: H.isHome, count: (k, o) => H.countWorkers(C, seed(), k, o) }); while (M.step(1e9) < 1); place(); People.ready = true; return People; },
   get(id) { if (!id) return null; let p = folk.get(id); if (!p) { p = build(String(id)); if (!p) return null; folk.set(id, p); } return p; },
   name: id => People.get(id)?.name || 'somebody',
@@ -100,5 +103,5 @@ export const People = {
   // how they feel about somebody (you, unless said): liking, trust, respect, fear, attraction, each 0 to 100
   mind(id, who = 'you') { const Pp = P(), m = Pp.mind[id]?.[who]; if (m) return m; const p = People.get(id), h = hash(seed(), id, who, 'first'); return { like: Math.round(38 + (p?.temper?.warm ?? .5) * 18 + (h % 13) - 6), trust: Math.round(22 + (1 - (p?.temper?.careful ?? .5)) * 14 + (h >>> 5) % 9), respect: 30, fear: 0, love: 0, knows: [], met: 0 }; },
   feel(id, d, why, who = 'you') { const Pp = P(), m = { ...People.mind(id, who) }; if (!m.met) m.met = Math.floor(host.S.clock); for (const k in d) if (typeof m[k] === 'number' && k !== 'met') m[k] = clamp(Math.round((m[k] + d[k]) * 10) / 10, 0, 100); if (why) m.why = [...(m.why || []).slice(-7), [Math.floor(host.S.clock / 1440), why]]; (Pp.mind[id] ||= {})[who] = m; host.emit('feel', { id, who, d, why }); return m; },
-  reset() { folk.clear(); homesC.clear(); staffCache.clear(); spots.clear(); }, family, seed, state: P, ID0,
+  reset() { folk.clear(); homesC.clear(); staffCache.clear(); /* where the trades of the city are (spots) does not hang on who lives in it */ }, family, seed, state: P, ID0,
 };
