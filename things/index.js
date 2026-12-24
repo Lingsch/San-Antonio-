@@ -6,6 +6,8 @@ import { floorsOf, useMaker } from './plans/index.js';
 import { loadManifest, want } from './models/load.js';
 import { startRooms, plan, build, here, Houses, houseAt, stats, lamps } from './view/rooms.js';
 import './view/outside.js';
+import './view/built.js';
+import './view/doors.js';
 import { burns } from './use/power.js';
 import { inner } from './view/rooms.js';
 import { inside, forgetAll } from './use/state.js';
