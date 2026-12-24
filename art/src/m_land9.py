@@ -33,7 +33,7 @@ def bandstand():
     fr=[i for i in range(8) if abs(((np.array(Q[i])+np.array(Q[(i+1)%8]))/2)[0])<.2]      # two ways up, in the front and in the back
     if not lt:
         sol(m,-3.4,3.4,-3.4,3.4,-.5,F,'floor'); [sol(m,*q,-.5,F,'floor') for q in((-1.7,1.7,-4.1,4.1),(-4.1,4.1,-1.7,1.7))]
-        for s in(1,-1): m.push((0,0,0),(0,0 if s>0 else math.pi,0)); stairs(m,2.5,4,F/4-.004,.34,0,4.15,.0,ST,'ashlar'); m.surf('ashlar',ST); [m.slab(q*1.38-.14,q*1.38+.14,-.4,F+.02,4.1,5.55) for q in(-1,1)]; [(m.col(IR),m.lathe([(.05,F),(.05,F+.75),(.09,F+.80)],6,(q*1.38,0,5.35)),globe(m,q*1.38,F+.95,5.35,.14)) for q in(-1,1)]; m.pop()
+        for s in(1,-1): m.push((0,0,0),(0,0 if s>0 else math.pi,0)); stairs(m,3.0,4,F/4-.004,.36,0,4.10,.0,ST,'ashlar'); m.surf('ashlar',ST); [m.slab(q*1.63-.13,q*1.63+.13,-.4,F+.02,4.05,5.6) for q in(-1,1)]; [(m.col(IR),m.lathe([(.05,F),(.05,F+.75),(.09,F+.80)],6,(q*1.63,0,5.4)),globe(m,q*1.63,F+.95,5.4,.14)) for q in(-1,1)]; [sol(m,q*1.63-.13,q*1.63+.13,4.3,5.6,-.4,F+.8) for q in(-1,1)]; m.pop()
     # posts, rails, lace
     PST=[np.array(p)*.93 for p in Q]; H=3.35
     for i in range(8):
@@ -154,7 +154,7 @@ def mainplaza():      # x runs from the cathedral's steps toward the river
             [lamp(m,x,3.6,s*8.6,0xffd48e,9,.8) for x in(8.,18.)]
     # ---- two lawns that rise in steps, to lie on and look at the towers
     for s in(-1,1):
-        for k in range(3): z0,z1=sorted((s*(16.2+k*2.2),s*23.6)); P=rect(20.-k*.0,z1-z0,14.,(z0+z1)/2); y=.42*(k+1); Q=ccw(P); m.surf('ashlar',ST,1.2); walls(m,Q,y-.62 if k==0 else y-.42,y-.05); m.surf('limestone',CAP); molding(m,Q,y-.05,[(0,0),(.03,.05),(-.34,.05)]); m.surf('carpet',0x73994a); lid(m,off(Q,-.32),y-.02); sol(m,4.,24.,z0,z1,-.5,y,'step') if not lt else None
+        for k in range(3): z0,z1=sorted((s*(16.2+k*2.2),s*23.6)); P=rect(20.-k*.0,z1-z0,14.,(z0+z1)/2); y=.42*(k+1); Q=ccw(P); m.surf('ashlar',ST,1.2); walls(m,Q,y-.62 if k==0 else y-.42,y-.05); m.surf('limestone',CAP); molding(m,Q,y-.05,[(0,0),(.03,.05),(-.34,.05)]); m.surf('carpet',0x73994a); lid(m,off(Q,-.32),y-.02); sol(m,4.,24.,z0,z1,-.5,y,'step') if not lt else None; h0,h1=sorted((s*(15.82+k*2.2),s*(16.2+k*2.2))); m.surf('ashlar',ST,1.2) if not lt else None; m.slab(4.3,23.7,y-.62,y-.21,h0,h1) if not lt else None; sol(m,4.3,23.7,h0,h1,-.5,y-.21,'step') if not lt else None      # a half step before each, or nobody gets up
         if not lt: [prop(m,t,x,s*22.4,x,k,1.24) for t,x,k in(('tree_redbud',6.4,.8),('tree_liveoak3',14.,.55),('tree_redbud',21.6,.8))]; [prop(m,'tree_sage' if i%2 else 'tree_lantana',4.9+i*1.55,s*23.1,i,.7,1.24) for i in range(12) if abs(4.9+i*1.55-14)>1.2]
     finish(m,reach=2.)
 if __name__=='__main__':
