@@ -3,6 +3,8 @@ import { X, Bus } from '../../engine/core.js';
 import { P } from '../../engine/walk.js';
 import { nearestCar } from '../../engine/cars.js';
 import { L } from './state.js';
+import { Crowd } from '../../combat/index.js';
+let t0 = 0, close = false; const danger = () => { const n = performance.now(); if (n - t0 > 180) { t0 = n; close = Crowd.L.some(e => e.dead && e.alive && !e.gone && e.state !== 'corpse' && (e.x - P.x) ** 2 + (e.z - P.z) ** 2 < 20 && Math.abs(e.y - P.y) < 2); } return close; };
 const NO = [
   // you are the one behind the register, and later nobody sells anything
   r => /^(Check out|Pay|Buy)\b/.test(r.label),
@@ -10,6 +12,8 @@ const NO = [
   r => L.world?.past === 1 && !L.hot && /^Take (the )?(cash )?(register|card reader|till)/i.test(r.label),
   // the bus you already stand in, the boat you already ride, the car a story still needs
   r => /^Get (in|on): /.test(r.label) && (() => { const n = nearestCar(P.x, P.z, 1.5), c = n?.car; return !!c && (c.ride === 'bus' || c.noride || L.ride === c.id && c.hidden); })(),
+  // with one of the dead within reach nobody sits down or lifts a sofa: only doors, boards, cars, ways out and people count
+  r => danger() && !/^(Shut|Close|Open|Board|Lock|Unlock|Get|Climb|Go|Help|Let|Talk|Out|Leave|Start|Stop|Block|Pull|Hide|Take (the )?(gun|pistol|revolver|shotgun|rifle|bat|axe|hammer|knife|machete|crowbar))\b/i.test(r.label),
   // while somebody talks to you or a scene runs, the furniture waits
   r => !!(L.on && L.stage?.quiet)
 ];
