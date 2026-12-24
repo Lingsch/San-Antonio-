@@ -225,8 +225,8 @@ ad(0x5a8a5c,('FIRST HOME?',.38,.52,'block',0xffffff),('River City Credit Union',
 def mk_ad(i,q):
     bg,lines,pic,low=q
     def f():
-        m=M(f'sign_ad{i:02d}'); m.col(bg); m.box((6.30,2.70,.02),(0,1.35,0)); m.push((0,1.35,.0125)); (pic(m) if pic else 0); cx=1.05 if pic else 0
-        for t,y,h,face,c in lines: m.col(c); say(m,t,(cx,y,.010),h,face,3.75 if pic else 5.8,mixed=face in('round','script','brush') or t!=t.upper())
+        m=M(f'sign_ad{i:02d}'); m.col(bg); m.box((6.30,2.70,.02),(0,1.35,0)); m.push((0,1.35,.0125)); (pic(m) if pic else 0); wide=pic in(truck,bus); cx=(1.32 if wide else 1.05) if pic else 0
+        for t,y,h,face,c in lines: m.col(c); say(m,t,(cx,y,.010),h,face,(3.25 if wide else 3.75) if pic else 5.8,mixed=face in('round','script','brush') or t!=t.upper())
         m.pop(); return m
     f.__name__=f'sign_ad{i:02d}'; ALL[f.__name__]=f
 for i,q in enumerate(ADS): mk_ad(i+1,q)
