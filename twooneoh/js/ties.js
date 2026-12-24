@@ -1,7 +1,7 @@
 // What ties you to people: gifts, favors, plans for the evening, dates, friends who walk along, people who call at bad times. And the joints through which the street
 // (people/happenings.js) reaches your money, needs, health and good name.
 import { G, S, X, Bus, onStep, clamp, hyp, hashOf, esc } from '../../engine/core.js';
-import { City } from '../../engine/contracts.js';
+import { City, Cars } from '../../engine/contracts.js';
 import { P } from '../../engine/walk.js';
 import { People, Street } from '../../people/index.js';
 import { TalkView, nameFor, knowsName } from '../../people/talkview.js';
@@ -32,7 +32,7 @@ X.hurt = (who, dmg, n) => { if (!live(who)) return; const m = mine(who); m.hp = 
 async function down(who, n) { const m = mine(who); m.hp = 34; await fade.on(T.clock(now()), n || ''); skip(who, 14 * 60, { asleep: .5 }); const sum = 1850; owe(who, { n: 'University Hospital', sum, min: 70 }); needShift(who, 'food', 20); needShift(who, 'water', 30); await fade.off(); tell(`You wake up in a bed with rails on it. The bill is ${money(sum)}.`); host.emit('hospital', { who }); }
 // a standing in one of the city's groups, up or down; friends and rivals of theirs hear about it
 X.standing = (who, f, n) => { if (!live(who) || !FACTIONS[f]) return; const m = mine(who), r = m.rep, F = FACTIONS[f], k = 1 + Math.min(.6, perk(who, 'name') * .008); r[f] = clamp((r[f] || 0) + n * k, -100, 100); if (Math.abs(n) >= 1.5) { for (const g of F.friends || []) r[g] = clamp((r[g] || 0) + n * .25, -100, 100); for (const g of F.rivals || []) r[g] = clamp((r[g] || 0) - n * .3, -100, 100); } if (Math.abs(n) >= 4) tell(`${F.n}: ${n > 0 ? 'they think better of you' : 'they think less of you'}.`); host.emit('standing', { who, f, n, now: r[f] }); };
-X.goodDeed = (who, n = 1) => { if (!live(who)) return; const m = mine(who); m.stats.good = (m.stats.good || 0) + n; const A = nearestArea(P.x, P.z).n; (m.known ||= {})[A] = clamp((m.known[A] || 0) + n * 1.4, -100, 100); X.standing(who, 'blocks', n * .35); learn(who, 'talking', n * 4); };
+X.hasThing = k => has('you', k); X.takeThing = (k, n = 1) => give('you', k, -n); X.myCarNear = (r = 60) => { let b = null, d = r; for (const c of Cars.all?.() || []) if (c.mine) { const e = hyp(c.x - P.x, c.z - P.z); if (e < d) { d = e; b = c; } } return b; }; X.goodDeed = (who, n = 1) => { if (!live(who)) return; const m = mine(who); m.stats.good = (m.stats.good || 0) + n; const A = nearestArea(P.x, P.z).n; (m.known ||= {})[A] = clamp((m.known[A] || 0) + n * 1.4, -100, 100); X.standing(who, 'blocks', n * .35); learn(who, 'talking', n * 4); };
 // an errand to somebody: go there, talk to them, it's done
 const ERR = new Map(); X.errand = o => { ERR.set(o.id, o); task('you', { id: o.id, title: o.title, d: o.d, at: { id: o.to }, to: o.to, err: 1 }); mine('you').follow = o.id; tell(o.title + '.'); };
 X.volunteer = (what, by) => { const m = mine('you'); m.sheet = { what: what[0], f: what[1], by, n: 0, need: 12, t: now() }; task('you', { id: 'names', title: 'Get twelve signatures', d: `For ${what[0]}. Ask people. Some will say yes.`, done: 0 }); };

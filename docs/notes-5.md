@@ -49,6 +49,12 @@ Owns: `people/ twooneoh/`
 - **Registers and stores after hours** (`holdup.js`): what it does to the one behind the counter stays done; alarms, drawers, safes, and how it's found in the morning. Windows and locks worked by hand (Bus `crime`, `breakin`) are heard and seen. Never with a child in the room, never at a school, a church, a hospital or a bank.
 - **The amusement park** (`park.js`): a wristband, lines with people in them, and you really sit in the wooden coaster, the wheel and the tower of Chat 2's landmark.
 - **Fishing** (`fishing.js`, `people/data/fish.js`): ten kinds of fish by water, hour, weather and bait, from the bank or out of a boat; cast, wait, pull, reel; a license and a man in a green shirt.
+- **Basketball** (`hoops.js`, the shot itself in `gamemath.js`): around the world, on the court behind any gym, against somebody or alone.
+- **A night out** (`dancefloor.js`, `people/data/karaoke.js`): dancing with somebody in the clubs from Thursday to Saturday (left, right and a turn, on the beat of the radio's own band; two motions of my own next to Chat 2's two-step, so that a pair really holds each other), karaoke in bars on Tuesday, Wednesday and Sunday with five songs written here (you follow the tune with the mouse, a finger or the arrows, and you hear yourself).
+- **Days out** (`daysout.js`, `people/data/daysout.js`): a page on the phone with everything there is to do on a day off, whether it's on, and what it costs.
+- **Without a home** (`noroof.js`): a cot and supper at San Judas, a friend's couch, the back seat of your own car, day work off a corner at six in the morning, and after a week a room.
+- **Cooking without a recipe** (`invent.js`; the taste itself in `taste.js`, no page): up to six things you have, a way to cook them, a name of your own; it stays on your list.
+- **More in the streets** (`people/happenings2.js`): seventeen more scenes on top of the twenty-seven: a loose dog, a couch in the road, a proposal, a quinceañera picture, a mariachi, dancers, a chess board, a picket line, new neighbors, cattle, a broken main, a grass fire, lowriders on Sundays.
 - **While a stage is up** (`sets.js`, `alone`), nothing else is drawn: trials, halls and films run four times as fast.
 
 ## How it fits together
@@ -65,7 +71,7 @@ Owns: `people/ twooneoh/`
 
 ## Next
 
-Left from "A day off": basketball by hand, dancing and karaoke, tubing, camping, mudding, the trails. Then a long play like a player's, on a computer and on a phone, and whatever it shows.
+Left from "A day off": tubing, camping, hunting, mudding, the trails, a horse track. Then a long play like a player's, on a computer and on a phone, and whatever it shows.
 
 ## How to test
 
