@@ -210,7 +210,7 @@ function dressChunk(c, o) {
       if (t === 8 && q() < .7) { const p = yard(hw + 7, -2, 4.5) || yard(-hw - 7, -2, 4.5); if (p) { barn(s, p[0] - X, p[1] - Zz, L.a); cb(p[0], p[1], 7, 8, L.a, 4); placed.push([p[0], p[1], 6]); } }
     }
   }
-  if (M.city) City.dress(c, { P, cc, cb, car, s, X, Zz, placed, inC, lots });
+  if (M.city) { City.dress(c, { P, cc, cb, car, s, X, Zz, placed, inC, lots }); City.plotDress(c, { tree, P, cc, inC, placed }); }
   function clearLot(x, z, me) { if (me.real) { const h = City.inB(x, z, .7); return !h || h === me; } for (const h of lots) if (h !== me && dist2(x, z, h.x, h.z) < 500) { const dx = x - h.x, dz = z - h.z, u = dx * Math.cos(h.a) - dz * Math.sin(h.a), v = dx * Math.sin(h.a) + dz * Math.cos(h.a); if (Math.abs(u) < h.w / 2 + .3 && Math.abs(v) < h.d / 2 + .3) return false; } return true; }
   // open downtown ground
   for (const O of ops) { const q = rng32(O.seed * 7 + 1); if (O.k === 'parking' && O.st) { for (const p of O.st) if (q() < .45 && inPoly(O.P, p[0], p[1])) car(p[0], p[1], q() < .5 ? 0 : Math.PI); } else { const C = polyC(O.P), rr = Math.sqrt(Math.abs(polyA(O.P))) * .5; for (let k = 0; k < rr * 1.1; k++) { const x = C[0] + q.range(-rr, rr) * 1.2, z = C[1] + q.range(-rr, rr) * 1.2; if (!inPoly(O.P, x, z) || blocked(x, z, .5)) continue; const u = q(); if (u < .5) tree(q.pick(['oak', 'pecan', 'palm', 'myrtle']), x, z, .85); else if (u < .62) { P('bench', x, z, q.pick([0, 1.57, 3.14])); cc(x, z, .5, .8, 3); placed.push([x, z, 1]); } else if (u < .7) { P('pedestal', x, z); cc(x, z, .8, 1.6); placed.push([x, z, 1.2]); } else tree(u < .85 ? 'shrub' : 'bloom', x, z); } } }
