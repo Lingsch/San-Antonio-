@@ -32,7 +32,7 @@ function offers(who) { const s = facing(); if (!s) return []; const L = [], add 
     case 'sink': add('Drink some water', 'water', () => { if (cutOff(who, 'water') && my) { tell('Nothing comes out. The water is shut off.'); return; } S.clock += 1; shift(who, 'water', 34); shift(who, 'bathroom', -7); }); add('Wash up', 'shower', () => { S.clock += 3; shift(who, 'clean', 18); }); break;
     case 'seat': add('Sit down', 'chair', () => sit(who, s)); break;
     case 'tv': add('Watch TV', 'fun', () => watch(who, s)); break;
-    case 'vending': add('Buy a snack, $2', 'food', () => { if (!X.pay?.(who, 2, 'Vending machine')) { tell('You don\'t have two dollars.'); return; } give(who, Math.random() < .5 ? 'chips' : 'candy_bar'); tell('It drops.'); }); break;
+    case 'vending': add('Buy a snack, $2', 'food', () => { if (!X.pay?.(who, 2, 'Vending machine')) { tell('You don\'t have two dollars.'); return; } give(who, Math.random() < .5 ? 'potato_chips' : 'chocolate_bar'); tell('It drops.'); }); break;
   }
   for (const f of Life.spots) { const l = f(s, who); if (l) L.push(...[].concat(l)); } return L.map((o, i) => ({ ...o, top: (o.top || 0) - i * .01, home })); }
 export function sit(who, s) { if (pose) { stand(); return; } P.x = P.px = s.x + Math.sin(s.yaw) * .1; P.z = P.pz = s.z + Math.cos(s.yaw) * .1; P.yaw = P.pyaw = s.yaw; P.vx = P.vz = 0; P.pose = pose = { sit: 1, speed: 0 }; doing.you = { sitting: 1, alone: 1 }; Life.sat = { x: P.x, z: P.z, back: { x: s.x + Math.sin(s.yaw) * .75, z: s.z + Math.cos(s.yaw) * .75 } }; host.emit('sat', { who, s }); }
