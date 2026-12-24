@@ -19,7 +19,8 @@ import { FighterView } from './fighter.js';
 import { Held } from './arms.js';
 import { person } from './looks.js';
 import { Figure } from './figure.js';
-export { Crowd, Combat, W, FX, Body, CityField, gateOf, Figure, FighterView };
+import { Allies } from './allies.js';
+export { Crowd, Combat, W, FX, Body, CityField, gateOf, Figure, FighterView, Allies };
 const { sin, cos, min, max, abs, PI, atan2 } = Math, org = new THREE.Vector3();
 setLight({ vert: 'uniform mat4 uShM0, uShM1, uShMD; uniform float uShOff; varying vec3 vS0, vS1, vSD;', vmain: '{ vec4 so = vec4(vW + vN * uShOff, 1.); vS0 = (uShM0 * so).xyz; vSD = (uShMD * so).xyz; vS1 = (uShM1 * vec4(vW + vN * uShOff * 5., 1.)).xyz; }', frag: '#define CHAR\nuniform sampler2D uNz;\n' + LUME }, EU);
 
