@@ -26,6 +26,7 @@ import './use/openings.js';
 import './use/breaking.js';
 import './use/builder.js';
 import './view/garage.js';
+import './use/garden.js';
 import './view/carbody.js';
 import './use/trunk.js';
 import './use/carwork.js';
