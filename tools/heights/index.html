@@ -1,0 +1,16 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Heights of San Antonio</title>
+<style>html,body{margin:0;background:#000;color:#fff;font:14px monospace;overflow:hidden}canvas{display:block;position:absolute;left:0;top:0;image-rendering:pixelated}#t{position:absolute;left:8px;top:8px;z-index:2}</style><div id="t">loading</div>
+<script>
+// Terrain tiles (Terrarium, from USGS elevation data) put on the game's own grid: 32 m apart, west to east and north to south, height = (R*256 + G + B/256) - 32768 meters.
+// Shown one pixel for each point, so that a picture of the page IS the data. ?part=0 or 1: upper or lower half
+const HALF = 29952, STEP = 32, N = 1873, LAT = 29.42597, LON = -98.48614, KX = 97030, KZ = 110860, Z = 13, part = +new URLSearchParams(location.search).get('part') || 0, n = 2 ** Z, H = 937, r0 = part * 936;
+const tx = lon => (lon + 180) / 360 * n, ty = lat => { const r = lat * Math.PI / 180; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n; };
+const T = new Map(), get = (x, y) => { const k = x + '/' + y; let p = T.get(k); if (!p) T.set(k, p = (async () => { for (const u of [`https://elevation-tiles-prod.s3.amazonaws.com/terrarium/${Z}/${k}.png`, `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${Z}/${k}.png`]) try { const i = new Image(); i.crossOrigin = 'anonymous'; i.src = u; await i.decode(); const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d', { willReadFrequently: true, colorSpace: 'srgb' }); g.drawImage(i, 0, 0); return g.getImageData(0, 0, 256, 256).data; } catch (e) { err = String(e); } return null; })()); return p; }; let err = '';
+(async () => {
+  const x0 = Math.floor(tx(LON - HALF / KX)), x1 = Math.floor(tx(LON + HALF / KX)) + 1, y0 = Math.floor(ty(LAT + HALF / KZ)) , y1 = Math.floor(ty(LAT - HALF / KZ)) + 1, l = []; const top = LAT - (-HALF + r0 * STEP) / KZ, bot = LAT - (-HALF + (r0 + H - 1) * STEP) / KZ; for (let y = Math.floor(ty(top)); y <= Math.floor(ty(bot)) + 1; y++) for (let x = x0; x <= x1; x++) l.push([x, y]);
+  const D = {}; let done = 0, bad = 0; for (let i = 0; i < l.length; i += 12) { await Promise.all(l.slice(i, i + 12).map(async ([x, y]) => { const d = D[x + '/' + y] = await get(x, y); d ? done++ : bad++; })); t.textContent = `${done} of ${l.length}, missing ${bad} ${err}`; }
+  const h = (px, py) => { const X = Math.floor(px / 256), Y = Math.floor(py / 256), d = D[X + '/' + Y]; if (!d) return 0; const i = ((py - Y * 256) * 256 + (px - X * 256)) * 4; return d[i] * 256 + d[i + 1] + d[i + 2] / 256 - 32768; };
+  const c = document.createElement('canvas'); c.width = N; c.height = H; const g = c.getContext('2d'), I = g.createImageData(N, H), o = I.data; for (let j = 0; j < H; j++) { const lat = LAT - (-HALF + (r0 + j) * STEP) / KZ, py = ty(lat) * 256 - .5; const fy = Math.floor(py), v = py - fy; for (let i = 0; i < N; i++) { const px = tx(LON + (-HALF + i * STEP) / KX) * 256 - .5, fx = Math.floor(px), u = px - fx, e = (h(fx, fy) * (1 - u) + h(fx + 1, fy) * u) * (1 - v) + (h(fx, fy + 1) * (1 - u) + h(fx + 1, fy + 1) * u) * v, q = Math.round((e + 32768) * 256), k = (j * N + i) * 4; o[k] = q >> 16 & 255; o[k + 1] = q >> 8 & 255; o[k + 2] = q & 255; o[k + 3] = 255; } }
+  g.putImageData(I, 0, 0); document.body.append(c); document.title = `READY ${done} ${bad}`; t.remove();
+})();
+</script>
