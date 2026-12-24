@@ -116,6 +116,8 @@ Owns: `people/ twooneoh/`
 4. **Storylines**: all twelve have three acts. A fourth, or the big crossing of all of them, would be the next thing to write; `acts1.js` says how a step looks.
 5. **A second player**: every action says who does it, and everything is kept per player. Nothing has been tried with two yet.
 
+6. **Seen once and not again**: in one run of the random player (24 Dec, 07:10) three trips across town in a row took the whole minute that `there()` in `engine/boot.js` waits at most. Three more rounds with a log of `asked`, `want` and `ready` were all under four seconds. If it comes back, log those three first; two trips at the same time would be my guess.
+
 ## How to test
 
 - No browser: `node people/test/run.mjs quick` (28 s), `node twooneoh/test/run.mjs` (5 s; `names.mjs` checks that every imported name exists, `e_words.mjs` that every skill, group, pictograph, person, place, motion and sound in the texts exists, `f_stories.mjs` plays every storyline in both acts a few hundred times, `g_politics.mjs` looks at what is voted on). `node tools/check.mjs people twooneoh` for the syntax. An ESLint run with only `no-undef`, `no-dupe-keys` and `no-unreachable` over both folders has found real mistakes; it is worth doing after every new script.

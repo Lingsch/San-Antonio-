@@ -62,4 +62,4 @@ Input.map('me', ['KeyJ', 'pad13', 'tMe']); Input.map('phone', ['KeyP', 'pad12', 
 // an upright screen is narrow: a wider lens, or your own head fills it
 onFrame(() => { if (!P.car && !cam.scene) cam.wide = innerHeight > innerWidth * 1.1 ? 19 : 0; }, 16);
 void clamp; void hyp; void Time; void choose; void now;
-boot().catch(e => { console.error(e); const s = document.querySelector('#uload span'); if (s) s.textContent = 'It did not start: ' + e.message; });
+boot().catch(e => { console.error(e); const s = document.querySelector('#uload span'); if (s) s.textContent = /webgl/i.test(e.message) ? 'This browser can\'t draw in 3D right now. Close other tabs or start the browser again; if that doesn\'t help, turn on hardware acceleration in its settings or use another one.' : 'It did not start: ' + e.message; });
