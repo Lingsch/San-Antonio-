@@ -67,7 +67,7 @@ def confluence():
         m.surf('concrete',0xcfc6b2); lid(m,ccw([(-18.5,-11),(-9,-12.4),(9,-12.4),(18.5,-11),(18.5,4),(9,11.4),(-9,11.4),(-18.5,4)]),.06)
         for cx,cz in C: m.col(0x9fb4ac); m.lathe([(2.3,.075),(2.0,.075)],24,(cx,0,cz),caps=False); m.col(0xc88f5a); m.lathe([(.9,.08),(.01,.08)],12,(cx,0,cz),caps=False)
         for x,z,a in((-14,8.6,.4),(14,8.6,-.4),(-4,-10.8,0),(6,-10.8,0)): prop(m,'prop_bench',x,z,a+(math.pi if z<0 else 0))
-        [prop(m,i,x,z,x,1.) for i,x,z in(('tree_agave',-17,-8),('tree_yucca',17,-8),('tree_grass_tall',-16,6.4),('tree_grass_tall',16.4,6.),('tree_sage1',-8,10.8),('tree_sage1',9,10.8))]
+        [prop(m,i,x,z,x,1.) for i,x,z in(('tree_agave',-17,-8),('tree_yucca',17,-8),('tree_bluestem',-16,6.4),('tree_bluestem',16.4,6.),('tree_sage',-8,10.8),('tree_sage',9,10.8))]
         m.surf('concrete',0xb8b0a0); m.slab(-3.2,3.2,0,1.1,12.6,12.9); m.col(0x2f6f7a); say(m,'CONFLUENCE PARK',(0,.62,12.92),.42,'round',max=5.8)
     [lamp(m,x,3.2,z,0xffe4b8,10,.8) for x,z in C]; finish(m,reach=2.,floor=None)
 # ============================================================ A PAVILION FROM GWANGJU, put together by hand beside a duck pond
@@ -97,7 +97,7 @@ def denman():
             q=[G[j][0] for j in range(len(G))]; m.col(0x3f4448); m.tube([(p[0],p[1]+.08,p[2]) for p in q],.13,5); m.col(0xe8e2d2); m.ball(.17,(q[0][0],q[0][1]+.10,q[0][2]),6,4)
         m.col(0x2f5f9a); m.box((1.9,.62,.08),(0,y+.62,D/2+.42)); m.col(0xe8c86a); m.box((2.05,.06,.1),(0,y+.95,D/2+.42)); m.box((2.05,.06,.1),(0,y+.29,D/2+.42)); say(m,'GWANGJU',(0,y+.62,D/2+.47),.32,'serif',max=1.7); m.col(0xffd9a0,NIGHT); m.ball(.2,(0,y-.35,0),8,6); m.col(RD); m.cyl(.05,.5,(0,y-.2,0),n=5)
         for x in(-6.4,6.4): m.surf('ashlar',ST); m.lathe([(.34,-.4),(.34,.16),(.12,.25),(.12,1.0),(.36,1.12),(.36,1.2)],6,(x,0,6.),caps=False); m.col(0xffdca8,NIGHT); m.box((.34,.34,.34),(x,1.38,6.)); m.surf('ashlar',ST); m.lathe([(.55,1.55),(.12,1.85),(.02,2.0)],6,(x,0,6.),caps=False); sol(m,x-.35,x+.35,5.65,6.35,0,1.9); lamp(m,x,1.5,6.,0xffcf90,6,.7)
-        prop(m,'tree_bush2',-8.4,2.,0,1.); prop(m,'tree_bush2',8.4,1.,1,1.1); prop(m,'tree_grass_tall',-8.,-3.6,0,1.); prop(m,'prop_bench',9.4,6.4,-.6)
+        prop(m,'tree_shrub2',-8.4,2.,0,1.); prop(m,'tree_shrub2',8.4,1.,1,1.1); prop(m,'tree_bluestem',-8.,-3.6,0,1.); prop(m,'prop_bench',9.4,6.4,-.6)
     lamp(m,0,y-.4,0,0xffd9a0,10,1.); finish(m,reach=2.)
 # ============================================================ THE BLUE HOLE: where the river begins, a ring of stone round a spring
 @land
@@ -110,7 +110,7 @@ def bluehole():
         m.surf('flatroof' if 0 else 'rubble',0xcdbd9a,1.2); Q=[(math.sin(TAU*(k+.5)/n)*6.1,math.cos(TAU*(k+.5)/n)*6.1) for k in range(n)]; [m.quad((O[k][0],.05,O[k][1]),(Q[k][0],.05,Q[k][1]),(Q[(k+1)%n][0],.05,Q[(k+1)%n][1]),(O[(k+1)%n][0],.05,O[(k+1)%n][1]),uv=((k,0),(k,1),(k+1,1),(k+1,0))) for k in range(n)]; m.surf('ashlar',ST); molding(m,Q,-.3,[(0,0),(.22,.0),(.22,.40),(-.02,.40)])
         m.push((4.9,0,4.9),(0,math.pi/4,0)); m.surf('limestone',0xdccaa4); m.box((1.7,1.25,.34),(0,.62,0)); m.col(0x4a3f30); m.box((1.35,.8,.04),(0,.72,.18)); m.col(0xe8d9a8); say(m,'THE BLUE HOLE',(0,.93,.205),.13,'slab',max=1.2); say(m,'SPRING OF THE',(0,.72,.205),.09,'slab',max=1.2); say(m,'SAN ANTONIO RIVER',(0,.55,.205),.09,'slab',max=1.2); sol(m,-.9,.9,-.3,.3,0,1.3); m.pop()
         for i in range(9): t=TAU*i/9+.2; R=random.Random(i); m.surf('rubble',RB); m.ball(.35+.3*R.random(),(math.sin(t)*7.1,.1,math.cos(t)*7.1),7,4,(1.3,.7,1.))
-        [prop(m,i,x,z,x,k) for i,x,z,k in(('tree_cypress1',-8.4,-5.2,.9),('tree_fern',-6.9,2.,1.),('tree_fern',-7.2,-1.4,1.2),('tree_fern',2.2,-7.2,1.),('tree_bush1',6.8,-4.6,1.),('prop_bench',-5.2,7.6,0))]
+        [prop(m,i,x,z,x,k) for i,x,z,k in(('tree_cypress1',-8.4,-5.2,.9),('tree_fern',-6.9,2.,1.),('tree_fern',-7.2,-1.4,1.2),('tree_fern',2.2,-7.2,1.),('tree_shrub1',6.8,-4.6,1.),('prop_bench',-5.2,7.6,0))]
     lamp(m,0,1.2,0,0x9fe0e8,8,.35); finish(m,reach=2.,floor=None)
 # ============================================================ SAN PEDRO SPRINGS: the bandstand under the oaks, the old stone house
 @land
@@ -285,7 +285,7 @@ def villa():
             m.pop()
         m.pop()
     m.surf('seam',0x7d8a86); hipped(m,off(ccw(P),.7),rect(17.,4.),H+.12,H+2.5) if 0 else hipped(m,[(-15.7,8.8),(15.7,8.8),(15.7,-8.8),(-15.7,-8.8)],[(-8.5,2.),(8.5,2.),(8.5,-2.),(-8.5,-2.)],H+.12,H+2.4); lid(m,ccw(rect(17.,4.)),H+2.4)
-    if not lt: m.surf('brick',0xa8604a); [m.box((.9,2.6,.7),(x,H+2.2,-4.6)) for x in(-6,7)]; [prop(m,'tree_rosebush' if 0 else 'tree_bush1',x,12.2,x,1.) for x in(5.,9.5,14.)]; prop(m,'tree_palm1',-17.5,11.5); prop(m,'prop_lampold',-4.6,13.2)
+    if not lt: m.surf('brick',0xa8604a); [m.box((.9,2.6,.7),(x,H+2.2,-4.6)) for x in(-6,7)]; [prop(m,'tree_rosebush' if 0 else 'tree_shrub1',x,12.2,x,1.) for x in(5.,9.5,14.)]; prop(m,'tree_palm1',-17.5,11.5); prop(m,'prop_lampold',-4.6,13.2)
     finish(m,reach=2.)
 # ============================================================ THE ART MUSEUM IN THE OLD MANSION: tile roofs and arches in the middle, a wing of glass on the right
 @land
@@ -563,7 +563,7 @@ def aqueduct():
     if not lt:
         R=random.Random(8); m.surf('rubble',RB)
         for k in range(34): z=R.uniform(-11,11); s=R.choice((-1,1)); q=.25+.4*R.random(); m.ball(q,(s*(5.1+.7*math.sin(z*.6)+R.uniform(-.2,.6)),.02,z),6,4,(1.2,.7,1.))
-        [prop(m,'tree_grass_tall',s*6.4,z,z,1.) for s in(-1,1) for z in(-8.,-4.4,5.,9.)]; [prop(m,'tree_fern',s*5.9,z,z,1.) for s in(-1,1) for z in(-2.2,2.4)]; prop(m,'tree_cypress1',-9.4,6.8,0,.9); prop(m,'tree_pecan1',10.6,-6.4,0,.8); prop(m,'prop_bench',10.2,7.4,-2.2)
+        [prop(m,'tree_bluestem',s*6.4,z,z,1.) for s in(-1,1) for z in(-8.,-4.4,5.,9.)]; [prop(m,'tree_fern',s*5.9,z,z,1.) for s in(-1,1) for z in(-2.2,2.4)]; prop(m,'tree_cypress1',-9.4,6.8,0,.9); prop(m,'tree_pecan1',10.6,-6.4,0,.8); prop(m,'prop_bench',10.2,7.4,-2.2)
         m.push((8.4,0,9.8),(0,.2,0)); m.surf('limestone',0xdccaa4); m.box((1.5,1.05,.3),(0,.52,0)); m.col(0x4a3f30); m.box((1.2,.62,.04),(0,.62,.16)); m.col(0xe8d9a8); say(m,'ACEQUIA',(0,.76,.185),.14,'slab'); say(m,'1745',(0,.5,.185),.14,'slab'); m.pop()
     finish(m,reach=1.8,floor=None)
 # ============================================================ THE LAND BRIDGE: a hill with trees on it goes over the parkway, so that the deer can, too. The road runs along x, the way over it along z
@@ -601,7 +601,7 @@ def landbridge():
         for s in(-1,1): 
             for a,b in zip(Z[::2],Z[2::2]): sol(m,s*(U-.3)-.35,s*(U-.3)+.35,a,b,-2 if abs((a+b)/2)>17 else 6.9,top((a+b)/2)+1.1)
         R=random.Random(12)
-        for k in range(15): z=-46+k*6.6+R.uniform(-2,2); x=R.choice((-1,1))*R.uniform(6.5,15.5); prop(m,('tree_mesquite1','tree_oak1','tree_yucca','tree_bush1','tree_grass_tall','tree_prickly' if 0 else 'tree_agave')[k%6],round(x,1),round(z,1),k,.62 if k%6<2 else 1.,round(hump(x,z)-.05,2))
+        for k in range(15): z=-46+k*6.6+R.uniform(-2,2); x=R.choice((-1,1))*R.uniform(6.5,15.5); prop(m,('tree_mesquite1','tree_liveoak1','tree_yucca','tree_shrub1','tree_bluestem','tree_prickly' if 0 else 'tree_agave')[k%6],round(x,1),round(z,1),k,.62 if k%6<2 else 1.,round(hump(x,z)-.05,2))
         m.push((6.,hump(6,2),2.),(0,.6,0)); deer_(m,0xa9825a); m.pop(); m.push((8.6,hump(8.6,5),5.),(0,-.9,0),.82); deer_(m,0xb58e64,0); m.pop()
     finish(m,reach=2.,floor=None)
 def deer_(m,c,horns=1):      # white-tailed, standing still, ears up

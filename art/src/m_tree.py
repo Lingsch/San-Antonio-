@@ -279,6 +279,38 @@ def patches(name,v):
             for j in range(n): z=j*3; F+=[(z,z+3,z+4),(z,z+4,z+1),(z+1,z+4,z+5),(z+1,z+5,z+2)]
             V=np.array(V); F=np.array(F); N=np.tile(nrmz(np.array([0,1.,0])+d*-.2),(len(V),1)); A=(np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]])*N[F[:,0]]).sum(1); F[A<0]=F[A<0][:,::-1]; m.tint(LEAF,t.u(.9,1.12)); raw(m,V,N,F,cast=False); m.tint(LEAF,.76); raw(m,V,N*.8,F[:,::-1],cast=False)
         t.done(dict(spring=['#7aa84a'],summer=['#6f9c42'],fall=['#7c9c44'],winter=['#9a8a54']),'Banana',['#6f9c42'])
+# the green of the River Walk: big leaves on long stalks, red cannas, caladiums in the shade
+def bigleaf(t,c,d,L,W,zone=None,k=1.,heart=.22,inner=None,cup=.10,n=6):      # one blade from c along d (a unit vector), W wide, pointed; heart: how far it reaches back behind its stalk
+    m=t.m; d=nrmz(np.array(d,float)); s_=nrmz(np.cross(np.array([0,1.,0]),d)); up=nrmz(np.cross(d,s_)); up=up if up[1]>0 else -up
+    def blade(sc,o,z_,kk):
+        V=[]; F=[]; P=[(-heart*.4,0.,0.)]+[(f,0.,0.) for f in np.linspace(.0,1.,n)]; R=[]
+        for j,f in enumerate(np.linspace(-heart,1.,n+1)):
+            w=W/2*sc*(math.sin(math.pi*min(1.,max(0.,(f+heart)/(1+heart))**.62))**.8 if j not in(n,) else 0.); fx=f if j else -heart*.55; b=-.30*L*max(0,f)**2; q=np.array(c,float)+d*L*fx*sc+np.array([0,b+o,0]); R.append((q+s_*w*(.55 if j==0 else 1)+up*cup*w,q if j else np.array(c,float)+np.array([0,o,0]),q-s_*w*(.55 if j==0 else 1)+up*cup*w))
+        for r in R: V+=list(r)
+        for j in range(n): z=j*3; F+=[(z,z+3,z+4),(z,z+4,z+1),(z+1,z+4,z+5),(z+1,z+5,z+2)]
+        V=np.array(V); F=np.array(F); N=np.tile(nrmz(up+np.array([0,.6,0])),(len(V),1)); A=(np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]])*N[F[:,0]]).sum(1); ok=np.abs(A)>1e-9; F=F[ok]; A=A[ok]; F[A<0]=F[A<0][:,::-1]; m.tint(z_,kk); raw(m,V,N,F,cast=False)
+        if sc==1: m.tint(LEAF,.70*k); raw(m,V,-N*.6,F[:,::-1],cast=False)
+    blade(1.,0.,LEAF if zone is None else zone,k)
+    if inner is not None: blade(.70,.012,inner,1.)
+@reg('tree_elephantear','tree_canna','tree_caladium')
+def riverside(name,v):
+    t=Tree(name); m=t.m; lv=LV
+    if name=='tree_elephantear':
+        n=(10,7,5)[lv]
+        for i in range(n): a=i*2.39996+t.u(-.2,.2); h=t.u(.45,1.25)*(1. if i%3 else .7); r=.18+.36*(i/n); q=np.array([math.cos(a)*r,h,math.sin(a)*r]); m.tint(LEAF,.86); m.tube([(math.cos(a)*.05,0,math.sin(a)*.05),(math.cos(a)*r*.55,h*.62,math.sin(a)*r*.55),tuple(q)],lambda f:.016,n=3,caps=False); bigleaf(t,q,(math.cos(a),-.55-.25*(h<.8),math.sin(a)),t.u(.50,.72)*(1,1.1,1.25)[lv],t.u(.44,.58)*(1,1.1,1.25)[lv],k=t.u(.86,1.14),n=(6,4,3)[lv])
+        t.done(dict(spring=['#5f9a48'],summer=['#4f8c40'],fall=['#5a8a40'],winter=['#7a9458']),'Elephant ears',['#4f8c40'])
+    elif name=='tree_canna':
+        P=[]
+        for i in range((6,4,3)[lv]):
+            x,z=t.u(-.34,.34),t.u(-.34,.34); h=t.u(1.0,1.55); m.tint(LEAF,.84); m.tube([(x,0,z),(x,h,z)],lambda f:.018,n=3,caps=False); b=t.u(0,6.3)
+            for j in range((5,4,3)[lv]): f=.12+.17*j*(1,1.2,1.6)[lv]; a=b+j*2.5; bigleaf(t,(x,h*f,z),(math.cos(a),1.5-.25*j,math.sin(a)),t.u(.42,.56),t.u(.17,.22)*(1,1.1,1.3)[lv],k=t.u(.84,1.12),heart=.04,cup=.30,n=(5,4,3)[lv])
+            P+=[(x+.04*math.cos(k*2.1),h+.04+.055*k,z+.04*math.sin(k*2.1)) for k in range((4,3,2)[lv])]
+        flowers(t,P,.075*(1,1.15,1.4)[lv],n=5,up=.6)
+        t.done(dict(spring=['#5f9446','#d8402c'],summer=['#568c3e','#e0452c'],fall=['#6a8c42','#d8702c'],winter=['#8a8450','#8a8450']),'Canna lilies',['#568c3e','#e0452c'])
+    else:
+        n=(17,11,7)[lv]
+        for i in range(n): a=i*2.39996; r=.40*math.sqrt((i+.5)/n); h=.34-.42*r+t.u(-.03,.05); q=(math.cos(a)*r,h,math.sin(a)*r); bigleaf(t,q,(math.cos(a),-.35,math.sin(a)),t.u(.20,.27)*(1,1.2,1.4)[lv],t.u(.17,.22)*(1,1.2,1.4)[lv],k=t.u(.88,1.12),inner=BLOOM if lv<2 or i%2 else None,heart=.26,n=(4,3,3)[lv])
+        t.done(dict(spring=['#4f8a42','#e88aa4'],summer=['#4a8240','#e2607e'],fall=['#568240','#d8708a'],winter=['#7a8a50','#9aa06a']),'Caladiums',['#4a8240','#e2607e'])
 @reg('tree_dead1','tree_dead2')
 def dead(name,v):
     t=Tree(name); S=(1,1.4)[v]; t.m.surf('bark',0xa39a8e,.62); t.limb((0,-.05,0),(.2,2.3*S,.1),.26*S,.16*S,4,.10,8)

@@ -79,7 +79,7 @@ def redeemer(): church('redeemer',[(-12.77,-51.28),(-12.9,-44.99),(-27.32,-45.02
 @land
 def centralchristian(): church('centralchristian',[(34.91,0),(34.75,-2.8),(37.95,-2.75),(37.86,-14.95),(34.86,-15.),(34.82,-18.4),(-20.19,-18.35),(-20.22,-33.85),(-22.73,-38.9),(-32.24,-38.96),(-34.93,-33.21),(-34.91,0)],[(-34.8,-20.3,-33.4,.03,11.,19.4,'v',dict(rr=2.2)),(-5.4,5.4,-18.2,.05,8.4,12.2,'v',dict(rr=1.1))],[(-16.8,-3.6,6.4,26.,'battle',0,dict(belfry=6.,clock=1))],0xa8604a,0xeee2c8,SLATE,'brick',low=7.4,seed=8,plain=1,win=(1.5,3.9),pr=(('prop_lampold',4.,4.),('prop_bench',9.,2.6),('prop_bench',-9.,2.6)))
 @land
-def ollu(): church('ollu',[(5.95,12.85),(5.95,-12.85),(-5.95,-12.85),(-5.95,12.85)],[(-5.95,5.95,-12.85,12.88,17.6,24.8,'v',dict(rr=1.7))],[(-6.6,10.5,5.2,31.,'octo',COP,dict(ch=16.,belfry=6.,clock=1)),(6.6,10.5,5.2,25.,'octo',COP,dict(ch=12.,belfry=5.))],0xd9b77e,0xf0e6cc,SLATE,'brickmix',low=9.8,seed=9,win=(1.5,5.6),door=(0.,12.8),wide=4.6,dw=4.1,pr=(('prop_lampold',4.6,17.),('prop_lampold',-4.6,17.),('prop_bench',8.,16.),('tree_oak1',-13.,17.,0,.9)))
+def ollu(): church('ollu',[(5.95,12.85),(5.95,-12.85),(-5.95,-12.85),(-5.95,12.85)],[(-5.95,5.95,-12.85,12.88,17.6,24.8,'v',dict(rr=1.7))],[(-6.6,10.5,5.2,31.,'octo',COP,dict(ch=16.,belfry=6.,clock=1)),(6.6,10.5,5.2,25.,'octo',COP,dict(ch=12.,belfry=5.))],0xd9b77e,0xf0e6cc,SLATE,'brickmix',low=9.8,seed=9,win=(1.5,5.6),door=(0.,12.8),wide=4.6,dw=4.1,pr=(('prop_lampold',4.6,17.),('prop_lampold',-4.6,17.),('prop_bench',8.,16.),('tree_liveoak1',-13.,17.,0,.9)))
 if __name__=='__main__':
     names=[a for a in sys.argv[1:] if a in L] or list(L)
     for n in names:
