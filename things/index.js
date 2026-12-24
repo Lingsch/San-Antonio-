@@ -41,7 +41,9 @@ import { KIND } from './kinds/index.js';
 import { useShapes } from './view/icon.js';
 import { shapeOf, tintOf } from './view/rooms.js';
 const rec = b => typeof b === 'object' ? b : City.building(b);
-own(Plan, { of(b, floor = 0) { const r = rec(b); if (!r) return null; if (X.K) useMaker(X.K); const F = floorsOf(r, X.folkOf?.(r.id)); return F[floor] || null; }, floors(b) { const r = rec(b); if (!r) return 0; if (X.K) useMaker(X.K); return floorsOf(r).length; } }, 'things');
+own(Plan, { of(b, floor = 0) { const r = rec(b); if (!r) return null; if (X.K) useMaker(X.K); const F = floorsOf(r, X.folkOf?.(r.id)); return F[floor] || null; }, floors(b) { const r = rec(b); if (!r) return 0; if (X.K) useMaker(X.K); return floorsOf(r).length; },
+  // a plan costs 10 to 50 ms: ready says whether it is there, ask has it made in small bites while the game goes on
+  ready(b) { return !!floorsOf.peek(+(b?.id ?? b)); }, ask(b, order = 8) { const r = rec(b); if (!r) return Promise.resolve(null); if (X.K) useMaker(X.K); return work(() => floorsOf.steps(r, X.folkOf?.(r.id)), { key: 'plan' + r.id, order }); } }, 'things');
 useShapes(shapeOf, tintOf); lamps.on = burns; inner.list = t => { const w = liquid(t); return w.length ? (KIND[t.k].in ? [...inside(t), ...w] : w) : inside(t); }; inner.put = putIn; useInfo(m => manifest()?.[m]); floorsOf.busy = id => Houses.has(id); let on = false, t = 0, lt = 0; let models = null; const papers = work(surfaceSteps, { order: 1 }).catch(e => fail('surfaces', e));
 // ten megabytes: they come after the map, so that the first picture stands sooner
 let Fell = 0; const fetchModels = () => models ||= want('all').catch(e => { Fell = 1; fail('models', e); }); Bus.on('fetched', () => { if (FLAGS.rooms) fetchModels(); });
