@@ -10,14 +10,14 @@ import { Art as Mine } from './art.js';
 import { loadSurfaces } from './surf.js';
 import { glassMat } from './glass.js';
 import { repaint } from './tex.js';
-import { glossy, signed } from './gloss.js';
+import { glossy, signed, whole } from './gloss.js';
 import { toCity, layerMeans } from './tocity.js';
 import { SWAP, GREEN } from './props.js';
 import { fill } from './art.js';
 export const Mats = {}; let up = null;
 // the painted material for models: its surfaces come once there is a picture to draw on
 export function setup() { return up ||= (async () => { if (!G.renderer) await new Promise(r => { const t = setInterval(() => { if (G.renderer) { clearInterval(t); r(); } }, 40); }); const low = !!G.low, a = await loadSurfaces({ THREE, renderer: G.renderer, size: low ? 256 : 512, wait: false }); G.renderer.resetState(); U.uArr.value = a[0]; U.uArn.value = a[1]; return a; })(); }
-Mats.world = signed(toonMat({ arr: 1, fx: 1, band: .12, soft: .03 })); Mats.glass = glassMat({ THREE, U, SKY }); Mats.rooms = glassMat({ THREE, U, SKY, rooms: true }); Mats.gloss = glossy(toonMat({ arr: 1, fx: 1, band: .12, soft: .03 })); X.artMats = Mats;
+Mats.world = signed(toonMat({ arr: 1, fx: 1, band: .12, soft: .03 })); Mats.glass = glassMat({ THREE, U, SKY }); Mats.rooms = glassMat({ THREE, U, SKY, rooms: true }); Mats.gloss = glossy(toonMat({ arr: 1, fx: 1, band: .12, soft: .03 })); Mats.ride = whole(glossy(toonMat({ arr: 1, fx: 1, band: .12, soft: .03 }))); X.artMats = Mats;
 Mine.init({ THREE, world: Mats.world, glass: Mats.glass, gloss: Mats.gloss }); setup();
 // an id with nothing behind it yet keeps the engine's coloured box, at the size asked for
 const known = id => Mine.has(id), size = (id, s) => { if (s) asked[id] = s; return Mine.info(id)?.size || asked[id]; }, asked = {};
@@ -38,7 +38,7 @@ const mine = new Set(); async function dress() { const { Models, dirtyProps } = 
   const go = async () => { const tasks = Object.entries(SWAP).map(([n, id]) => [n, id]); for (const k in GREEN) GREEN[k].forEach((id, v) => tasks.push([k + v, id, k + v + 'L']));
     for (const [n, id0, leaf] of tasks) { const m = Models.get(n), ml = leaf && Models.get(leaf); if (!m?.geo && !ml?.geo || leaf && !(Models.has(n) && Models.has(leaf)) || mine.has(n) || !Mine.has(id0)) continue; mine.add(n); try { means ||= layerMeans(G.renderer, CU.uAlb.value);
         if (leaf) { const q = Mine.season(id0, season()), L = await Mine.ready(q.id, G.low ? 2 : 1), a = fill(L, q.paint), g = ml.geo || m.geo, ob = g.boundingBox, nb = Mine.box(id0), k = Math.max(.7, Math.min(1.5, Math.max(ob.max.x - ob.min.x, ob.max.z - ob.min.z) / Math.max(nb[1][0] - nb[0][0], nb[1][2] - nb[0][2]))); for (let i = 0; i < a.P.length; i++) a.P[i] *= k; const isLeaf = z => z > 7 && z < 16, wood = part(a, z => !isLeaf(z)), green = part(a, isLeaf); if (m.geo) lay(m.geo, toCity(wood.I.length ? wood : green, MATS, means)); if (ml.geo) { const s = speck(), c = toCity(green.I.length ? green : wood, MATS, {}); for (let i = 0; i < c.uv.length; i++) c.uv[i] = s; for (let i = 0; i < c.pos.length / 3; i++) c.col[i * 4 + 3] = Math.max(0, Math.min(255, c.pos[i * 3 + 1] * 16)); if (!green.I.length) c.ix = new Uint16Array(3); lay(ml.geo, c); } dirtyProps(); continue; }
-        const L = await Mine.ready(id0, G.low ? 1 : 0), tinted = m.geo.attributes.aIdf && [...m.geo.attributes.aIdf.array].some((v, i) => i % 2 && v & 1), a = fill(L, Mine.info(id0).paint?.map(p => p.c)); if (tinted) for (let i = 0; i < a.Z.length; i++) if (a.Z[i] < 1) { const c = L.length === 1 ? L[0].C : null; if (c) for (let k = 0; k < 3; k++) a.C[i * 3 + k] = Math.min(255, c[i * 4 + k] * 2); } lay(m.geo, toCity(a, MATS, means, { tint: tinted ? 1 : 0 })); dirtyProps(); } catch (e) { console.warn('art: the city keeps its own', n, e.message); } } }; X.dressProps = go; Bus.on('square', () => { clearTimeout(go.t); go.t = setTimeout(go, 60); }); await go(); }
+        const L = await Mine.ready(id0, G.low ? 1 : 0), tinted = m.geo.attributes.aIdf && [...m.geo.attributes.aIdf.array].some((v, i) => i % 2 && v & 1), a = fill(L, Mine.info(id0).paint?.map(p => p.c)); if (tinted) for (let i = 0; i < a.Z.length; i++) if (a.Z[i] < 1) { const c = L.length === 1 ? L[0].C : null; if (c) for (let k = 0; k < 3; k++) a.C[i * 3 + k] = Math.min(255, c[i * 4 + k] * 2); } lay(m.geo, toCity(a, MATS, means, { tint: tinted ? 1 : 0 })); dirtyProps(); } catch (e) { console.warn('art: the city keeps its own', n, e.message); } } }; X.dressProps = go; if (!X.noFleet) { means ||= layerMeans(G.renderer, CU.uAlb.value); const { P } = await import('../engine/walk.js'); X.myCar ||= () => P.car; const { fleet } = await import('./fleet.js'); fleet({ Mine, MATS, means, lay, Models, Mats }); } Bus.on('square', () => { clearTimeout(go.t); go.t = setTimeout(go, 60); }); await go(); }
 Bus.once('ready', () => { if (FLAGS.art && !X.noDress) dress().catch(e => console.warn('art: props', e.message)); });
 export { Mine as ArtDoor };
 export * from './shell.js';

@@ -31,6 +31,11 @@ def rrect(w,h,r,n=3):      # an oblong with round corners, anticlockwise, about 
     for cx,cy,a in((w/2-r,h/2-r,0),(-w/2+r,h/2-r,math.pi/2),(-w/2+r,-h/2+r,math.pi),(w/2-r,-h/2+r,1.5*math.pi)): o+=arc(cx,cy,r,a,a+math.pi/2,n)
     return o
 class Part: pass
+LITE=[0]      # 1: no round edges, no rims, few sides, nothing small. For seeing from the other side of the street
+LAMPS={'head','tail','turn','rev','fog','red','blue','amber','green','white','sign'}
+def tiny(node,P):
+    if not LITE[0]: return False
+    d=float(np.linalg.norm(P.max(0)-P.min(0))) if len(P) else 0; return d<(.05 if node in LAMPS else .13)
 class Model:
     def __init__(s,name): s.name=name; s.parts=[]; s.C=rgb(0xcccccc); s.zone=PAINT; s.layer=None; s.M=Matrix.Identity(4); s.stack=[]; s.nodes={'':(None,Matrix.Identity(4))}; s.node=''; s.uvs=1.; s.ao=1.; s.smooth=38; s.hold=None; s.meta={}; s.segs=2
     # ---- what the next parts are made of, and where they stand
@@ -43,6 +48,8 @@ class Model:
     def body(s): s.node=''; return s
     # ---- shapes
     def mesh(s,V,F,bevel=0,segs=None,uv=None,angle=None,bang=30,sub=0,flip=False,col=None):
+        if LITE[0]: bevel=0; sub=0
+        if tiny(s.node,np.array([tuple(s.M@Vector(tuple(map(float,v)))) for v in V])): return None
         me=bpy.data.meshes.new('m'); me.from_pydata([tuple(map(float,v)) for v in V],[],[tuple(f) for f in F]); bm=bmesh.new(); bm.from_mesh(me); UV=None
         if uv is not None:
             UV=bm.loops.layers.uv.new('u')
@@ -77,11 +84,18 @@ class Model:
         if caps: F+=[tuple(range(n))[::-1],tuple(range(len(V)-n,len(V)))]
         return s.mesh(V,F,**k)
     def lathe(s,prof,n=16,at=(0,0,0),r=(0,0,0),caps=True,a0=0,**k):      # [(radius, y)...]
+        if LITE[0]: n=max(5,min(n,12)) if n>8 else min(n,6)
         s.push(at,r); p=s.loft([[(q*math.sin(a0+TAU*j/n),y,q*math.cos(a0+TAU*j/n)) for j in range(n)] for q,y in prof],caps=caps,**k); s.pop(); return p
     def cyl(s,r0,h,at=(0,0,0),r1=None,n=16,r=(0,0,0),bevel=0,**k):      # standing on `at`
         r1=r0 if r1 is None else r1; b=bevel; prof=[(r0,0),(r1,h)] if not b else [(r0-b,0),(r0,b),(r1,h-b),(r1-b,h)]; return s.lathe(prof,n,at,r,**k)
-    def ball(s,r,at=(0,0,0),n=14,m=8,k=(1,1,1),**kw): s.push(at,k=k); p=s.lathe([(r*math.sin(math.pi*(j+.0001)/m) if 0<j<m else r*.0005,-r*math.cos(math.pi*j/m)) for j in range(m+1)],n,**kw); s.pop(); return p
+    def ball(s,r,at=(0,0,0),n=14,m=8,k=(1,1,1),**kw):
+        if LITE[0]: n=min(n,7); m=min(m,4)
+        s.push(at,k=k); p=s.lathe([(r*math.sin(math.pi*(j+.0001)/m) if 0<j<m else r*.0005,-r*math.cos(math.pi*j/m)) for j in range(m+1)],n,**kw); s.pop(); return p
     def tube(s,path,r,n=8,caps=True,sq=1.,**k):
+        if LITE[0]:
+            if not callable(r) and r<.0125: return None
+            n=min(n,4); caps=False
+            if len(path)>6: path=[path[0]]+list(path[2:-2:3])+[path[-1]]
         P=[Vector(p) for p in path]; R=[]; up=None; m=len(P)
         for i,p in enumerate(P):
             t=(P[min(m-1,i+1)]-P[max(0,i-1)]).normalized()

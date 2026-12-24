@@ -11,6 +11,7 @@ def quads(text,face='block',h=1.,max=0,mixed=False):
     return json.load(open(f))
 # letters stand in the plane z = at[2], facing +z, centred on at (align 'c'); back=True faces -z
 def say(m,text,at=(0,0,0),h=.1,face='block',max=0,align='c',mixed=False,both=0):
+    if LITE[0] and h<.15: return 0
     w,hh,Q=quads(text,face,h,max,mixed); x0=at[0]-(w/2 if align=='c' else w if align=='r' else 0); y0=at[1]-hh/2; V=[]; F=[]
     for q in Q: o=len(V); V+=[(x0+p[0],y0+p[1],at[2]) for p in q]; F.append(tuple(range(o,o+len(q))))
     P=np.array(V,float); T=[]

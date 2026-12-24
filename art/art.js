@@ -30,7 +30,7 @@ export const Art = {
   async init(o = {}) { T = o.THREE || T; opt = { base: BASE, ...opt, ...o }; if (!booted) booted = fetch(opt.base + 'manifest.json', { cache: 'no-cache' }).then(r => r.json()).then(j => { M = j; return Art; }).catch(e => { booted = null; console.warn('art: no manifest,', e.message); return Art; }); return booted; },
   ids: p => Object.keys(M).filter(k => !p || k.startsWith(p)), info: id => M[id] || null, has: id => !!M[id]?.file, size: id => M[id]?.size || [1, 1, 1], box: id => M[id]?.box || (([w, h, d]) => [[-w / 2, 0, -d / 2], [w / 2, h, d / 2]])(Art.size(id)),
   ready: (id, lod = 0) => { const w = where(id, lod); return w ? file(w.f).then(m => w.n ? m.get(w.n) : m.list) : Promise.reject(Error('no model yet: ' + id)); },
-  raw: (id, lod = 0) => Art.ready(id, lod),
+  raw: (id, lod = 0) => Art.ready(id, lod), from: ref => { const [f, n] = ref.split('#'); return file(f).then(m => n ? m.get(n) : m.list); },      // 'veh/far.glb#veh_sedan~b': one thing out of one file
   geo(id, lod = 0, o = {}) { const key = id + '|' + lod + '|' + (o.paint ? o.paint.join() : '') + '|' + (o.glass ?? 2); let g = geos.get(key); if (g) return g; g = put(new T.BufferGeometry(), crate(M[id])); g.name = id; g.userData.stand = true; geos.set(key, g); if (Art.has(id)) g.userData.ready = Art.ready(id, lod).then(L => { put(g, fill(L, o.paint || M[id].paint?.map(p => p.c), o.glass ?? 2, undefined, shiny(id))); g.userData.stand = false; return g; }).catch(() => g); return g; },
   // o.season: 'spring' | 'summer' | 'fall' | 'winter' picks a plant's colours, or its bare self
   season(id, s) { const e = M[id], q = e?.seasons?.[s]; return !q ? { id, paint: e?.paint?.map(p => p.c) } : typeof q === 'string' ? { id: M[q] ? q : id } : { id, paint: q }; },

@@ -6,6 +6,8 @@ from shapely.geometry import Polygon, Point, LineString
 from shapely.prepared import prep
 import shapely
 def raw(m,P,N,F,mirror=False,cast=True):
+    P=np.asarray(P,float)
+    if LITE[0] and len(P) and tiny(m.node,P): return None
     P=np.asarray(P,float); N=np.asarray(N,float); F=np.asarray(F,int)
     if len(F)==0: return None
     if mirror: P=P*(-1,1,1); N=N*(-1,1,1); F=F[:,::-1]
@@ -47,6 +49,10 @@ def surf_n(fn,U,V,e=2e-3,sign=1):
     return n
 # m: model; poly: outline in the surface's own two numbers; fn(U,V) -> points (n,3); sign: which way is out
 def panel(m,poly,fn,holes=(),gu=.16,gv=.16,extra=(),gap=0,rim=.014,lift=0,sign=1,both=True,step=None,rimcol=None,side=None,norm=None):
+    if LITE[0]:
+        rim=0; extra=[e for i,e in enumerate(extra) if i%2==0] if len(extra)>12 else extra
+        if gu<90: gu*=2.2; gv*=2.2
+        if step: step*=2.2
     if gap: poly=inset(poly,gap); holes=[inset(h,-gap) for h in holes]
     if len(poly)<3: return
     if step: poly=dense(poly,step); holes=[dense(h,step) for h in holes]

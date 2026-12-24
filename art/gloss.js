@@ -11,3 +11,5 @@ export function glossy(m) { signed(m); const S = m.fragmentShader, cut = '  c +=
       c = mix(c, sk * mix(vec3(1.), base * 1.5 + .12, ch * .5), fr); c = mix(c, c * 1.12 + .02, (1. - ch) * smoothstep(-.3, .25, gr.y) * smoothstep(.9, .1, gr.y) * .7);
       float sp = dot(gr, normalize(uSunDir)); c += uSunCol * uShP.x * sun_ * mix(smoothstep(.955, .998, sp) * .55, smoothstep(.98, .99, sp), ch); }
   #endif`); m.isGlossy = true; m.needsUpdate = true; return m; }
+// for the car you sit in: nothing of it thins out near the lens or opens so that you can be seen
+export function whole(m) { for (const [a, b] of [['float cd = distance(vW, uCamPos)', 'float cd = 99. + distance(vW, uCamPos)'], ['if (uSee.w > 0. && (abs(vN.y)', 'if (uSee.w > 1e9 && (abs(vN.y)']]) { if (!m.fragmentShader.includes(a)) console.warn('art: the painted material has changed, your own car may thin out'); m.fragmentShader = m.fragmentShader.replace(a, b); } m.needsUpdate = true; return m; }
