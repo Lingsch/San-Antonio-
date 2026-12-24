@@ -101,13 +101,14 @@ function entry(parent, event, redraw) {
   const state = working ? 'On shift' : kind === 'shift' ? (t <= now() ? 'Started' : 'Work') : reminder ? (overdue ? 'Due' : 'Reminder') : '';
   const stamp = [state, T.day(t) < today() && dateOf(T.day(t)), time, until && T.day(until) > T.day(t) && 'Overnight'].filter(Boolean).join(' · ');
   const story = kind === 'story' || kind === 'yard';
-  const link = story || bank || route, tag = link ? 'button' : 'div';
+  const link = event.visit || story || bank || route, tag = link ? 'button' : 'div';
   const el = $(`<${tag} class="plEntry">
-    ${link ? '<span class="plRoute">' + (story ? icon('book') + ' Story' : bank ? icon('bank') + ' Bank' : icon('map') + ' Map') + '</span>' : ''}
+    ${link ? '<span class="plRoute">' + (event.visit ? icon('hang') + ' Invites' : story ? icon('book') + ' Story' : bank ? icon('bank') + ' Bank' : icon('map') + ' Map') + '</span>' : ''}
     <small class="plTime${overdue ? ' plDue' : ''}">${esc(stamp)}</small>
     <strong>${esc(title)}</strong><small>${esc(detail || '')}</small>
   </${tag}>`, parent);
-  if (story) el.onclick = () => go('chapter');
+  if (event.visit) el.onclick = () => go('invites');
+  else if (story) el.onclick = () => go('chapter');
   else if (bank) el.onclick = () => go('bank');
   else if (route) el.onclick = () => go('map', { x: pos.x, z: pos.z, n: at.n || title, s: .28 });
   if (reminder) {

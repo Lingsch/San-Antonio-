@@ -1,6 +1,7 @@
 // A player's own address book. Only the stars live in the save.
 import { host } from '../../people/host.js';
 import { People } from '../../people/maker.js';
+import { bondSummary, roleFor } from './circles.js';
 import { feelWord } from '../../people/talk.js';
 import { mine, now, placeXZ } from './state.js';
 
@@ -23,7 +24,7 @@ export function meetingPlace(who, q) {
   if (!q || mine(who).meets?.[q.id] !== q || q.k !== 'meet' || q.over || q.busy || !(q.when + 55 > now()) || !saved(who, q.pal)) return null;
   const p = People.get(q.pal), m = People.mind(q.pal, who), at = q.at;
   if (p.dead || p.gone || !(p.age >= 18) || m.fear >= 60 || m.like < 26) return null;
-  if (!at?.n || at.id != null || !['eat', 'coffee', 'drink', 'movie', 'bowl', 'walk', 'dance'].includes(q.do)) return null;
+  if (!at?.n || at.id != null || !(q.social && at.bld == null) && !['eat', 'coffee', 'drink', 'movie', 'bowl', 'walk', 'dance'].includes(q.do)) return null;
   if (at.bld != null && People.isHome(at.bld)) return null;
   const point = placeXZ(at);
   if (!Number.isFinite(point?.x) || !Number.isFinite(point.z)) return null;
@@ -51,11 +52,12 @@ export function contacts(who) {
   for (const id of Object.keys(numbers(who))) {
     const p = People.get(id);
     if (!p || id === who) continue;
-    const m = People.mind(id, who), family = familyRole(kin, id, state.love?.[who]?.[id]?.k);
+    const m = People.mind(id, who), bond = bondSummary(who, id);
+    const family = familyRole(kin, id, state.love?.[who]?.[id]?.k) || (roleFor(who, id) !== 'friend' ? bond.level : '');
     const work = player.jobs.some(j => j.boss === id) ? 'Boss' :
       player.jobs.some(j => j.bld != null && j.bld === p.work?.bld && (j.firm || 0) === (p.work.firm || 0)) ? 'Coworker' : '';
-    const friends = (m.fear || 0) < 60 && (m.like >= 66 || !!state.ties?.[who]?.[id] && m.like >= 40);
-    const plan = plans.get(id), subtitle = [family || work, feelWord(m), p.work?.title?.toLowerCase()].filter(Boolean).join(' · ');
+    const friends = (m.fear || 0) < 60 && (bond.visits > 0 || m.like >= 66 || !!state.ties?.[who]?.[id] && m.like >= 40);
+    const plan = plans.get(id), subtitle = [family || work, bond.regular && !family ? bond.level : feelWord(m), bond.visits ? bond.visits + (bond.visits === 1 ? ' outing' : ' outings') : '', p.work?.title?.toLowerCase()].filter(Boolean).join(' · ');
     const search = fold([p.name, subtitle, work, plan?.at.n].join(' '));
     list.push({ id, name: p.name, subtitle, search, like: m.like, plan,
       inGroup: { all: true, favorites: stars.has(id), family: !!family, friends, work: !!work, plans: !!plan } });

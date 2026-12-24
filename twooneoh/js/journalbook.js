@@ -46,7 +46,9 @@ function add(book, who, key, group, title, detail, t = host.S.clock, dayOnly = f
     title: String(title).slice(0, 150), detail: String(detail || '').slice(0, 600) });
   if (book.moments.length > MOMENT_LIMIT) {
     // Routine changes at work or at home roll off first. Keep the handoffs longest.
-    const weight = row => row.key.startsWith('heir:') ? 3 : row.group === 'family' || row.group === 'story' ? 2 : 1;
+    const weight = row => row.key.startsWith('heir:') ? 3 :
+      row.key.startsWith('outing:') || row.key.startsWith('childtime:') ? 1 :
+        row.key.startsWith('friendship:') || row.group === 'family' || row.group === 'story' ? 2 : 1;
     const oldest = book.moments.reduce((a, b) => weight(a) < weight(b) || (weight(a) === weight(b) && a.t <= b.t) ? a : b);
     book.moments.splice(book.moments.indexOf(oldest), 1);
   }
@@ -106,7 +108,7 @@ const family = {
 const work = { hired: 'Took a job', promoted: 'Got a promotion', quit: 'Left a job', fired: 'Lost a job', clockout: 'First shift' };
 const homes = { leased: 'Signed a lease', bought: 'Bought a home', evicted: 'Lost a home' };
 const events = [...Object.keys(family), ...Object.keys(work), ...Object.keys(homes),
-  'newlife', 'heir', 'yardvisit', 'act', 'act2', 'pet', 'retired', 'business', 'debtfree', 'elected', 'licensed'];
+  'newlife', 'heir', 'childtime', 'socialvisit', 'yardvisit', 'act', 'act2', 'pet', 'retired', 'business', 'debtfree', 'elected', 'licensed'];
 const started = new WeakSet();
 
 function record(kind, e) {
@@ -139,6 +141,12 @@ function record(kind, e) {
     case 'elected': {
       const office = { council: 'City Council', mayor: 'Mayor', state: 'State office', congress: 'Congress' }[e.k] || e.area;
       put('work', e.won === false || e.won === 0 ? 'Lost the election' : 'Won the election', office, e.k || e.area);
+      break;
+    }
+    case 'childtime': put('family', e.title, join(name(id), e.line)); break;
+    case 'socialvisit': {
+      const key = (e.milestone ? 'friendship:' : 'outing:') + Math.floor(host.S.clock) + ':' + id;
+      add(book, who, key, e.family ? 'family' : 'friends', e.title, e.line);
       break;
     }
     case 'yardvisit': put('work', e.title, e.detail, e.ending); break;

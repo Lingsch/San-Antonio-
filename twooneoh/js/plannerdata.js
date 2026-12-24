@@ -108,6 +108,9 @@ export function agenda(who, next = false, chapter = null) {
   });
   // A meeting's timer rings half an hour early. Keep showing the actual appointment
   // even after that timer is removed, until the meeting is resolved.
+  const offer = m.social?.pending;
+  if (offer && offer.when > c) add(offer.when, { kind: 'invitation', title: 'Invitation · Awaiting reply',
+    detail: offer.at.n + ' · No commitment yet', visit: true });
   const plans = new Map(m.plans.map(p => [p.id, p]));
   for (const p of Object.values(m.meets || {})) plans.set(p.id, p);
   for (const p of plans.values()) {
@@ -118,7 +121,7 @@ export function agenda(who, next = false, chapter = null) {
       add(p.t, { kind: 'story', title: 'Next act', detail: 'Watch for a message', allDay: true });
     } else if (p.title) {
       const at = p.at || (p.bld != null ? { bld: p.bld, n: p.place } : p.home && m.homes.find(h => h.id === p.home));
-      add(p.when ?? p.t, { kind: 'plan', title: p.title, detail: p.place || p.d, at, carry: p.k === 'meet' });
+      add(p.when ?? p.t, { kind: 'plan', title: p.title, detail: p.place || p.d, at, carry: p.k === 'meet', visit: !!p.social });
     }
   }
   for (const { day } of week) for (const q of daysOf(day)) {

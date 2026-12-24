@@ -7,7 +7,7 @@ import { NOTE_LENGTH, NOTE_LIMIT, familyOf, removeNote, restoreJournals, saveNot
 APPS.push(['journal', 'Journal', 'book', '#885133']);
 export const begin = restoreJournals;
 const views = new WeakMap();
-const groups = { all: 'All entries', family: 'Family', story: 'Story', work: 'Work', home: 'Home', notes: 'Notes' };
+const groups = { all: 'All entries', family: 'Family', friends: 'Friends', story: 'Story', work: 'Work', home: 'Home', notes: 'Notes' };
 const batch = 20;
 const who = 'you';
 
@@ -25,6 +25,7 @@ css(`
 #phone .journal article{position:relative;margin:0 0 6px 6px;padding:6px 4px 10px 15px;border-left:2px solid #d6c6a6}
 #phone .journal article::before{position:absolute;top:12px;left:-5px;width:8px;height:8px;border-radius:50%;content:'';background:#996346}
 #phone .journal article.family::before{background:#a63b58}
+#phone .journal article.friends::before{background:#416fa2}
 #phone .journal article.story::before{background:#26724a}
 #phone .journal article.notes,#phone .journal .kin{margin:6px 0 8px 6px;padding:11px 13px;background:#fffaf0;border-radius:0 12px 12px 0;border-left:2px solid #a76331}
 #phone .journal .kin{border-color:#a63b58}

@@ -27,6 +27,30 @@ export function landlordOf(bld) { const h = hash(bld, 'landlord') % 100, [x, z] 
 // ---------- moving in ----------
 export function addHome(who, h) { const m = mine(who), o = { id: 'h' + Math.floor(now()) + m.homes.length, since: today(), clean: 80, fridge: {}, ...h }; m.homes.push(o); if (!m.home || h.live !== false) { m.home = o.id; host.emit('moved_in', { who, home: o }); } if (o.bld != null) { ((People.state().empty ||= {}))[o.bld + '.' + (o.unit || 0)] = 1; People.reset(); } return o; }
 export const homeOf = who => mine(who).homes.find(h => h.id === mine(who).home) || null;
+// Household records use consecutive zero-based slots. Tower rooms use
+// floor and door, e.g. 101, 102, 201. Upper floors repeat the same layout.
+// Count only the ground and current floors to avoid waking lazy floors.
+const flatCounts = new WeakMap();
+function flatsOn(floor) {
+  if (!floor) return 0;
+  if (!flatCounts.has(floor)) {
+    const n = new Set(floor.rooms?.map(r => r.unit).filter(u => u != null)).size;
+    if (n) flatCounts.set(floor, n);
+    return n;
+  }
+  return flatCounts.get(floor);
+}
+export function insideHome(h, inside) {
+  if (h?.bld == null || inside?.id !== h.bld) return false;
+  const unit = h.unit || 0;
+  if (inside.unit != null) return unit === inside.unit;
+  const floors = inside.house?.floors, f = inside.floor || 0;
+  if (floors?.T?.type !== 'flats') return true;
+  const door = inside.room?.unit;
+  if (door == null) return false;
+  const earlier = f ? flatsOn(floors[0]) + (f - 1) * flatsOn(floors[f]) : 0;
+  return unit === earlier + door % 100 - 1;
+}
 export function leaveHome(who, id) { const m = mine(who), i = m.homes.findIndex(h => h.id === id); if (i < 0) return null; const [h] = m.homes.splice(i, 1); if (h.bld != null && h.kind !== 'room' && h.kind !== 'couch' && h.kind !== 'parents') { delete People.state().empty?.[h.bld + '.' + (h.unit || 0)]; People.reset(); } if (m.home === id) m.home = m.homes[0]?.id || null; return h; }
 // can you have it? Landlords look at income, credit, a record and how you came across
 export function checkRent(who, L) { const m = mine(who), inc = income(who), why = []; let s = 40; if (inc >= L.ask * 2.6) s += 30; else if (inc >= L.ask * 1.9) s += 12; else { s -= 16; why.push(inc ? 'You don\'t earn enough for it on paper.' : 'You don\'t have a job to show.'); } if (m.credit < 560) { s -= 16; why.push('Your credit is poor.'); } else if (m.credit > 690) s += 12; if (m.record.length) { s -= 14; why.push('You have a record.'); } if (L.landlord?.id) s += (People.mind(L.landlord.id, who).like - 45) * .8; if (L.landlord?.voss) s += 6; const extra = s < 40 && s >= 18; return { ok: s >= 40, extra, s, why, deposit: extra ? L.ask * 2 : L.ask }; }
