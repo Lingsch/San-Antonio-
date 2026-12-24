@@ -44,5 +44,7 @@ Bus.once('ready', () => { if (FLAGS.art && !X.noDress) dress().catch(e => consol
 export const doorLeaf = X.doorLeaf = d => { const o = Door.get(d.piece, { paint: d.tint }), i = Mine.info(d.piece), g = new THREE.Group(); if (i?.size) o.scale.set((d.w || i.size[0]) / i.size[0] * (d.flip ? -1 : 1), (d.h || i.size[1]) / i.size[1], 1); g.add(o); return g; };
 // people in clothes of today
 if (FLAGS.art && FLAGS.wear !== false && !X.noWear) import('./folk.js').then(M => M.takeOver()).catch(e => console.warn('art: clothes', e.message));
+// crowds and hordes made of the same people (crowd.js), whenever Chat 4's view is loaded. Awaited, so that it is there before the first crowd is
+if (FLAGS.art && !X.noCrowdArt && (FLAGS.combat || FLAGS.people)) try { const [V, R, C] = await Promise.all([import('../combat/view.js'), import('../combat/rig.js'), import('./crowd.js')]); await Promise.race([C.takeOver(V, R), new Promise(r => setTimeout(r, 6000))]); } catch (e) { console.warn('art: crowds keep their stand-ins,', e.message); }
 export { Mine as ArtDoor };
 export * from './shell.js';
