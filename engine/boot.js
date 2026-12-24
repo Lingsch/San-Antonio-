@@ -19,6 +19,7 @@ import './presets.js';
 import { Doors } from './doors.js';
 import './cars.js';
 import './glow.js';
+import './map.js';
 import { Traffic } from './traffic.js';
 import { Cars } from './contracts.js';
 import './mats.js';
