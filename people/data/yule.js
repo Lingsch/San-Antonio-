@@ -1,0 +1,4 @@
+// The end of the year downtown: the big tree in Travis Park, what the people under it say, and the moment when they switch on the river.
+export const TREE = { x: -291, z: -236 };
+export const SWITCH = 'Somebody counts down through a bad microphone. Then every tree over the river is on at once, and three thousand people make the same sound.';
+export const CAROL = ['She does this every year. She says it\'s for the baby. The baby\'s in law school.', 'He only knows the first verse. Watch him.', 'It\'s sixty-eight degrees. I wore the sweater anyway.', 'My grandfather helped put up the first one. He always said it leaned.', 'Do you smell that? Somebody\'s got tamales.', 'I\'ve got twelve dozen in the car. Don\'t tell the car.', 'We come after the late Mass, and then we all go to my aunt\'s.', 'Shh. This is the part.'];
