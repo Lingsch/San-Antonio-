@@ -13,7 +13,7 @@ export const MATS = {
   crops: [24, 4, 4, 2.2], brush: [25, 4, 4, 1.5], polished: [26, 4, 4, .3], corrugate: [27, 2, 2, 2.2], slab: [28, 12, 12, .7], bark: [29, 1, 1, 2], serape: [30, 2, 2, .5], drygrass: [31, 4, 4, 1.4]
 };
 const ML = {}; for (const k in MATS) ML[k] = MATS[k][0];
-const WATER_LAYER = 40, FLAT_LAYER = 0;
+const WATER_LAYER = 200, FLAT_LAYER = 0;
 const NOISE_GLSL = `
 uint hu(uvec2 v){v=v*1664525u+1013904223u;v.x+=v.y*1664525u;v.y+=v.x*1664525u;v^=v>>16u;v.x+=v.y*1664525u;v.y+=v.x*1664525u;v^=v>>16u;return v.x;}
 float rn(ivec2 p,ivec2 per,int s){p=((p%per)+per)%per;return float(hu(uvec2(p)+uvec2(uint(s)*7919u,uint(s)*10473u)))/4294967295.;}
@@ -133,11 +133,11 @@ function fsq() { if (!_fsq) _fsq = gl.createVertexArray(); gl.bindVertexArray(_f
 export function bakeMaterials(renderer, size, nsize, paint = 1) {
   gl = renderer.getContext(); GLX.cbf = gl.getExtension('EXT_color_buffer_float'); GLX.cbh = gl.getExtension('EXT_color_buffer_half_float'); GLX.aniso = gl.getExtension('EXT_texture_filter_anisotropic'); GLX.maxAniso = GLX.aniso ? gl.getParameter(GLX.aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT) : 1; GLX.hdr = !!(GLX.cbf || GLX.cbh);
   gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, null); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); gl.colorMask(true, true, true, true); gl.disable(gl.SCISSOR_TEST);
-  const N = 32, lv = Math.log2(size) + 1, nl = Math.log2(nsize) + 1;
+  const N = 48, M0 = 32, lv = Math.log2(size) + 1, nl = Math.log2(nsize) + 1;
   const A = Tex.make(gl.TEXTURE_2D_ARRAY, size, size, gl.RGBA8, 0, 0, null, { layers: N, levels: lv, wrap: gl.REPEAT, aniso: 8 }), Nn = Tex.make(gl.TEXTURE_2D_ARRAY, nsize, nsize, gl.RGBA8, 0, 0, null, { layers: N, levels: nl, wrap: gl.REPEAT, aniso: 4 });
   const tmp = Tex.hdr(size, size, { wrap: gl.REPEAT }), f0 = fbo(tmp), f1 = gl.createFramebuffer(), P = program('bake', FSQ_VS, BAKE_FS), Q = program('bakeN', FSQ_VS, BAKE_N_FS), Cp = program('paint', FSQ_VS, paint ? PAINT_FS : 'in vec2 vUV;uniform sampler2D uS;layout(location=0) out vec4 o;void main(){vec4 t=texture(uS,vUV);o=vec4(pow(t.rgb,vec3(1./2.2)),t.a);}');
   gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); const mk = Object.values(MATS), stroke = { 3: 5, 31: 5, 6: 3.4, 23: 3, 15: 3, 18: 2, 17: 2, 9: 3, 10: 4, 16: 6, 8: 9, 0: 9, 1: 6, 2: 7, 28: 7, 7: 7, 22: 7, 14: 5, 20: 5, 25: 7, 4: 8, 5: 5 };
-  for (let L = 0; L < N; L++) {
+  for (let L = 0; L < M0; L++) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, f0); gl.viewport(0, 0, size, size); gl.useProgram(P.p); gl.uniform1i(P.u.uL, L); fsq();
     gl.bindFramebuffer(gl.FRAMEBUFFER, f1); gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, A, 0, L); gl.useProgram(Cp.p); Tex.bind(Cp, 'uS', gl.TEXTURE_2D, tmp); if (paint) { gl.uniform1f(Cp.u.uPx, 1 / size); gl.uniform1f(Cp.u.uR, (stroke[L] || 5) * size / 1024 * paint); } fsq();
     gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, Nn, 0, L); gl.viewport(0, 0, nsize, nsize); gl.useProgram(Q.p); Tex.bind(Q, 'uS', gl.TEXTURE_2D, tmp); const m = mk.find(v => v[0] === L); gl.uniform1f(Q.u.uK, m[3] * size / 170); gl.uniform1f(Q.u.uPx, 1 / size); gl.uniform1i(Q.u.uL, L); fsq();

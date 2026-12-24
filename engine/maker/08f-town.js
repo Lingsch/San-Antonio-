@@ -79,7 +79,7 @@ Object.assign(ROOMS, {
   garager(B, R0, r) { ROOMS.autoshop(B, R0, r); }
 });
 // ===== names on demand: one texture, written when a street comes near, the oldest names make room =====
-const NAME_LAYER = 42; var NTEX = null;
+const NAME_LAYER = 202; var NTEX = null;
 function initNames(S) { const k = S / 2048, cv = (w, h) => { const c = document.createElement('canvas'); c.width = w * k; c.height = h * k; const g = c.getContext('2d', { willReadFrequently: true }); g.textAlign = 'center'; g.textBaseline = 'middle'; return { c, g, w: w * k, h: h * k }; }; NTEX = { S, H: S * 1.25, k, tex: Tex.make(gl.TEXTURE_2D, S, S * 1.25, gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE, null, { levels: 7, aniso: 8 }), big: { m: new Map(), max: 64, cols: 4, y0: 0, ...cv(512, 64) }, small: { m: new Map(), max: 256, cols: 8, y0: 1024 * k, ...cv(256, 32) }, mip: true }; goodsPaint(); }
 function nameCell(text, bg, fg, big) {
   const A = big ? NTEX.big : NTEX.small, id = text + '|' + bg + fg; let c = A.m.get(id); if (c) { A.m.delete(id); A.m.set(id, c); return c.uv; } let i = A.m.size; if (i >= A.max) { const o = A.m.keys().next().value; i = A.m.get(o).i; A.m.delete(o); }

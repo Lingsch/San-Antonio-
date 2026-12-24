@@ -77,12 +77,12 @@ vec3 water(){ vec2 w = vW.xz + uOrg.xz; float t = uTime; vec2 a = texture(uNoise
   vec3 c = mix(shal, deep, dp) * (1. + .35 * (a.x + b.y)) * mix(uShade, uSunCol, sh * .8 + .1); float fr = .08 + .72 * pow(clamp(1. - dot(N, V), 0., 1.), 3.); c = mix(c, skyIn(reflect(-V, N)) * mix(.8, 1., sh), fr); vec3 H = normalize(V + uSunDir); c += uSunCol * uShP.x * sh * smoothstep(.985, .995, dot(N, H)) * .55; c += lamps(N) * .35;
   float fo = smoothstep(.82, .97, e + (texture(uNoise, w * .3 + t * .02).r - .5) * .16), ln = smoothstep(.58, .66, texture(uNoise, w * .32 + vec2(t * .05, -t * .03)).g) * .5; return mix(c, mix(uShade, uSunCol, sh) * vec3(.86, .93, .9), clamp(fo * .5 + ln * .25, 0., .6)); }
 void main(){
-  int fl = int(vI.y + .5); float L = vL; if (L > 39.5 && L < 40.5) { gl_FragColor = vec4(hazed(settle(water())), 1.); return; }
-  bool sg = L > 40.5, gnd = (fl & 256) != 0, bl = (fl & 2048) != 0, pane = (fl & 32) != 0; if (!gnd) see();
+  int fl = int(vI.y + .5); float L = vL; if (L > 199.5 && L < 200.5) { gl_FragColor = vec4(hazed(settle(water())), 1.); return; }
+  bool sg = L > 200.5, gnd = (fl & 256) != 0, bl = (fl & 2048) != 0, pane = (fl & 32) != 0; if (!gnd) see();
   vec3 G = normalize(vN); if (!gl_FrontFacing) G = -G;
   vec3 uvl = vec3(vUv, sg ? 0. : L); float bw = 0.; if (bl) uvl.xy /= tsz(L); vec4 A = texture(uAlb, uvl), Mm = texture(uNrm, uvl); vec2 wn = vW.xz + uOrg.xz;
   if (bl) { float L2 = vI.x - 1.; vec3 u2 = vec3(vUv / tsz(L2), L2); vec4 A2 = texture(uAlb, u2), M2 = texture(uNrm, u2); bw = smoothstep(.36, .64, vAO + (A2.a - A.a) * .22 + (texture(uNoise, wn * .13).g - .5) * .55); A = mix(A, A2, bw); Mm = mix(Mm, M2, bw); }
-  if (sg) A = vec4((L > 41.5 ? texture(uName, vUv) : texture(uSign, vUv)).rgb, .5);
+  if (sg) A = vec4((L > 201.5 ? texture(uName, vUv) : texture(uSign, vUv)).rgb, .5);
   vec3 base = A.rgb * vC, rel = vec3(0.); float ao = (bl ? 1. : clamp(vAO, 0., 1.)) * mix(1., Mm.w, .7);
   if (!sg && !pane && vD < 90.) { vec3 d1 = dFdx(vW), d2 = dFdy(vW); vec2 u1 = dFdx(vUv), u2 = dFdy(vUv); vec3 q2 = cross(d2, G), q1 = cross(G, d1); vec3 T = q2 * u1.x + q1 * u2.x, B = q2 * u1.y + q1 * u2.y; float im = max(dot(T, T), dot(B, B)); if (im > 1e-16) { im = inversesqrt(im); vec2 m = Mm.xy * 2. - 1.; rel = (T * im * m.x + B * im * m.y) * smoothstep(90., 40., vD) * (gnd ? .62 : L == 8. ? .34 : .6); } }
   if (gnd) { vec4 n1 = texture(uNoise, wn * .0117), n2 = texture(uNoise, wn * .0031 + .37); float k = n1.r * .6 + n2.g * .4; base *= mix(.82, 1.16, k); if (L == 3. && bw < .5) base = mix(base, base * vec3(1.16, 1.02, .76), smoothstep(.45, .75, n2.b * .6 + n1.b * .4) * .8); if (L == 1.) base *= 1. - .14 * smoothstep(.62, .8, texture(uNoise, wn * .043).b); }

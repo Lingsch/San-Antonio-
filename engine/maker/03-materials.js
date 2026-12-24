@@ -8,7 +8,7 @@ const MATS = {
   crops: [24, 4, 4, 2.2], brush: [25, 4, 4, 1.5], polished: [26, 4, 4, .3], corrugate: [27, 2, 2, 2.2], slab: [28, 12, 12, .7], bark: [29, 1, 1, 2], serape: [30, 2, 2, .5], drygrass: [31, 4, 4, 1.4]
 };
 const ML = {}; for (const k in MATS) ML[k] = MATS[k][0];
-const WATER_LAYER = 40, FLAT_LAYER = 0;
+const WATER_LAYER = 200, FLAT_LAYER = 0;
 const NOISE_GLSL = `
 uint hu(uvec2 v){v=v*1664525u+1013904223u;v.x+=v.y*1664525u;v.y+=v.x*1664525u;v^=v>>16u;v.x+=v.y*1664525u;v.y+=v.x*1664525u;v^=v>>16u;return v.x;}
 float rn(ivec2 p,ivec2 per,int s){p=((p%per)+per)%per;return float(hu(uvec2(p)+uvec2(uint(s)*7919u,uint(s)*10473u)))/4294967295.;}
