@@ -1,5 +1,5 @@
 // Plan.of(building, floor): the floor plan and everything that stands on it. The same building always gives the same plan; what players have changed is kept by use/.
-import { clearWays } from './ways.js';
+import { clearSteps } from './ways.js';
 import { KIND } from '../kinds/index.js';
 import { houseFloors } from './house.js';
 import { furnishSteps } from './furnish.js';
@@ -26,5 +26,5 @@ function* make(rec, B, folk) {
   if (B.kind === 'house') { const W0 = outside(B), up = W0.length > 1 ? W0.slice(1) : upstairs(B) ? [upstairs(B)] : [], walls = [W0[0], ...up], H = heights(rec, B) || [], hs = walls.map((w, i) => Math.min(H[i] ?? (i ? 2.65 : 2.75), i ? 2.9 : 3.3) - (i ? .1 : .05)); yield; const fg = walls.length === 1 && !W0.garage ? frontOf(rec) : null, fs = fg && splitFront(W0[0], fg); if (fs) walls[0] = fs.main; const F = houseFloors({ walls, hs, r: rng(11, id), rich }); yield; let y = 0; F.forEach((P, i) => { P.y = y; y += (H[i] ?? (i ? 2.65 : 2.75)) + (i ? 0 : .03); P.floor = i; P.lid = i < F.length - 1; P.h -= i ? .06 : .1; }); for (const P of F) for (const l of P.links) if (l.type === 'stairs' && !l.from) l.rise = (H[P.floor] ?? 2.75) + (P.floor ? 0 : .03); if (fs && F[0]) try { addFront(F[0], fg, fs, rng(29, id)); } catch (e) { console.error('front garage', id, e); } if (W0.garage && F[0]) try { addGarage(F[0], W0, rng(29, id)); } catch (e) { console.error('garage', id, e); } skinHome(F.flatMap(P => P.rooms), { id, rich }); yield* furnishSteps(F, { id, rich, area: rec.area, folk }); for (const P of F) P.home = 1; return F; }
   if (isChurch(rec)) { const F = makeNave(rec, B, outside(B)[0]); if (F) { const P = F[0]; yield; nave(P, rec); yield; shopfit(P, B, id); skinShop(P.rooms, { id }); P.lid = false; return F; } }
   if ((rec.floors || 1) > 1) { const F = makeTower(rec, B, outside(B)[0], { folk }); if (F) return F; }
-  const P = convert(B, rec); yield; const H = heights(rec, B); closeUp(P); if (H) P.h = Math.max(2.45, Math.min(H[0], P.h)); P.h -= .13; yield; try { culture(P, rec); } catch (e) { console.error('culture', id, e); } yield; shopfit(P, B, id); yield; try { clearWays(P, P.rooms.filter(q => !q.hall && !/stage|church|cine|pew/.test(q.kind))); } catch (e) { console.error('ways', id, e); } skinShop(P.rooms, { id }); P.lid = false; return [P];
+  const P = convert(B, rec); yield; const H = heights(rec, B); closeUp(P); if (H) P.h = Math.max(2.45, Math.min(H[0], P.h)); P.h -= .13; yield; try { culture(P, rec); } catch (e) { console.error('culture', id, e); } yield; shopfit(P, B, id); yield; try { yield* clearSteps(P, P.rooms.filter(q => !q.hall && !/stage|church|cine|pew/.test(q.kind))); } catch (e) { console.error('ways', id, e); } skinShop(P.rooms, { id }); P.lid = false; return [P];
 }
