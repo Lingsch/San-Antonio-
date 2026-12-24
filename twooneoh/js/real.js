@@ -10,12 +10,12 @@ import { host, T } from '../../people/host.js';
 import { NEEDS, mine, tell, inv, now } from './state.js';
 import { eat, shift as needShift } from './needs.js';
 import { learn, level } from './skills.js';
-import { cutOff, pay, can } from './money.js';
+import { cutOff, pay, can, money } from './money.js';
 import { homeOf, isMine } from './homes.js';
 import { skip } from './time.js';
 import { sleep, guest } from './life.js';
 import { pass, choose } from './ui.js';
-import { basket, here, browse, checkout, drink } from './shop.js';
+import { basket, here, browse, checkout, drink, dueSum } from './shop.js';
 import { shelves, priceOf, adultOnly } from './goods.js';
 import { roomsOn } from './spots.js';
 const live = who => S.two?.p?.[who]?.bg;
@@ -36,7 +36,11 @@ let reading = 0; async function study(who, t, skill) { if (reading || who !== 'y
 const storeOf = bld => { if (bld == null || People.isHome(bld)) return null; const H = here(); return H && H.bld === bld && shelves(H.trade, H.name).length ? H : null; };
 Bus.on('take', ({ who, thing, owner, verb }) => { if (!live(who) || typeof owner !== 'number' || !thing || verb === 'drag') return; if (isMine(who, owner)) return; if (People.isHome(owner)) { host.emit('tookhome', { who, bld: owner, k: thing.k, p: KIND[thing.k].price || 0 }); return; } const H = storeOf(owner); if (!H) { host.emit('tookwork', { who, bld: owner, k: thing.k, p: KIND[thing.k].price || 0 }); return; } const b = basket(who); if (b.bld !== H.bld) { b.bld = H.bld; b.firm = H.firm; b.name = H.name; b.trade = H.trade; b.it = {}; b.hid = {}; b.phys = {}; } const o = (b.phys ||= {})[thing.k] ||= { n: 0, p: priceOf(thing.k, H.trade) }; o.n++; });
 Bus.on('put', ({ who, thing, owner }) => { const b = live(who) && basket(who); if (!b?.phys || !thing || G.indoors?.id !== b.bld) return; const o = b.phys[thing.k]; if (o) { if (--o.n <= 0) delete b.phys[thing.k]; } void owner; });
-X.payHere = (who, t) => { const H = here(); if (!H) { tell('Nobody\'s at the register.'); return false; } checkout(who, H).then(v => { if (v === false && !Object.keys(basket(who).phys || {}).length) tell('There\'s nothing to pay for.'); }); void t; return true; };
+const payHere = (who, t) => { const H = here(); if (!H) { tell('Nobody\'s at the register.'); return false; } checkout(who, H).then(v => { if (v === false && !Object.keys(basket(who).phys || {}).length) tell('There\'s nothing to pay for.'); }); void t; return true; };
+// what the button at the register says: everything you owe, whether you took it off a shelf, out of the window or have it in a cart
+const payLabel = (t, who = 'you') => { const H = here(), b = basket(who); if (!H) return 'Check out'; const c = { it: b.bld === H.bld ? b.it : {}, phys: b.bld === H.bld ? { ...(b.phys || {}) } : {} }, cart = X.cartHere(who, H.bld); for (const k in cart) { const o = c.phys[k]; c.phys[k] = { n: (o?.n || 0) + cart[k].n, p: o?.p ?? cart[k].p }; } let n = 0; for (const L of [c.it, c.phys]) for (const k in L) n += L[k].n; void t; return n ? 'Pay ' + money(dueSum(c)) : 'Check out'; };
+// the rooms of the objects chat are loaded after this file and bring a register of their own, which doesn't know your basket: this one stays
+const ours = () => { if (X.payHere !== payHere) X.payHere = payHere; if (X.payLabel !== payLabel) X.payLabel = payLabel; }; ours(); onStep(ours, 56);
 X.buyFrom = (who, t) => { const L = inside(t), q = L[Math.floor(Math.random() * L.length)], k = q?.k || (/soda/.test(t.k) ? 'soda_can' : 'potato_chips'); if (!pay(who, 2, 'Vending machine')) { tell('You don\'t have two dollars.'); return false; } const i = inv(who); i[k] = (i[k] || 0) + 1; if (q) destroy(q, 'sold'); tell(`${KIND[k].n}. It drops.`); return true; };
 // whatever else asks for money or a price in a store asks here: vending machines, gas pumps, self-checkout
 X.wallet = { can: (who, v) => live(who) ? can(who, v) : (Player(who).cash ?? 0) >= v, pay: (who, v, what, bld) => pay(who, v, what || (bld != null ? People.placeName(bld, 0) : 'Store')) };
