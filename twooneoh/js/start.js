@@ -7,7 +7,7 @@ import { BACKGROUNDS } from '../../people/data/backgrounds.js';
 import { two, mine, freshPlayer, plan, give, task } from './state.js';
 import { startMoney } from './money.js';
 import { firstHome } from './homes.js';
-export const FIRST = 28 * 1440 + 6.5 * 60;      // Monday, the first day of spring, half past six
+export const FIRST = 28 * 1440 + 7.1 * 60;      // Monday, the first day of spring, a little after seven
 export function newLife(M, who = 'you') {
   const bg = BACKGROUNDS[M.bg], s0 = bg.start, t = two(); S.clock = FIRST; t.p[who] = freshPlayer(); const m = mine(who), me = M.me, p = S.players.find(q => q.id === who) || (S.players.push({ id: who }), S.players[S.players.length - 1]); Object.assign(p, { name: me.name, first: me.first, sex: me.sex, age: me.age, person: me, inv: {}, hp: 100 }); m.bg = bg.id; m.since = T.day(S.clock); t.day0 = T.day(S.clock);
   const fx = { skills: {}, faction: {}, like: {}, flags: {}, money: 0, debt: 0, things: [] }; const add = f => { if (!f) return; for (const k in f.skills || {}) fx.skills[k] = (fx.skills[k] || 0) + f.skills[k]; for (const k in f.faction || {}) fx.faction[k] = (fx.faction[k] || 0) + f.faction[k]; for (const k in f.like || {}) fx.like[k] = (fx.like[k] || 0) + f.like[k]; if (f.flag) fx.flags[f.flag] = 1; fx.money += f.money || 0; fx.debt += f.debt || 0; fx.things.push(...(f.things || [])); }; add({ skills: s0.skills, faction: s0.faction }); for (const k in M.ans) add(M.ans[k].fx);
