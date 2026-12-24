@@ -4,5 +4,5 @@
 <script type="module">
 import { start } from './boot.js';
 const q = new URLSearchParams(location.search), n = k => q.has(k) ? +q.get(k) : undefined;
-start({ at: q.has('x') ? { x: n('x'), z: n('z'), yaw: n('yaw') || 0 } : undefined, clock: q.has('h') ? n('h') * 60 : undefined, still: q.has('test'), test: q.has('test'), tex: n('tex') }).catch(e => { console.error(e); document.querySelector('#uload span').textContent = 'It did not start: ' + e.message; });
+start({ signs: q.has('signs') ? '../people/firms.js' : undefined, at: q.has('x') ? { x: n('x'), z: n('z'), yaw: n('yaw') || 0 } : undefined, clock: q.has('h') ? n('h') * 60 : undefined, still: q.has('test'), test: q.has('test'), tex: n('tex') }).catch(e => { console.error(e); document.querySelector('#uload span').textContent = 'It did not start: ' + e.message; });
 </script></body></html>

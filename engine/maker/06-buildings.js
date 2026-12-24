@@ -256,7 +256,7 @@ function signQuad(g, x, y, z, w, h, c, a = 0, both = false) { if (FAR) return; g
 function signBoard(g, x, y, z, w, h, k, r) { if (FAR) { if (SIGN.nm) SIGN.ni++; else r(); return; } const N = SIGN.nm; if (N) { const q = N[SIGN.ni++ % N.length]; return nameBoard(g, x, y, z, w, h, CAPS(q[0]), q[1]); } const l = SIGN.cells[k] || SIGN.cells.store; if (!l) return; const c = r.pick(l); g.mat('plain', 0x4a4d50); g.bbox(x, y, z, w + .12, h, .12, .02); signQuad(g, x, y + .05, z + .066, w, h - .1, c); }
 
 // ===== one entry point for lots and downtown polygons =====
-function makeBuilding(L, g, isDT) { SIGN.nm = L.nm || null; SIGN.ni = 0; const B = makeBuilding0(L, g, isDT); SIGN.nm = null; return B; }
+function makeBuilding(L, g, isDT) { SIGN.nm = L.nm || null; SIGN.ni = 0; SIGN.L = L; SIGN.dt = isDT; const B = makeBuilding0(L, g, isDT); SIGN.nm = SIGN.L = null; return B; }
 function makeBuilding0(L, g, isDT) {
   const id = isDT ? 26000 + L.i : 100 + L.i, r = rng32(hash2(id, L.seed + 7)); const B = new Bld(id, L.x, L.z, isDT ? 0 : L.a, ''); B.lot = L; g.id = id; g.fl = 0;
   if (isDT) {

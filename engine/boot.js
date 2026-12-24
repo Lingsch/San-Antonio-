@@ -9,7 +9,7 @@ import { openStream, follow, settled, landSquares, patch, Stream, Squares, setWo
 import { loadCity, openCity, K } from './city.js';
 import { light, lightAgain, Shadow } from './light.js';
 import { Sky } from './sky.js';
-import { startInput, inputDone, In } from './input.js';
+import { startInput, inputDone, pictureDone, In } from './input.js';
 import { cam } from './cam.js';
 import { P, teleport, setBody } from './walk.js';
 import { U } from './wf/js/toon.js';
@@ -20,6 +20,7 @@ import { Doors } from './doors.js';
 import './cars.js';
 import './glow.js';
 import './craft.js';
+import './under.js';
 import './map.js';
 import { putCars } from './save.js';
 import { startNoise } from './noise.js';
@@ -30,11 +31,11 @@ import { loadParts, Parts } from './parts.js';
 G.eye = { x: 0, y: 2, z: 0 }; G.org = { x: 0, z: 0 }; G.built = 0; Bus.on('square', () => { G.built++; }); Bus.on('gone', () => { G.built++; });
 const grp = n => { const g = new THREE.Group(); g.name = n; return g; };
 export async function start(o = {}) {
-  const cv = o.canvas || document.querySelector('canvas'), low = !!o.low || /iPhone|iPad|Android/i.test(navigator.userAgent); G.low = low; UI.load('Waking up', .02);
+  if (o.signs === undefined && /\/twooneoh\//.test(location.pathname)) o.signs = '../people/firms.js'; const cv = o.canvas || document.querySelector('canvas'), low = !!o.low || /iPhone|iPad|Android/i.test(navigator.userAgent); G.low = low; UI.load('Waking up', .02);
   const R = G.renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: !G.noAA, powerPreference: 'high-performance', stencil: false, preserveDrawingBuffer: !!o.test }); R.info.autoReset = true; R.setClearColor(0x9fc4e6, 1); G.scene = new THREE.Scene(); G.root = grp('root'); G.scene.add(G.root); for (const n of ['near', 'props', 'still', 'moving', 'fx']) { G[n] = grp(n); G.root.add(G[n]); } G.near.matrixAutoUpdate = false; G.props.matrixAutoUpdate = false;
   G.scene.add(G.props); G.cam = new THREE.PerspectiveCamera(62, 1, .16, 9000); G.root.add(G.cam); const size = () => { const w = innerWidth, h = innerHeight; R.setPixelRatio(Math.min(devicePixelRatio || 1, G.maxDpr || 2) * (G.scaleBy || 1)); R.setSize(w, h, false); cv.style.width = '100%'; cv.style.height = '100%'; G.cam.aspect = w / h; G.cam.updateProjectionMatrix(); X.sized?.(w, h); }; addEventListener('resize', size); X.resize = size; X.presetNow?.(); size();
   const parts = loadParts(); UI.load('Mixing asphalt', .06); await tick(); const T = SM.CU, ts = o.tex || (low ? 512 : 1024), b = bakeMaterials(R, ts, Math.min(512, ts), o.paint ?? 1); T.uAlb.value = b.alb; T.uNrm.value = b.nrm; T.uNoise.value = b.noise; T.uLeaf.value = paintLeaves(low ? 1024 : 2048);
-  UI.load('Fetching the map of San Antonio', .12); const [sa, ba, la] = await loadCity(n => UI.load('Fetching the map of San Antonio', .12 + .4 * Math.min(1, n / 16.4e6))); UI.load('Unfolding the map', .55); await tick(); const w = openStream(sa.slice(0), ba.slice(0), { shells: FLAGS.art && FLAGS.shells, rooms: FLAGS.rooms, past: o.past ?? 1, stage: o.stage || 0, sign: low ? 1024 : 2048 }, la && la.slice(0)); const fa = sa.slice(0), fb = ba.slice(0), fc = la && la.slice(0); await openCity(sa, ba, la); await w;
+  UI.load('Fetching the map of San Antonio', .12); const [sa, ba, la] = await loadCity(n => UI.load('Fetching the map of San Antonio', .12 + .4 * Math.min(1, n / 16.4e6))); UI.load('Unfolding the map', .55); await tick(); const w = openStream(sa.slice(0), ba.slice(0), { signs: o.signs, shells: FLAGS.art && FLAGS.shells, rooms: FLAGS.rooms, past: o.past ?? 1, stage: o.stage || 0, sign: low ? 1024 : 2048 }, la && la.slice(0)); const fa = sa.slice(0), fb = ba.slice(0), fc = la && la.slice(0); await openCity(sa, ba, la, o.signs); await w;
   if (!S.players) { setState({ v: 1, seed: o.seed ?? 210, clock: o.clock ?? 9 * 60 + 20, players: [{ id: 'you', name: 'You', hp: 100, inv: {} }], opts: { ...(S.opts || {}) } }); Bus.emit('fresh', S); }
   await parts; startInput(cv); UI.start(); const at = o.at || { x: S.players[0].x ?? -34, z: S.players[0].z ?? 40, yaw: S.players[0].yaw ?? 2.4 }; UI.load('Walking the streets', .66); await arrive(at.x, at.z, at.yaw, n => UI.load('Walking the streets', .66 + .3 * n)); openFar(fa, fb, o, fc); setBody(o.look, o.wear); wake(); UI.load('Here we are', 1); UI.loaded(); G.ready = true; startNoise(); window.READY = 1; Bus.emit('ready', G); if (!o.still) loop(); return { G, S, X, City, P, cam };
 }
@@ -58,7 +59,7 @@ function loop() { requestAnimationFrame(loop); const now = performance.now(); if
 export function frame(dt) {
   const t0 = performance.now(); G.dt = dt; G.time += dt; if (!G.menu || G.menuRuns) { Time.acc += dt * Time.scale; let n = 0; while (Time.acc >= Time.step && n++ < 5) { Time.acc -= Time.step; for (const e of Ents.all.values()) { e.px = e.x; e.py = e.y; e.pz = e.z; e.pyaw = e.yaw; } runStep(Time.step); inputDone(); } if (n >= 5) Time.acc = 0; }
   const a = G.menu ? 1 : clamp(Time.acc / Time.step, 0, 1); for (const e of Ents.all.values()) if (e.obj && !e.manual && e.px !== undefined) { e.obj.position.set(lerp(e.px, e.x, a), lerp(e.py, e.y, a), lerp(e.pz, e.z, a)); e.obj.rotation.y = e.pyaw + wrapA(e.yaw - e.pyaw) * a; }
-  runFrame(dt, a); shift(P.x, P.z); const v = P.car ? 14 : 2, dx = Math.sin(cam.yaw), dz = Math.cos(cam.yaw); follow(G.eye.x, G.eye.z, dx, dz); draw(); stat.cpu += (performance.now() - t0 - stat.cpu) * .06;
+  G.inFrame = true; runFrame(dt, a); G.inFrame = false; pictureDone(!!G.menu && !G.menuRuns); shift(P.x, P.z); const v = P.car ? 14 : 2, dx = Math.sin(cam.yaw), dz = Math.cos(cam.yaw); follow(G.eye.x, G.eye.z, dx, dz); draw(); stat.cpu += (performance.now() - t0 - stat.cpu) * .06;
 }
 export function draw() { const R = G.renderer; G.cam.updateMatrixWorld(true); U.uCamPos.value.setFromMatrixPosition(G.cam.matrixWorld); light(); X.before?.(); R.setRenderTarget(null); R.render(G.scene, G.cam); stat.draw = R.info.render.calls; stat.tri = R.info.render.triangles; }
 // for tests: go(x, z, yaw, hour) then look at the picture
