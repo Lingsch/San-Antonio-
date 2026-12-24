@@ -1,12 +1,12 @@
 # What the folders offer each other
 
-Written by `node tools/hooks.mjs` from the code, 364 hooks on `X` and 247 messages on `Bus`. `X` comes from `engine/core.js`; ask with `X.name?.(...)`, because a page can leave a folder out. How the big parts fit together stands in `engine/README.md` and in each folder's own README.
+Written by `node tools/hooks.mjs` from the code, 374 hooks on `X` and 247 messages on `Bus`. `X` comes from `engine/core.js`; ask with `X.name?.(...)`, because a page can leave a folder out. How the big parts fit together stands in `engine/README.md` and in each folder's own README.
 
 ## engine
 
 | Hook | Where | What it does |
 | --- | --- | --- |
-| `X.again()` | boot.js:62 | the running city once more from S (after a save is loaded) |
+| `X.again()` | boot.js:63 | the running city once more from S (after a save is loaded) |
 | `X.ambient` | craft.js:72 | life overhead and on the river: airliners at the airport, barges on the River Walk |
 | `X.autoTick(dt)` | presets.js:24 |  |
 | `X.barges` | craft.js:76 |  |
@@ -19,7 +19,7 @@ Written by `node tools/hooks.mjs` from the code, 364 hooks on `X` and 247 messag
 | `X.current` | weather.js:34 |  |
 | `X.deckAt(x, z, top = 1e9)` | stream.js:51 (also lastflight/js/decks.js) |  |
 | `X.depth(x, z)` | city.js:17 (also lastflight/js/decks.js) | how deep the water is where you stand (0 on land) |
-| `X.drawNow()` | boot.js:63 |  |
+| `X.drawNow()` | boot.js:64 |  |
 | `X.farCars` | faraway.js:41 |  |
 | `X.flood(x, z)` | weather.js:34 |  |
 | `X.floorIn(x, z)` | stream.js:50 | the level of the house you are in, or null; the bridge under your feet (not higher than top), or -1e9 |
@@ -31,7 +31,7 @@ Written by `node tools/hooks.mjs` from the code, 364 hooks on `X` and 247 messag
 | `X.map` | map.js:55 |  |
 | `X.mapActions` | map.js:46 | markers and the way |
 | `X.moreButtons()` | thumbs.js:2 (also lastflight/js/thumbs.js, twooneoh/js/main.js) | The buttons for thumbs. Few of them, and only while they are of use: what you do with your hands sits low on the right, what opens a window in a row at the top. |
-| `X.moved()` | boot.js:64 |  |
+| `X.moved()` | boot.js:65 |  |
 | `X.myCar()` | cars.js:73 (also art/index.js) |  |
 | `X.newCraft(m, x, z, yaw, o)` | craft.js:38 |  |
 | `X.offerDoor()` | doors.js:28 | what the use button offers when nothing better is about |
@@ -43,7 +43,7 @@ Written by `node tools/hooks.mjs` from the code, 364 hooks on `X` and 247 messag
 | `X.presetNow()` | presets.js:14 |  |
 | `X.prompts` | doors.js:28 (also people/index.js) | what the use button offers when nothing better is about |
 | `X.pushOut(e, r = .3)` | walk.js:14 |  |
-| `X.resize` | boot.js:45 |  |
+| `X.resize` | boot.js:46 |  |
 | `X.richAt` | city.js:19 | buildings |
 | `X.rideKind(m)` | cars.js:22 |  |
 | `X.rideNear()` | thumbs.js:16 |  |
@@ -51,7 +51,7 @@ Written by `node tools/hooks.mjs` from the code, 364 hooks on `X` and 247 messag
 | `X.roofTop(x, z)` | stream.js:65 |  |
 | `X.runOver(e, c, v)` | cars.js:136 (also combat/index.js) |  |
 | `X.sameHouse(x, z)` | map.js:66 (also lastflight/js/halls.js) |  |
-| `X.saves(o)` | save.js:67 |  |
+| `X.saves(o)` | save.js:69 |  |
 | `X.sayName` | city.js:12 |  |
 | `X.settings(on)` | ui.js:31 |  |
 | `X.settingsButtons` | speed.js:18 |  |
@@ -62,7 +62,7 @@ Written by `node tools/hooks.mjs` from the code, 364 hooks on `X` and 247 messag
 | `X.stick(s)` | ui.js:32 |  |
 | `X.takeTraffic(t, o = {})` | traffic.js:134 | a car that is hit, taken or stopped stands on its own wheels from then on |
 | `X.tell(t)` | ui.js:31 (also twooneoh/js/real.js) |  |
-| `X.touchButtons` | thumbs.js:33 (also engine/ui.js) |  |
+| `X.touchButtons` | thumbs.js:34 (also engine/ui.js) |  |
 | `X.traffic` | traffic.js:14 | mode: 'calm' everyday / 'panic' nobody obeys anything / 'none' empty streets |
 | `X.trafficCars()` | cars.js:90 (also engine/traffic.js, art/fleet.js) |  |
 | `X.trafficHere()` | traffic.js:75 |  |
@@ -90,7 +90,8 @@ Written by `node tools/hooks.mjs` from the code, 364 hooks on `X` and 247 messag
 | `X.fire` | live.js:12 |  |
 | `X.fists` | index.js:62 | close somebody's hands round something: X.fists(m, right, left), m: Folk.make(...).m |
 | `X.fleet` | fleet.js:43 |  |
-| `X.land` | land.js:76 |  |
+| `X.hurry` | land.js:73 (also things/index.js) | whoever arrives waits for the houses he will stand before (six seconds at most): without their models only the lids of their rooms hang in the air |
+| `X.land` | land.js:78 |  |
 | `X.motionIn` | index.js:54 | crowds and hordes made of the same people (crowd.js), whenever Chat 4's view is loaded. Awaited, so that it is there before the first crowd is |
 | `X.noCrowdArt` | crowd.js:3 | (baked by src/crowdbake.py), which are the same people as close by: Wayfarer's proportions and faces, our clothes, torn and bloody for the dead. 4,200, 900 and 200 triangles. |
 | `X.noLand` | land.js:4 | X.ridesOff = 1 stops the rides of the park |
@@ -126,10 +127,9 @@ Written by `node tools/hooks.mjs` from the code, 364 hooks on `X` and 247 messag
 | `X.garageAt(x, z, r = 40)` | view/garage.js:50 | at the door, and from the car |
 | `X.hasPowerAt(p)` | use/swim.js:28 | the lamp in the wall at the deep end: it hangs on the wires of the house |
 | `X.hotPan` | use/cook.js:155 |  |
-| `X.hurry` | index.js:51 | while a place is being loaded: the house around you is finished before the curtain goes up (engine/boot.js, arrive) |
 | `X.inPool(who)` | use/swim.js:21 |  |
 | `X.insideOf(x, z, y)` | view/rooms.js:103 (also lastflight/js/halls.js) |  |
-| `X.keysKnown()` | use/openings.js:92 | a lock that was changed: only its own keys turn it. The keys are things, st.lock says which one |
+| `X.keysKnown()` | use/openings.js:94 | a lock that was changed: only its own keys turn it. The keys are things, st.lock says which one |
 | `X.lift(bld, i = 0)` | use/lift.js:37 |  |
 | `X.lookAt(t)` | use/panel.js:50 |  |
 | `X.lookIn` | use/panel.js:38 (also twooneoh/js/real.js) |  |
@@ -139,9 +139,9 @@ Written by `node tools/hooks.mjs` from the code, 364 hooks on `X` and 247 messag
 | `X.onStreet(x, z)` | use/garden.js:55 | streets and sidewalks, parking lots, driveways, the paved strip in front of a shop: nobody digs there |
 | `X.openBuilding` | use/builder.js:116 |  |
 | `X.openHood(c)` | use/carwork.js:92 |  |
-| `X.openingMenu` | use/openings.js:122 | R without a thing in front of you: the door's or the window's own list. With one, its rows come below that thing's |
+| `X.openingMenu` | use/openings.js:124 | R without a thing in front of you: the door's or the window's own list. With one, its rows come below that thing's |
 | `X.openTrunks(x, z, r)` | view/carbody.js:57 |  |
-| `X.paneAt(x, y, z, push, by)` | use/openings.js:83 | something flies against a wall: through the window if there is one, and then it is slower. push: how hard it comes. Gives what is left of its speed, or 0 |
+| `X.paneAt(x, y, z, push, by)` | use/openings.js:85 | something flies against a wall: through the window if there is one, and then it is slower. push: how hard it comes. Gives what is left of its speed, or 0 |
 | `X.payHere(who, t)` | use/shop.js:31 (also twooneoh/js/real.js) |  |
 | `X.payLabel(t, who = 'you')` | use/shop.js:32 |  |
 | `X.pickFrom(title, L)` | use/panel.js:45 | a short list to choose from: [{ label, icon, go }] |
@@ -180,7 +180,7 @@ Written by `node tools/hooks.mjs` from the code, 364 hooks on `X` and 247 messag
 | `X.folkOf(id, unit = 0)` | index.js:30 | who lives there, for whoever furnishes the rooms (things/plans/homes.js) |
 | `X.menuKey2()` | screen.js:18 (also lastflight/js/main.js) | things/use/panel.js closes its own boxes first and then asks this one |
 | `X.squares` | index.js:21 |  |
-| `X.townOff()` | street.js:134 (also lastflight/js/town.js) | a shot, a blow, a scream: grown-ups run or freeze, children are always walked off out of reach by whoever is nearest, and are never part of it |
+| `X.townOff()` | street.js:135 (also lastflight/js/town.js) | a shot, a blow, a scream: grown-ups run or freeze, children are always walked off out of reach by whoever is nearest, and are never part of it |
 | `X.walkOff(id)` | index.js:34 |  |
 
 ## combat
@@ -196,7 +196,7 @@ Written by `node tools/hooks.mjs` from the code, 364 hooks on `X` and 247 messag
 | --- | --- | --- |
 | `X.buildTime(who, min)` | js/bag.js:24 | a wall takes an hour or two, and you feel it |
 | `X.burntAt(x, z)` | js/burnt.js:21 |  |
-| `X.cartTurn` | js/carts.js:16 |  |
+| `X.cartTurn` | js/carts.js:18 |  |
 | `X.fiesta()` | js/ruin.js:91 (also twooneoh/js/main.js) | the flags of Fiesta hang for three weeks more, and nobody takes them down. In April somebody hangs new ones |
 | `X.fireNear(x, z)` | js/fort.js:68 (also lastflight/js/garage.js) |  |
 | `X.fortHas` | js/yard.js:100 |  |
@@ -230,22 +230,23 @@ Written by `node tools/hooks.mjs` from the code, 364 hooks on `X` and 247 messag
 | `X.awhile` | js/awhile.js:42 |  |
 | `X.backseat` | js/noroof.js:38 |  |
 | `X.ballot` | js/ballot.js:27 |  |
-| `X.bank()` | js/real.js:48 |  |
+| `X.bank()` | js/real.js:49 |  |
 | `X.bankWindow(who, H)` | js/links.js:31 |  |
 | `X.bikeRow(b, { row, head, go, farWords })` | js/bikes.js:26 | on the phone, under Cars |
 | `X.boatAsk(c)` | js/onwater.js:30 |  |
 | `X.boatLabel(n)` | js/onwater.js:29 |  |
+| `X.bustle` | js/bustle.js:30 |  |
 | `X.camp` | js/camping.js:48 |  |
 | `X.campMenu()` | js/camping.js:48 |  |
 | `X.campState()` | js/camping.js:48 |  |
 | `X.carService(who, H, v)` | js/cars.js:53 | the garage and the body shop |
-| `X.cartHere(who, bld)` | js/real.js:45 | what lies in a cart beside you is paid with the rest, and then all of it is yours, for the shelves' own list as well |
+| `X.cartHere(who, bld)` | js/real.js:46 | what lies in a cart beside you is paid with the rest, and then all of it is yours, for the shelves' own list as well |
 | `X.changeHome()` | js/build.js:33 | "Change it" on the page of your home, for fingers that have no K |
 | `X.charter` | js/flight.js:62 |  |
 | `X.city(k)` | js/council.js:71 | what the city is like now, from -3 to 3 |
-| `X.closeShop()` | js/shop.js:32 |  |
+| `X.closeShop()` | js/shop.js:33 |  |
 | `X.company(who)` | js/ties.js:64 | whoever is with you walks along, sits where you sit, and waits outside your shop windows |
-| `X.confetti` | js/fair.js:56 |  |
+| `X.confetti` | js/fair.js:58 |  |
 | `X.cookout` | js/cookout.js:79 |  |
 | `X.copWear()` | js/police.js:28 |  |
 | `X.cot` | js/noroof.js:38 |  |
@@ -262,14 +263,15 @@ Written by `node tools/hooks.mjs` from the code, 364 hooks on `X` and 247 messag
 | `X.eat(who, o)` | js/ties.js:29 | the joints |
 | `X.errand(o)` | js/ties.js:37 | an errand to somebody: go there, talk to them, it's done |
 | `X.exactAt(x, z)` | js/daysout.js:15 |  |
-| `X.fair` | js/fair.js:94 |  |
+| `X.fair` | js/fair.js:99 |  |
 | `X.fields` | js/fields.js:107 |  |
 | `X.fightButtons()` | js/fight.js:43 |  |
 | `X.fightState` | js/fight.js:89 |  |
 | `X.fileFor(k)` | js/council.js:37 |  |
 | `X.film(id)` | js/films.js:69 |  |
 | `X.fineFor(n, sum)` | js/doorstep.js:27 |  |
-| `X.fireworks` | js/fireworks.js:38 |  |
+| `X.fireworks` | js/fireworks.js:41 |  |
+| `X.firmIn(bld)` | js/storefronts.js:27 |  |
 | `X.fishing` | js/fishing.js:59 |  |
 | `X.fishingLicense` | js/fishing.js:59 |  |
 | `X.fistsUp` | js/fight.js:89 |  |
@@ -279,18 +281,20 @@ Written by `node tools/hooks.mjs` from the code, 364 hooks on `X` and 247 messag
 | `X.freshCar(m)` | js/cars.js:55 | favors: an engine at midnight, a plate that was always yours |
 | `X.fridge` | js/cook.js:78 |  |
 | `X.furnish(who, h, k)` | js/decor.js:33 |  |
+| `X.gameNight()` | js/team.js:40 |  |
 | `X.giftable(who)` | js/ties.js:43 | gifts |
+| `X.gig` | js/bandstand.js:29 |  |
 | `X.give(who, k, n = 1)` | js/ties.js:29 | the joints |
 | `X.giveAway(who, id, t)` | js/ties.js:44 |  |
 | `X.giveBike` | js/bikes.js:27 |  |
 | `X.giveSeat(w, d)` | js/council.js:68 | a chair won in a story and not in a campaign |
 | `X.goodDeed(who, n = 1)` | js/ties.js:35 |  |
 | `X.goToDay(q)` | js/calendar.js:23 |  |
-| `X.goToGame(g)` | js/team.js:40 |  |
+| `X.goToGame(g)` | js/team.js:41 |  |
 | `X.grab(p)` | js/hunt.js:44 (also twooneoh/js/park.js, twooneoh/js/phone.js) |  |
 | `X.greet` | js/greetings.js:40 |  |
 | `X.halloween` | js/halloween.js:51 |  |
-| `X.hasKey(d, who)` | js/real.js:24 | who has a key: you, for your own homes, for a place that is yours or that you help to run, for your partner's door, and for one that somebody lent you |
+| `X.hasKey(d, who)` | js/real.js:25 | who has a key: you, for your own homes, for a place that is yours or that you help to run, for your partner's door, and for one that somebody lent you |
 | `X.hasThing(k)` | js/ties.js:35 |  |
 | `X.heist()` | js/heist.js:39 |  |
 | `X.hens(w, sum)` | js/pets.js:29 | the shelter's list: other ones every week |
@@ -310,6 +314,7 @@ Written by `node tools/hooks.mjs` from the code, 364 hooks on `X` and 247 messag
 | `X.karaoke` | js/dancefloor.js:61 |  |
 | `X.keepCar(who, c)` | js/cars.js:55 | favors: an engine at midnight, a plate that was always yours |
 | `X.kitchen` | js/cook.js:78 |  |
+| `X.lampsOn(bld, id, who = 'you')` | js/real.js:65 | the first morning before sunrise: the lamp of the room you wake up in is on, so that nobody starts in the dark |
 | `X.letDays` | js/awhile.js:42 |  |
 | `X.list210` | js/list.js:48 |  |
 | `X.live` | js/main.js:46 | put you where you are and let the days run |
@@ -327,10 +332,12 @@ Written by `node tools/hooks.mjs` from the code, 364 hooks on `X` and 247 messag
 | `X.moreShelves(who, H)` | js/links.js:27 | the stores |
 | `X.movie` | js/films.js:69 |  |
 | `X.mud` | js/mudpit.js:40 |  |
+| `X.myBed` | js/main.js:49 | beside your own bed, or at your own door |
 | `X.myCarNear(r = 60)` | js/ties.js:35 |  |
 | `X.nearTrade` | js/daysout.js:14 |  |
 | `X.need(who, k, n)` | js/ties.js:29 | the joints |
 | `X.ninety()` | js/cards.js:33 | upstairs, over the tire shop: more money, and one night in six somebody deals from the bottom |
+| `X.noche` | js/arneson.js:30 |  |
 | `X.noTrail` | js/bench.js:39 |  |
 | `X.offerUp(who, j, u)` | js/jobs.js:52 |  |
 | `X.openBag` | js/bag.js:22 |  |
@@ -339,7 +346,7 @@ Written by `node tools/hooks.mjs` from the code, 364 hooks on `X` and 247 messag
 | `X.ourRows()` | js/ours.js:71 | where you meet it |
 | `X.ownDishes` | js/invent.js:17 |  |
 | `X.ownRows()` | js/ventures.js:84 | where you find it |
-| `X.parade` | js/parade.js:99 |  |
+| `X.parade` | js/parade.js:107 |  |
 | `X.partyOf()` | js/capitol.js:58 |  |
 | `X.pay` | js/main.js:30 |  |
 | `X.petHome(bld)` | js/pets.js:45 |  |
@@ -349,39 +356,42 @@ Written by `node tools/hooks.mjs` from the code, 364 hooks on `X` and 247 messag
 | `X.phoneGo` | js/phone.js:95 |  |
 | `X.phoneShut()` | js/phone.js:95 |  |
 | `X.phoneUse(n)` | js/ties.js:29 | the joints |
+| `X.pinned` | js/phone.js:47 |  |
 | `X.planRows()` | js/heist.js:68 |  |
 | `X.play(tk, job, bld, o = {})` | js/jobs.js:29 |  |
 | `X.play210` | js/films.js:72 |  |
 | `X.playGame` | js/games.js:40 |  |
 | `X.policeSee(a, c)` | js/police.js:43 | a police officer who is standing there anyway (a wreck, a stop, a festival) sees you do it |
 | `X.politicsRows()` | js/council.js:81 | where you find it |
-| `X.posadas` | js/posadas.js:37 |  |
-| `X.posadasNow` | js/posadas.js:35 |  |
-| `X.powered(t)` | js/real.js:31 |  |
+| `X.posadas` | js/posadas.js:40 |  |
+| `X.posadasNow` | js/posadas.js:38 |  |
+| `X.powered(t)` | js/real.js:32 |  |
 | `X.pressRows()` | js/press.js:37 |  |
-| `X.priceOf(k, bld)` | js/real.js:43 |  |
+| `X.priceOf(k, bld)` | js/real.js:44 |  |
 | `X.prowling()` | js/crime.js:72 |  |
 | `X.raceNow` | js/race.js:45 | somebody tells you about it, once |
 | `X.raceSpot` | js/race.js:45 | somebody tells you about it, once |
 | `X.ride` | js/park.js:42 |  |
 | `X.rideGone()` | js/along.js:21 |  |
 | `X.ringUp` | js/phone.js:95 |  |
-| `X.river` | js/riverparade.js:51 |  |
+| `X.river` | js/riverparade.js:55 |  |
 | `X.sale(s, a, L)` | js/ties.js:41 | what somebody has out on a table in the yard |
 | `X.scrap(c)` | js/cars.js:55 (also twooneoh/js/links.js) | favors: an engine at midnight, a plate that was always yours |
-| `X.settled(who, bld)` | js/real.js:46 |  |
+| `X.settled(who, bld)` | js/real.js:47 |  |
 | `X.sfx` | js/sfx.js:18 |  |
+| `X.sharesBed(id)` | js/family.js:35 | half of the bills, when the two of you live together and the other one works |
 | `X.shelter` | js/pets.js:29 | the shelter's list: other ones every week |
 | `X.shiftStart(j)` | js/jobs.js:28 |  |
 | `X.sitIn` | js/along.js:21 |  |
 | `X.sitting()` | js/along.js:16 | by the window: where your head is in a bus, and on the back seat of a car |
-| `X.skillOf(who, k)` | js/real.js:29 | what the objects ask about your hands, and what they tell you that you've learned |
-| `X.sleep(who, hours, t)` | js/real.js:30 |  |
+| `X.skillOf(who, k)` | js/real.js:30 | what the objects ask about your hands, and what they tell you that you've learned |
+| `X.sleep(who, hours, t)` | js/real.js:31 |  |
 | `X.soonDays` | js/calendar.js:23 |  |
 | `X.speak` | js/voices.js:14 |  |
 | `X.speeding` | js/police.js:97 | on the road: a patrol car that notices how you drive |
 | `X.spyAsk(a, b)` | js/spy.js:28 |  |
 | `X.standing(who, f, n)` | js/ties.js:34 | a standing in one of the city's groups, up or down; friends and rivals of theirs hear about it |
+| `X.storeDoor(bld, firm)` | js/storefronts.js:20 | the door of one business: on the side of the strip where people go in |
 | `X.takeThing(k, n = 1)` | js/ties.js:35 |  |
 | `X.talkOffers` | js/crews.js:37 (also twooneoh/js/family.js, twooneoh/js/holdup.js, twooneoh/js/jobs.js) |  |
 | `X.tamales` | js/tamales.js:57 |  |
@@ -389,17 +399,17 @@ Written by `node tools/hooks.mjs` from the code, 364 hooks on `X` and 247 messag
 | `X.tellStory` | js/tricks.js:78 |  |
 | `X.term` | js/prison.js:26 |  |
 | `X.text` | js/phone.js:95 |  |
-| `X.trafficBlocks` | js/fair.js:54 (also twooneoh/js/parade.js) | no cars in there |
+| `X.trafficBlocks` | js/fair.js:56 (also twooneoh/js/parade.js) | no cars in there |
 | `X.trails` | js/trails.js:27 |  |
 | `X.travel` | js/phone.js:83 |  |
 | `X.voices()` | js/voices.js:14 |  |
 | `X.volunteer(what, by)` | js/ties.js:38 |  |
 | `X.wakeHome()` | js/main.js:47 |  |
 | `X.wallet` | js/build.js:21 (also twooneoh/js/real.js) |  |
-| `X.water(t)` | js/real.js:31 |  |
+| `X.water(t)` | js/real.js:32 |  |
 | `X.waypoint` | js/crews.js:68 (also twooneoh/js/flight.js, twooneoh/js/phone.js, twooneoh/js/race.js) | three miles, at night, with money on it |
 | `X.willRows(who)` | js/heirs.js:40 |  |
-| `X.yule` | js/yule.js:95 |  |
+| `X.yule` | js/yule.js:98 |  |
 
 ## Messages on Bus
 
