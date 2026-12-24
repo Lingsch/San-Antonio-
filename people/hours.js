@@ -3,8 +3,8 @@
 //   At(id, clock) -> { doing, bld, room, where: 'home' | 'work' | 'out' | 'way' | 'school', name, from, to, t (0 to 1 on the way), until (clock), next }
 import { rng, hash, clamp } from './rng.js';
 import { host, T } from './host.js';
-import { People, placeOf } from './maker.js';
-import { TRADES, firmsOf } from './trades.js';
+import { People, placeOf, COUNTER, coverId } from './maker.js';
+import { TRADES, firmsOf, isOpen } from './trades.js';
 import { HOUSEROOM } from './rooms.js';
 import { isOff, offWork } from './data/calendar.js';
 const DAY = 1440, plans = new Map();
@@ -58,6 +58,8 @@ export const whereWords = (id, clock) => { const a = At(id, clock); if (a.doing 
 // who is inside a building right now: those who live or work there and are in, and the customers it would have at this hour, drawn from the streets around it
 export function inside(bld, clock = host.S.clock, most = 60) {
   const C = People.C(), k = C?.k(bld) ?? -1; if (k < 0) return []; const out = []; for (const id of People.of(bld)) { const a = At(id, clock); if (a.bld === bld) out.push({ id, doing: a.doing, room: a.room, role: People.isHome(bld) ? 'home' : 'staff', until: a.until }); if (out.length >= most) return out; } if (People.isHome(bld)) return out;
+  // open, and nobody from the payroll at the counter: somebody fills in
+  for (const f of firmsOf(C, k)) if (COUNTER.has(f.trade) && isOpen(f.trade, clock) && !out.some(o => o.role === 'staff' && (People.get(o.id)?.work?.firm || 0) === f.i)) { const id = coverId(bld, f, clock), a = At(id, clock); if (a.bld === bld && a.doing === 'work') out.unshift({ id, doing: 'work', role: 'staff', firm: f.i, until: a.until }); }
   for (const f of firmsOf(C, k)) for (const c of customers(bld, f, clock)) { if (out.length >= most) break; if (!out.some(o => o.id === c.id)) out.push(c); } return out; }
 const RUSH = { grocery: [[8, .3], [11, .55], [17, 1], [19, .6], [22, .15]], restaurant: [[8, .4], [12, 1], [15, .25], [19, 1], [22, .2]], fastfood: [[7, .6], [12, 1], [15, .3], [18, .9], [22, .4]], cafe: [[7, 1], [10, .7], [15, .5], [19, .2]], bar: [[16, .2], [19, .6], [22, 1], [25, .6]], church: [[8, .04], [12, .05], [19, .08]], gym: [[6, .8], [10, .3], [17, 1], [20, .5]] }, FULL = { grocery: 90, restaurant: 45, fastfood: 26, cafe: 22, bar: 45, bigstore: 80, pharmacy: 14, bank: 9, shop: 7, corner: 5, gas: 7, barber: 6, laundry: 12, clinic: 22, hospital: 70, cinema: 60, gym: 26, fun: 40, library: 24, garage: 5, dentist: 6, vet: 6, hotel: 24, museum: 24, church: 12, pawn: 5, cityhall: 14, courthouse: 60, bakery: 9 };
 export const crowdAt = (trade, clock, m2 = 400) => { const [a, b] = TRADES[trade].open, h = (clock % DAY) / 60, hh = h < 4 ? h + 24 : h; if (!(b > 24 ? h >= a || h < b - 24 : h >= a && h < b)) return 0; const L = RUSH[trade]; let v = .5; if (L) { v = L[0][1]; for (let i = 0; i < L.length; i++) { const [h1, v1] = L[i], n = L[i + 1]; if (hh >= h1) v = n ? v1 + (n[1] - v1) * clamp((hh - h1) / (n[0] - h1)) : v1; } } else v = .35 + .65 * Math.max(0, Math.sin((h - a) / (Math.min(b, 24) - a) * Math.PI)); const wk = T.dow(clock); if (trade === 'church' && wk === 6 && h > 8.5 && h < 12.5) return 60; return Math.round((FULL[trade] || 4) * Math.sqrt(clamp(m2 / 1200, .12, 4)) * v * (wk > 4 ? 1.2 : 1)); };

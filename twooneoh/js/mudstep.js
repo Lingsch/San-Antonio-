@@ -1,0 +1,6 @@
+// The mud itself, without a page: how deep it is along the way, and what it does to a car in one moment.
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v); export const LEN = 64;
+// how deep it is on the way: it starts friendly
+export const deep = v => (v < 0 || v > LEN ? 0 : clamp(Math.min(v, LEN - v) / 4, 0, 1) * (.34 + .56 * (v / LEN) ** 1.25 + .15 * Math.sin(v * .34)));
+// one moment in it, without a picture: speed before and after the engine's own step, gas -1..1, sink 0..1.6. Turning round is what helps: for half a second there's packed ground behind the wheels
+export function mudStep(q, v0, v1, gas, d, tr, dt) { if (d <= 0) { q.sink = Math.max(0, q.sink - dt * .5); return v1; } let v = v1; const dv = v1 - v0, g = Math.abs(gas) > .2 ? Math.sign(gas) : 0; if (g && g !== q.g) { if (q.g && q.moved > .05) { q.sink = Math.max(0, q.sink - .26); q.fresh = g > 0 ? 1.25 : .7; } q.g = g; q.moved = 0; } q.fresh = Math.max(0, (q.fresh || 0) - dt); if (g && dv * g > 0) v = v0 + dv * tr; const pull = (3.9 * d * (1 + q.sink * 1.1) * (q.fresh > 0 ? .3 : 1) + .32 * d * Math.abs(v)) * dt; v = Math.abs(v) <= pull ? 0 : v - Math.sign(v) * pull; const spin = Math.abs(gas) > .3 ? clamp(1 - Math.abs(v) / 5.5, 0, 1) * (1.25 - tr) : 0; q.sink = clamp(q.sink + spin * d * dt * .62 - (Math.abs(v) > 6 ? dt * .3 : 0), 0, 1.6); q.moved += Math.abs(v) * dt; return v; }

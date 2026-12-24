@@ -55,6 +55,16 @@ Owns: `people/ twooneoh/`
 - **Without a home** (`noroof.js`): a cot and supper at San Judas, a friend's couch, the back seat of your own car, day work off a corner at six in the morning, and after a week a room.
 - **Cooking without a recipe** (`invent.js`; the taste itself in `taste.js`, no page): up to six things you have, a way to cook them, a name of your own; it stays on your list.
 - **More in the streets** (`people/happenings2.js`): seventeen more scenes on top of the twenty-seven: a loose dog, a couch in the road, a proposal, a quinceañera picture, a mariachi, dancers, a chess board, a picket line, new neighbors, cattle, a broken main, a grass fire, lowriders on Sundays.
+- **The trails** (`trails.js`): all 218 named paths of the map; walk most of one and it counts, with something to see on the way now and then. The phone knows them all.
+- **The real courts** (`games.js`): 548 basketball courts on the map, each with somebody who's short one.
+- **Selma Downs** (`downs.js`; card, odds and the race itself in `horsemath.js`, no page): a horse track by the end of Retama Parkway, six races on Friday and Saturday nights, twenty-two invented horses, silks, odds a crowd makes; you can look at the horses first. Betting blind loses slowly.
+- **On the water** (`onwater.js`, `people/data/onwater.js`): kayaks, boats and jet skis are rented at the ramps where Chat 1's craft lie; and **the float**, an inner tube down the Mission Reach with six other people, from the middle of spring to the start of fall. The motions `tube`, `tube_can`, `tube_nap` are made here.
+- **Camping** (`camping.js`, `people/data/campfire.js`): Government Canyon and McAllister Park; a tent, a fire that wants wood, stories, the sky, whoever came with you, and the morning after.
+- **A deer blind** (`hunt.js`, `people/data/hunt.js`): Chema Obregón's hill past Helotes, fall and early winter; rifle, camera or binoculars. A doe with a fawn is never shot at, and nothing dies on the screen. Somebody with a felony gets the binoculars.
+- **The scales** (`crews.js`, `scales`): a weigh station on the highway in the smuggling runs.
+- **Two houses that don't like each other** (`spy.js`, `people/data/whispers.js`): once you're liked in one group, its rival asks what it's up to; tell them, lie, say no, or go and ask what you should say.
+- **Somebody is always behind the counter** (`people/maker.js`, `cover`; `people/hours.js`, `inside`): small stores have two or three people on the payroll and their shifts leave holes; whoever fills in is worked out from the building (`x:cover.<building>.<firm>.<half of the day>`).
+- **Dark rooms** (`holdup.js`): in a store after hours, and in a house where everybody's asleep, the lamps are off and you see by the light on your phone.
 - **While a stage is up** (`sets.js`, `alone`), nothing else is drawn: trials, halls and films run four times as fast.
 
 ## How it fits together
@@ -71,7 +81,7 @@ Owns: `people/ twooneoh/`
 
 ## Next
 
-Left from "A day off": tubing, camping, hunting, mudding, the trails, a horse track. Then a long play like a player's, on a computer and on a phone, and whatever it shows.
+Left from "A day off": mudding. Then a long play like a player's, on a computer and on a phone, and whatever it shows.
 
 ## How to test
 
@@ -91,3 +101,5 @@ Left from "A day off": tubing, camping, hunting, mudding, the trails, a horse tr
 - Pets can't be hurt and don't die of age. If nobody feeds one for days, a neighbor keeps it. All right?
 - The animals are Wayfarer's own models. I took them over as they are. Do you want new ones for San Antonio (a longhorn, a javelina, an armadillo)?
 - Marriage works for any two adults who want it.
+- Hunting is in (your list has it): fall and early winter, a license, an old man who knows the hill, and nothing dies on the screen. Is that how you want it, or should it go?
+- Betting on horses works like the card rooms: it loses slowly, and nobody in the game says so. Fine?
