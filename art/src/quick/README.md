@@ -5,3 +5,10 @@
 - `node plan.mjs name x z R` and `python3 draw.py name`: a plan of any place in the city, north up. `node h.mjs x0 x1 dx z0 z1 dz`: heights. `node spot.mjs x z`: what stands there. `node find.mjs "words"`: where something is.
 
 The last look belongs to the real thing: `/art/look/` and the game.
+
+**Streets.** The worker that builds the city runs in Node, so any piece of it can be painted with all my models in it:
+
+- `node street.mjs NAME x z R [x z R ...]` collects every 48 m square within R of a point (ground, streets, houses with my outsides, plants, street furniture, parked cars, landmarks): about 60 ms a square. Then `python3 street.py NAME ex,h,ez,ax,ah,az,fov ...` paints views from it (h and ah: meters above the ground at the eye), 1 to 2 s each. `--night`, `--mark` (faces seen from behind in pink), `--size W H`, `--cols N`, `--out F`.
+- `sh review.sh OUT KINDS N [seed] [cols]` looks at N random buildings of the kinds given, each from its front: twenty houses in half a minute. `node pick.mjs KINDS N seed` gives only the viewpoints.
+
+**People.** `node motions.mjs OUT.bin walk sit@.1,.5 ...` dresses somebody with `people.js` and poses him with `motion.js`, `python3 msheet.py OUT.bin F.jpg COLS [W H]` paints the sheet (`VIEW="(ex,ey,ez,ax,ay,az,fov)"`). `node heads.mjs OUT.bin "crop bun ..." [top]` shows haircuts. `shim.mjs` is just enough of a browser for all of these.

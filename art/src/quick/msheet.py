@@ -1,0 +1,16 @@
+# msheet.py IN.bin OUT.jpg cols [w h] [--front]: contact sheet of posed people
+import sys,json; a=sys.argv[1:]; sys.argv=['x']; sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__))); from quick import *
+import quick
+def view(P,C,v,W,H,ss=2,sun=(-.45,.72,.53),g=(.66,.66,.60)):
+    n=len(P)//3; Nn=np.cross(P[1::3]-P[0::3],P[2::3]-P[0::3]); l=np.linalg.norm(Nn,axis=1)[:,None]+1e-12; Nn/=l; N=np.repeat(Nn,3,0)
+    # smooth: average normals of equal corners
+    key=np.round(P*2e4).astype(np.int64); _,inv=np.unique(key,axis=0,return_inverse=True); inv=inv.ravel(); acc=np.zeros((inv.max()+1,3)); np.add.at(acc,inv,np.repeat(Nn*l,3,0)); acc/=np.linalg.norm(acc,axis=1)[:,None]+1e-12; S_=acc[inv]; ok=(S_*N).sum(1)>.35; N=np.where(ok[:,None],S_,N)
+    q=np.array([(-3,0,-3),(-3,0,3),(3,0,3),(-3,0,-3),(3,0,3),(3,0,-3)],float); P=np.concatenate([P,q]); N=np.concatenate([N,np.tile([0,1,0],(6,1))]); C=np.concatenate([np.concatenate([C,np.full((len(C),1),255.)],1),np.tile([*g,255],(6,1))]); U=np.zeros((len(P),2)); L=np.full(len(P)//3,255); L[-2:]=98; D=np.ones(len(P)//3)
+    P,N,C,U=[np.ascontiguousarray(x,np.float32) for x in(P,N,C,U)]; L=np.ascontiguousarray(L,np.int32); D=np.ascontiguousarray(D,np.uint8); T,M,LF=cache(); fp=lambda x: x.ctypes.data_as(ctypes.POINTER(ctypes.c_float)); ip=lambda x: x.ctypes.data_as(ctypes.POINTER(ctypes.c_int)); up_=lambda x: x.ctypes.data_as(ctypes.POINTER(ctypes.c_ubyte))
+    sun=np.array(sun,np.float32); sun/=np.linalg.norm(sun); f=-sun; rt=np.cross(f,[0,1,0]); rt/=np.linalg.norm(rt); up=np.cross(rt,f); S=512; lo=np.array((-1.3,-.2,-1.3)); hi=np.array((1.3,2.1,1.3)); co=np.array([[x,y,z] for x in(lo[0],hi[0]) for y in(lo[1],hi[1]) for z in(lo[2],hi[2])]); X,Y=co@rt,co@up; k=(S-8)/max(np.ptp(X),np.ptp(Y)); Mx=np.array([*(rt*k),4-X.min()*k,*(up*k),4-Y.min()*k,*f,0],np.float32); Z=np.empty(S*S,np.float32); lib.shadow(fp(P),ip(L),len(L),fp(Mx),S,fp(Z)); la=np.zeros((1,8),np.float32)
+    e,at,fov=np.array(v[:3],float),np.array(v[3:6],float),v[6]; w=at-e; w/=np.linalg.norm(w); r_=np.cross(w,[0,1,0]); r_/=np.linalg.norm(r_); u=np.cross(r_,w); W2,H2=W*ss,H*ss; fo=H2/2/math.tan(math.radians(fov)/2); O=np.empty((H2,W2,3),np.float32); O[:]=(.80,.86,.90); De=np.zeros((H2,W2),np.float32); V=np.array([*e,*r_,*u,*w],np.float32); lib.draw(fp(P),fp(N),fp(C),fp(U),ip(L),up_(D),len(L),fp(V),ctypes.c_float(fo),W2,H2,up_(np.ascontiguousarray(T)),T.shape[1],fp(M),up_(np.ascontiguousarray(LF)),LF.shape[1],LF.shape[0],fp(Mx),S,fp(Z),fp(sun),ctypes.c_float(0.),fp(la),0,fp(De),fp(O)); return cv2.resize((np.clip(O,0,1)*255).astype(np.uint8),(W,H),interpolation=cv2.INTER_AREA)[:,:,::-1].copy()
+def load(f): F=np.fromfile(f,np.float32).reshape(-1,6); I=json.load(open(f+'.json')); o=0; r=[]
+if __name__=='__main__':
+    F=np.fromfile(a[0],np.float32).reshape(-1,6); I=json.load(open(a[0]+'.json')); W,H=(int(a[3]),int(a[4])) if len(a)>4 else (190,240); o=0; out=[]
+    for n,k in I: q=F[o:o+k]; o+=k; i=view(q[:,:3].astype(float),q[:,3:].astype(float),eval(__import__('os').environ.get('VIEW','(2.0,1.45,2.6,0,.86,0,36)')),W,H); cv2.putText(i,n,(4,12),cv2.FONT_HERSHEY_SIMPLEX,.36,(0,0,0),1,cv2.LINE_AA); out.append(i)
+    cv2.imwrite(a[1],sheet(out,int(a[2])),[cv2.IMWRITE_JPEG_QUALITY,88]); print(len(out))

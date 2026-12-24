@@ -40,6 +40,11 @@ Owns: `people/ twooneoh/`
 - **Bases**: gates and passes (`gates.js`), a hole in the fence and a patrol (`fence.js`), flying lessons, a license, charters, stolen aircraft and what answers them (`flight.js`).
 - "Fiesta week" copies the life for Last Flight Out (`across.js`).
 
+- **Films** (`people/data/films.js`, `twooneoh/js/films.js`): nine short films on small stages with the city's own people, each with looks (black and white, night, dusk, cold), music made here, close-ups and end cards. In the cinema and on the television. `X.film(id)` shows one, `X.filmHold` stops it at a shot (tests).
+- **Games by hand** (`games.js`, `poolhall.js`, `lanes.js`, `loteria.js`; rules and physics without a picture in `gamemath.js`): pool, bowling, darts, dominoes, ship-captain-crew, lotería on Sundays in the church hall. For nothing or for money, against somebody who is there, alone too. Bars and the bowling alley offer them, and so do a pool table, dartboard, dominoes, dice or lotería of your own. `X.playGame(kind, { foe, bet })`, `X.gameAuto` plays by itself (tests).
+- **Money that works** (`people/data/market.js`, `twooneoh/js/invest.js`): fourteen invented shares and a savings account in the phone's Market app, prices worked out from the city's seed and the day, headlines that move them, what they pay out, tips from people; gas, beef, limes and other goods cost more or less by the week; taxes once a year (do them, have them done, leave something out, an audit).
+- **While a stage is up** (`sets.js`, `alone`), nothing else is drawn: trials, halls and films run four times as fast.
+
 ## How it fits together
 
 - `people/host.js` is the only file under `people/` that knows the engine; `people/index.js` plugs the real parts in.

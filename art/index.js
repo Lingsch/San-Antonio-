@@ -21,7 +21,7 @@ export const Mats = {}; let up = null;
 export function setup() { return up ||= (async () => { if (!G.renderer) await new Promise(r => { const t = setInterval(() => { if (G.renderer) { clearInterval(t); r(); } }, 40); }); const low = !!G.low, a = await loadSurfaces({ THREE, renderer: G.renderer, size: low ? 256 : 512, wait: false }); G.renderer.resetState(); U.uArr.value = a[0]; U.uArn.value = a[1]; loadLeaves({ renderer: G.renderer, low }).then(t => { if (t) { G.renderer.initTexture(t); G.renderer.resetState(); } }); return a; })(); }
 // land: the walls of a landmark never open or thin out near the lens
 Mats.world = leafy(signed(toonMat({ arr: 1, fx: 1, band: .12, soft: .03 })), THREE.FrontSide); Mats.leaf = leafy(toonMat({ arr: 1, fx: 1, band: .10, soft: .14 })); Mats.land = Mats.whole = whole(leafy(signed(toonMat({ arr: 1, fx: 1, band: .12, soft: .03 })), THREE.FrontSide)); Mats.glass = glassMat({ THREE, U, SKY }); Mats.rooms = glassMat({ THREE, U, SKY, rooms: true }); Mats.gloss = glossy(toonMat({ arr: 1, fx: 1, band: .12, soft: .03 })); Mats.ride = whole(glossy(toonMat({ arr: 1, fx: 1, band: .12, soft: .03 }))); X.artMats = Mats;
-Mine.init({ THREE, world: Mats.world, glass: Mats.glass, rooms: Mats.rooms, gloss: Mats.gloss, leaf: Mats.leaf, leafDepth: cardDepth() }); setup();
+Mine.init({ THREE, low: () => !!G.low, world: Mats.world, glass: Mats.glass, rooms: Mats.rooms, gloss: Mats.gloss, leaf: Mats.leaf, leafDepth: cardDepth() }); setup();
 // an id with nothing behind it yet keeps the engine's coloured box, at the size asked for
 const known = id => Mine.has(id), size = (id, s) => { if (s) asked[id] = s; return Mine.info(id)?.size || asked[id]; }, asked = {};
 if (FLAGS.art) own(Door, {
