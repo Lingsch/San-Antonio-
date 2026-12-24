@@ -1187,7 +1187,7 @@
  "prop_cards": {"file":"prop_cards.glb","pack":"pack_home.glb","size":[0.065,0.018,0.09],"tris":56,"box":[[-0.033,0,-0.045],[0.033,0.019,0.045]],"hold":{"hands":1,"at":[0,0.009,0]}},
  "prop_loteria": {"file":"prop_loteria.glb","pack":"pack_home.glb","size":[0.24,0.04,0.3],"tris":686,"box":[[-0.113,0,-0.138],[0.11,0.033,0.138]],"hold":{"hands":1,"at":[0,0.016,0]}},
  "prop_dice": {"file":"prop_dice.glb","pack":"pack_home.glb","size":[0.045,0.018,0.03],"tris":96,"box":[[-0.022,0,-0.014],[0.023,0.016,0.014]],"hold":{"hands":1,"at":[0,0.008,0]}},
- "prop_arcade_machine": {"file":"prop_arcade_machine.glb","pack":"pack_play.glb","size":[0.68,1.8,0.84],"tris":1025,"lods":[{"tris":72}],"box":[[-0.34,0,-0.42],[0.34,1.8,0.444]],"hold":{"hands":4,"at":[0,0.9,0]}},
+ "prop_arcade_machine": {"file":"prop_arcade_machine.glb","pack":"pack_play.glb","size":[0.68,1.8,0.84],"tris":1017,"lods":[{"tris":72}],"box":[[-0.34,0,-0.42],[0.34,1.8,0.444]],"hold":{"hands":4,"at":[0,0.9,0]}},
  "prop_pinball": {"file":"prop_pinball.glb","pack":"pack_play.glb","size":[0.72,1.9,1.42],"tris":1430,"lods":[{"tris":62}],"box":[[-0.36,0,-0.7],[0.36,1.9,0.71]],"hold":{"hands":4,"at":[0,0.95,0]}},
  "prop_claw_machine": {"file":"prop_claw_machine.glb","pack":"pack_play.glb","size":[0.92,1.92,0.9],"tris":7742,"lods":[{"tris":66}],"box":[[-0.46,0,-0.45],[0.46,1.92,0.573]],"hold":{"hands":4,"at":[0,0.96,0]}},
  "prop_pool_table": {"file":"prop_pool_table.glb","pack":"pack_play.glb","size":[1.42,0.84,2.54],"tris":3906,"lods":[{"tris":72}],"box":[[-0.71,0,-1.27],[0.71,0.845,1.27]],"hold":{"hands":5,"at":[0,0.422,0]}},

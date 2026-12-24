@@ -125,3 +125,5 @@ function* steps() { const e = focus.on ? focus : G.eye, fast = () => You.car && 
     yield 'look'; } }
 // where some rooms are drawn in full, the simple picture leaves them out: it is kept in stretches, room by room
 function cutFar(h, p) { const key = [...h.near.keys()].sort().join(); if (key === p.cutKey) return; p.cutKey = key; for (const [i, o] of [[0, p.far], [2, p.farGlass]]) if (o) { const A = o.geometry.index.array, B = o.userData.ix; let left = 0; for (const [k, r] of p.spans) { const a = r[i], n = r[i + 1]; if (!n) continue; if (h.near.has(k)) A.fill(0, a, a + n); else { A.set(B.subarray(a, a + n), a); left += n; } } o.geometry.index.needsUpdate = true; o.visible = left > 0; } }
+// a curtain drawn: the room gets darker, or lighter
+Bus.on('thing', e => { const t = e?.thing; if (!t || !e.changed?.includes('on') || !KIND[t.k]?.shuts) return; const h = Houses.get(t.bld), g = h?.glow[t.f || 0]; if (!g) return; for (const r of g.R) { const q = r.q; if (t.x > q.x0 - 6 && t.x < q.x1 + 6 && t.z > q.z0 - 6 && t.z < q.z1 + 6) r.day = null; } h.lit[t.f || 0] = ''; h.shine(1); });

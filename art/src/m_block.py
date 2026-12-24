@@ -48,6 +48,7 @@ def grid_glass(m,L_,y0,y1,fh,kind,met,spand,bay=1.6,rail=.95,d=.0):      # a wal
 def balcony(m,x,y,c,w=1.35,d=1.15):      # a slab and a pane of green glass, twelve triangles
     m.surf('concrete',c); m.quad((x-w,y,d),(x+w,y,d),(x+w,y,0),(x-w,y,0)); m.quad((x-w,y-.16,0),(x+w,y-.16,0),(x+w,y-.16,d),(x-w,y-.16,d)); m.quad((x-w,y-.16,d),(x+w,y-.16,d),(x+w,y,d),(x-w,y,d)); m.quad((x+w,y-.16,d),(x+w,y-.16,0),(x+w,y,0),(x+w,y,d)); m.quad((x-w,y-.16,0),(x-w,y-.16,d),(x-w,y,d),(x-w,y,0)); m.col(0x9cb8b4); m.quad((x-w+.03,y+.03,d-.05),(x+w-.03,y+.03,d-.05),(x+w-.03,y+1.0,d-.05),(x-w+.03,y+1.0,d-.05)); m.quad((x+w-.03,y+.03,d-.06),(x-w+.03,y+.03,d-.06),(x-w+.03,y+1.0,d-.06),(x+w-.03,y+1.0,d-.06))
 L={}
+SKIP={203,206,266,311,262,312,227,230,356,329,330,331,325,343,267,285,296,315}      # these have a model of their own
 def house(i,style,H=None,c=None,seed=None,g=None,top=None,sign=None,fh=3.55):
     d=D[str(i)]; O=[tuple(p) for p in d['O']]; H=H or max(d['H'],8.3); seed=seed or i
     def f():
@@ -133,6 +134,17 @@ for i,s,*a in [(218,'deco',30.,0xe6dcc6),(216,'comm',17.5,0xc08a62),(217,'comm',
     (149,'ribbon',31.,0xd8d0bc),(150,'glass',37.,0x4f7282),(151,'rib',46.,0xe0d8c4),(185,'ribbon',19.4,0xc8c0ac),(186,'glass',26.8,0x5a7a88),(191,'deco',19.4,0xe0d4b8),(201,'modern',33.,0xd8b890),(202,'glass',34.,0x4f7282),(210,'modern',44.,0xd0bc98),(223,'rib',88.,0xe4dcc8),(224,'deco',36.,0xe6dcc6),(239,'ribbon',19.4,0xd8d0bc),(240,'glass',26.8,0x5a7a88),(241,'modern',30.,0xdcc4a0),(257,'comm',16.5,0xb5694a),(258,'modern',35.,0xd8d0c4),
     (290,'comm',15.,0xc08a62),(300,'ribbon',19.4,0xdcd2ba),(309,'loft',14.5,0xb07050),(319,'rib',34.,0xe0d8c4),(320,'glass',22.,0x5a7a88),(321,'comm',14.,0xd8c8a0),(322,'loft',15.,0xa8664a),(193,'comm',8.8,0xc9a878),(194,'deco',21.,0xe0d4b8),(204,'loft',18.,0xb07050),(284,'ribbon',17.,0xc8b898)]:
     house(i,s,*a)
+# ---- all the others in outlines.json: what they are comes from how tall and how large they are, the same every time. Some by hand:
+HAND={198:('rib',34.,0xe6d8bc),179:('ribbon',28.,0xd8ccb4),84:('ribbon',26.,0xd8c8a8),209:('glass',37.,0x4f7282),237:('rib',58.,0xdcd0b8),327:('ribbon',27.,0xd0c4ac),289:('ribbon',27.,0xc8b898),299:('ribbon',27.,0xc8b898),298:('glass',30.,0x5a7a88),238:('deco',23.,0xd8c8a0),350:('modern',33.,0xd8bc94),116:('ribbon',22.,0xd8d0bc),156:('modern',60.,0xe0cca8),208:('modern',28.,0xd8bc94),219:('modern',23.,0xe0d0b0),220:('modern',20.,0xd8c4a0),236:('modern',9.,0xe8dcc4),297:('modern',14.,0xe8dcc4),36:('modern',8.6,0xe0c8a0),111:('loft',20.,0xa85a42),131:('ribbon',19.,0xc8c0ac),106:('glass',27.,0x5a7a88),362:('modern',30.,0xd8c4a0),360:('modern',14.,0xe0d0b4),359:('modern',20.,0xd8bc94),62:('ribbon',16.,0xd0c4ac),64:('ribbon',16.,0xd8ccb4),252:('comm',12.,0xb5694a),254:('comm',8.6,0xd8c8a0)}
+def by_itself(i):
+    d=D[str(i)]; O=d['O']; A=abs(sum(O[k][0]*O[(k+1)%len(O)][1]-O[(k+1)%len(O)][0]*O[k][1] for k in range(len(O)))/2); fl=d['fl']; R=random.Random(i*31+7); br=(0xb5694a,0xa85a42,0xc08a62,0x9c5440,0xb07050,0xa8664a); st=(0xd8c8a0,0xc9a878,0xe0d4b8,0xd4c096,0xc8a880); lo=lambda *a: R.choice(a)
+    if fl>=9: k=lo('glass','rib','deco','modern'); H=fl*3.7
+    elif fl>=6: k=lo('loft','deco','modern','ribbon','comm') if A>420 else 'comm'; H=max(d['H'],fl*3.4)
+    elif fl==5: k,H=('comm',lo(8.8,9.2,12.6,13.)) if A<800 else (lo('comm','comm','loft','deco'),lo(9.2,12.6,13.,16.4)) if A<2600 else (lo('loft','ribbon','deco','glass','comm'),lo(13.,16.4,19.4)) if A<5000 else (lo('ribbon','loft','deco'),lo(12.6,16.4))
+    else: k=lo('comm','comm','loft') if A<1700 else lo('comm','loft','ribbon'); H=max(8.4,fl*3.6+1.2)
+    return k,H,{'glass':lo(0x5a7a88,0x4f7282,0x5f7f7a),'rib':lo(0xe4dcc8,0xd8ccb0),'modern':lo(0xd8bc94,0xe0cca8,0xd8c4a0,0xe8dcc4,0xcfa884),'ribbon':lo(0xd8d0bc,0xc8c0ac,0xd0c4ac,0xc8b898),'deco':lo(0xe6dcc6,0xe0d4b8,0xd8c8a0)}.get(k,lo(*br,*br,*st))
+for i in sorted(map(int,D)):
+    if str(i) not in L and not os.environ.get('ONLY_HAND') and i not in SKIP: house(i,*(HAND.get(i) or by_itself(i)))
 if __name__=='__main__':
     names=[a for a in sys.argv[1:] if a in L] or list(L)
     for n in names:
