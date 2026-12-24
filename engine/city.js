@@ -4,6 +4,7 @@ import { City, own } from './contracts.js';
 import { maker } from './maker.js';
 import { Squares } from './stream.js';
 import { makeLand } from './land.js';
+import { records } from './record.js';
 import { FLAGS } from './flags.js';
 export let K = null;                        // the city maker on this side: K.Map_, K.City, K.World answer questions about the map
 const gz = async (url, on) => { const r = await fetch(url); if (!r.ok) throw Error(url + ' ' + r.status); const n = +r.headers.get('content-length') || 0; let got = 0; const st = r.body.pipeThrough(new TransformStream({ transform(c, q) { got += c.length; on?.(got, n); q.enqueue(c); } })); const u8 = new Uint8Array(await new Response(st).arrayBuffer()); if (u8[0] !== 0x1f || u8[1] !== 0x8b) return u8.buffer; return new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); };
@@ -11,12 +12,11 @@ export async function loadCity(on) { const base = new URL('../city/', import.met
 export async function openCity(a, b, c) { K = maker({ makeLand, canvas: () => document.createElement('canvas') }); await K.openMap(a, b, c); City.ready = true; X.K = K; Bus.emit('city', K); }
 // ---------- how high the ground is ----------
 X.hill = (x, z) => K && K.Land ? K.Land.y(x, z) : 0;      // where no square stands yet: worked out from the map
-X.hgt = (x, z) => { const q = Squares.get(cellOf(x, z)); if (q && q.hgt) { const f = X.floorIn(x, z); return f !== null ? f + .02 : K.Land.on(q.hgt, x - q.x, z - q.z); } return X.hill(x, z); };
+X.hgt = (x, z) => { const q = Squares.get(cellOf(x, z)); if (q && q.hgt) { const f = X.floorIn(x, z); if (f !== null) return f + .02; if (q.wet) { const b = K.Land.bedAt(x, z); if (b !== null) return b; } return K.Land.on(q.hgt, x - q.x, z - q.z); } return X.hill(x, z); };
+// how deep the water is where you stand (0 on land)
+X.depth = (x, z) => { if (!K || !K.Land) return 0; const w = K.Land.water(x, z); if (w === null) return 0; return Math.max(0, w - (K.Land.bedAt(x, z) ?? K.Land.y(x, z))); };
 // ---------- buildings ----------
-const HOUSE = new Set(['bungalow', 'ranch', 'twostory', 'shotgun', 'spanish', 'victorian', 'mobile', 'farmhouse']), RICH = [[/dominion|terrell hills|olmos park|alamo heights|shavano|stone oak|hollywood park|hill country village|sonterra|cordillera/i, .92], [/monte vista|king william|lavaca|monticello|oak park|northwood|castle hills|encino|rogers ranch|alon|deerfield|inwood|elm creek/i, .74], [/southtown|pearl|mahncke|beacon hill|alta vista|helotes|schertz|cibolo|live oak|universal/i, .56], [/downtown|tobin|medical|leon valley|great northwest|westover|thousand oaks|windcrest|converse/i, .46], [/edgewood|prospect hill|collins|las palmas|west ?side|east ?side|denver heights|dignowity|harlandale|palm heights|quintana|kelly|highland|eastwood|artesia|coliseum|south ?side|mission san/i, .22]];
-const wealth = new Map(); export const richAt = (x, z) => { const a = K.Map_.areaAt(x, z) || ''; if (!wealth.has(a)) { let v = null; for (const [r, k] of RICH) if (r.test(a)) { v = k; break; } wealth.set(a, v ?? clamp(.44 - z / 52000, .22, .72)); } return wealth.get(a); };
-const kindOf = L => { const t = K.BT[L.t] || 'house'; return HOUSE.has(t) ? 'house' : t; };
-function record(L, dt) { const id = dt ? 3e8 + L.i : L.i, k = kindOf(L), nm = L.nm && L.nm[0] && L.nm[0][0] || L.title || ''; return L._r ||= { id, kind: k, style: K.BT[L.t], x: L.x, z: L.z, yaw: dt ? 0 : L.a, w: L.w || 14, d: L.d || 14, floors: L.fl || 1, get y() { return X.hgt(L.x, L.z); }, name: nm, names: (L.nm || []).map(q => q[0]), title: nm || K.BNAME[k] || 'Building', area: K.Map_.areaAt(L.x, L.z) || 'San Antonio', rich: clamp(richAt(L.x, L.z) + ((hashOf(L.i) % 100) / 100 - .5) * .22, .03, .99) }; }
+let REC = null; const rc = () => REC ||= records(K); export const richAt = (x, z) => rc().richAt(x, z); const record = (L, dt) => rc().record(L, dt);
 const listIn = c => { if (c < 0) return []; const l = K.City.real(c).filter(L => L.w && !L.own).map(L => record(L)); for (const L of K.Map_.dtIn(c)) l.push(record(L, 1)); return l; };
 export const buildingsIn = listIn;
 const API = {

@@ -2,7 +2,8 @@
 import { maker } from './maker.js';
 import { makeLand } from './land.js';
 import { drape, sheet, ranks } from './lift.js';
-let M = null, past = 1, sent = new Set(); const X0 = [];
+import { records } from './record.js';
+let SH = null, REC = null, M = null, past = 1, sent = new Set(); const X0 = [];
 const post = (o, t) => postMessage(o, t || []);
 const onTex = (name, x, y, c) => { if (!c.width || !c.height) return; const g = c.getContext('2d'), d = g.getImageData(0, 0, c.width, c.height); post({ t: 'tex', name, x, y, w: c.width, h: c.height, data: d.data }, [d.data.buffer]); };
 const bufs = (o, l) => { if (!o) return; for (const k in o) if (ArrayBuffer.isView(o[k])) l.push(o[k].buffer); };
@@ -15,8 +16,10 @@ const gam = v => Math.pow(v < 0 ? 0 : v, .4545);
 function model(n) { if (sent.has(n)) return; sent.add(n); const g = M.G_(n), m = g.ni ? box(M.uploadGeo(g)) : null, l = []; bufs(m, l); post({ t: 'model', n, m }, l); }
 function square(ci) {
   const W = M.World; W.past = past; const it = M.buildChunk(ci); let s; do { s = it.next(); } while (!s.done); const c = W.ch.get(ci), X = c.x, Z = c.z, out = { t: 'sq', ci, x: X, z: Z }, tr = [];
-  const L = M.Land, H = L ? sheet(L, L.grid(ci), X, Z) : null, up = H ? (x, z) => H.y(x - X, z - Z) : () => 0, pads = new Map(), padOf = b => pads.get(b & 65535), air = (t, x, z) => M.airY(t, x + X, z + Z); if (L) { for (const B of c.blds) { const o = B.lot || lmOf(B.x, B.z) || { x: B.x, z: B.z, w: B.bw || 10, d: B.bd || 8, a: B.a || 0 }; B.py = L.pad(o); pads.set(B.id & 65535, B.py); } out.hgt = L.grid(ci).slice(); tr.push(out.hgt.buffer); }
-  let G = c.ground.m; if (G) { const lay = new Uint8Array(G.n); c.ground.r.forEach((q, L) => { if (q) for (let i = q[0], e = q[0] + q[1]; i < e; i++) lay[G.ix[i]] = L; }); const rk = ranks(G, lay); if (H) G = drape(G, rk, 4, H.hgt, H.nor, air); else G.lay = rk; delete G.tag; box(G); bufs(G, tr); } out.ground = G;
+  const L = M.Land, H = L ? sheet(L, L.grid(ci), X, Z) : null, up = H ? (x, z) => H.y(x - X, z - Z) : () => 0, pads = new Map(), padOf = b => pads.get(b & 65535), air = (t, x, z) => M.airY(t, x + X, z + Z); if (L) { for (const B of c.blds) { const o = B.lot || lmOf(B.x, B.z) || { x: B.x, z: B.z, w: B.bw || 10, d: B.bd || 8, a: B.a || 0 }; B.py = L.pad(o); pads.set(B.id & 65535, B.py); } out.wet = L.wet(ci); out.hgt = L.grid(ci).slice(); tr.push(out.hgt.buffer); }
+  let G = c.ground.m; if (G) { const lay = new Uint8Array(G.n); c.ground.r.forEach((q, L) => { if (q) for (let i = q[0], e = q[0] + q[1]; i < e; i++) lay[G.ix[i]] = L; }); const rk = ranks(G, lay); if (H) G = drape(G, rk, 4, H.hgt, H.nor, air, null, L.wet(ci) ? L.holes(ci) : null); else G.lay = rk; delete G.tag; box(G); bufs(G, tr); } out.ground = G;
+  // houses with an outside from the art chat: the maker's own walls and roof go, the rest of the square stays
+  let list = null; if (SH) { list = []; const gone = []; for (const B of c.blds) { if (!B.lot || B.lot.P || B.v0 === undefined || B.kind === 'landmark') continue; const rec = REC.record(B.lot); if (!SH.known(rec)) continue; list.push({ rec, B, y: B.py || 0 }); gone.push([B.v0, B.v1]); } if (gone.length && c.solid) c.solid = without(c.solid, gone); if (list.length) { out.shell = SH.houses(list, 1, X, Z); for (const k of ['solid', 'glass']) bufs(out.shell[k], tr); } }
   for (const k of ['solid', 'leaf']) { const m = c[k]; if (m) { if (H) raise(m, k === 'solid' ? padOf : null, H, air); delete m.tag; if (k === 'solid') split(m); box(m); bufs(m, tr); } out[k] = m; }
   // what stands on a roof or in a room goes up with its house
   const hs = L ? c.blds.map(B => ({ r: L.rect(B.lot || { x: B.x, z: B.z, w: B.bw || 10, d: B.bd || 8, a: B.a || 0 }), y: B.py })) : [], ony = (x, z, t) => { if (!H) return 0; if (t) return M.airY(t, x, z); for (const h of hs) if (L.away(h.r, x, z) < -.05) return h.y; return up(x, z); };
@@ -29,9 +32,13 @@ function square(ci) {
   out.lamps = c.lamps.map(l => [l[0], l[1], l[2], l[3], ony(l[0], l[1], l[4])]); out.cars = c.cars.map(q => ({ key: q.key, t: q.t, x: q.x, z: q.z, a: q.a, tint: q.tint.map(gam), wreck: q.wreck, burnt: q.burnt, fuel: q.fuel, L: q.L, W: q.W, air: q.tg ? M.airY(q.tg, q.x, q.z) : undefined })); for (const q of c.cars) model(q.t);
   out.deck = c.deck || null; out.conts = c.conts.map(q => ({ y: q.b && q.b.py !== undefined ? q.b.py : ony(q.x, q.z), key: q.key, x: q.x, z: q.z, k: q.k, type: q.type, r: q.r, bid: q.b ? pub(q.b.id) : undefined }));
   out.blds = c.blds.map(B => ({ y: B.py || 0, P: B.lot && B.lot.P || null, id: pub(B.id), kind: B.kind, x: B.x, z: B.z, a: B.a, w: B.bw || (B.lot && B.lot.w) || 10, d: B.bd || (B.lot && B.lot.d) || 8, wallH: B.wallH, top: B.top || 4, enter: B.enter, fl: B.lot && B.lot.fl || 1, name: B.name || (B.lot && B.lot.nm && B.lot.nm[0] && B.lot.nm[0][0]) || '', units: B.units.map(u => ({ k: u.k, x0: u.x0, z0: u.z0, x1: u.x1, z1: u.z1 })), furn: B.furn.map(f => ({ t: f.type, x: f.x, z: f.z, a: f.a, w: f.w, d: f.d })), lights: B.lights }));
-  kept.delete(ci); kept.set(ci, { B: c.blds.filter(B => B.enter), X, Z }); if (kept.size > 420) kept.delete(kept.keys().next().value);
+  kept.delete(ci); kept.set(ci, { B: c.blds.filter(B => B.enter), X, Z, list }); if (kept.size > 420) kept.delete(kept.keys().next().value);
   for (const k of c.cols) W.remCol(k); for (const d of c.doors) if (d.c) W.remCol(d.c); W.ch.delete(ci); post(out, [...new Set(tr)]);
 }
+// a mesh without some of its corners and the faces between them
+function without(m, gone) { gone.sort((a, b) => a[0] - b[0]); const map = new Int32Array(m.n); let n = 0, g = 0; for (let i = 0; i < m.n; i++) { while (g < gone.length && i >= gone[g][1]) g++; map[i] = g < gone.length && i >= gone[g][0] ? -1 : n++; } if (n === m.n) return m; const o = { n, ni: 0 }; for (const [k, s] of [['pos', 3], ['uv', 2], ['col', 4], ['nrm', 4], ['idf', 2], ['tag', 1]]) { if (!m[k]) { o[k] = m[k]; continue; } const a = new m[k].constructor(n * s); for (let i = 0; i < m.n; i++) { const j = map[i]; if (j >= 0) for (let q = 0; q < s; q++) a[j * s + q] = m[k][i * s + q]; } o[k] = a; } const ix = []; for (let i = 0; i < m.ix.length; i += 3) { const a = map[m.ix[i]], b = map[m.ix[i + 1]], c = map[m.ix[i + 2]]; if (a >= 0 && b >= 0 && c >= 0) ix.push(a, b, c); } o.ix = n < 65536 ? Uint16Array.from(ix) : Uint32Array.from(ix); o.ni = ix.length; return o; }
+// the same houses nearer by or further off
+function shellOf(ci, lod) { const k = kept.get(ci), tr = [], out = { t: 'shell', ci, lod, m: null }; if (k && k.list && SH) { out.m = SH.houses(k.list, lod, k.X, k.Z); for (const q of ['solid', 'glass']) bufs(out.m[q], tr); } post(out, [...new Set(tr)]); }
 // the rooms of one square, furnished: floors, inner walls, shelves, beds. Asked for when you come near
 const kept = new Map(); const lmOf = (x, z) => { for (const l of M.Map_.lm) if (Math.max(l.w, l.d) < 140 && Math.abs(l.x - x) < l.w / 2 + 20 && Math.abs(l.z - z) < l.d / 2 + 20) return l; return null; };
 // every corner of a mesh up by what is below it: its house, its bridge, or the ground
@@ -42,7 +49,7 @@ function farMesh(g) { if (!g || !g.ni) return null; const m = box(M.uploadGeo(g)
 function far(ti, tj, big) { M.World.past = past; const f = big ? M.horizonTile(ti, tj) : M.farTile(ti, tj), out = { t: 'far', ti, tj, big, solid: farMesh(f.g), leaf: farMesh(f.l), x: f.g.ox, z: f.g.oz }, tr = []; bufs(out.solid, tr); bufs(out.leaf, tr); post(out, [...new Set(tr)]); }
 onmessage = async e => {
   const m = e.data; try {
-    if (m.t === 'open') { M = maker({ makeLand, drape, canvas: () => new OffscreenCanvas(1, 1), onTex: m.far ? null : onTex }); await M.openMap(m.streets, m.buildings, m.land); past = m.past; M.World.stage = m.stage || 0; M.initSigns(m.sign || 2048); M.initNames(m.sign || 2048); if (m.fonts) try { for (const f of m.fonts) { const q = new FontFace(f.n, 'url(' + f.u + ')', f.o || {}); await q.load(); self.fonts.add(q); } } catch (err) { /* plain letters will do */ } post({ t: 'open', NC: M.Map_.NC }); }
-    else if (m.t === 'sq') square(m.ci); else if (m.t === 'far') far(m.ti, m.tj, m.big); else if (m.t === 'in') rooms(m.ci); else if (m.t === 'model') model(m.n); else if (m.t === 'world') { past = m.past ?? past; if (m.stage !== undefined) M.World.stage = m.stage; if (m.removed) M.World.removed = new Set(m.removed); }
+    if (m.t === 'open') { M = maker({ makeLand, drape, canvas: () => new OffscreenCanvas(1, 1), onTex: m.far ? null : onTex }); await M.openMap(m.streets, m.buildings, m.land); past = m.past; REC = records(M); if (m.shells) try { SH = await import('./shells.js'); await SH.start(); } catch (err) { SH = null; post({ t: 'err', at: 'shells', msg: String(err && err.stack || err).slice(0, 600) }); } M.World.stage = m.stage || 0; M.initSigns(m.sign || 2048); M.initNames(m.sign || 2048); if (m.fonts) try { for (const f of m.fonts) { const q = new FontFace(f.n, 'url(' + f.u + ')', f.o || {}); await q.load(); self.fonts.add(q); } } catch (err) { /* plain letters will do */ } post({ t: 'open', NC: M.Map_.NC }); }
+    else if (m.t === 'sq') square(m.ci); else if (m.t === 'far') far(m.ti, m.tj, m.big); else if (m.t === 'in') rooms(m.ci); else if (m.t === 'shell') shellOf(m.ci, m.lod); else if (m.t === 'model') model(m.n); else if (m.t === 'world') { past = m.past ?? past; if (m.stage !== undefined) M.World.stage = m.stage; if (m.removed) M.World.removed = new Set(m.removed); }
   } catch (err) { post({ t: 'err', at: m.t, ci: m.ci, ti: m.ti, tj: m.tj, big: m.big, msg: String(err && err.stack || err).slice(0, 900) }); }
 };
