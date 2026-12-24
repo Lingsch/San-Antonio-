@@ -21,7 +21,7 @@ Owns: `people/ twooneoh/`
 - Phone (`phone.js`, `citymap.js`): map, messages, people, bank, jobs, homes, cars, news, lists, camera, weather, rides.
 - Homes to see, rent, buy (`homeview.js`), paint and furniture (`decor.js`), clothes and closets (`clothes.js`), cars to buy, fix and sell (`cars.js`), radio in the car (`radio.js`), what comes to your door (`doorstep.js`).
 - **Ties**: plans, dates, gifts, favors, friends who come along (`ties.js`), love, moving in, a wedding, children, divorce (`family.js`), weddings and funerals as scenes (`moments.js`), a will, retiring, going on as somebody else (`heirs.js`), roommates (`mates.js`), pets (`pets.js`).
-- **Twelve storylines in three acts**, 257 steps (`acts1..10.js` are data, `story.js` plays them). The next act starts four to eight days after the last one ends; a step may carry `first: fx`, which happens when it opens. What crosses: the shed by the tracks (the Yard has the base's pumps, the hospital's boxes and the pistol) and the orange map (Voss Land).
+- **Twelve storylines in four acts**, 353 steps (`acts1..11.js` are data, `story.js` plays them). The next act starts four to eight days after the last one ends; a step may carry `first: fx`, which happens when it opens. What crosses: the shed by the tracks (the Yard has the base's pumps, the hospital's boxes and the pistol) and the orange map (Voss Land).
 - **Politics**: volunteer and neighborhood president (`politics.js`), council and mayor (`council.js`), the state house and Congress with two invented parties (`capitol.js`). What is voted on changes `S.two.city` (patrols, streets, rents, water, parks, buses, tax), and that changes police, prices, events and buses.
 - **Factions**: standing with all 28, three favors each (`favors.js`).
 - **Crime and law**: `crime.js`, `police.js`, `law.js`, `nerve.js`; six crews with work, ranks, running one, testifying (`crews.js`); planned jobs (`heist.js`); cards (`cards.js`).
@@ -106,7 +106,7 @@ Owns: `people/ twooneoh/`
 - `due[kind] = (who, plan) => ...` answers a plan when its time comes; `plan(who, { k, t, ... })` makes one. `.id` of a plan is its own; the person is `.pal`.
 - `X.talkOffers.push((who, id, bld, o) => [{ label, icon, act(tv) }])` adds a button to the talk window; `X.prompts.set(name, [{ label, icon, act, top }])` one to the use button.
 - Windows: `choose(title, html, opts, { icon, must })`, `win({...})`, `pass(min, label, d => skip(who, d, {...}))` in `ui.js`; somebody across from you: `across({ a, title, sub })` in `face.js`, `atDoor(id)` puts you at a real door.
-- A step of a storyline is described at the top of `acts1.js`; which scenes stay outdoors is the list `OUT` in `story.js`.
+- A step of a storyline is described at the top of `acts1.js`; mark a scene `outside: 1` for an outdoor meeting. Older scenes are in `OUT` in `story.js`.
 - Rows on the phone's bank page and on "Me": `X.ownRows`, `X.pressRows`, `X.mateRows`, `X.petRows`, `X.politicsRows`, `X.crewRows`, `X.planRows`, `X.willRows`.
 
 ## First week and places around town, December 24
@@ -166,4 +166,20 @@ These are working design choices for this game. They leave the other game's camp
 1. Play a normal week on a physical phone. Use continuous movement, buy groceries, do a shift by hand, visit a friend and reopen the save. Record cold start time, frame rate, thermal behavior and automatic quality reductions. Repeat on a PC with a dedicated GPU. A simulated touch run using the calendar covers different risks.
 2. Test cloud saves across devices through the game's own setup dialog. Keep credentials out of the repository, tests, logs and conversation.
 3. Check the seats and signage at different times of day. Test a new character and an older save, particularly a player-owned store and a playoff ticket.
-4. For story expansion, bring the existing threads together at the rail yard before adding new independent arcs. Test a second player on a separate branch when the single-player week is stable.
+4. Follow the rail yard from a completed third act through a weekly visit. Test a second player on a separate branch when the single-player week is stable.
+
+## December 24 · The last load
+
+The twelve backgrounds meet at the freight shed in Denver Heights. The first message depends on the choice saved in `story.f.act3`. The similarly named `story.act3` holds the date the previous act ended. An older save that finished Act Three gets one invitation four to eight game days after loading. The custom background stays open-ended.
+
+- Open **Phone → Lists** for the current chapter. The story card can answer even an archived message. It shows meeting times, decisions, directions, and the next act. Putting a story on hold freezes its open deadlines.
+- Match truck, door and time on the receipts. The night crew or the gate book can back up a claim after a mistake. A neighborhood lease needs both cooperation and a witness. Publication needs the player to agree to go on record.
+- At the sale, keep the crew unloading, help open a tool exchange, write for Nell, take an inventory job or leave. **Lists** and **Planner** show when a visit is possible. Approach on foot outside the shed from 7 am to 8 pm. A visit advances game time and opens again seven days later for that player. The exchange and newspaper each rotate through six encounters. The Work filter in Journal shows the chosen answers.
+- `acts11.js` and `yardroutes.js` hold the story. `yardwork.js` runs repeat visits. `chapters.js` connects the story to Lists. The exhaustive `t_lastload` checks run alongside randomized walks in `f_stories`.
+- **Planner** looks two weeks ahead. It carries overdue bills forward, accounts for overnight shifts, shows the last visit before a deadline and handles single, daily and weekly reminders. A long skip produces one alert per series.
+- **People** searches saved numbers, including accents and job titles. Stars persist per player. Family, friends, coworkers and plans can overlap. A map link points to an agreed public meeting place.
+- **Journal** records milestones and up to 64 editable notes. The family book survives an heir taking over. Each local player keeps a separate book. Older saves contribute only events supported by their records.
+
+### Player feedback behind the phone changes
+
+These examples helped choose the work. They are individual player discussions. [Stardew Valley players](https://www.reddit.com/r/StardewValley/comments/1bzumtx/) described repeating chores and checklists. [BitLife players](https://www.reddit.com/r/BitLifeApp/comments/1k1wiqh/) asked for groups in long relationship lists. [Sims players](https://www.reddit.com/r/Sims4/comments/1jivbxm/) described tracking generations in journals. The phone uses this game's own shifts, contacts, meetings and family events.
