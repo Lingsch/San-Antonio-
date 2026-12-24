@@ -1,0 +1,6 @@
+// Checks for Two-One-Oh without a browser: node twooneoh/test/run.mjs [quick]
+import { readFileSync, readdirSync } from 'fs'; import { fileURLToPath } from 'url'; import path from 'path';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), I = f => import(path.join(root, f)); let bad = 0, n = 0; const ok = (what, pass, more = '') => { n++; if (!pass) bad++; console.log((pass ? 'ok    ' : 'FAIL  ') + what + (more !== '' ? '  ' + (typeof more === 'string' ? more : JSON.stringify(more)) : '')); };
+const { readCity } = await I('people/city.js'), { People } = await I('people/maker.js'), { host, T } = await I('people/host.js'); await I('people/hours.js'); const C = await readCity(readFileSync(path.join(root, 'city/buildings.bin.gz'))); People.loadNow(C); host.S.players = [{ id: 'you', name: 'Alex Romero', first: 'Alex', sex: 'm', age: 27, x: 0, z: 0, inv: {} }]; host.S.clock = 7 * 60;
+const pick = process.argv.slice(2).filter(a => a !== 'quick'); for (const f of readdirSync(path.join(root, 'twooneoh/test')).filter(f => f.endsWith('.mjs') && f !== 'run.mjs').sort()) { if (pick.length && !pick.includes(f.replace('.mjs', ''))) continue; await (await I('twooneoh/test/' + f)).default({ ok, I, C, People, host, T }); }
+console.log(`${n} checks, ${bad} failed`); process.exit(bad ? 1 : 0);

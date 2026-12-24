@@ -1,0 +1,33 @@
+// Eleven needs, 0 to 100. Low ones slow you down, sour you and spoil your work. None of them kills you unless you asked for that.
+import { host, T } from '../../people/host.js';
+import { mine, NEEDS, opt, tell } from './state.js';
+import { perk } from './skills.js';
+// what an hour awake takes. good: where it settles by itself
+export const NEED = {
+  food: { n: 'Food', per: -4.4, icon: 'food', low: 'You\'re hungry', worst: 'You\'re weak from hunger' }, water: { n: 'Water', per: -5.6, icon: 'water', low: 'You\'re thirsty', worst: 'Your head is pounding. You need water' }, sleep: { n: 'Sleep', per: -5.4, icon: 'bed', low: 'You\'re tired', worst: 'You can hardly keep your eyes open' }, bathroom: { n: 'Bathroom', per: -8.5, icon: 'toilet', low: 'You need a bathroom', worst: 'You need a bathroom right now' }, clean: { n: 'Clean', per: -2.3, icon: 'shower', low: 'You could use a shower', worst: 'People are stepping back from you' }, comfort: { n: 'Comfort', per: -3.4, icon: 'chair', low: 'Your back aches', worst: 'Everything aches. Sit down' }, fun: { n: 'Fun', per: -2.8, icon: 'fun', low: 'You haven\'t done anything for fun lately', worst: 'Every day feels the same' }, company: { n: 'Company', per: -2.5, icon: 'hang', low: 'You haven\'t talked to anybody in a while', worst: 'You\'re lonely' }, romance: { n: 'Romance', per: -.55, icon: 'heart', low: 'You miss being close to somebody', worst: 'You\'re heartsore' }, calm: { n: 'Calm', per: 0, icon: 'calm', low: 'You\'re on edge', worst: 'You can\'t think straight' }, purpose: { n: 'Purpose', per: -.75, icon: 'purpose', low: 'You wonder what this is all for', worst: 'Money has stopped helping' },
+};
+const k = id => opt('need_' + id, 100) / 100;      // each has a slider: 0 is off
+export const need = (who, id) => { const s = k(id); return s <= 0 ? 100 : mine(who).needs[id]; };
+export const shift = (who, id, v, why) => { const n = mine(who).needs; if (!(id in n)) return; const a = n[id]; n[id] = Math.max(0, Math.min(100, a + v)); if (why && Math.abs(v) >= 8) host.emit('need', { who, id, v, why }); return n[id]; };
+export const shiftAll = (who, o, why) => { for (const id in o) shift(who, id, o[id], why); };
+// ---------- time goes by. min: game minutes; st: { asleep: how good the bed is, sitting, working (how hard), alone, hot, wet, driving } ----------
+export function pass(who, min, st = {}) {
+  const m = mine(who), n = m.needs, h = min / 60, hot = st.hot ?? Math.max(0, ((host.env?.().temp ?? 78) - 84) / 14), tire = 1 - Math.min(.6, perk(who, 'tire'));
+  if (st.asleep !== undefined) { const q = st.asleep; n.sleep = Math.min(100, n.sleep + h * (9.5 + 4.5 * q) * (1 + perk(who, 'sleep'))); n.comfort = Math.min(100, n.comfort + h * 9 * q); n.calm += (Math.min(92, 58 + 34 * q) - n.calm) * Math.min(1, h * .16); drop('food', -1.7); drop('water', -2.1); drop('bathroom', -5.2); drop('clean', -.8); drop('company', -.3); drop('fun', -.2); m.stats.slept += h; }
+  else { drop('food', NEED.food.per * (1 + (st.working || 0) * .35)); drop('water', NEED.water.per * (1 + hot * .8 + (st.working || 0) * .4)); drop('sleep', NEED.sleep.per * (1 + (st.working || 0) * .16) * tire); drop('bathroom', NEED.bathroom.per); drop('clean', NEED.clean.per * (1 + hot * 1.2 + (st.working || 0) * 1.1)); if (st.sitting) n.comfort = Math.min(100, n.comfort + h * 26 * st.sitting); else drop('comfort', NEED.comfort.per * (1 + (st.working || 0) * .8) * tire); drop('fun', NEED.fun.per * (st.working ? 1.5 : 1)); if (st.alone !== 0) drop('company', NEED.company.per * (st.alone ?? 1)); drop('romance', NEED.romance.per); drop('purpose', NEED.purpose.per * (st.working ? .2 : 1));
+    // calm drifts to where the rest of your life puts it
+    const low = ['food', 'water', 'sleep', 'comfort', 'fun', 'company'].reduce((a, i) => a + Math.max(0, 34 - need(who, i)), 0) / 4, debt = Math.min(22, late(m) * 7), aim = 74 - low - debt - (m.wanted?.lv || 0) * 9 - m.hurts.length * 5; n.calm += (aim - n.calm) * Math.min(1, h * .10); }
+  function drop(id, per) { n[id] = Math.max(0, n[id] + per * h * k(id)); }
+  for (const id of NEEDS) n[id] = Math.max(0, Math.min(100, n[id])); if (n.bathroom <= 0 && k('bathroom') > 0) { accident(who); } deadly(who, h); }
+const late = m => m.bills.filter(b => !b.paid && b.due < host.S.clock).length;
+function accident(who) { const n = mine(who).needs; n.bathroom = 55; n.clean = Math.min(n.clean, 8); n.calm = Math.max(0, n.calm - 22); tell('You didn\'t make it. You need a shower and clean clothes.'); host.emit('accident', { who }); }
+function deadly(who, h) { const n = mine(who).needs, m = mine(who); if (opt('deadly', 0) < 1) return; if (n.water <= 0) m.hp -= h * 7; if (n.food <= 0) m.hp -= h * 2.4; if (m.hp <= 0) host.emit('collapsed', { who, why: n.water <= 0 ? 'thirst' : 'hunger' }); }
+// ---------- what it does to you ----------
+const dip = (v, at = 30) => v >= at ? 0 : (at - v) / at;      // 0 fine, 1 at the bottom
+export function effects(who) { const f = id => dip(need(who, id)); const m = mine(who), hurt = m.hurts.reduce((a, q) => a + (q.slow || .1), 0);
+  return { hands: Math.max(.35, 1 - f('sleep') * .34 - f('calm') * .22 - f('food') * .14 - f('water') * .12 - hurt * .3), speed: Math.max(.45, 1 - f('food') * .24 - f('sleep') * .18 - f('water') * .16 - hurt), work: Math.max(.35, 1 - f('fun') * .16 - f('sleep') * .28 - f('calm') * .16 - f('comfort') * .10 - f('purpose') * .10 - f('food') * .12), temper: f('food') * .4 + f('sleep') * .3 + f('calm') * .5, smell: need(who, 'clean') < 22 ? 1 - need(who, 'clean') / 22 : 0, doze: need(who, 'sleep') < 12 ? 1 - need(who, 'sleep') / 12 : 0, lonely: f('company') }; }
+// the ones to show: nothing at all when you are all right
+export const lows = who => NEEDS.filter(id => need(who, id) < 25).map(id => ({ id, v: need(who, id), bad: need(who, id) < 10, ...NEED[id] })).sort((a, b) => a.v - b.v);
+export const mood = who => { const v = NEEDS.reduce((a, id) => a + need(who, id), 0) / NEEDS.length, L = lows(who); return L.some(l => l.bad) ? 'Miserable' : L.length > 2 ? 'Worn down' : L.length ? 'Getting by' : v > 78 ? 'Very good' : v > 60 ? 'Good' : 'All right'; };
+// ---------- eating and drinking, by what a thing is (KIND.food of the objects chat: { fill, water, joy }) ----------
+export function eat(who, f = {}, how = 1) { const fill = f.fill ?? 20, wet = f.water ?? 0; shift(who, 'food', fill * how); shift(who, 'water', wet); shift(who, 'bathroom', -fill * .16 - wet * .22); shift(who, 'fun', (f.joy ?? 2) * how); shift(who, 'calm', (f.joy ?? 2) * .5 * how); if (f.sick) { mine(who).hurts.push({ k: 'sick', n: 'Upset stomach', slow: .12, till: host.S.clock + 420 }); shift(who, 'bathroom', -45); } if (f.awake) shift(who, 'sleep', f.awake); host.emit('ate', { who, ...f }); }
