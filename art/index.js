@@ -14,6 +14,7 @@ import { glossy, signed, whole } from './gloss.js';
 import { toCity, layerMeans } from './tocity.js';
 import { SWAP, GREEN } from './props.js';
 import { fill } from './art.js';
+import { clip as motionOf, install as moveAll } from './motion.js';
 export const Mats = {}; let up = null;
 // the painted material for models: its surfaces come once there is a picture to draw on
 export function setup() { return up ||= (async () => { if (!G.renderer) await new Promise(r => { const t = setInterval(() => { if (G.renderer) { clearInterval(t); r(); } }, 40); }); const low = !!G.low, a = await loadSurfaces({ THREE, renderer: G.renderer, size: low ? 256 : 512, wait: false }); G.renderer.resetState(); U.uArr.value = a[0]; U.uArn.value = a[1]; return a; })(); }
@@ -23,7 +24,7 @@ Mine.init({ THREE, world: Mats.world, glass: Mats.glass, gloss: Mats.gloss }); s
 const known = id => Mine.has(id), size = (id, s) => { if (s) asked[id] = s; return Mine.info(id)?.size || asked[id]; }, asked = {};
 if (FLAGS.art) own(Door, {
   get(id, o = {}) { if (known(id)) return Mine.get(id, { ...o, paint: o.paint || (o.tint !== undefined ? [o.tint] : undefined) }); const g = standIn(id, o.size || size(id) || [.5, .5, .5], o.tint); if (!Mine.data || !Object.keys(Mine.data).length) Mine.init().then(() => { if (known(id) && g.parent !== undefined) { g.clear(); g.add(Mine.get(id, o)); delete g.userData.standIn; } }); return g; },
-  has: known, load: async ids => { await Mine.init(); await Promise.all([].concat(ids || []).map(i => Mine.ready(i).catch(() => 0))); return true; }, clip: n => Mine.clip(n), size, info: id => Mine.info(id), geo: (id, lod, o) => Mine.geo(id, lod, o), mats: Mats
+  has: known, load: async ids => { await Mine.init(); await Promise.all([].concat(ids || []).map(i => Mine.ready(i).catch(() => 0))); return true; }, clip: n => motionOf(n) || Mine.clip(n), size, info: id => Mine.info(id), geo: (id, lod, o) => Mine.geo(id, lod, o), mats: Mats
 }, 'art');
 const icon0 = Door.icon; if (FLAGS.art) own(Door, { icon: id => Mine.icon(id) || icon0.call(Door, id) }, 'art');
 // the city's own walls, roofs and streets, painted: one layer a frame, once you are standing in it
@@ -45,6 +46,10 @@ export const doorLeaf = X.doorLeaf = d => { const o = Door.get(d.piece, { paint:
 // people in clothes of today
 if (FLAGS.art && FLAGS.wear !== false && !X.noWear) import('./folk.js').then(M => M.takeOver()).catch(e => console.warn('art: clothes', e.message));
 // crowds and hordes made of the same people (crowd.js), whenever Chat 4's view is loaded. Awaited, so that it is there before the first crowd is
-if (FLAGS.art && !X.noCrowdArt && (FLAGS.combat || FLAGS.people)) try { const [V, R, C] = await Promise.all([import('../combat/view.js'), import('../combat/rig.js'), import('./crowd.js')]); await Promise.race([C.takeOver(V, R), new Promise(r => setTimeout(r, 6000))]); } catch (e) { console.warn('art: crowds keep their stand-ins,', e.message); }
+if (FLAGS.art && !X.noCrowdArt && (FLAGS.combat || FLAGS.people)) try { const [V, R, C] = await Promise.all([import('../combat/view.js'), import('../combat/rig.js'), import('./crowd.js')]); if (!X.noMotion) X.motionIn = moveAll(R); await Promise.race([C.takeOver(V, R), new Promise(r => setTimeout(r, 6000))]); } catch (e) { console.warn('art: crowds keep their stand-ins,', e.message); }
+// weapons and carried things in everybody's hands (arms.js)
+if (FLAGS.art && !X.noArms && (FLAGS.combat || FLAGS.people)) Promise.all([import('../combat/arms.js'), import('../combat/fighter.js'), import('../combat/figure.js'), import('../combat/combat.js'), import('./arms.js'), import('../combat/rig.js')]).then(([arms, F, G_, C, A, rig]) => A.takeOver({ arms, rig, FighterView: F.FighterView, Figure: G_.Figure, Combat: C.Combat, Mine, Mats })).catch(e => console.warn('art: stand-ins stay in the hands,', e.message));
+// close somebody's hands round something: X.fists(m, right, left), m: Folk.make(...).m
+import('./people.js').then(q => { X.fists = q.fists; }).catch(() => {});
 export { Mine as ArtDoor };
 export * from './shell.js';

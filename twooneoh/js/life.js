@@ -12,6 +12,7 @@ import { win, pass, choose, Screen, esc } from './ui.js';
 import { homeOf, isMine } from './homes.js';
 import { cutOff } from './money.js';
 import { learn } from './skills.js';
+import { closetWindow } from './clothes.js';
 export const Life = { spots: [] };      // other parts add what else a spot offers: fn(spot, who) -> [{ label, icon, act }]
 let pose = null; const stand = () => { P.pose = null; pose = null; doing.you = {}; };
 // is this somebody else's home, and are you allowed
@@ -25,7 +26,7 @@ export const nextShift = who => { let b = null; for (const j of mine(who).jobs) 
 const busy = (who, name, min, st, after, small) => { P.pose = pose = st.pose || { work: 1 }; const t0 = now(); void t0; if (min <= 12) { S.clock += min; settle(); after(); setTimeout(stand, G.test ? 0 : 700); return true; } pass(min, small || name, d => skip(who, d, st)).then(() => { stand(); after(); }); return true; };
 const wash = (who, spot) => { if (cutOff(who, 'water')) { tell('Nothing comes out. The water is shut off.'); return; } busy(who, 'Shower', 14, { alone: 1 }, () => { shift(who, 'clean', 100); shift(who, 'comfort', 14); shift(who, 'calm', 6); const m = mine(who); (m.use ||= {}).water = (m.use.water || 0) + .35; tell('Clean again.'); host.emit('washed', { who }); }, 'In the shower'); void spot; };
 function offers(who) { const s = facing(); if (!s) return []; const L = [], add = (label, icon, act, top = 0) => L.push({ label, icon, act, top, d: .6 }), my = s.bid != null && isMine(who, s.bid), home = s.bid != null && People.isHome(s.bid);
-  if (s.thing) { if (s.use === 'tv') add('Watch TV', 'fun', () => watch(who, s)); } else switch (s.use) {
+  if (s.thing) { if (s.use === 'tv') add('Watch TV', 'fun', () => watch(who, s)); if (s.use === 'closet' && my) add('Change clothes', 'hanger', () => closetWindow(who)); } else switch (s.use) {
     case 'bed': add('Sleep', 'bed', () => { if (!guest(who, s.bid)) { tell('That\'s somebody\'s bed.'); return; } sleep(who, { quality: my ? homeOf(who)?.bedq || .85 : .7 }); }); add('Sit down', 'chair', () => sit(who, s)); break;
     case 'toilet': add('Use the bathroom', 'toilet', () => busy(who, 'Bathroom', 5, {}, () => { shift(who, 'bathroom', 100); shift(who, 'clean', -2); host.emit('toilet', { who }); })); break;
     case 'shower': add('Take a shower', 'shower', () => wash(who, s)); break;
