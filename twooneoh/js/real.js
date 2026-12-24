@@ -1,6 +1,6 @@
 // The objects chat's world, joined to this life: what things give you, whose they are, time that goes by, food that is really in the fridge, a till that rings.
 import { G, S, X, Bus, onStep } from '../../engine/core.js';
-import { Act, Player } from '../../engine/contracts.js';
+import { Act, Player, Things } from '../../engine/contracts.js';
 import { P } from '../../engine/walk.js';
 import { KIND } from '../../things/kinds/index.js';
 import { floors, inside, mark, destroy, get, bagOf } from '../../things/use/state.js';
@@ -10,7 +10,7 @@ import { host, T } from '../../people/host.js';
 import { NEEDS, mine, tell, inv } from './state.js';
 import { eat, shift as needShift } from './needs.js';
 import { learn } from './skills.js';
-import { cutOff, pay } from './money.js';
+import { cutOff, pay, can } from './money.js';
 import { homeOf, isMine } from './homes.js';
 import { skip } from './time.js';
 import { sleep, guest } from './life.js';
@@ -32,6 +32,13 @@ Bus.on('take', ({ who, thing, owner, verb }) => { if (!live(who) || typeof owner
 Bus.on('put', ({ who, thing, owner }) => { const b = live(who) && basket(who); if (!b?.phys || !thing || G.indoors?.id !== b.bld) return; const o = b.phys[thing.k]; if (o) { if (--o.n <= 0) delete b.phys[thing.k]; } void owner; });
 X.payHere = (who, t) => { const H = here(); if (!H) { tell('Nobody\'s at the register.'); return false; } checkout(who, H).then(v => { if (v === false && !Object.keys(basket(who).phys || {}).length) tell('There\'s nothing to pay for.'); }); void t; return true; };
 X.buyFrom = (who, t) => { const L = inside(t), q = L[Math.floor(Math.random() * L.length)], k = q?.k || (/soda/.test(t.k) ? 'soda_can' : 'potato_chips'); if (!pay(who, 2, 'Vending machine')) { tell('You don\'t have two dollars.'); return false; } const i = inv(who); i[k] = (i[k] || 0) + 1; if (q) destroy(q, 'sold'); tell(`${KIND[k].n}. It drops.`); return true; };
+// whatever else asks for money or a price in a store asks here: vending machines, gas pumps, self-checkout
+X.wallet = { can: (who, v) => live(who) ? can(who, v) : (Player(who).cash ?? 0) >= v, pay: (who, v, what, bld) => pay(who, v, what || (bld != null ? People.placeName(bld, 0) : 'Store')) };
+X.priceOf = (k, bld) => { const t = bld != null && !People.isHome(bld) ? (here()?.bld === bld ? here().trade : People.firms(bld)[0]?.trade) : null; return KIND[k] ? priceOf(k, t) : 0; };
+// what lies in a cart beside you is paid with the rest, and then all of it is yours, for the shelves' own list as well
+X.cartHere = (who, bld) => { const o = {}; try { const T0 = Things.tab(who, bld), b = Things.bill(who, bld); for (const q of b.list || []) { const n = q.n - (T0[q.k] || 0); if (n > 0) o[q.k] = { n, p: q.price }; } } catch { /* no carts yet */ } return o; };
+X.settled = (who, bld) => { const w0 = X.wallet, t0 = X.tell; X.wallet = { can: () => true, pay() {} }; X.tell = () => {}; try { if (Things.bill(who, bld).n) Things.pay(who, bld); } catch { /* nothing to settle */ } X.wallet = w0; X.tell = t0; };
+let outAt = null; Bus.on('walkedout', e => { outAt = { bld: e.bld, t: G.time }; }); Bus.on('crime', e => { if (e?.what !== 'shoplifting' || !live(e.who) || e.c) return; if (outAt && outAt.bld === e.to && G.time - outAt.t < 40) return; const it = {}; for (const q of e.for || []) it[q.k] = { n: q.n, p: priceOf(q.k, People.firms(e.to)[0]?.trade) }; host.emit('walkedout', { who: e.who, bld: e.to, firm: 0, trade: People.firms(e.to)[0]?.trade, name: People.placeName(e.to, 0), open: e.sum, hid: 0, it, h: {} }); });
 X.bank = () => { setTimeout(() => X.phoneGo?.('bank'), 60); };
 const look0 = X.lookIn; X.lookIn = t => { const H = storeOf(t?.bld); if (H && KIND[t.k].tags.some(q => q === 'shelfing' || q === 'cooler')) { const S0 = shelves(H.trade, H.name), n = {}; for (const q of inside(t).slice(0, 60)) for (const s of S0) if (s.L.includes(q.k)) n[s.id] = (n[s.id] || 0) + 1; const s = Object.entries(n).sort((a, b) => b[1] - a[1])[0]; browse('you', H, s?.[0] || (/cooler|freez/.test(t.k) ? 'cold' : undefined)); return; } look0?.(t); };
 // ---------- food that is really there ----------

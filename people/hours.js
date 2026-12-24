@@ -49,7 +49,7 @@ function plan(p, day) {
   busy.sort((a, b) => a.a - b.a); const taken = busy.slice(); let t = 0; for (const s of taken) { if (s.a > t) fill(t, s.a); t = Math.max(t, s.b); } if (t < DAY) fill(t, DAY); L = busy.sort((a, b) => a.a - b.a); plans.set(key, L); if (plans.size > 6000) for (const q of plans.keys()) { plans.delete(q); if (plans.size < 5000) break; } return L; }
 export const dayPlan = (id, day) => { const p = People.get(id); return p ? plan(p, day) : []; };
 export function At(id, clock = host.S.clock) {
-  const p = People.get(id); if (!p || p.dead) return { doing: 'gone', bld: null, where: 'gone' }; const S = host.S, busy = S.people?.busy?.[id]; if (busy && busy.a <= clock && clock < busy.b) return { ...busy, until: busy.b };      // somebody has them doing something else: a date, a cell, a hospital bed
+  const p = People.get(id); if (!p || p.dead || p.gone) return { doing: 'gone', bld: null, where: 'gone' }; const S = host.S, busy = S.people?.busy?.[id]; if (busy && busy.a <= clock && clock < busy.b) return { ...busy, until: busy.b };      // somebody has them doing something else: a date, a cell, a hospital bed
   if (p.home == null && !p.work) return { doing: 'out', bld: null, where: 'out', until: clock + 60 };
   const day = T.day(clock), m = clock - (day - 1) * DAY, L = plan(p, day); let i = L.findIndex(s => m >= s.a && m < s.b); if (i < 0) i = L.length - 1; const s = L[i], n = L[i + 1], out = { ...s, until: (day - 1) * DAY + s.b, since: (day - 1) * DAY + s.a, next: n ? n.doing : 'sleep' }; if (s.doing === 'way') { out.t = clamp((m - s.a) / Math.max(1, s.b - s.a)); out.car = travel(s.from, s.to) > 6 && p.age > 17; } return out; }
 // in words, for a map, a phone or a question

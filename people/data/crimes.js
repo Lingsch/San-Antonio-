@@ -17,6 +17,7 @@ export const CRIME_LIST = [
   C('burglary', 'theft', 'Burglary of a home', 'F2', { heat: 40, sees: ['owner', 'neighbor', 'alarm'], skill: ['sneaking', 'lockpicking', 'covering'], d: 'Into a home that is not yours, meaning to take something.' }),
   C('burglarybiz', 'theft', 'Burglary of a business', 'F3', { heat: 28, sees: ['alarm', 'camera', 'guard'], skill: ['lockpicking', 'covering'], d: 'Into a shop or an office after hours.' }),
   C('autotheft', 'theft', 'Car theft', 'F3', { heat: 34, sees: ['owner', 'anyone', 'tracker'], skill: ['hotwiring', 'cars'], d: 'Somebody else\'s car, with or without the keys.' }),
+  C('aircraft', 'theft', 'Taking an aircraft', 'F1', { heat: 95, sees: ['anyone', 'camera'], skill: ['planes'], d: 'Everybody within ten miles can see it, and it has a number on the tail.' }),
   C('breakcar', 'theft', 'Breaking into a car', 'A', { heat: 14, sees: ['anyone', 'owner'], skill: ['sneaking'], d: 'A window and whatever was on the seat.' }),
   C('robbery', 'force', 'Robbery', 'F2', { heat: 65, sees: ['victim', 'camera'], skill: ['planning'], d: 'Taking it from a person who is standing there.' }),
   C('armedrobbery', 'force', 'Armed robbery', 'F1', { heat: 85, sees: ['victim', 'camera'], skill: ['planning'], d: 'The same, with a weapon in your hand.' }),
