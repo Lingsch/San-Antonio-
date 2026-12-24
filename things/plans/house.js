@@ -17,6 +17,7 @@ class Draw {
   join(a, b, t, o = {}) { if (this.m && o.at === 'lo' || this.m && o.at === 'hi') { const s = a && b && this.L.shared(a, b); if (s && !s.up) o = { ...o, at: o.at === 'lo' ? 'hi' : 'lo' }; } this.L.join(a, b, t, o); return this; }
   // how well it fits: the front door has to open into a living room or hall, the back door not into a bath or bedroom
   score() { const R = this.L.rooms, at = d => R.find(q => d.x + d.nx * .3 > q.x0 && d.x + d.nx * .3 < q.x1 && d.z + d.nz * .3 > q.z0 && d.z + d.nz * .3 < q.z1); let s = -this.bad; for (const d of doorsOn(this.S.f)) { const q = at(d); s += !q ? -6 : /living|hall|den|foyer/.test(q.kind) ? 6 : /dining|kitchen/.test(q.kind) ? 1 : /bed/.test(q.kind) ? -5 : -12; } for (const d of [...doorsOn(this.S.b), ...doorsOn(this.S.l), ...doorsOn(this.S.r)]) { const q = at(d); s += !q ? -3 : /kitchen|dining|laundry/.test(q.kind) ? 3 : /hall|living|den/.test(q.kind) ? 2 : /bed/.test(q.kind) ? -2 : -9; }
+    /* the garage lies behind this wall: rooms for the day belong next to it */ const sp = [...this.S.l, ...this.S.r].find(w => w.split); if (sp) { const hi = sp.x0 > (this.b.x0 + this.b.x1) / 2, e = hi ? this.b.x1 : this.b.x0; for (const q of R) if (Math.abs((hi ? q.x1 : q.x0) - e) < .1) s += (/living|kitchen|dining|hall|family|laundry/.test(q.kind) ? 1.1 : -.5) * (q.z1 - q.z0); }
     for (const q of R) { const w = q.x1 - q.x0, d = q.z1 - q.z0, a = Math.min(w, d); if (/bed|living|kitchen/.test(q.kind)) s -= Math.max(0, 2.5 - a) * 6; if (/bath/.test(q.kind)) s -= Math.max(0, 1.5 - a) * 9 + (a > 2.9 ? 2 : 0); } return s; }
 }
 // one room behind the other
@@ -97,7 +98,7 @@ function reachable(D) {
 }
 export function houseFloors(o) {
   const { walls, hs, r } = o, nf = walls.length, B = inside(walls[0]), W = B.x1 - B.x0, L = B.z1 - B.z0; const fd = doorsOn(sidesOf(walls[0]).f)[0], mid = (B.x0 + B.x1) / 2, side = fd ? fd.x > mid + .4 : r() < .5;
-  const tall = nf > 1 && L >= 7.2 && W >= 5.7, out = []; const mirror = fd && Math.abs(fd.x - mid) < 1.6 ? [side, !side] : [side];
+  const tall = nf > 1 && L >= 7.2 && W >= 5.7, out = []; const cutOff = walls[0].some(w => w.split), mirror = cutOff || fd && Math.abs(fd.x - mid) < 1.6 ? [side, !side] : [side];
   const ways = tall ? [below] : W < 6.2 ? [shotgun] : W < 10.4 ? [bungalow] : W < 12 ? [ranch, bungalow] : [ranch]; let best = null;
   for (const way of ways) for (const m of mirror) { const D = new Draw(walls[0], hs[0], m); const vc = tall ? D.v(clamp(L * .46, HALL + 2.7, L - STAIR - 2.7), 'l') : 0, K = { vc, us: .95, ue: .95 + RUN }; way(D, r, o, K); const s = D.score() + (way === ways[0] ? 1 : 0) + (m === side ? .5 : 0); if (!best || s > best.s) best = { s, D, K, m }; }
   const finish = (D, f) => { const fix = corner(D), P = D.L.done(); fix(P); openingsAgain(P); bites(P); P.h = hs[f]; P.floor = f; return P; };
