@@ -57,6 +57,41 @@ for s_ in(-1,1):
     TOE[s_]=(np.minimum(c,4.25),t)
 def DW(k,s): return float(np.interp(k,KK,TOE[s][0]))
 def room(k,s): return float(np.interp(k,KK,TOE[s][1]))      # under 1.2: a house stands on the water, there is no walk
+# where a house stands on the water there is no level walk: a walkway of planks on brackets goes round it, over the river
+def over(k,s):      # how far a house reaches over the water
+    t=0.
+    for d in np.arange(.2,4.4,.2):
+        if inhouse(*spot(k,s,-d)): t=float(d)+.2
+    return t
+LEDGE=[]
+for s_ in(-1,1):
+    r_=[]
+    for k in np.arange(3,NP-4,.5):
+        if room(k,s_)<1.25:
+            if r_ and k-r_[-1][1]<=2.5: r_[-1][1]=k
+            else: r_.append([k,k])
+    for a_,b_ in r_:
+        while a_>3 and room(a_,s_)<2.: a_-=.5
+        while b_<NP-4 and room(b_,s_)<2.: b_+=.5
+        q_=np.arange(a_-1.,b_+1.01,.5); h_=np.array([over(k,s_) for k in q_]); h_=np.max(np.stack([np.pad(h_,2)[i:i+len(h_)] for i in range(5)]),0)
+        if h_.max()>1.7 or len(q_)<5: continue
+        for _ in range(2): h_=np.convolve(np.pad(h_,2,mode='edge'),np.ones(5)/5,'valid')
+        LEDGE.append((s_,q_,h_))
+def ledges(m,name,k0,k1,ox,oz):
+    lt=LITE[0]
+    for s,q,h in LEDGE:
+        I=[i for i in range(len(q)) if k0-1e-6<=q[i]<=k1+1e-6]
+        if len(I)<2: continue
+        at=lambda i,d,y: (lambda p:(p[0]-ox,walkY(q[i])+y,p[1]-oz))(spot(q[i],s,d)); din=lambda i: .34-h[i]*1.; dout=lambda i: -h[i]-1.45; fl=s>0; st=2 if lt else 1; J=I[::st]+([I[-1]] if I[::st][-1]!=I[-1] else [])
+        for i,j in zip(J,J[1:]):
+            A,B,C,D_=at(i,din(i),.035),at(j,din(j),.035),at(j,dout(j),.035),at(i,dout(i),.035); f=[A,B,C,D_]; n=np.cross(np.subtract(B,A),np.subtract(D_,A)); up=n[1]>0; m.surf('planks',0x9a7650); uv=((0,q[i]),(0,q[j]),(1.2,q[j]),(1.2,q[i])); m.quad(*(f if up else f[::-1]),uv=uv if up else uv[::-1])
+            E0,E1=at(i,dout(i),-.15),at(j,dout(j),-.15); m.surf('planks',0x6a4e34); g=[D_,C,E1,E0]; m.quad(*g); m.quad(*g[::-1])
+            if lt: continue
+            U0,U1=at(i,din(i),-.15),at(j,din(j),-.15); u=[U0,U1,E1,E0]; m.quad(*(u[::-1] if up else u))
+            c=[(A[n_]+B[n_]+C[n_]+D_[n_])/4 for n_ in range(3)]; t=np.subtract(B,A); an=math.atan2(-t[2],t[0]); L_=math.hypot(t[0],t[2]); w=abs(din(i)-dout(i)); m.push((c[0],c[1],c[2]),(0,an,0)); sol(m,-L_/2-.12,L_/2+.12,-w/2,w/2,-.3,0.,'floor'); e=1 if (np.array([math.sin(an),math.cos(an)])@np.array([D_[0]-A[0],D_[2]-A[2]]))>0 else -1; sol(m,-L_/2,L_/2,*sorted((e*(w/2-.10),e*(w/2))),0.,1.02); m.pop()
+            m.col(IR); P0,P1=at(i,dout(i)+.07,.03),at(j,dout(j)+.07,.03); [m.tube([(P0[0],P0[1]+y,P0[2]),(P1[0],P1[1]+y,P1[2])],.024 if y>.9 else .013,4,caps=False) for y in(.30,.62,1.0)]
+            if (i-I[0])%2==0: m.slab(P0[0]-.03,P0[0]+.03,P0[1]-.1,P0[1]+1.02,P0[2]-.03,P0[2]+.03); b0=at(i,dout(i)+.12,-.16); b1=at(i,.02,-.62); m.tube([b0,b1],.045,4,caps=False); m.tube([at(i,dout(i)+.12,-.19),at(i,.05,-.19)],.05,4,caps=False)
+            if (i-I[0])%8==4: m.col(0x1c1c1c); m.slab(P0[0]-.07,P0[0]+.07,P0[1]+1.02,P0[1]+1.06,P0[2]-.07,P0[2]+.07); m.col(0xffdf9c,NIGHT); m.cyl(.05,.16,(P0[0],P0[1]+1.06,P0[2]),n=6); lamp(m,P0[0],P0[1]+1.3,P0[2],0xffd890,6,.6)
 # ---- plants, few triangles each: [(color, V, N, F)]. They are stamped into the piece by the hundred
 GREENS=(0x3f7a38,0x4c8a3e,0x5a9648,0x35682f); 
 def leaf_(c,d,L_,W,n=3,sag=.30,cup=.10,heart=.2,two=True,col=1):
@@ -306,7 +341,7 @@ def riverpiece(name,k0,k1,bridges=(),seed=1,cafe=()):
                     A=np.array(W3(a_,s,da if da<1 else DW(a_,s)-.2,walkY(a_)+3.)); B=np.array(W3(b_,s,db if db<1 else DW(b_,s)-.2,walkY(b_)+3.)); n=9; L_=[A+(B-A)*j/n-np.array([0,.32*4*(j/n)*(1-j/n),0]) for j in range(n+1)]; m.col(0x1c1c1c); m.tube([tuple(p) for p in L_[::3]],.008,n=3,caps=False); m.col(0xffe0a0,NIGHT)
                     for p in L_[1:-1]: x,y,z=p; r=.036; V=[(x+r,y-.06,z),(x-r,y-.06,z),(x,y-.06,z+r),(x,y-.06,z-r),(x,y-.012,z),(x,y-.115,z)]; m.mesh(V,[(4,2,0),(4,0,3),(4,3,1),(4,1,2),(5,0,2),(5,3,0),(5,1,3),(5,2,1)])
                 c=(ka+kb)/2; [lamp(m,*W3(q_,s,2.,walkY(q_)+2.6),0xffca78,11,1.3) for q_ in np.arange(ka+1.,kb,3.)]
-        m.meta['bare']=[q for r in m.meta['bare'] for q in dry(r,ox,oz)]; bed.done(); finish(m,reach=2.,floor=None,rays=24)
+        ledges(m,name,k0,k1,ox,oz); m.meta['bare']=[q for r in m.meta['bare'] for q in dry(r,ox,oz)]; bed.done(); finish(m,reach=2.,floor=None,rays=24)
     L[name]=f
 MID=lambda a,b: tuple(round(float(v),1) for v in lerp_(PR,(a+b)/2)[:2])
 def bridge_at(k):      # the nearest place where both ends of a footbridge stand on free ground
