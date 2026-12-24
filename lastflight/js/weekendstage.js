@@ -19,6 +19,7 @@ import './effects2.js';
 import { PLACES } from './places.js';
 import { KIND } from '../../things/kinds/index.js';
 import { slept } from './needs.js';
+import { heroDress } from './dress.js';
 import { itemOf, give, take, count, roll, lootOf, ITEM } from './items.js';
 const { sin, cos, PI, random, min, max, atan2, abs } = Math, rnd = (a, b) => a + random() * (b - a), pick = a => a[Math.floor(random() * a.length)];
 const V = Stage.prototype;
@@ -104,7 +105,28 @@ V.seats = function* (s) {
   if (this.skip) return L.F.seats_; const M = this.followers().map(e => ({ id: e.key || e.id, n: (e.name || 'Somebody').split(',')[0], e })); const me = { id: 'you', n: L.hero.first + ' (you)' }, all = [me, ...M]; if (all.length <= s.n) { L.F.seats_ = { all: 1 }; return { all: 1 }; } this.lock(); document.exitPointerLock?.(); Input.state && (Input.state.freeMouse = true); const on = new Set(all.slice(0, s.n).map(q => q.id)); const box = el('<div id="hSeats" class="live"></div>', document.getElementById('lf')); let done = false; const draw = () => { box.innerHTML = `<h3>${s.n} seats</h3><p>Choose who goes. The others stay with whoever stays.</p>` + all.map(q => `<button data-id="${q.id}" class="${on.has(q.id) ? 'on' : ''}">${q.n}<span>${on.has(q.id) ? 'Goes' : 'Stays'}</span></button>`).join('') + `<button class="ok" ${on.size > s.n ? 'disabled' : ''}>${on.size === all.length ? 'That\'s everybody' : on.size < s.n ? on.size + ' of ' + s.n + ' seats taken. Go' : 'All ' + s.n + ' seats taken. Go'}</button>`; for (const b of box.querySelectorAll('[data-id]')) b.onclick = () => { const id = b.dataset.id; on.has(id) ? on.delete(id) : on.size < s.n && on.add(id); draw(); }; box.querySelector('.ok').onclick = () => { done = true; }; }; draw(); yield () => done; box.remove(); Input.state && (Input.state.freeMouse = false); this.unlock(); const r = { all: 0, left: all.length - on.size, gave: on.has('you') ? 0 : 1 }; if (!r.left) r.all = 1; L.F.seats_ = r; L.F.aboard = [...on]; return r;
 };
 // it lifts off. you are in it, or you stand there and watch
-V.fly = function* () { if (this.skip) return; const f = this.effects.find(f => f.heli); if (!f) return; const h = f.heli, aboard = !L.F.aboard || L.F.aboard.includes('you') || L.F.seats_?.all, x = h.position.x + G.org.x, z = h.position.z + G.org.z; const on = L.F.aboard; for (const e of this.followers()) if (!on || on.includes(e.key || e.id)) { Crowd.drop(e); } const p = this.body('pilot'); if (p) { this.who.delete('pilot'); Crowd.drop(p); } this.lock(); if (aboard) { P.unseen = 1; P.x = x; P.z = z; } f.go = 1; Snd.music?.('title'); for (let t = 0; t < 8.5; t += this.dt) { const a = h.rotation.y, cx = aboard ? x - sin(a + 2.5) * 17 : P.x - sin(a) * 3.2 + cos(a) * 1.1, cz = aboard ? z - cos(a + 2.5) * 17 : P.z - cos(a) * 3.2 - sin(a) * 1.1, y = X.hgt(cx, cz) + 1.9; cam.scene = { mode: 'scene', t: 9, time: .1, from: { x: cx, y, z: cz }, at: { x: cx, y, z: cz }, to: { x: h.position.x + G.org.x, y: h.position.y + 1.4, z: h.position.z + G.org.z } }; yield; } P.unseen = 0; cam.scene = null; this.unlock(); };
+// they come down first, then somebody gets out and counts
+V.landed = function* (s) { if (this.skip) return; const f = this.effects.find(f => f.heli || f.h); if (!f) return; HUD.obj(words(s.t || 'Let them land'), null, 'heli'); let t = 0; yield () => { t += this.dt; return f.down || t > 24; }; yield .6; HUD.obj(''); };
+V.fly = function* () {
+  if (this.skip) return; const f = this.effects.find(f => f.heli); if (!f) return; const h = f.heli, on = L.F.aboard, aboard = !on || on.includes('you') || L.F.seats_?.all, x = h.position.x, z = h.position.z; this.lock(); if (aboard) { P.unseen = 1; P.x = x; P.z = z; } this.board_(f, on, aboard); f.go = 1; HUD.show(false); Snd.music?.('title'); const a = h.rotation.y, y0 = X.hgt(x, z); let cut = 0;
+  for (let t = 0; t < (aboard ? 14.5 : 9); t += this.dt) {
+    const hx = h.position.x, hy = h.position.y, hz = h.position.z; let c, to;
+    if (!aboard) { c = [P.x - sin(a) * 3.2 + cos(a) * 1.1, 0, P.z - cos(a) * 3.2 - sin(a) * 1.1]; c[1] = X.hgt(c[0], c[2]) + 1.9; to = [hx, hy + 1.4, hz]; }
+    // on board: first from the ground, then from in front of it, with the field and who is left on it going small below
+    else if (t < 3.4) { c = [x - sin(a + 2.5) * 17, 0, z - cos(a + 2.5) * 17]; c[1] = X.hgt(c[0], c[2]) + 1.9; to = [hx, hy + 1.4, hz]; }
+    // and at the end from beside the open door, with everybody in it
+    else if (t > 9.4) { const w = (u, v) => [hx + u * cos(a) + v * sin(a), hz - u * sin(a) + v * cos(a)], k = (t - 9.4) / 5, q = w(4.3 + k * .5, 2.1 - k * .7), o = w(-.2, 0); c = [q[0], hy + 2.25, q[1]]; to = [o[0], hy + 1.62, o[1]]; }
+    else { if (!cut) { cut = 1; for (let i = 0; i < 16; i++) { const b = i * 2.4, r = 9 + i * 1.7, q = snap(x + sin(b) * r, z + cos(b) * r, P, { r: 5 }); if (q) { const e = Crowd.one(i % 5 ? 'walk' : 'soldier', q[0], q[1], 0, { yaw: b + PI }); if (e) { e.horde = 1; e.seenT = 1; } } } } c = [hx + sin(a + .5) * 15, hy + 4.6, hz + cos(a + .5) * 15]; to = [hx * .8 + x * .2, hy * .8 + y0 * .2 + .6, hz * .8 + z * .2]; }
+    cam.scene = { mode: 'scene', t: 9, time: .1, from: { x: c[0], y: c[1], z: c[2] }, at: { x: c[0], y: c[1], z: c[2] }, to: { x: to[0], y: to[1], z: to[2] } }; yield;
+  }
+  for (const e of this.aboard_ || []) Crowd.drop(e); this.aboard_ = null; P.unseen = 0; cam.scene = null; HUD.show(true); this.unlock();
+};
+// everybody who goes takes a seat: whoever flies it in front, you beside the open door, the others on the benches
+V.board_ = function (f, on, aboard) {
+  const D = f.deck, l = this.aboard_ = [], p = this.body('pilot'), go = this.followers().filter(e => !on || on.includes(e.key || e.id)); if (!D) { for (const e of go) Crowd.drop(e); if (p) Crowd.drop(p); return; } if (p) { D.board(p, .5, 2.35, 0, { act: 'sit', up: -.2, now: 1 }); l.push(p); }
+  if (aboard) { const e = Crowd.one('person', P.x, P.z, 0, { look: { ...heroDress(L.job, L.hero.g), ...L.hero.look }, name: '' }); if (e) { e.script = 1; e.keep = 1; e.safe = 1; D.sit(e, D.seats[0]); l.push(e); } }
+  for (const e of go) { e.follow = 0; e.state = 'stand'; e.keep = 1; e.safe = 1; e.held = null; const s = D.free(); if (s && !e.animal) { D.sit(e, s); l.push(e); } else Crowd.drop(e); }
+};
 // the words that only some jobs use: until they have their own scene, the plainest version of each
 // another floor of the same building. where the city can't build it (yet), the ground floor stands in
 V.level = function* (s) { const D = this.site; D.floor = s.id === 'ground' || !L.floors ? null : s.id; PLACES[D.set]?.(D, D.floor); D.got = {}; if (L.floors) { if (!this.skip) { HUD.fade(1); this.lock(); yield .6; } const q = D.spots[s.at] || D.guess('door'); yield* this.wait_(Game_().world({ ...L.world, floor: D.floor }, q.x, q.z, q.yaw || 0)); if (!this.skip) { HUD.fade(0); this.unlock(); } } if (s.at) { const q = this.at(s.at); if (q) { D.anchor = { x: q.x, z: q.z }; teleport(q.x, q.z, q.yaw ?? P.yaw, q.y); } this.gather(); } };
