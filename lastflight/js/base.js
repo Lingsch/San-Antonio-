@@ -1,5 +1,6 @@
 // A gate of the base, laid out from imagination: two lanes and a booth under a roof, a wire fence, a gate for people on foot, tents, trucks, a supply hut, an armory in a container and a culvert under the south fence.
-import { G, X, Bus, onStep, hyp, lerp, clamp, wrapA } from '../../engine/core.js';
+import { G, S, X, Bus, onStep, onFrame, hyp, lerp, clamp, wrapA } from '../../engine/core.js';
+import { Lights } from '../../engine/light.js';
 import { Cars } from '../../engine/contracts.js';
 import { P } from '../../engine/walk.js';
 import { War, Crowd } from '../../combat/index.js';
@@ -75,4 +76,6 @@ const ids0 = WORK.ids; WORK.ids = function* (s) {
   }
   HUD.obj(''); return { idswrong: wrong };
 };
+// lamps under the roof, in the booth, and before the tents, for as long as it isn't day
+onFrame(() => { const D = L.site; if (!L.on || D?.set !== 'gate' || hyp(P.x - D.x, P.z - D.z) > 170) return; const n = G.env.night || 0; if (n < .03 || S.dark) return; for (const [u, v, r, h, k] of [[4.6, 3.6, 12, 4.6, .62], [-5, 3.6, 12, 4.6, .62], [.1, 1.6, 4.5, 2.4, .3], [-26, -14, 9, 3.4, .8], [-12.4, -18, 9, 3.6, .8], [9, -9.6, 9, 3.2, .8], [17, -24, 12, 5, .8]]) { const [x, z] = D.w(u, v); Lights.add(x, z, r, [1.5, 1.36, 1.05], h, k * Math.min(1, n * 1.6)); } }, 74);
 void lerp; void bar; void tube; void War; void onStep; void abs; void floor; void V; void Cars;

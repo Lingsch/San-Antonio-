@@ -1,6 +1,6 @@
 // What the two big inside places of the weekend share (dome.js, church.js): flat pieces painted by themselves, a paint that has its own light, walls, and being indoors.
 import * as THREE from '../../engine/three.js';
-import { G, X, hyp, fail } from '../../engine/core.js';
+import { G, X, onFrame, hyp, fail } from '../../engine/core.js';
 import { Solid } from '../../engine/solid.js';
 // ---------- one large mesh out of flat pieces ----------
 export class Quads {
@@ -26,3 +26,5 @@ let was = null; const wrap = () => { if (X.insideOf === was && was) return; cons
 // the way across a hall stays inside it: arrows on the floor instead of turns on the street
 let sam = null; const same = () => { if (X.sameHouse === sam && sam) return; const f = X.sameHouse; sam = (x, z) => { const id = G.indoors?.id; if (typeof id === 'string' && id.startsWith('lf:')) { const h = HALLS.find(h => 'lf:' + h.id === id); try { return !!h?.in(x, z, h.y); } catch (e) { return false; } } return f ? f(x, z) : false; }; X.sameHouse = sam; };
 setInterval(() => { wrap(); same(); }, 900); wrap(); same();
+// the rain that hangs round the camera like a curtain (art/weather.js) has no business in a hall that is larger than the curtain
+let cur = null; onFrame(() => { const id = G.indoors?.id; if (typeof id !== 'string' || !id.startsWith('lf:') || !G.scene) return; if (!cur?.length) cur = G.scene.children.filter(o => o.isMesh && o.material?.uniforms?.uSl && o.material.uniforms.uAmt); for (const o of cur) o.visible = false; }, 99);
