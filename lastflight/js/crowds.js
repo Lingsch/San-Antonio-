@@ -1,4 +1,5 @@
 // Fills a place with the people who would be there: a store on Thursday of Fiesta week, a line, a park, a field of cots. They stroll, queue, talk and sit.
+import './carts.js';
 import { X, clamp, hyp } from '../../engine/core.js';
 import { P } from '../../engine/walk.js';
 import { G } from '../../engine/core.js';

@@ -15,5 +15,5 @@ X.moreButtons = () => {
     if (gun || thr) l.push({ k: 'tAim', ic: 'aimring', r: 108, b: 80, s: 56, tog: 1, label: 'Aim' }); if (gun && (h.mag ?? 0) < (ARMS[h.id]?.mag || 0) && count(P, ARMS[h.id].am) > 0) l.push({ k: 'tReload', ic: 'reload', r: 98, b: 146, s: 46, label: 'Reload' }); if ((P.arms || []).length) l.push({ k: 'tSwap', ic: 'swap', r: gun || thr ? 230 : 114, b: gun || thr ? 14 : 82, s: 46, label: 'Next weapon' });
   }
   l.push({ k: 'tPack', ic: 'pack', top: 1, label: 'What you carry' }); if (open) l.push({ k: 'tFolk', ic: 'people', top: 1, label: 'Your people' }, { k: 'tBuild', ic: 'hammer', top: 1, label: 'Build' }); return l; };
-// while somebody speaks or asks, the buttons make room for what is said
-X.muteThumbs = () => !!HUD.asking || !!(HUD.line && !HUD.line.sub); void G;
+// what is said stands between the thumbs; only answers need their room
+X.muteThumbs = () => !!HUD.asking; void G;
