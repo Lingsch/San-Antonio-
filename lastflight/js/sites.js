@@ -1,7 +1,8 @@
 // Where a story happens. A site is a real building or a real place of the map with a list of spots ("reg", "line2", "dock") in its own frame.
 // Spots are put on ground you can really walk to, so a script may say 'office' and never land inside a shelf.
+import { wakeParked } from '../../engine/cars.js';
 import { G, S, X, hyp, hashOf, clamp } from '../../engine/core.js';
-import { City, Plan, isReal } from '../../engine/contracts.js';
+import { City, Plan, Cars, isReal } from '../../engine/contracts.js';
 import { FLAGS } from '../../engine/flags.js';
 import { KIND } from '../../things/kinds/index.js';
 import { Squares } from '../../engine/stream.js';
@@ -111,3 +112,5 @@ export function placeOf(id, L) {
 export const LATE = {}; const dome = s => LATE.dome && (s.W || 0) > 120 ? LATE.dome(s) : s.many({ gate: [0, 26, PI], desk: [4, 18, PI], ward: [-18, 6, H], band: [10, 4, PI], cot: [-6, 8, PI], row9: [-8, -2, 0], dock: [24, -6, H], out: [34, -8, H], west: [-28, 0, -H], north: [0, -26, PI], dome: [0, 0, 0], street: [0, 40, 0] });
 const church = s => LATE.church && (s.D || 0) > 50 ? LATE.church(s) : s.many({ step: [0, 8.6, 0], pew: [-2.4, 1.5, PI], church: [0, 0, 0], bed: [-2.4, 1.5, PI], front: [0, 5.8, 0], street: [0, 16, 0] });
 const pad = s => LATE.pad ? LATE.pad(s) : s.many({ fence: [0, 44, PI], h: [0, 0, 0], hangar: [-34, -18, H], ramp: [3, 5, PI], heli: [0, -4, 0], lift: [0, 0, 0] });
+// a car that is set down somewhere needs an empty place: what is parked there drives away before anybody looks
+export function makeRoom(c, r = 4.6) { for (const q of Squares.values()) { if (Math.abs(q.x + 24 - c.x) > 40 || Math.abs(q.z + 24 - c.z) > 40) continue; for (const k of (q.park || []).slice()) { if (hyp(k.x - c.x, k.z - c.z) > r) continue; const w = wakeParked(k); if (w && w !== c) Cars.remove(w.id); } } }

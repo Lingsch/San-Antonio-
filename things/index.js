@@ -14,6 +14,7 @@ import { inside, forgetAll } from './use/state.js';
 import { putIn, LIVE } from './use/live.js';
 import { useInfo } from './plans/fill.js';
 import { work } from '../engine/work.js';
+import { renew } from '../engine/stream.js';
 import { surfaceSteps, surfaces } from './view/surf.js';
 import { manifest } from './models/load.js';
 import './use/act.js';
@@ -56,4 +57,4 @@ export { Houses, houseAt, stats, begin, plan, build, lookIn, KIND };
 export { aim } from './use/act.js';
 // another save, or a new game: everything is read again from the seed and what has changed
 export function reset() { for (const L of [...LIVE.values()]) L.drop(); for (const h of [...Houses.values()]) { h.drop(); h.B.took = 1; } floorsOf.forget(); forgetAll(); if (on) plan(); }
-Bus.on('fresh', reset);
+Bus.on('fresh', reset); Bus.on('loaded', () => { if (!on || !G.ready) return; reset(); /* what stands in the squares (rooms added, pools, gardens, benches) comes with them */ renew(() => true); });

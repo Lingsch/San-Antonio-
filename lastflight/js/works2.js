@@ -10,7 +10,7 @@ import { Stage } from './stage.js';
 import { L, words } from './state.js';
 import { HUD } from './hud.js';
 import { Snd } from './snd.js';
-import { snap, roadPoint } from './sites.js';
+import { snap, roadPoint, makeRoom } from './sites.js';
 import { prop, unprop } from './effects.js';
 import { own } from './sets.js';
 import { box, bar } from './kit.js';
@@ -59,7 +59,7 @@ WORK.drive = function* (s) {
   let c = L.ride && Cars.get(L.ride); const kinds = RIDE[s.v] || ['pickup']; if (!c || c.ride !== s.v) { const q = this.at('car') || this.road_?.() || P, r = K.Map_.roadNear(q.x, q.z, 40), at = hyp(q.x - P.x, q.z - P.z) < 90 ? q : { x: P.x + 4, z: P.z + 4, yaw: P.yaw }; let id = null; for (const k of kinds) { try { id = Cars.spawn(k, at.x, at.z, at.yaw || 0, { fuel: 60, ...(PAINTS[s.v] ? { paint: PAINTS[s.v] } : {}) }); } catch (e) { id = null; } if (id && Cars.get(id)) break; } c = Cars.get(id); if (!c) return; c.ride = s.v; L.ride = id; }
   for (const n of s.to) {
     const q = typeof n === 'string' ? this.at(n) || this.cityPlace?.(n) : n; if (!q) continue; if (P.car !== c) { this.goal('Get in', () => c, 'car'); yield () => P.car === c; this.goal(''); } const far = hyp(q.x - P.x, q.z - P.z); this.goal(s.t, () => q, 'car'); HUD.route = far > 60 ? { x: q.x, z: q.z } : null; if (far > 60) X.map?.follow?.({ x: q.x, z: q.z, label: words(s.t) }); this.driving = 1; let skip = false; if (far > 160) HUD.button('skip', 'Skip the drive', 'fast', () => { skip = true; }); yield () => skip || hyp(q.x - P.x, q.z - P.z) < (s.ram ? 7 : 11) && (s.ram || abs(c.v) < 2.4);
-    this.driving = 0; HUD.button('skip'); HUD.route = null; X.map?.follow?.(null); if (skip) { HUD.fade(1); yield .7; S.clock += far / 520; const r = K.Map_.roadNear(q.x, q.z, 60), p = r ? roadPoint(r, q.x, q.z) : { x: q.x, z: q.z, dir: q.yaw || 0 }; yield* this.travelTo(p.x, p.z, p.dir); c.x = c.px = p.x + cos(p.dir) * 2.4; c.z = c.pz = p.z - sin(p.dir) * 2.4; c.yaw = c.pyaw = p.dir; c.vx = c.vz = c.w = 0; c.y = c.py = X.hgt(c.x, c.z); c.box?.(); P.x = c.x; P.z = c.z; this.gather?.(); HUD.fade(0); yield .5; } this.goal('');
+    this.driving = 0; HUD.button('skip'); HUD.route = null; X.map?.follow?.(null); if (skip) { HUD.fade(1); yield .7; S.clock += far / 520; const r = K.Map_.roadNear(q.x, q.z, 60), p = r ? roadPoint(r, q.x, q.z) : { x: q.x, z: q.z, dir: q.yaw || 0 }; yield* this.travelTo(p.x, p.z, p.dir); c.x = c.px = p.x + cos(p.dir) * 2.4; c.z = c.pz = p.z - sin(p.dir) * 2.4; c.yaw = c.pyaw = p.dir; c.vx = c.vz = c.w = 0; c.y = c.py = X.hgt(c.x, c.z); makeRoom(c); c.box?.(); P.x = c.x; P.z = c.z; this.gather?.(); HUD.fade(0); yield .5; } this.goal('');
   }
 };
 // ---------- calls: the board is full, and you can take some of them ----------

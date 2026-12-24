@@ -88,6 +88,7 @@ Owns: `people/ twooneoh/`
 - **Which store you are in** (`storefronts.js`): a strip of stores is cut into rooms by the city maker, and each room gets the business that suits it (a bakery sells bread); what you came for decides where two would do. `here()` of `shop.js`, the people in the room (`X.firmIn`) and the arrows (`X.storeDoor(bld, firm)`) all ask it.
 - **Places that are always full** (`bustle.js`, `people/data/bustle.js`): Alamo Plaza, the market, the Pearl, Hemisfair, campuses, the zoo's gate and both banks of the River Walk, by the hour and the day of the week, with the same crowd figures: they walk from one place to another and back, stop, and stand around in twos and threes.
 - **The farmers market** (`FAIRS.market`, in `people/data/fair.js`): every Saturday and Sunday morning on Grayson Street by the Pearl; `days` makes a fair weekly, `give` in `STALLS` is something to carry home.
+- **Every week**: the farmers market (Saturday and Sunday mornings), Friday and Saturday nights on Produce Row, the first Friday of a season in Southtown (paintings, clay, records), all three street fairs like the others (`days`, `first` in `FAIRS`), and a show at the river theater from Thursday to Saturday between spring and fall (`arneson.js`, `people/data/arneson.js`: dancers and mariachis on the stage, two hundred people on the grass steps across the water; `X.nocheNow = 1`).
 - **Read aloud** (`voices.js`): the browser's own voices say what people say; off until you turn it on in How life goes, "Read aloud what people say" (whoever you talk to, or everybody close by). Nothing is downloaded.
 - **The first day**: the last page of a new life lets you begin in spring, summer, fall or winter (`WHEN` in `start.js`), always on a Monday.
 - **Instruments in hands** (`people/instruments.js`): whoever plays a trumpet, guitar, guitarrón, violin or accordion holds one, in every scene.
@@ -108,7 +109,11 @@ Owns: `people/ twooneoh/`
 
 ## Next
 
-The first hour on a phone, after what Chat 1's tester found (`docs/requests.md`, 24 Dec 02:45, 1 → 5): a way to get around on day one, eating, buttons big enough for a thumb. Then a long play like a player's, on a computer and on a phone, and whatever it shows.
+1. **A whole first week by thumb**, on a real phone: the tester's list of 24 Dec 05:00 is done, but nobody has played seven days in a row on glass yet.
+2. **Names over the doors of strips**: inside, every room is the right store now (`storefronts.js`, `match`). Outside, a strip without names on the map still shows the kind of store ("BAKERY"). If the sign painter (Chat 1's worker) asks `match()` too, the sign can carry the name.
+3. **Crowds indoors** (`people/throng.js`): the seats of the arena, a church on Sunday morning, the benches in court.
+4. **Storylines**: all twelve have three acts. A fourth, or the big crossing of all of them, would be the next thing to write; `acts1.js` says how a step looks.
+5. **A second player**: every action says who does it, and everything is kept per player. Nothing has been tried with two yet.
 
 ## How to test
 
