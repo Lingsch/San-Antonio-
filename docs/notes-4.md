@@ -29,6 +29,10 @@ Owns: `combat/ lastflight/`
 - 00:25 The bus driver drives a bus you can walk through: seats, straps, doors, forty people, the yard on Myrtle Street (`bus.js`). Whoever follows you gets into any car with you (`riders.js`).
 - 00:35 The airman's gate, invented from the ground up, with cars that drive up to the booth (`base.js`). The airport ramp: a concourse, jet bridges, airliners that follow your hands, a tug with carts, airstairs, a slide (`airport.js`).
 
+- 01:35 The city runs down (`ruin.js`, `scenes.js`, `burnt.js`, `wild.js`): grass to the knee in the second month and to the hip in the fifth, weeds in the cracks, paper and trash, burning blocks with smoke on the horizon, black houses, vines, dog packs you can scare off or feed (and one that stays), deer and hogs, birds. Every few blocks a place where somebody tried something: checkpoint, barricade, evacuation bus, pile-up, overturned truck, camp, field clinic, graves, a drop, words on the road. The same place always has the same thing.
+- 01:35 Cars (`garage.js`): look one over, siphon, fix, load the back, bolt on ram, plates, mesh, spikes, hatch, rack; make a van, bus or RV a home with bed, stove and water.
+- 01:35 A radio with a calendar, taps that run until the third week, people of the story look the same when they live with you.
+
 ## Next
 
 1. All fourteen days played once more from beginning to end, every way out, by the test player and by a helper that looks at pictures.
@@ -41,6 +45,7 @@ Owns: `combat/ lastflight/`
 - `game.js` a run from beginning to end, `menu.js` pages, `hud.js` everything on the glass, `state.js` the flags (`L.F`) and small helpers, `save.js` slots.
 - `stage.js` `works.js` `works2.js` `weekendstage.js` act the scripts out (one method for each word of the script), `sites.js` `places.js` say where everything is, `crowds.js` fills places, `effects.js` `effects2.js` smoke, helicopters, wrecks, `kit.js` small models from code, `dress.js` clothes.
 - `sets.js` pieces a story needs and the city doesn't have (gates that shut, fences, asphalt, animals, tents, flags) and what clears a place for them (`clearLot`, `clearGreen`), `decks.js` floors that travel (boat, bus) or climb (airstairs), `riders.js` people in cars.
+- `ruin.js` what the ground is made of (`surfaceAt`), grass, weeds, litter; `scenes.js` places with a story (add one to `KIND`); `burnt.js` fires, soot, vines; `wild.js` animals; `garage.js` cars.
 - `needs.js` `items.js` `loot.js` `pack.js` body and belongings, `fort.js` building and raids, `crew.js` `people.js` those who live with you, `after.js` the days after, `later.js` going on as somebody else, `medals.js` `medals-data.js` medals, `across.js` from the other game.
 
 ## How the scripts work
