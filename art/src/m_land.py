@@ -817,7 +817,7 @@ def sanjuan():
     P=out[3:16]
     for i in range(len(P)-1): a,b_=P[i],P[i+1]; m.surf('stucco',T); m.quad((a[0],a[1],0),(a[0],a[1],-.6),(b_[0],b_[1],-.6),(b_[0],b_[1],0))
     if not lt:
-        for h in bell: x=sum(q[0] for q in h['p'][:2])/2; y=h['p'][0][1]; m.col(0x7a6632); m.lathe([(.02,.62),(.15,.60),(.22,.42),(.25,.18),(.38,0)],10,(x,y+.55,-.3),caps=False); m.col(WOOD); m.box((1.2,.10,.10),(x,y+1.25,-.3))
+        for h in bell: x=sum(q[0] for q in h['p'][:2])/2; y=h['p'][0][1]; m.col(0x7a6632); B_=[(.38,0),(.25,.18),(.22,.42),(.15,.60),(.02,.62)]; m.lathe(B_,10,(x,y+.55,-.3),caps=False); m.col(0x3e3418); m.lathe([(r*.93,h_-.02) for r,h_ in B_[::-1]],10,(x,y+.57,-.3),caps=False); m.col(WOOD); m.box((1.2,.10,.10),(x,y+1.25,-.3))
         m.surf('stucco',T); trim(m,hs[0]['p'],.2,.07,0,True); [trim(m,h['p'],.14,.06) for h in hs[1:]]; m.slab(bx-2.85,bx+2.85,H-.1,H+.16,-.7,.14,.02); m.slab(bx-2.85,bx+2.85,8.62,8.80,-.7,.12,.02)
         for x in(-10.6,-6.3,-1.7,2.6): m.surf('stucco',WH); m.mesh([(x-.45,0,0),(x+.45,0,0),(x+.45,0,1.1),(x-.45,0,1.1),(x-.45,4.2,0),(x+.45,4.2,0)],[(0,3,4),(1,5,2),(3,2,5,4)])
     cross(m,bx,11.85,-.3,1.3,0x2e2a26); m.pop(); door_at(m,bx,D/2,1.6,2.6,0,'church')
@@ -836,7 +836,7 @@ def espada():
     wall(m,out,hs+bell); m.push((0,0,-.65),(0,math.pi,0)); m.surf('rubble',S); wall(m,[(-x,y) for x,y in out[2:]][::-1],[dict(p=[(-x,y) for x,y in h['p']],d=.001,fill=None) for h in bell]); m.pop(); P=out[2:]
     for i in range(len(P)-1): a,b_=P[i],P[i+1]; m.surf('ashlar',T); m.quad((a[0]*1.0,a[1],.05),(a[0],a[1],-.7),(b_[0],b_[1],-.7),(b_[0],b_[1],.05))
     if not lt:
-        for h in bell: x=sum(q[0] for q in h['p'][:2])/2; y=h['p'][0][1]; m.col(0x7a6632); m.lathe([(.02,.66),(.16,.64),(.24,.44),(.27,.18),(.42,0)],10,(x,y+.55,-.32),caps=False); m.col(WOOD); m.box((1.3,.10,.10),(x,y+1.3,-.32))
+        for h in bell: x=sum(q[0] for q in h['p'][:2])/2; y=h['p'][0][1]; m.col(0x7a6632); B_=[(.42,0),(.27,.18),(.24,.44),(.16,.64),(.02,.66)]; m.lathe(B_,10,(x,y+.55,-.32),caps=False); m.col(0x3e3418); m.lathe([(r*.93,h_-.02) for r,h_ in B_[::-1]],10,(x,y+.57,-.32),caps=False); m.col(WOOD); m.box((1.3,.10,.10),(x,y+1.3,-.32))
         m.surf('ashlar',T); trim(m,door,.42,.12,0,True); m.slab(-2.9,2.9,H+.35,H+.6,-.75,.16,.02); m.slab(-2.9,2.9,9.42,9.62,-.75,.14,.02); plaster(m,-W/2+.3,W/2-.3,.6,5.9,0,5,n=6,avoid=((0,2.),(0,3.4)))
         m.surf('ashlar',T); trim(m,arch(-2.9,3.6,.6,.9,.3),.12,.08); m.col(0x2e2822); flat(m,arch(-2.9,3.6,.6,.9,.3),.02)
     m.col(0x2e2a26); m.box((.06,1.7,.06),(0,13.2,-.3)); m.box((.9,.06,.06),(0,13.5,-.3)); cross(m,3.3,.3,1.3,2.6,0x4a3626,.16); m.pop(); door_at(m,0,zf,1.8,2.6,0,'church')

@@ -3,6 +3,7 @@
 //           opts: f => [{ t, v, fx, say: [[who, line]], if }], days: how long it stays open, miss: fx, then: f => fx }
 //   kind: 'text' (a message with answers), 'talk' (find them wherever they are), 'go' (be somewhere, at an hour), 'do' (check(m, f) says when it is done)
 //   fx: { like, trust, fear, stand, money, debt, items, skill, need, f: flags, news: [head, body], text: [who, line], task, end, lead, cut: a bill, hurt }
+//       and died: somebody. first: fx that happens when the step opens
 const F = (o = {}) => o;
 // ---------- Just out of the Air Force: the parts ----------
 export const PARTS = { id: 'parts', n: 'The late shift', act: 'Act one', steps: [
