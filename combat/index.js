@@ -73,6 +73,8 @@ export const War = {
   level(dt) { P.lv = Floors.lv(P.x, P.z, P.y); P.stR = Floors.on(P); for (const a of this.allies) a.stR = a.st?.r || null; if ((this.lt = (this.lt || 0) - dt) > 0) return; this.lt = .6; const I = G.indoors?.house, f = I?.tall ? G.indoors.floor : 0, k = I?.floors?.length > 1 && I.parts?.[f]?.hard ? I.id + ':' + f : ''; let old = k && k !== this.hk; if (k) this.hk = k; if (!old) Solid.each(P.x, P.z, 18, c => { if (c.mine && c.bid !== undefined && !this.field.furnished.has(c.bid)) old = true; }); if (old) this.stale = max(this.stale || 0, .25); },
   // ---------- everybody, every picture ----------
   frame(dt) {
+    // through your own eyes you see who has got hold of you
+    if (cam.first && !cam.scene && P.hp > 0) { const e = Combat.fight(P).hold[0]; if (e) { const want = Math.atan2(e.x - P.x, e.z - P.z); if (Math.abs(wrapA(want - cam.yaw)) > .35) cam.yaw = turnTo(cam.yaw, want, dt * 7); cam.pitch = damp(cam.pitch, .02, 5, dt); } }
     if (!this.on) return; org.set(G.org.x, 0, G.org.z); if (!G.menu || G.menuRuns) {
       const F = this.field; if (this.stale > 0) { this.stale -= dt; if (this.stale <= 0) this.cx1 = 1e9; } const far = P.car ? 40 : 20; if (hyp(P.x - (F.cx0 ?? 1e9), P.z - (F.cz0 ?? 1e9)) > far || this.cx1 === 1e9) { this.cx1 = 0; F.eye = P; F.fill(P.x, P.z); this.gatesAt = 0; for (const e of Crowd.L) if (e.st) { const r = Floors.same(e.st.r); if (r) { e.st.r = r; if (!r.wait) e.lv = Floors.lv(e.x, e.z, e.y); } else { if (e.hidden) { e.hidden = 0; [e.x, e.y, e.z] = e.st.r.pts[0]; } e.lv = Floors.lv(e.x, e.z, e.y); e.st = null; } } else if (e.lv || Floors.at.length > 1) e.lv = Floors.lv(e.x, e.z, e.y); }
       this.level(dt);
