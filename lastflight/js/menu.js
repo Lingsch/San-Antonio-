@@ -24,7 +24,7 @@ const SPOT = { x: -40.7, z: 1.7, yaw: 1.63 };      // on the plaza, the Alamo to
 const SKIN = [0xf0c8a4, 0xe6b892, 0xd9a47c, 0xc88f66, 0xb67c54, 0x9a6442, 0x7a4c30, 0x5e3826], HAIR = [0x1a1310, 0x3a2418, 0x6f4a28, 0xa9793f, 0x7a2f1e, 0x8f8a80, 0xe4e0d6], TOPS = [0xe9e2d2, 0xa83a32, 0x2f5d7c, 0x3f6b46, 0xd9a441, 0x5a4a7a, 0x2b2f36, 0xb5577a, 0x4a7f86], PANTS = [0x34507a, 0x2b2f36, 0x8a7a58, 0x4a4f3a, 0x6a4a3a];
 const hex = c => '#' + c.toString(16).padStart(6, '0');
 // ready-made rules
-export const PRESETS = { story: ['Story', 'The weekend and its people. The dead are slow and few', { zmax: 110, zspeed: .8, zstrong: .6, zhear: .7, dmgtaken: .5, dmggiven: 1.5, needs: .4 }], normal: ['Survivor', 'The way it was meant', { zmax: 240, zspeed: 1, zstrong: 1, zhear: 1, dmgtaken: 1, dmggiven: 1, needs: 1 }], hard: ['Fiesta', 'More of them, faster, and nothing keeps', { zmax: 420, zspeed: 1.25, zstrong: 1.4, zhear: 1.4, dmgtaken: 1.6, dmggiven: .9, needs: 1.6 }] };
+export const PRESETS = { story: ['Story', 'The story first. The dead are slow and few', { zmax: 110, zspeed: .8, zstrong: .6, zhear: .7, dmgtaken: .5, dmggiven: 1.5, needs: .4 }], normal: ['Survivor', 'The way it was meant', { zmax: 240, zspeed: 1, zstrong: 1, zhear: 1, dmgtaken: 1, dmggiven: 1, needs: 1 }], hard: ['Fiesta', 'More of them, faster, and nothing keeps', { zmax: 420, zspeed: 1.25, zstrong: 1.4, zhear: 1.4, dmgtaken: 1.6, dmggiven: .9, needs: 1.6 }] };
 export const Menu = {
   n: null, step: 'job', open(h, cls = '') { root?.remove(); root = el(`<div id="menu" class="${cls}">${h}</div>`, document.body); document.exitPointerLock?.(); return root; }, close() { root?.remove(); root = null; },
   // ---------- the title ----------
