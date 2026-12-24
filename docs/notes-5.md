@@ -95,6 +95,7 @@ Owns: `people/ twooneoh/`
 - **Dark rooms** (`holdup.js`): a store that's closed is dark, from the street too, but for the drinks and the sign over the door; so is a house that you have no business in at night. `lamps.on` of `things/view/rooms.js` is asked first. In there you see by the light on your phone.
 - **While a stage is up** (`sets.js`, `alone`), nothing else is drawn: trials, halls and films run four times as fast.
 - **The first minutes**: the question pages of a new life lie side by side on a low screen (`.qa` in `shell.js`), every list fades out at its lower edge while more lies below (`ui.js`, class `more`), the lamp of your room is on (`X.lampsOn` in `real.js`), an outlet offers nothing while the power is on (`hush`), and tips lie under the task line on a phone (`#tip` in `firstdays.js`).
+- **Paying**: whatever way goods come into the basket (the window, off the shelf by hand, a cart), one button at the register takes the money for all of it (`payHere`, `payLabel` in `real.js`; they put themselves back every step, because `things/use/shop.js` is loaded later and brings its own). Whoever stands at a register and looks at something else gets the same button from `shop.js`.
 
 ## How it fits together
 
