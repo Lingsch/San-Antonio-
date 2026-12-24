@@ -36,4 +36,5 @@ export const PLACE = {
   stairs() {}, lift() {}, duct() {}, porch(s) { s.wall('doormat', { at: 'mid', y: 0 }); }
 };
 // the names the skins and lamps go by are the kinds of the rooms
-export function placeRooms(P, rooms, o) { const H0 = { id: o.id, floor: o.floor, rich: o.rich ?? .5, type: o.type, out: P.things, count: P.count || 0, tint: taste(hashOf(o.id, 77)) }; const order = { corridor: 9, lobby: 0 }; for (const q of rooms.slice().sort((a, b) => (order[a.kind] ?? 5) - (order[b.kind] ?? 5))) { const f = PLACE[q.kind]; if (!f) continue; const s = new Spot(P, q, rng(19, o.id, o.floor * 200 + q.id), H0); f(s, H0); } P.count = H0.count; }
+export function* placeSteps(P, rooms, o) { const H0 = { id: o.id, floor: o.floor, rich: o.rich ?? .5, type: o.type, out: P.things, count: P.count || 0, tint: taste(hashOf(o.id, 77)) }; const order = { corridor: 9, lobby: 0 }; for (const q of rooms.slice().sort((a, b) => (order[a.kind] ?? 5) - (order[b.kind] ?? 5))) { const f = PLACE[q.kind]; if (!f) continue; const s = new Spot(P, q, rng(19, o.id, o.floor * 200 + q.id), H0); f(s, H0); yield; } P.count = H0.count; }
+export function placeRooms(P, rooms, o) { const it = placeSteps(P, rooms, o); while (!it.next().done); }

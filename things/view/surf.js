@@ -2,6 +2,7 @@
 // game starts, as one stack of small grey pictures. A model's color is multiplied by them, so they add the hand-painted touch and nothing else.
 // Numbers as in things/src/mod.mjs (SURF) for objects; from 24 on for floors and walls (view/rooms.js).
 import * as THREE from '../three.js';
+import { X } from '../../engine/core.js';
 export const S = { plain: 0, wood: 1, woody: 2, woodz: 3, cloth: 4, metal: 5, leather: 6, stone: 7, card: 8, straw: 9, fur: 10, ply: 11, brick: 12, knit: 13, rust: 14, clay: 15, leaf: 16, skin: 17, screen: 18, wool: 19, planks: 24, tiles: 25, smalltiles: 26, carpet: 27, concrete: 28, vinyl: 29, plaster: 30, paper1: 31, paper2: 32, panel: 33, bricks: 34, blocks: 35, ceil: 36, terrazzo: 37, parquet: 38, saltillo: 39, subway: 40, siding: 41, paper3: 42, stucco: 43, metalwall: 44, hex: 45, slate: 46, boards: 47 };
 export const LAYERS = 48, SIZE = 256;
 // how many metres one picture covers
@@ -27,9 +28,12 @@ function drawers() {
     36: (x, y) => [.5 + (step(.6, .75, d(x, y)) * -.05) + (seam(x, 128, 1.6) || seam(y, 128, 1.6) ? .1 : 0) - (seam(x, 128, 2.6) || seam(y, 128, 2.6) ? .08 : 0), .5], 37: (x, y) => { const q = d(x * 1.3, y * 1.3), r = c(x * 2, y * 2); return [.5 + (q > .66 ? .12 : q < .3 ? -.16 : 0) + (r - .5) * .05, .5 + (r > .62 ? .12 : r < .36 ? -.1 : 0)]; }, 38: (x, y) => { const k = 64, o = (Math.floor(W(x) / k) + Math.floor(W(y) / k)) % 2, u = o ? x : y, v = o ? y : x, i = Math.floor((W(v) % k) / 16); return [clamp(grain(u + i * 71 + o * 33, v * 1.5) + ((i * 5 + o * 3) % 4 - 1.5) * .045 - (seam(v, 16, .7) || seam(u, k, .7) ? .16 : 0)), .5]; }, 39: (x, y) => { const t = tile(x, y, 64, 64, 2.4, .16); return [t[0] === .33 ? .72 : t[0] + (b(x, y) - .5) * .2, t[1] + (a(x, y) - .5) * .16]; },
     40: (x, y) => { const t = brickwork(x, y, 64, 32, 1.1, .03); return [t[0] > .57 ? .4 : .54 + (t[0] - .48) * .3, .5]; }, 41: (x, y) => { const q = W(y) % 32 / 32; return [.5 + q * .06 - (q > .93 ? .22 : 0) + (c(x * .5, y * 2) - .5) * .06, .5]; }, 42: (x, y) => { const u = (W(x) % 64) - 32, v = (W(y) % 64) - 32, r = Math.abs(u) + Math.abs(v); return [.5 + (r > 26 && r < 29 ? .1 : r < 9 ? -.06 : 0), r < 9 ? .58 : .5]; }, 43: (x, y) => [.5 + (c(x, y) - .5) * .16 + (b(x, y) - .5) * .1 + (fine(11, x, y) - .5) * .06, .5], 44: (x, y) => { const q = W(x) % 32 / 32; return [.5 + st(q * TAU2) * .13, .5]; }, 45: (x, y) => { const h = 27.7, w = 32, u = W(x) / w, v = W(y) / h; let best = 9, id = 0; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const cy = Math.round(v) + j, cx = Math.round(u - (cy % 2 ? .5 : 0)) + i + (cy % 2 ? .5 : 0), q = Math.hypot((u - cx) * w, (v - cy) * h); if (q < best) { best = q; id = cx * 7 + cy * 13; } } return [best > 15 ? .34 : .52 + ((id * 31 % 7) / 7 - .5) * .06, .5]; }, 46: (x, y) => { const t = tile(x, y, 128, 64, 1.6, .16); return [t[0] === .33 ? .3 : t[0] + (b(x, y) - .5) * .22, .5 + (a(x, y) - .5) * .12]; }, 47: (x, y) => plank(x, y, 0, 32, 256, 1, 1) };
 }
-let TEX = null;
-export function surfaces() {
-  if (TEX) return TEX; const D = drawers(), P = new Uint8Array(N * N * LAYERS * 4);
-  for (let l = 0; l < LAYERS; l++) { const f = D[l]; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const o = ((l * N + y) * N + x) * 4, [v, w] = f ? f(x, y) : [.5, .5], k = Math.max(0, Math.min(1, v)), h = (w - .5) * .6; P[o] = Math.max(0, Math.min(255, k * (1 + h) * 255)); P[o + 1] = k * 255; P[o + 2] = Math.max(0, Math.min(255, k * (1 - h) * 255)); P[o + 3] = 255; } }
-  TEX = new THREE.DataArrayTexture(P, N, N, LAYERS); TEX.format = THREE.RGBAFormat; TEX.wrapS = TEX.wrapT = THREE.RepeatWrapping; TEX.minFilter = THREE.LinearMipmapLinearFilter; TEX.magFilter = THREE.LinearFilter; TEX.generateMipmaps = true; TEX.anisotropy = 4; TEX.needsUpdate = true; return TEX; }
+let TEX = null, half = null;
+export function surfaces() { if (!TEX) { const it = surfaceSteps(); while (!TEX && !it.next().done); } return TEX; }
+// made while the game loads, a layer at a time
+export const surfaceSteps = () => half ||= layers();
+function* layers() {
+  const D = drawers(), P = new Uint8Array(N * N * LAYERS * 4);
+  for (let l = 0; l < LAYERS; l++) { const f = D[l]; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const o = ((l * N + y) * N + x) * 4, [v, w] = f ? f(x, y) : [.5, .5], k = Math.max(0, Math.min(1, v)), h = (w - .5) * .6; P[o] = Math.max(0, Math.min(255, k * (1 + h) * 255)); P[o + 1] = k * 255; P[o + 2] = Math.max(0, Math.min(255, k * (1 - h) * 255)); P[o + 3] = 255; } yield; }
+  TEX = new THREE.DataArrayTexture(P, N, N, LAYERS); TEX.format = THREE.RGBAFormat; TEX.wrapS = TEX.wrapT = THREE.RepeatWrapping; TEX.minFilter = THREE.LinearMipmapLinearFilter; TEX.magFilter = THREE.LinearFilter; TEX.generateMipmaps = true; TEX.anisotropy = 4; TEX.needsUpdate = true; X.slim?.(TEX); return TEX; }
 export const spans = () => { const a = new Float32Array(LAYERS).fill(1); for (const k in SPAN) a[k] = 1 / SPAN[k]; return a; };
