@@ -31,11 +31,13 @@ import { useShapes } from './view/icon.js';
 import { shapeOf, tintOf } from './view/rooms.js';
 const rec = b => typeof b === 'object' ? b : City.building(b);
 own(Plan, { of(b, floor = 0) { const r = rec(b); if (!r) return null; if (X.K) useMaker(X.K); const F = floorsOf(r, X.folkOf?.(r.id)); return F[floor] || null; }, floors(b) { const r = rec(b); if (!r) return 0; if (X.K) useMaker(X.K); return floorsOf(r).length; } }, 'things');
-useShapes(shapeOf, tintOf); lamps.on = burns; inner.list = t => { const w = liquid(t); return w.length ? (KIND[t.k].in ? [...inside(t), ...w] : w) : inside(t); }; inner.put = putIn; useInfo(m => manifest()?.[m]); floorsOf.busy = id => Houses.has(id); let on = false, t = 0, lt = 0; const models = want('all').catch(e => { fail('models', e); }), papers = work(surfaceSteps, { order: 1 }).catch(e => fail('surfaces', e));
-async function begin() { if (on || !FLAGS.rooms) return; await models; await Promise.race([papers, new Promise(r => setTimeout(r, 1500))]); surfaces(); startRooms(); on = true; plan(); }
+useShapes(shapeOf, tintOf); lamps.on = burns; inner.list = t => { const w = liquid(t); return w.length ? (KIND[t.k].in ? [...inside(t), ...w] : w) : inside(t); }; inner.put = putIn; useInfo(m => manifest()?.[m]); floorsOf.busy = id => Houses.has(id); let on = false, t = 0, lt = 0; let models = null; const papers = work(surfaceSteps, { order: 1 }).catch(e => fail('surfaces', e));
+// ten megabytes: they come after the map, so that the first picture stands sooner
+let Fell = 0; const fetchModels = () => models ||= want('all').catch(e => { Fell = 1; fail('models', e); }); Bus.on('fetched', () => { if (FLAGS.rooms) fetchModels(); });
+async function begin() { if (on || !FLAGS.rooms) return; await fetchModels(); await Promise.race([papers, new Promise(r => setTimeout(r, 1500))]); surfaces(); startRooms(); on = true; plan(); }
 Bus.on('ready', begin); if (G.ready) begin();
 // while a place is being loaded: the house around you is finished before the curtain goes up (engine/boot.js, arrive)
-(X.hurry ||= []).push(ms => { if (!on) return false; plan(); build(ms); return here(); });
+(X.hurry ||= []).push(ms => { if (!on) return FLAGS.rooms && !!models && !Fell; plan(); build(ms); return here(); });
 onFrame(dt => { if (!on) return; if ((t -= dt) <= 0) { t = .3; plan(); } if ((lt -= dt) <= 0) { lt = 1.1; for (const h of Houses.values()) h.ask = 1; } const t0 = performance.now(), n = build(G.test ? 60 : here() ? 11 : 5); if (n) { stats.ms = performance.now() - t0; stats.list++; } }, 72);
 export { Houses, houseAt, stats, begin, plan, build, lookIn, KIND };
 export { aim } from './use/act.js';
