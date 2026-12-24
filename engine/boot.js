@@ -31,6 +31,7 @@ import './faraway.js';
 import './speed.js';
 import './citylights.js';
 import './trail.js';
+import './thumbs.js';
 import './home.js';
 import { warm } from './warm.js';
 import { Cars } from './contracts.js';

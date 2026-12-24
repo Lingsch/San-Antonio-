@@ -14,7 +14,7 @@ import { HUD } from './hud.js';
 import { Game } from './game.js';
 import { Menu } from './menu.js';
 import { Pack } from './pack.js';
-import './needs.js'; import './loot.js'; import { Fort, Raids } from './fort.js'; import { Crew, live as folkLive, make as makeFolk, helpUp } from './crew.js'; import { Folk, Chest, happen, talk } from './people.js'; import { After } from './after.js'; import { Medals } from './medals.js'; import { Later } from './later.js';
+import './needs.js'; import './loot.js'; import './thumbs.js'; import { Fort, Raids } from './fort.js'; import { Crew, live as folkLive, make as makeFolk, helpUp } from './crew.js'; import { Folk, Chest, happen, talk } from './people.js'; import { After } from './after.js'; import { Medals } from './medals.js'; import { Later } from './later.js';
 import { Parts } from './parts.js';
 import { L } from './state.js';
 import { Saves } from './save.js'; import { visitor } from './across.js';

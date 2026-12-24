@@ -55,7 +55,7 @@ let st = 0; onStep(dt => { if (!X.live || G.menu) return; if ((st -= dt) > 0) re
 onStep(dt => { if (X.live) for (const e of extras) e.step?.(dt); }, 59);
 Bus.on('wake', () => { if (X.live && !TEST) save('auto'); });
 // with a thumb: your phone and yourself are always there, and the fists; at the wheel the phone and the radio
-X.moreButtons = () => { if (!S.two?.p?.you?.bg || !X.live) return []; const c = G.player?.car; if (c) return c.craft ? [] : [['tPhone', 'call', 18, 182], ['tRadio', 'music', 96, 182]]; const f = X.fightButtons?.() || []; return X.fightState?.on ? f : [...f, ['tPhone', 'call', 18, 166], ['tMe', 'person', 90, 166], ['tBag', 'bag', 162, 166]]; };
+X.moreButtons = () => { if (!S.two?.p?.you?.bg || !X.live) return []; const c = G.player?.car; if (c) return c.craft ? [] : [{ k: 'tPhone', ic: 'call', top: 1, label: 'Phone' }, { k: 'tRadio', ic: 'music', top: 1, label: 'Radio' }]; const f = X.fightButtons?.() || []; return X.fightState?.on ? f : [...f, { k: 'tPhone', ic: 'call', top: 1, label: 'Phone' }, { k: 'tMe', ic: 'person', top: 1, label: 'Me' }, { k: 'tBag', ic: 'bag', top: 1, label: 'Bag' }]; };
 Input.map('me', ['KeyJ', 'pad13', 'tMe']); Input.map('phone', ['KeyP', 'pad12', 'tPhone'], { icon: 'number' }); onFrame(() => { if (!X.live || G.menu || Screen.on) return; if (Input.hit('me')) meWindow(); if (Input.hit('phone')) X.phone?.(); }, 93);
 // an upright screen is narrow: a wider lens, or your own head fills it
 onFrame(() => { if (!P.car && !cam.scene) cam.wide = innerHeight > innerWidth * 1.1 ? 19 : 0; }, 16);
