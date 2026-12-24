@@ -24,16 +24,23 @@ Owns: `combat/ lastflight/`
 - 22:15 Upper floors (`combat/floors.js`): the dead come up the stairs after you, friends follow, windows upstairs can be shot out of.
 - 22:25 Somebody can come over from Two-One-Oh (`across.js`): same face, house and trade; friends from there turn up later as people to save.
 
+- 23:20 The eight new days, each at a place you can walk through: the barge on the River Walk (`river.js`), the Alamo and the river (`places2.js`), the zoo with its animals and the little train (`zoo.js`), a patrol downtown (`police.js`).
+- 24 Dec 00:10 The firefighter lives at the station on the West Side: ambulance, stretcher, a kitchen fire with a hose, the hospital, a balcony with a real ladder, a bay door that rolls down (`fire.js`). The town's own people (Chat 5) run home when the first dead walk (`town.js`).
+- 00:25 The bus driver drives a bus you can walk through: seats, straps, doors, forty people, the yard on Myrtle Street (`bus.js`). Whoever follows you gets into any car with you (`riders.js`).
+- 00:35 The airman's gate, invented from the ground up, with cars that drive up to the booth (`base.js`). The airport ramp: a concourse, jet bridges, airliners that follow your hands, a tug with carts, airstairs, a slide (`airport.js`).
+
 ## Next
 
-1. What the test runs of the five other workdays found.
-2. The eight new jobs in the city: barge, airport, police, fire station, airman, bus, zoo, Alamo. The scripts are there (`story/jobs/`), the places are `PLACES` in `places.js`, the kinds of work are in `works.js` and `works2.js`, the sights in `effects.js` and `effects2.js`.
-3. The fallen city: trash, wrecks, barricades, smoke, tall grass, month by month. Vehicles to armor and to live in. More of other people.
+1. All fourteen days played once more from beginning to end, every way out, by the test player and by a helper that looks at pictures.
+2. The days after the weekend in play: saving and loading, going on as somebody else, the monthly helicopter, calls, traders, looters, projects, eight days in a row for the food numbers.
+3. Phone: 844 by 390, memory, everything a thumb has to reach.
+4. The fallen city: trash, wrecks, barricades, smoke, tall grass, month by month. Vehicles to armor and to live in. More of other people.
 
 ## Where things are in `lastflight/js/`
 
 - `game.js` a run from beginning to end, `menu.js` pages, `hud.js` everything on the glass, `state.js` the flags (`L.F`) and small helpers, `save.js` slots.
 - `stage.js` `works.js` `works2.js` `weekendstage.js` act the scripts out (one method for each word of the script), `sites.js` `places.js` say where everything is, `crowds.js` fills places, `effects.js` `effects2.js` smoke, helicopters, wrecks, `kit.js` small models from code, `dress.js` clothes.
+- `sets.js` pieces a story needs and the city doesn't have (gates that shut, fences, asphalt, animals, tents, flags) and what clears a place for them (`clearLot`, `clearGreen`), `decks.js` floors that travel (boat, bus) or climb (airstairs), `riders.js` people in cars.
 - `needs.js` `items.js` `loot.js` `pack.js` body and belongings, `fort.js` building and raids, `crew.js` `people.js` those who live with you, `after.js` the days after, `later.js` going on as somebody else, `medals.js` `medals-data.js` medals, `across.js` from the other game.
 
 ## How the scripts work
@@ -48,6 +55,7 @@ Owns: `combat/ lastflight/`
 - `node lastflight/js/story/check.mjs 300` must end with "all scripts are sound".
 - `lastflight/index.html?job=store` goes straight to work. Jobs: store prof bank doc ride mall, and barge ramp police fire airman bus zoo alamo.
 - `?job=store&at=raid` starts at a scene of the weekend: leave home davila raid friday line store blackout parade saturday hold dome dark sunday pad.
+- `?job=bus&scene=traffic&f=dre:1,genefriend:1` starts a workday at one of its scenes with flags set. `Bot.on(1)` in the console plays by itself, `Bot.log` tells what it did.
 - `?test` stops the clock for pictures: in the console `run(30)` goes on by a second, `await play(5)` plays five seconds, `L.teller.off = 1` holds the story still, `await Later.endless('stayed')` goes to the days after.
 
 ## Questions for Rod
@@ -57,5 +65,8 @@ Owns: `combat/ lastflight/`
 - If you never go to the pad the story ends with "You never went to the pad" and the game goes on without an end. Good?
 - Medals: every medal lets you carry one more pound, 130 make 58 more. Too much?
 - Going on as somebody else: your old self walks the city as one of the dead, with everything you carried. Your people talk about you for a few days. Keep it that way?
+- The transit yard, the fire station and the gate at Lackland: the yard and the station stand where the map has them, the gate is invented and lies on open ground by the runway. Good?
+- The fire station is the firefighter's home for the whole weekend, with the captain as the one who waits there. Keep it?
+- The airline is called Lone Star Air, so no real airline has a plane full of the dead.
 - In the days after there is no end. A helicopter comes every four weeks and one person can leave. Should there be one that ends the game for good?
 - When you come over from Two-One-Oh, the one you go home to is your wife or husband from there only for the four jobs whose story has one. For the others it stays the one the story needs (Pops, Abuela Nena, Rafa ...). Good?

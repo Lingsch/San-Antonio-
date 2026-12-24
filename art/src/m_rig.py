@@ -93,6 +93,9 @@ def bed(s,z0,z1,W,y0,y1,yf,wr,ra,ar,two=None,liner=0x26272b,cuts=()):
     hw=s.hwb(b,y1-.04); 
     for sd in(1,-1): s.paint(); m.box((.075,.03,z1-z0-.03),(sd*(hw-.045),y1-.012,(z0+z1)/2),bevel=.008); m.col(liner,ao=.8); m.box((.02,y1-yf,z1-z0-.10),(sd*(hw-.088),(yf+y1)/2-.01,(z0+z1)/2)); m.box((.20,wr+ar-yf+.03,2*ar-.10),(sd*(hw-.18),(yf+wr+ar)/2+.01,ra),bevel=.05)
     m.col(liner,ao=.8); m.box((2*hw-.16,.03,z1-z0-.04),(0,yf,(z0+z1)/2)); [m.box((.05,.014,z1-z0-.10),(x,yf+.018,(z0+z1)/2)) for x in np.linspace(-hw*.72,hw*.72,8)]; m.box((2*hw-.16,y1-yf,.02),(0,(yf+y1)/2-.01,z1-.045)); s.paint(); m.box((2*hw-.02,.03,.07),(0,y1-.012,z1-.04),bevel=.008)
+    s.paint(); wo=lambda y: float(np.interp(y,[q[0] for q in W],[q[1] for q in W]))-.010; Y=[y0+.02,(y0+yf)/2]+[q[0] for q in W if (y0+yf)/2<q[0]<y1-.06]+[y1-.03]
+    for sd in(1,-1): m.loft([[(sd*(hw-.125),Y[0],z)]+[(sd*max(wo(y),hw-.11),y,z) for y in Y]+[(sd*(hw-.125),Y[-1],z)] for z in(z0+.008,z0+.075)])      # the corner posts, and the bar below the gate
+    m.box((2*hw-.24,yf-.06-y0-.02,.05),(0,(y0+.02+yf-.06)/2,z0+.05))
     m.part('gate',(0,yf,z0+.02)); s.paint(); g=[(z0+.045,yf-.05),(z0+.045,y1-.004)]; m.push((0,(yf-.02+y1)/2,z0+.028)); m.box((2*hw-.24,y1-yf+.02,.055),bevel=.012); m.box((2*hw-.60,(y1-yf)*.42,.02),(0,-.02,-.028),bevel=.012); m.col(0x15161a); m.box((.24,.06,.016),(0,(y1-yf)*.36,-.030),bevel=.008); s.sil(); m.box((.16,.028,.016),(0,(y1-yf)*.36,-.040),bevel=.006); m.pop(); m.col(liner); m.box((2*hw-.30,y1-yf-.06,.02),(0,(yf+y1)/2,z0+.062)); m.body(); return b,hw
 @rig('pickup',paint=0x9aa3a8,title='Pickup')
 def pickup(s,cab=2,work=False):

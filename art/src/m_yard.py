@@ -190,7 +190,7 @@ def stripes_(m,x0,x1,y,z0,z1,n,c0,c1,drop=.18,slope=0.):      # an awning of clo
 def flower(m,x,y,z,r,c,n=8,yaw=0):      # a paper flower: two rings of petals round a yellow heart
     m.push((x,y,z),(0,yaw,0)); uv=((0,0),)*3
     for k,(q,d,cc) in enumerate(((1.,0,c),(.62,r*.12,tuple(np.minimum(1,np.array(rgb(c))*1.2))))):
-        V=[(0,0,d)]+[(r*q*(1 if i%2==0 else .70)*math.cos(TAU*i/(2*n)+k*.4),r*q*(1 if i%2==0 else .70)*math.sin(TAU*i/(2*n)+k*.4),d+r*.16) for i in range(2*n)]; m.col(cc); m.mesh(V,[(0,1+i,1+(i+1)%(2*n)) for i in range(2*n)],uv=[uv]*(2*n))
+        V=[(0,0,d)]+[(r*q*(1 if i%2==0 else .70)*math.cos(TAU*i/(2*n)+k*.4),r*q*(1 if i%2==0 else .70)*math.sin(TAU*i/(2*n)+k*.4),d+r*.16) for i in range(2*n)]; m.col(cc); F=[(0,1+i,1+(i+1)%(2*n)) for i in range(2*n)]; F+=[f[::-1] for f in F] if k==0 else []; m.mesh(V,F,uv=[uv]*len(F))
     m.col(0xf0c23a); V=[(0,0,r*.36)]+[(r*.17*math.cos(TAU*i/6),r*.17*math.sin(TAU*i/6),r*.20) for i in range(6)]; m.mesh(V,[(0,1+i,1+(i+1)%6) for i in range(6)],uv=[uv]*6); m.pop()
 @model
 def prop_paletas():      # an ice pop cart with a bell and an umbrella
@@ -208,7 +208,7 @@ def prop_raspa():      # shaved ice: syrups in a row under an awning
     return m
 @model
 def prop_popcorn():
-    m=M('prop_popcorn'); m.col(0xb3261e); m.box((.80,.80,.62),(0,.55,0),bevel=.03); m.box((.88,.16,.70),(0,1.72,0),bevel=.03); m.loft([[(-.44*k,y,-.35*k),(.44*k,y,-.35*k),(.44*k,y,.35*k),(-.44*k,y,.35*k)][::-1] for k,y in((1,1.80),(.5,1.92),(.02,1.95))]); m.col(0xe9c13a); [m.tube([(x,.95,z),(x,1.66,z)],.018,n=6) for x in(-.38,.38) for z in(-.28,.28)]; m.col(0xfff2cc); r=rnd('pop'); [m.ball(r.uniform(.05,.09),(r.uniform(-.30,.30),.98+r.uniform(0,.16),r.uniform(-.20,.20)),6,4) for _ in range(26)]; m.col(0xc8ccd0); m.cyl(.13,.12,(0,1.42,0),n=12); m.col(0xffe6a0,NIGHT); m.box((.5,.02,.3),(0,1.632,0)); keep=GLASS; m.col((.75,.82,.84),GLASS); [m.quad((-.37,.95,s*.29)[::1],(.37,.95,s*.29),(.37,1.63,s*.29),(-.37,1.63,s*.29),flip=s<0) for s in(1,-1)]; say_(m,'POPCORN',(0,1.70,.355),.10,0xf4e2a0,mx=.7,face='round',zone=SIGN); say_(m,'POPCORN',(0,.62,.315),.13,0xf4e2a0,mx=.66,face='round'); m.push((0,0,0)); [wh(m,.24,.05,(s*.43,.24,-.12),hub=0xe9c13a) for s in(1,-1)]; m.pop(); m.col(BLACK); m.box((.06,.18,.06),(0,.09,.24)); return m
+    m=M('prop_popcorn'); m.col(0xb3261e); m.box((.80,.80,.62),(0,.55,0),bevel=.03); m.box((.88,.16,.70),(0,1.72,0),bevel=.03); m.loft([[(-.44*k,y,-.35*k),(.44*k,y,-.35*k),(.44*k,y,.35*k),(-.44*k,y,.35*k)][::-1] for k,y in((1,1.80),(.5,1.92),(.02,1.95))]); m.col(0xe9c13a); [m.tube([(x,.95,z),(x,1.66,z)],.018,n=6) for x in(-.38,.38) for z in(-.28,.28)]; m.col(0xfff2cc); r=rnd('pop'); [m.ball(r.uniform(.05,.09),(r.uniform(-.30,.30),.98+r.uniform(0,.16),r.uniform(-.20,.20)),6,4) for _ in range(26)]; m.col(0xc8ccd0); m.cyl(.13,.12,(0,1.42,0),n=12); m.col(0xffe6a0,NIGHT); m.box((.5,.02,.3),(0,1.632,0)); keep=GLASS; m.col((.75,.82,.84),GLASS); [m.quad((-.37,.95,s*.29)[::1],(.37,.95,s*.29),(.37,1.63,s*.29),(-.37,1.63,s*.29),flip=f) for s in(1,-1) for f in(0,1)]; say_(m,'POPCORN',(0,1.70,.355),.10,0xf4e2a0,mx=.7,face='round',zone=SIGN); say_(m,'POPCORN',(0,.62,.315),.13,0xf4e2a0,mx=.66,face='round'); m.push((0,0,0)); [wh(m,.24,.05,(s*.43,.24,-.12),hub=0xe9c13a) for s in(1,-1)]; m.pop(); m.col(BLACK); m.box((.06,.18,.06),(0,.09,.24)); return m
 @model
 def prop_booth():      # a Fiesta booth with a striped awning (tint: the stripes)
     m=M('prop_booth'); m.surf('planks',0xc79a62); m.box((2.9,.95,.46),(0,.475,.55),bevel=.01); [m.box((.24,.95,1.15),(s*1.33,.475,-.20),bevel=.01) for s in(1,-1)]; m.surf('planks',0xe0b880); m.box((3.04,.05,.62),(0,.975,.55),bevel=.012); m.col(0xf2ede0); [m.box((.07,2.45,.07),(s*1.42,1.22,z)) for s in(1,-1) for z in(-1,.78)]; k=.46
@@ -306,7 +306,7 @@ def prop_satdish():
     m=M('prop_satdish'); m.col(0x8a8f94); m.tube([(0,0,0),(0,.42,0),(0,.55,.06)],.022,n=6); m.push((0,.58,.10),(1.05,0,0)); m.col(0xcfd0cd); both(m,[[(r*math.cos(a),h,r*1.12*math.sin(a)) for a in np.linspace(0,TAU,19)[:-1]] for r,h in((.001,0),(.14,.012),(.25,.045),(.34,.095))],True); m.col(0x6a6e72); m.tube([(0,.02,.36),(0,.36,.05)],.010,n=5); m.box((.06,.10,.06),(0,.38,.03),bevel=.015); m.pop(); return m
 @model
 def prop_trampoline():
-    m=M('prop_trampoline'); m.col(0x1c1d20); m.push((0,.62,0)); both(m,[[(r*math.cos(a),h,r*math.sin(a)) for a in np.linspace(0,TAU,25)[:-1]] for r,h in((.001,-.05),(.8,-.03),(1.36,0))],True); m.pop(); m.col(0x2b62a8); m.lathe([(1.34,.63),(1.40,.66),(1.68,.66),(1.74,.61),(1.40,.59)],24,caps=False); m.col(0x9ba0a4)
+    m=M('prop_trampoline'); m.col(0x1c1d20); m.push((0,.62,0)); both(m,[[(r*math.cos(a),h,r*math.sin(a)) for a in np.linspace(0,TAU,25)[:-1]] for r,h in((.001,-.05),(.8,-.03),(1.36,0))],True); m.pop(); m.col(0x2b62a8); m.lathe([(1.40,.59),(1.74,.61),(1.68,.66),(1.40,.66),(1.34,.63)],24,caps=False); m.col(0x9ba0a4)
     for i in range(6): a=TAU*i/6; m.tube([(1.6*math.cos(a-.12),.60,1.6*math.sin(a-.12)),(1.6*math.cos(a-.10),.02,1.6*math.sin(a-.10)),(1.6*math.cos(a+.10),.02,1.6*math.sin(a+.10)),(1.6*math.cos(a+.12),.60,1.6*math.sin(a+.12))],.022,n=6)
     return m
 def tire_(m,x,y,z,r=.345,w=.21,a=(0,0,0)): m.push((x,y,z),a); m.col(0x232325); m.lathe([(r*.52,.03),(r*.86,0),(r,w*.22),(r,w*.78),(r*.86,w),(r*.52,w-.03),(r*.50,w*.5),(r*.52,.03)],18,caps=False); m.pop()

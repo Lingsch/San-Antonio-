@@ -1,6 +1,7 @@
 // The people written by hand. Everything not given here (face, tastes, address) is drawn like anybody else's. All invented.
 //   area, door: where they live; with: at the same address as; job, rank, trade, at: where they work; who: what they say when you ask who they are;
 //   t: the same once they trust you; news: something they know; say: answers to key words of their own; faction, story: what they belong to.
+import { WRITTEN2 } from './written2.js';
 export const WRITTEN = {
   // ---- the people of Last Flight Out, in the years before ----
   mrs_zepeda: { first: 'Ofelia', last: 'Zepeda', title: 'Mrs.', age: 71, sex: 'f', area: 'Avenida Guadalupe', door: 'apt', faction: 'blocks', story: 'block', temper: { warm: .85, bold: .7, chatty: .8, honest: .95 }, likes: { hobby: 'garden', food: 'tamales', drink: 'coffee_cup', church: 1 }, look: { styles: ['bun'], glasses: 2 },
@@ -90,4 +91,5 @@ export const WRITTEN = {
   paul_novak: { first: 'Paul', last: 'Novak', title: 'Mr.', age: 59, sex: 'm', b: 'white', area: 'Alta Vista', with: 'teresa_novak', story: 'owed', temper: { warm: .7, hot: .1, honest: .9, chatty: .4 }, likes: { hobby: 'music', food: 'concha', drink: 'tea_box' }, look: { cane: 1, glasses: 1 }, who: 'Paul Novak. I taught piano for thirty years. Now I annoy the neighbors with one hand.', t: 'My daughter thinks I should be angry. I was, for about two years. It took up the whole day. Then I found out how much there is written for the left hand alone, and I got interested in something else.' },
 };
 
+for (const k in WRITTEN2) if (!WRITTEN[k]) WRITTEN[k] = WRITTEN2[k];
 export const WRITTEN_IDS = Object.keys(WRITTEN);

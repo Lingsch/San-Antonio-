@@ -1,7 +1,7 @@
 # The modelling bench for San Antonio's art, on Blender's Python (pip install bpy). Metres, +y up, front +z, base at y = 0.
 # A Model is a heap of parts. Every part has a colour (or a tint zone), maybe a surface from tiles/surf.py, and is shaded by what stands round it (ao.c).
 #   m=Model('veh_x'); m.col(0xb03a30); m.box((1,.5,2),(0,.25,0),bevel=.03); m.save()
-# Zones, kept in the alpha of the colour: 255 painted | 0..7 takes a tint (colour holds brightness/2) | 8..15 the same, and stirs in the wind | 240 glass | 250 a sign: painted by day, lit by night | 251 chrome | 252 painted, stirs in the wind | 253 always shines | 254 shines by night
+# Zones, kept in the alpha of the colour: 255 painted | 0..7 takes a tint (colour holds brightness/2) | 8..15 the same, and stirs in the wind | 240 glass | 249 painted, indoors under electric light | 250 a sign: painted by day, lit by night | 251 chrome | 252 painted, stirs in the wind | 253 always shines | 254 shines by night
 import bpy, bmesh, math, random, ctypes, os, json, struct, sys
 import numpy as np
 from mathutils import Vector, Matrix, Euler, noise as MN
@@ -10,7 +10,7 @@ _ao=ctypes.CDLL(HERE+'/ao.so'); _fp=np.ctypeslib.ndpointer(np.float32,flags='C')
 _ao.ao.argtypes=[_fp,ctypes.c_int,_ip,ctypes.c_int,_fp,_fp,ctypes.c_int,ctypes.c_int,ctypes.c_float,ctypes.c_float,ctypes.c_float,_fp]
 LAYERS=['brick','brickmix','limestone','ashlar','rubble','stucco','adobe','concrete','block','siding','batten','corrugate','rust','seam','shingle','tileroof','flatroof','planks','deck','fence','woodfloor','tilefloor','saltillo','vct','subway','polished','carpet','drywall','ceiling','serape','cloth','bark','leaf','garage','glass','windows','books','goods']
 METRES=dict(brick=1.92,brickmix=2.4,limestone=2.4,ashlar=2.4,rubble=3,stucco=2,adobe=2.5,concrete=3,block=1.6,siding=1.6,batten=1.6,corrugate=1.8,rust=1.8,seam=1.6,shingle=2,tileroof=1.8,flatroof=4,planks=2,deck=1.6,fence=1.8,woodfloor=2,tilefloor=2,saltillo=1.8,vct=2.4,subway=1.2,polished=4,carpet=1,drywall=2,ceiling=2.4,serape=2,cloth=1,bark=1.2,leaf=1.6,garage=2,glass=2,windows=2,books=2,goods=2)
-GLASS,SIGN,CHROME,WIND,SHINE,NIGHT,PAINT=240,250,251,252,253,254,255
+GLASS,INSIDE,SIGN,CHROME,WIND,SHINE,NIGHT,PAINT=240,249,250,251,252,253,254,255
 def rgb(h):
     if isinstance(h,(int,np.integer)): return np.array([(h>>16&255)/255,(h>>8&255)/255,(h&255)/255])
     return np.asarray(h,float)
@@ -47,7 +47,7 @@ class Model:
     def part(s,name,at=(0,0,0),parent=''): s.nodes[name]=(parent,Matrix.Translation(s.M@Vector(at))); s.node=name; return s      # what follows moves by itself about `at` (in the model's own metres)
     def body(s): s.node=''; return s
     # ---- shapes
-    def mesh(s,V,F,bevel=0,segs=None,uv=None,angle=None,bang=30,sub=0,flip=False,col=None):
+    def mesh(s,V,F,bevel=0,segs=None,uv=None,angle=None,bang=30,sub=0,flip=False,col=None,keep=False):      # keep: the faces look the way they are listed; otherwise outward is worked out (sure only for closed shapes)
         if LITE[0]: bevel=0; sub=0
         if tiny(s.node,np.array([tuple(s.M@Vector(tuple(map(float,v)))) for v in V])): return None
         me=bpy.data.meshes.new('m'); me.from_pydata([tuple(map(float,v)) for v in V],[],[tuple(f) for f in F]); bm=bmesh.new(); bm.from_mesh(me); UV=None
@@ -55,7 +55,9 @@ class Model:
             UV=bm.loops.layers.uv.new('u')
             for f,q in zip(bm.faces,uv):
                 for l,t in zip(f.loops,q): l[UV].uv=t
-        if uv is None: bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=1e-6); bmesh.ops.recalc_face_normals(bm,faces=bm.faces)
+        if uv is None:
+            bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=1e-6)
+            if not keep: bmesh.ops.recalc_face_normals(bm,faces=bm.faces)
         if flip: bmesh.ops.reverse_faces(bm,faces=bm.faces)
         if bevel:
             E=[e for e in bm.edges if e.is_manifold and e.calc_face_angle(0)>math.radians(bang)]
@@ -85,7 +87,7 @@ class Model:
         return s.mesh(V,F,**k)
     def lathe(s,prof,n=16,at=(0,0,0),r=(0,0,0),caps=True,a0=0,**k):      # [(radius, y)...]
         if LITE[0]: n=max(5,min(n,12)) if n>8 else min(n,6)
-        s.push(at,r); p=s.loft([[(q*math.sin(a0+TAU*j/n),y,q*math.cos(a0+TAU*j/n)) for j in range(n)] for q,y in prof],caps=caps,**k); s.pop(); return p
+        s.push(at,r); p=s.loft([[(q*math.sin(a0+TAU*j/n),y,q*math.cos(a0+TAU*j/n)) for j in range(n)] for q,y in prof],caps=caps,**({} if caps else {'keep':True}),**k); s.pop(); return p      # without caps the list decides: from below upward it faces out, from above downward in
     def cyl(s,r0,h,at=(0,0,0),r1=None,n=16,r=(0,0,0),bevel=0,**k):      # standing on `at`
         r1=r0 if r1 is None else r1; b=bevel; prof=[(r0,0),(r1,h)] if not b else [(r0-b,0),(r0,b),(r1,h-b),(r1-b,h)]; return s.lathe(prof,n,at,r,**k)
     def ball(s,r,at=(0,0,0),n=14,m=8,k=(1,1,1),**kw):
@@ -130,7 +132,7 @@ class Model:
         key=np.round(np.concatenate([P*2e3,N*24],1)).astype(np.int64); _,ix,inv=np.unique(key,axis=0,return_index=True,return_inverse=True); q=np.empty(len(ix),np.float32); nn=N[ix]/np.maximum(np.linalg.norm(N[ix],axis=1,keepdims=True),1e-6)
         _ao.ao(np.ascontiguousarray(P,np.float32),n,np.ascontiguousarray(Fc,np.int32),len(Fc),np.ascontiguousarray(P[ix],np.float32),np.ascontiguousarray(nn,np.float32),len(ix),rays,reach,reach*.004,-1e9 if floor is None else floor-.002,q); A=q[inv.ravel()]; o=0; out={}
         for p in s.parts:
-            m=len(p.P); a=A[o:o+m]; o+=m; c=p.C(p.P,p.N) if callable(p.C) else np.broadcast_to(p.C,(m,3)); k=1-strength*p.ao*(1-a); c=np.asarray(c,float)*np.stack([k**.86,k,k**.94],1) if p.zone in(PAINT,WIND) else np.asarray(c,float)*k[:,None] if p.zone<16 else np.asarray(c,float)
+            m=len(p.P); a=A[o:o+m]; o+=m; c=p.C(p.P,p.N) if callable(p.C) else np.broadcast_to(p.C,(m,3)); k=1-strength*p.ao*(1-a); c=np.asarray(c,float)*np.stack([k**.86,k,k**.94],1) if p.zone in(PAINT,WIND,INSIDE) else np.asarray(c,float)*k[:,None] if p.zone<16 else np.asarray(c,float)
             if p.U is not None: U=p.U*p.uvs
             elif p.layer:
                 S=METRES[p.layer]*p.uvs; an=np.abs(p.fn); X,Y,Z=p.P.T; up=an[:,1]>.72; sd=(an[:,0]>an[:,2])&~up; U=np.stack([np.where(up,X,np.where(sd,-Z*np.sign(p.fn[:,0]),X*np.sign(p.fn[:,2]+1e-9))),np.where(up,-Z,Y)],1)/S

@@ -8,7 +8,8 @@ import shapely
 from shapely.geometry import Polygon
 HOME,SHOP,OFFICE,EMPTY=0,1,2,3
 class Land(Model):
-    def __init__(s,name): super().__init__(name+('~1' if LITE[0] else '')); s.cols=[]; s.lamps=[]; s.doors=[]; s.props=[]; s.segs=1; s.smooth=30; s.fast={}
+    def __init__(s,name): super().__init__(name+('~1' if LITE[0] else '')); s.cols=[]; s.lamps=[]; s.doors=[]; s.props=[]; s.segs=1; s.smooth=30; s.fast={}; s.ins=0
+    def col(s,c,zone=PAINT,layer=None,uvs=1.,ao=None): return super().col(c,INSIDE if s.ins and zone==PAINT else zone,layer,uvs,ao)      # m.ins = 1: from here on everything is indoors
     def quad(s,a,b,c,d,uv=None,**k):      # thousands of plain faces: straight into the heap
         if k: return super().quad(a,b,c,d,uv,**k)
         key=(id(s.C) if callable(s.C) else tuple(np.round(s.C,5)),s.zone,s.layer,s.uvs,s.node,s.ao); q=s.fast.get(key)

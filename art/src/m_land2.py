@@ -45,7 +45,7 @@ def arena():
         for j in range(nz): (z0,y0),(z1,y1)=f(T[j]),f(T[j+1]); s0,s1=j*Zr*3.1/nz/1.6,(j+1)*Zr*3.1/nz/1.6; m.quad((x0,y0,z0),(x1,y0,z0),(x1,y1,z1),(x0,y1,z1),uv=((x0/1.6,s0),(x1/1.6,s0),(x1/1.6,s1),(x0/1.6,s1)))
         for x,s in((x0,-1),(x1,1)):      # the gable of each shell
             m.surf('seam',0xa9b0b2,1.2); q=[(z,y) for z,y in map(f,T)]
-            for j in range(nz): a,b=q[j],q[j+1]; V=[(x,h0,a[0]),(x,h0,b[0]),(x,b[1],b[0]),(x,a[1],a[0])]; m.quad(*(V[::-1] if s>0 else V),uv=((a[0]/2,0),(b[0]/2,0),(b[0]/2,b[1]/2),(a[0]/2,a[1]/2))[::(-1 if s>0 else 1)])
+            for j in range(nz): a,b=q[j],q[j+1]; V=[(x,h0,a[0]),(x,h0,b[0]),(x,b[1],b[0]),(x,a[1],a[0])]; m.quad(*(V[::-1] if s<0 else V),uv=((a[0]/2,0),(b[0]/2,0),(b[0]/2,b[1]/2),(a[0]/2,a[1]/2))[::(-1 if s<0 else 1)])
     if not lt:
         for k in range(n+1):
             x=-X/2+k*X/n; up=[0,1.6,2.7,2.7,1.6,0][k]; T=[math.pi*j/16 for j in range(17)]; A=[(x,h0+up+(rise+3.0)*math.sin(t)+.6,(Zr+1.6)*math.cos(t)) for t in T]; B=[(x,h0+up+(rise+.9)*math.sin(t)+.3,(Zr+.6)*math.cos(t)) for t in T]; m.col(0xece8de); m.tube(A,.42,n=6); m.tube(B,.22,n=5); [m.tube([A[j],B[j]],.12,n=4) for j in range(1,16)]; [m.tube([B[j],A[j+1]],.10,n=4) for j in range(1,15)]
@@ -154,16 +154,16 @@ def pinata(m,x,y,z,r,R):
     for i,(a,b) in enumerate(((0,0),(TAU/5,0),(2*TAU/5,0),(3*TAU/5,0),(4*TAU/5,0),(0,1))):
         d=Vector((math.sin(a),math.cos(a),0)) if not b else Vector((0,0,b)); m.col(c[1+i%2]); e=(math.pi/2,0,0) if b else (0,0,-a); m.lathe([(r*.30,0),(.01,r*.8)],5,tuple(Vector((x,y,z))+d*r*.42),e,caps=False)
 def stall(m,x,z,yaw,w,i,R):      # posts, a counter, a cloth above, goods in front and hanging
-    K=['pots','cloth','hats','toys','boots','fruit'][i%6]; c=CLOTH[i%8]; m.push((x,.12,z),(0,yaw,0)); m.surf('planks',R.choice([0xd8b07a,0xc89a68,0x58a8a4,0xd8685a,0xe8bc60])); m.slab(-w/2+.1,w/2-.1,0,.88,1.05,1.75); m.surf('planks',0xecc890); m.slab(-w/2+.02,w/2-.02,.88,.93,.95,1.85); m.surf('planks',[0xd8b88c,0x8cc4bc,0xe8c878,0xd89a84,0xb8c890][i%5]); m.slab(-w/2+.06,w/2-.06,0,2.5,-1.75,-1.66)
+    K=['pots','cloth','hats','toys','boots','fruit'][i%6]; c=CLOTH[i%8]; m.ins=1; m.push((x,.12,z),(0,yaw,0)); m.surf('planks',R.choice([0xd8b07a,0xc89a68,0x58a8a4,0xd8685a,0xe8bc60])); m.slab(-w/2+.1,w/2-.1,0,.88,1.05,1.75); m.surf('planks',0xecc890); m.slab(-w/2+.02,w/2-.02,.88,.93,.95,1.85); m.surf('planks',[0xd8b88c,0x8cc4bc,0xe8c878,0xd89a84,0xb8c890][i%5]); m.slab(-w/2+.06,w/2-.06,0,2.5,-1.75,-1.66)
     if not LITE[0]:
         [m.slab(a-.05,a+.05,0,2.75,b-.05,b+.05) for a in(-w/2+.06,w/2-.06) for b in(1.72,)]; m.push((0,0,1.4)); goods(m,K,w-.3,R); m.pop(); [ (m.surf('planks',0xd0a874),block(m,-w/2+.15,w/2-.15,y,y+.04,-1.66,-1.25),m.push((0,y+.04-.92,-1.45)),goods(m,K if y>1.4 else ['toys','cloth','fruit'][i%3],w-.5,R,k=.62),m.pop()) for y in(.95,1.7)]
         if i%3==0: [pinata(m,a,2.35,1.3,.30,R) for a in (-w/2+.8,w/2-.8)]
         elif i%3==1: [ (m.surf('serape'),m.quad((a-.42,1.35,1.62),(a+.42,1.35,1.62),(a+.42,2.62,1.62),(a-.42,2.62,1.62),uv=((0,0),(.5,0),(.5,.7),(0,.7))),m.quad((a+.42,1.35,1.60),(a-.42,1.35,1.60),(a-.42,2.62,1.60),(a+.42,2.62,1.60),uv=((0,0),(.5,0),(.5,.7),(0,.7)))) for a in(-w/2+.5,w/2-.5)]
-    awn(m,w,1.1,2.95,.95,c,0xf0e6d0,.35,6); m.pop(); m.push((x,.12,z),(0,yaw,0)); sol(m,-w/2,w/2,.95,1.85,0,.95); sol(m,-w/2,w/2,-1.76,-1.25,0,2.5); m.pop()
+    awn(m,w,1.1,2.95,.95,c,0xf0e6d0,.35,6); m.pop(); m.push((x,.12,z),(0,yaw,0)); sol(m,-w/2,w/2,.95,1.85,0,.95); sol(m,-w/2,w/2,-1.76,-1.25,0,2.5); m.pop(); m.ins=0
 @land
 def marketsquare():
     m=new('marketsquare'); lt=LITE[0]; R=rnd('mercado'); OC=stains(0xe3b765,.07,.1,91,.06); CR=stains(0xefe3c8,.06,.1,92,.05); BR=stains(0xa8623f,.09,.08,93,.05); ST=stains(0xd8c7a0,.08,.1,94,.04); TILE=0xb2583a; TEAL=0x2f7f7c; IRON=0x2c2a28
-    X=53.; Z0,Z1=-15.2,11.; ZA=15.6; H=6.2; m.surf('concrete',0xc4b79c); m.slab(-X-1.2,X+1.2,-4,.06,Z0-1,ZA+.6); m.surf('saltillo',0xe0a07c); m.quad((-X,.12,ZA),(X,.12,ZA),(X,.12,Z0),(-X,.12,Z0),uv=((-29,8.6),(29,8.6),(29,-8.4),(-29,-8.4))); sol(m,-X-1,X+1,Z0-1,ZA+.6,-4,.12,'floor')
+    X=53.; Z0,Z1=-15.2,11.; ZA=15.6; H=6.2; m.surf('concrete',0xc4b79c); m.slab(-X-1.2,X+1.2,-4,.06,Z0-1,ZA+.6); m.surf('saltillo',0xd89874); m.quad((-X,.12,ZA),(X,.12,ZA),(X,.12,Z1-.3),(-X,.12,Z1-.3),uv=((-29,8.6),(29,8.6),(29,6),(-29,6))); m.surf('saltillo',0xcf8f6c,1.,INSIDE); m.quad((-X,.12,Z1-.3),(X,.12,Z1-.3),(X,.12,Z0),(-X,.12,Z0),uv=((-29,6),(29,6),(29,-8.4),(-29,-8.4))); sol(m,-X-1,X+1,Z0-1,ZA+.6,-4,.12,'floor')
     # the arcade on the south side: seventeen arches, the walk behind it, shop windows and three ways in
     nb=17; bw=2*X/nb; AR=[dict(p=arch(-X+(i+.5)*bw,.12,4.5,4.4,1.7),d=.55,fill=None,rev=0xe8d6b0) for i in range(nb)]; m.push((0,0,ZA)); m.surf('stucco',OC); wall(m,[(-X,.0),(X,0),(X,H),(-X,H)],AR); m.surf('ashlar',ST); [m.slab(-X+i*bw-(.42 if 0<i<nb else .3),-X+i*bw+(.42 if 0<i<nb else .3),.1,.75,-.56,.10,.02) for i in range(nb+1)] if not lt else None
     if not lt: [trim(m,a['p'],.16,.06,0,True) for a in AR]
@@ -176,31 +176,31 @@ def marketsquare():
         if any(abs(x-a)<w/2+2.2 for a,w in IN): continue
         ho.append(dict(p=arch(x,.75,3.7,2.5,0),d=.3,fill='glass',room=(SHOP,.12),frame=[TEAL,0xa8432f,0x3a5a8a,0x5a7a3a][i%4],bars=(3,1),rev=0xe8d6b0))
     ho2=[dict(p=arch(a,.12,w,4.2,1.4),d=.6,fill=None,rev=0xe8d6b0) for a,w in IN]; m.push((0,0,Z1)); m.surf('stucco',CR); wall(m,[(-X,0),(X,0),(X,H+1.3),(-X,H+1.3)],ho+ho2); 
-    if not lt: m.push((0,0,-.6),(0,math.pi,0)); m.surf('stucco',0xfff4dc); wall(m,[(-X,0),(X,0),(X,H+1.3),(-X,H+1.3)],[dict(p=arch(-a,.12,w,4.2,1.4),d=0,fill=None) for a,w in IN]); m.pop()
+    if not lt: m.push((0,0,-.6),(0,math.pi,0)); m.surf('stucco',0xf2e8d0,1.,INSIDE); wall(m,[(-X,0),(X,0),(X,H+1.3),(-X,H+1.3)],[dict(p=arch(-a,.12,w,4.2,1.4),d=0,fill=None) for a,w in IN]); m.pop()
     m.pop(); E=[-X]+[v for a,w in IN for v in(a-w/2,a+w/2)]+[X]; [sol(m,a,b,Z1-.6,Z1,0,H) for a,b in zip(E[::2],E[1::2])]
     m.surf('planks',0x8a6a46); m.quad((-X,H-.15,Z1),(X,H-.15,Z1),(X,H-.15,ZA-.55),(-X,H-.15,ZA-.55),uv=((0,0),(53,0),(53,2),(0,2))); m.surf('tileroof',TILE); m.quad((-X-.5,H-.1,ZA+.6),(X+.5,H-.1,ZA+.6),(X+.5,H+1.35,Z1-.05),(-X-.5,H+1.35,Z1-.05),uv=((-29,0),(29,0),(29,2.8),(-29,2.8))); [m.tri_((s*(X+.5),H-.1,ZA+.6),(s*(X+.5),H-.1,Z1),(s*(X+.5),H+1.35,Z1)) if hasattr(m,'tri_') else None for s in(-1,1)]
     # north side to Commerce Street, brick below, painted plaster above, tall windows with shutters
     m.push((0,0,Z0),(0,math.pi,0)); m.surf('brick',BR,1.3); NW=[dict(p=arch(-X+(i+.5)*bw,1.0,2.6,3.6,1.3),d=.35,fill='glass',room=(SHOP,.12),frame=TEAL,bars=(2,3),rev=0xd8c49a) for i in range(nb) if i!=8]; dr=[dict(p=arch(0,.12,5.4,4.4,1.6),d=.6,fill=None,rev=0xe8d6b0)]; wall(m,[(-X,0),(X,0),(X,H+1.2),(-X,H+1.2)],NW+dr); m.surf('ashlar',ST); [trim(m,a['p'],.2,.07) for a in NW+dr] if not lt else None; m.slab(-X,-2.7,0,.5,0,.12); m.slab(2.7,X,0,.5,0,.12); m.slab(-X-.2,X+.2,H+1.2,H+1.55,-.4,.25,.03); 
-    if not lt: m.push((0,0,-.6),(0,math.pi,0)); m.surf('stucco',0xfff4dc); wall(m,[(-X,0),(X,0),(X,H+1.2),(-X,H+1.2)],[dict(p=arch(0,.12,5.4,4.4,1.6),d=0,fill=None)]); m.pop()
+    if not lt: m.push((0,0,-.6),(0,math.pi,0)); m.surf('stucco',0xf2e8d0,1.,INSIDE); wall(m,[(-X,0),(X,0),(X,H+1.2),(-X,H+1.2)],[dict(p=arch(0,.12,5.4,4.4,1.6),d=0,fill=None)]); m.pop()
     m.pop(); sol(m,-X,-2.7,Z0,Z0+.6,0,H+1); sol(m,2.7,X,Z0,Z0+.6,0,H+1)
     # the two ends: a gable with a great arch
     zc=(Z0+Z1)/2; dz=Z1-Z0; hr=10.6
     for s in(-1,1):
         m.push((s*X,0,zc),(0,s*math.pi/2,0)); P=[(-dz/2,0),(dz/2,0),(dz/2,H+1.3),(0,hr),(-dz/2,H+1.3)]; g=[dict(p=arch(0,.12,6.,5.6,2.6),d=.7,fill=None,rev=0xe8d6b0)]+[dict(p=arch(q*8.2,1.0,2.8,3.2,1.4),d=.35,fill='glass',room=(SHOP,.12),frame=TEAL,bars=(2,3)) for q in(-1,1)]; m.surf('stucco',OC); wall(m,P,g); m.surf('ashlar',ST); [trim(m,a['p'],.24,.08) for a in g] if not lt else None; m.col(0x2d5f72,SIGN); say(m,'EL MERCADO',(0,7.15,.05),.85,'block')
-        if not lt: m.push((0,0,-.7),(0,math.pi,0)); m.surf('stucco',0xfff4dc); wall(m,[(-x,y) for x,y in P[::-1]][::1],[dict(p=arch(0,.12,6.,5.6,2.6),d=0,fill=None)]); m.pop()
+        if not lt: m.push((0,0,-.7),(0,math.pi,0)); m.surf('stucco',0xf2e8d0,1.,INSIDE); wall(m,[(-x,y) for x,y in P[::-1]][::1],[dict(p=arch(0,.12,6.,5.6,2.6),d=0,fill=None)]); m.pop()
         m.pop(); sol(m,*sorted((s*X,s*(X-.7))),Z0,zc-3.,0,H+2); sol(m,*sorted((s*X,s*(X-.7))),zc+3.,Z1,0,H+2)
         lamp(m,s*(X+1.2),4.6,zc,0xffd08a,11,.9)
     # the roof: tiles, a long lantern of glass along the ridge, timber trusses below
     sl=(hr-H-1.3)/(dz/2); f=lambda z: hr-abs(z-zc)*sl; lw=2.6
     for s in(-1,1):
         za,zb=zc+s*(dz/2+.8),zc+s*lw; m.surf('tileroof',TILE); q=[(-X-.6,f(za),za),(X+.6,f(za),za),(X+.6,f(zb),zb),(-X-.6,f(zb),zb)]; L_=math.hypot(zb-za,f(zb)-f(za)); m.quad(*(q if s>0 else [q[1],q[0],q[3],q[2]]),uv=((-29,0),(29,0),(29,L_/1.8),(-29,L_/1.8)))
-        if not lt: m.surf('planks',0xe8c088); q=[(p[0],p[1]-.16,p[2]) for p in q]; m.quad(*([q[1],q[0],q[3],q[2]] if s>0 else q),uv=((0,0),(53,0),(53,L_/2),(0,L_/2)))
+        if not lt: m.surf('planks',0xc8a070,1.,INSIDE); q=[(p[0],p[1]-.16,p[2]) for p in q]; m.quad(*([q[1],q[0],q[3],q[2]] if s>0 else q),uv=((0,0),(53,0),(53,L_/2),(0,L_/2)))
         g=[(-X+2,f(zb)+.0,zb),(X-2,f(zb)+.0,zb),(X-2,hr+.85,zb),(-X+2,hr+.85,zb)]; glassface(m,*(g if s>0 else [g[1],g[0],g[3],g[2]]),34 if not lt else 6,1,0,TEAL,.10,None,0)
         q=[(-X+1.6,hr+.75,zc+s*(lw+.5)),(X-1.6,hr+.75,zc+s*(lw+.5)),(X-1.6,hr+1.75,zc),(-X+1.6,hr+1.75,zc)]; m.surf('tileroof',TILE); m.quad(*(q if s>0 else [q[1],q[0],q[3],q[2]]),uv=((-29,0),(29,0),(29,1.6),(-29,1.6)))
-        if not lt: m.surf('planks',0xe8c088); q=[(p[0],p[1]-.12,p[2]) for p in q]; m.quad(*([q[1],q[0],q[3],q[2]] if s>0 else q),uv=((0,0),(53,0),(53,1.4),(0,1.4)))
+        if not lt: m.surf('planks',0xc8a070,1.,INSIDE); q=[(p[0],p[1]-.12,p[2]) for p in q]; m.quad(*([q[1],q[0],q[3],q[2]] if s>0 else q),uv=((0,0),(53,0),(53,1.4),(0,1.4)))
         m.surf('stucco',OC); [m.mesh([(t*(X-2),f(zc+lw)-.1,zc-lw),(t*(X-2),f(zc+lw)-.1,zc+lw),(t*(X-2),hr+.8,zc+lw),(t*(X-2),hr+1.7,zc),(t*(X-2),hr+.8,zc-lw)],[(0,1,2,3,4)[::(-1 if t>0 else 1)]]) for t in(-1,1)] if s>0 else None
     if not lt:
-        for i in range(1,nb): x=-X+i*bw; m.surf('planks',0xa87e56); m.slab(x-.12,x+.12,H+.7,H+1.0,Z0+.5,Z1-.5); [m.tube([(x,H+1.05,zc+s*(dz/2-.6)),(x,hr-1.1,zc+s*lw)],.13,n=4) for s in(-1,1)]; m.slab(x-.10,x+.10,H+1.0,hr-.9,zc-.10,zc+.10); [m.tube([(x,H+1.0,zc+s*4.),(x,hr-2.2,zc+s*2.7)],.08,n=4) for s in(-1,1)]
+        for i in range(1,nb): x=-X+i*bw; m.surf('planks',0x8f6a46,1.,INSIDE); m.slab(x-.12,x+.12,H+.7,H+1.0,Z0+.5,Z1-.5); [m.tube([(x,H+1.05,zc+s*(dz/2-.6)),(x,hr-1.1,zc+s*lw)],.13,n=4) for s in(-1,1)]; m.slab(x-.10,x+.10,H+1.0,hr-.9,zc-.10,zc+.10); [m.tube([(x,H+1.0,zc+s*4.),(x,hr-2.2,zc+s*2.7)],.08,n=4) for s in(-1,1)]
         for i in(2,5,8,11,14): 
             x=-X+(i+.5)*bw
             for z in(-8.4,3.6): m.col(IRON); m.tube([(x,H+.7,z),(x,4.4,z)],.02,n=4); m.lathe([(.34,0),(.30,.10),(.06,.24),(.03,.34)],10,(x,4.1,z)); m.col(0xffdca0,253); m.ball(.13,(x,4.08,z),8,6)
@@ -462,6 +462,8 @@ def teagarden():
     for j in range(4):
         for i in range(K): m.quad(P[j][i],P[j][i+1],P[j+1][i+1],P[j+1][i],uv=((i*.55,j*.85),(i*.55+.55,j*.85),(i*.55+.55,j*.85+.85),(i*.55,j*.85+.85)))
     for i in range(K): m.quad(P[4][i],P[4][i+1],(P[4][i+1][0],6.2,-7),(P[4][i][0],6.2,-7))
+    for i in range(K): m.quad((P[4][i+1][0],-1.,-9.5),(P[4][i][0],-1.,-9.5),(P[4][i][0],6.2,-7),(P[4][i+1][0],6.2,-7),uv=((i*.55+.55,0),(i*.55,0),(i*.55,2.5),(i*.55+.55,2.5)))
+    for e,k_ in((0,-1),(K,1)): q=[P[0][e],(P[4][e][0],-3.8,-9.5),(P[4][e][0],6.2,-7),P[4][e]]; m.quad(*(q if k_>0 else q[::-1]))
     for q in range(7 if not lt else 3): x=(-2.6+q*.87) if not lt else (-1.8+q*1.8); w=.34 if not lt else .8; m.col([0xdcecf0,0xc4e0ea,0xeef6f8][q%3],WIND); z=1.25+.12*math.sin(q*2.); m.quad((x-w,WY,z+.35),(x+w,WY,z+.35),(x+w*.8,6.1,z-1.7),(x-w*.8,6.1,z-1.7))
     m.col(0xf2f8fa); [m.ball(.55+.25*R.random(),(-2.9+k*.72,WY-.05,1.9+.4*R.random()),7,4,(1.3,.35,1.)) for k in range(9 if not lt else 3)]; m.pop()
     # stones at the water's edge, lilies, reeds

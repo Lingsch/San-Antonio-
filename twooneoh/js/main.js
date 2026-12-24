@@ -31,7 +31,7 @@ X.pay = pay; host.tell = t => UI.tell(t); X.money = money;
 Sky.date = (d = Math.floor((S.clock || 0) / 1440)) => new Date(Date.UTC(2027, 0, 1) + (d - 5) * 864e5 * 365 / 112);
 // known before the first street is built: flags and floats hang there only in Fiesta week
 X.fiesta = () => daysOf(Math.floor((S.clock || 0) / 1440) + 1).some(q => q.id === 'fiesta');
-const PARTS = ['./jobs.js', './shop.js', './real.js', './places.js', './cook.js', './phone.js', './homeview.js', './clothes.js', './crime.js', './police.js', './ties.js', './cars.js', './business.js', './ventures.js', './press.js', './story.js', './gates.js', './fence.js', './politics.js', './council.js', './crews.js', './heist.js', './decor.js', './radio.js', './links.js', './doorstep.js', './practice.js', './cards.js', './calendar.js', './team.js', './trial.js', './tricks.js', './fight.js', './prison.js', './apps.js', './ours.js', './family.js', './heirs.js', './mates.js', './pets.js', './flight.js', './firstdays.js', '../../people/happenings.js'];
+const PARTS = ['./jobs.js', './shop.js', './real.js', './places.js', './cook.js', './phone.js', './homeview.js', './clothes.js', './crime.js', './police.js', './ties.js', './cars.js', './business.js', './ventures.js', './press.js', './story.js', './gates.js', './fence.js', './politics.js', './council.js', './crews.js', './heist.js', './decor.js', './build.js', './radio.js', './links.js', './doorstep.js', './practice.js', './cards.js', './calendar.js', './team.js', './trial.js', './tricks.js', './fight.js', './prison.js', './apps.js', './bag.js', './ours.js', './family.js', './heirs.js', './mates.js', './pets.js', './flight.js', './firstdays.js', '../../people/happenings.js'];
 const extras = []; export const add = p => { extras.push(p); return p; };      // the parts that come with this game: each may have begin(), step(dt)
 export async function boot() {
   document.title = 'Two-One-Oh'; addOptions(); await start({ at: { x: -330, z: -58, yaw: 4.6 }, clock: 29 * 1440 + 18.7 * 60, past: 1, still: TEST || q.has('still'), test: TEST, tex: q.has('tex') ? +q.get('tex') : undefined }); hud(); loadPeople(); X.menuBase = pause; Screen.menu = pause; window.two = { mine, two, S, skip, settle, newLife, Sv, People, Street, host, meWindow, go: begin };
@@ -53,7 +53,9 @@ let st = 0; onStep(dt => { if (!X.live || G.menu) return; if ((st -= dt) > 0) re
 onStep(dt => { if (X.live) for (const e of extras) e.step?.(dt); }, 59);
 Bus.on('wake', () => { if (X.live && !TEST) save('auto'); });
 // with a thumb: your phone and yourself are always there, and the fists; at the wheel the phone and the radio
-X.moreButtons = () => { if (!S.two?.p?.you?.bg || !X.live) return []; const c = G.player?.car; if (c) return c.craft ? [] : [['tPhone', 'call', 18, 182], ['tRadio', 'music', 96, 182]]; const f = X.fightButtons?.() || []; return X.fightState?.on ? f : [...f, ['tPhone', 'call', 18, 166], ['tMe', 'person', 90, 166]]; };
+X.moreButtons = () => { if (!S.two?.p?.you?.bg || !X.live) return []; const c = G.player?.car; if (c) return c.craft ? [] : [['tPhone', 'call', 18, 182], ['tRadio', 'music', 96, 182]]; const f = X.fightButtons?.() || []; return X.fightState?.on ? f : [...f, ['tPhone', 'call', 18, 166], ['tMe', 'person', 90, 166], ['tBag', 'bag', 162, 166]]; };
 Input.map('me', ['KeyJ', 'pad13', 'tMe']); Input.map('phone', ['KeyP', 'pad12', 'tPhone'], { icon: 'number' }); onFrame(() => { if (!X.live || G.menu || Screen.on) return; if (Input.hit('me')) meWindow(); if (Input.hit('phone')) X.phone?.(); }, 93);
-void clamp; void hyp; void cam; void Time; void choose; void now;
+// an upright screen is narrow: a wider lens, or your own head fills it
+onFrame(() => { if (!P.car && !cam.scene) cam.wide = innerHeight > innerWidth * 1.1 ? 19 : 0; }, 16);
+void clamp; void hyp; void Time; void choose; void now;
 boot().catch(e => { console.error(e); const s = document.querySelector('#uload span'); if (s) s.textContent = 'It did not start: ' + e.message; });
