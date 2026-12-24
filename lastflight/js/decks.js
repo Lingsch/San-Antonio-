@@ -38,7 +38,10 @@ export class Deck {
   }
   end() { decks.delete(this); for (const e of [...this.on.keys()]) { e.deck = null; e.fixed = 0; } this.on.clear(); this.me = 0; for (const e of Crowd.L) if (e.loose === this) e.loose = null; }
 }
-const deck0 = X.deckAt, deep0 = X.depth; if (deck0) X.deckAt = (x, z, y) => { const v = deck0(x, z, y); for (const d of decks) if (y >= d.fy - (d.step_ ?? .15) && d.has(x, z, d.edge ?? (d.open ? d.gap : .3))) { const [a, b] = d.l(x, z); return max(v, d.fy + (d.lift?.(a, b) || 0)); } return v; };
+// floors that stand still but climb: the steps up to an airplane, a ramp. { x, z, yaw, hw, hd, y0, y1 }: y0 at the back end, y1 at the front end
+export const slopes = new Set();
+const climbed = (x, z, y, v) => { for (const s of slopes) { const C = cos(s.yaw), Z = sin(s.yaw), dx = x - s.x, dz = z - s.z, a = dx * C - dz * Z, b = dx * Z + dz * C; if (abs(a) > s.hw || abs(b) > s.hd) continue; const h = s.y0 + (s.y1 - s.y0) * min(1, max(0, (b + s.hd) / (2 * s.hd) * (s.k || 1))); if (y >= h - .75) v = max(v, h); } return v; };
+const deck0 = X.deckAt, deep0 = X.depth; if (deck0) X.deckAt = (x, z, y) => { const v = slopes.size ? climbed(x, z, y, deck0(x, z, y)) : deck0(x, z, y); for (const d of decks) if (y >= d.fy - (d.step_ ?? .15) && d.has(x, z, d.edge ?? (d.open ? d.gap : .3))) { const [a, b] = d.l(x, z); return max(v, d.fy + (d.lift?.(a, b) || 0)); } return v; };
 if (deep0) X.depth = (x, z) => { for (const d of decks) if (d.has(x, z, d.edge ?? (d.open ? d.gap : 0))) return 0; return deep0(x, z); };
 onStep(dt => { for (const d of decks) d.step(dt); }, 62);
 export const onDeck = p => { for (const d of decks) if (d.on.has(p) || p === P && d.me) return d; return null; };
