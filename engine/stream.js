@@ -33,6 +33,7 @@ const doorAt = d => { const a = d.a - (d.va ?? d.open) * d.sw * 1.75; return a; 
 export function doorSolid(d) { if (d.solid) { Solid.remove(d.solid); d.solid = null; } if (d.gone) return; const a = d.a + (d.open > .5 ? -d.sw * 1.75 : 0), cx = d.x + Math.cos(a) * d.w / 2, cz = d.z - Math.sin(a) * d.w / 2; d.solid = Solid.add({ x: cx, z: cz, hw: d.w / 2 - .02, hd: .06, c: Math.cos(a), s: Math.sin(a), y0: d.y, y1: d.y + 2.2, f: 1, door: d, bid: d.bid, off: d.open > .5, nostand: true }); }
 // ---------- squares ----------
 function stand(m) {
+  { const old = Squares.get(m.ci); if (old) drop(old); }
   const g = new THREE.Group(); g.position.set(m.x, 0, m.z); g.matrixAutoUpdate = false; g.updateMatrix(); const q = { ci: m.ci, x: m.x, z: m.z, g, props: m.props, doors: m.doors, lamps: m.lamps, blds: m.blds, cars: m.cars, conts: m.conts, wet: m.wet, hgt: m.hgt, solids: [] };
   const mesh = (geo, mat, depth, order) => { const o = new THREE.Mesh(geo, mat); o.matrixAutoUpdate = false; o.userData.depth = depth; o.userData.static = 1; o.renderOrder = order; g.add(o); return o; };
   if (m.ground) q.ground = mesh(geoOf(m.ground), groundMat, null, -10); if (m.solid) { const geo = geoOf(m.solid); q.solid = mesh(geo, cityMat, depthCity, 0); const n = m.solid.ix.length, gl_ = m.solid.glass; if (gl_ < n) { const pane = new THREE.BufferGeometry(); for (const k in geo.attributes) pane.setAttribute(k, geo.attributes[k]); pane.setIndex(geo.index); pane.boundingSphere = geo.boundingSphere; pane.setDrawRange(gl_, n - gl_); const o = mesh(pane, glassMat, null, 5); o.userData.noShade = true; q.pane = o; geo.setDrawRange(0, gl_); } } if (m.leaf) q.leaf = mesh(geoOf(m.leaf), leafMat, depthLeaf, 1);
@@ -72,6 +73,10 @@ export function openStream(streets, buildings, o = {}, land) { sheets(o.sign || 
 // a phone has one worker for near and far (each keeps the whole map in memory)
 Stream.share = on => { Stream.farMail = on; return W; };
 export const askModel = n => { if (!Models.has(n)) W?.postMessage({ t: 'model', n }); };
+// squares once more, one after the other, each old one standing until the new one is there
+export function renew(ok) { for (const q of [...Squares.values()].sort((a, b) => hyp2(a) - hyp2(b))) if (!ok || ok(q)) { asked.set(q.ci, performance.now()); W.postMessage({ t: 'sq', ci: q.ci }); } } const hyp2 = q => (q.x + 24 - G.eye.x) ** 2 + (q.z + 24 - G.eye.z) ** 2;
+// Fiesta week hangs flags over the streets and puts out chairs, floats and booths. X.fiesta(): is it on? (a game sets it; it is asked every hour)
+let fiesta = true; const askFiesta = () => { const on = X.fiesta ? !!X.fiesta() : true; if (on === fiesta || !W) return; fiesta = on; W.postMessage({ t: 'world', fiesta: on }); renew(); }; Bus.on('hour', askFiesta); Bus.on('ready', askFiesta); Bus.on('again', askFiesta);
 export function setWorld(o) { W?.postMessage({ t: 'world', ...o }); for (const q of [...Squares.values()]) drop(q); asked.clear(); ready.length = 0; last = -1; }
 // which squares ought to stand, nearest first, those ahead of you before those behind
 export function follow(x, z, dx = 0, dz = 0) { if (!Number.isFinite(x + z)) return;
