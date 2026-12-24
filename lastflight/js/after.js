@@ -124,6 +124,8 @@ onStep(dt => {
 }, 64);
 // after a load the marks come back
 Bus.on('again', () => { if (!S.lf?.after || !L.on) return; for (const c of W().calls) mark(c); });
+// after months their legs give out: a little slower every week, never slower than two thirds
+let pcT = 0; onStep(dt => { if (!L.on || (pcT -= dt) > 0) return; pcT = 4; const a = S.lf?.endless ? age() : 0; Crowd.opt.speed = (Slider.get('zspeed') ?? 1) * (a < 45 ? 1 : max(.66, 1 - (a - 45) / 330)); }, 64.6);
 // orange smoke over a crate that came down, so that you find it, and so does everybody else
 let smT = 0; onStep(dt => { if (!L.on || !scenes.size || (smT -= dt) > 0) return; smT = .16; for (const s of scenes.values()) if (s.crate && hyp(s.at.x - cam.x, s.at.z - cam.z) < 200) { const y = X.hgt(s.at.x, s.at.z); FX.add({ x: s.at.x + rnd(-.2, .2) + 1.1, y: y + .3, z: s.at.z + rnd(-.2, .2) + .8, vx: rnd(.5, 1), vy: rnd(1.6, 2.6), vz: rnd(-.4, .1), g: 0, life: 4.6, s: .28, s1: 2.6, c: [.86, .38, .10], a: .5, k: 1 }); } }, 64.5);
 export const After = { MS, W, call, populate, indoors, radio, projects, built, age, strangers, rescue, scenes, stepHerds, hour, mark, trapped, sosOf, reset() { for (const id of [...scenes.keys()]) clearScene({ id }); strangers.clear(); herdOn = null; hh = -1; mm = S.clock || 0; } };

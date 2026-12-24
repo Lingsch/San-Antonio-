@@ -33,7 +33,7 @@ vec4 tx(int f, int k){ if (f >= ${LIVE}) return texelFetch(uLive, ivec2(k, f - $
 void bm(int f, int b, out vec4 a, out vec4 c, out vec4 d){ int k = b * 3; a = tx(f, k); c = tx(f, k + 1); d = tx(f, k + 2); }
 void at(int f, vec4 p, vec3 n, out vec3 q, out vec3 m){ vec4 a, b, c; int b0 = int(aBone.x + .5); bm(f, b0, a, b, c); q = vec3(dot(a, p), dot(b, p), dot(c, p)); m = vec3(dot(a.xyz, n), dot(b.xyz, n), dot(c.xyz, n)); float w = aBone.z / 255.; if (w > .004) { bm(f, int(aBone.y + .5), a, b, c); q = mix(q, vec3(dot(a, p), dot(b, p), dot(c, p)), w); m = mix(m, vec3(dot(a.xyz, n), dot(b.xyz, n), dot(c.xyz, n)), w); } }
 void main(){
-  int limb = int(aBone.w + .5), only = int(aTone.z + .5), mask = int(iC.z + .5); bool gone = ((mask >> limb) & 1) == 1; if (only < 255) gone = gone || ((mask >> only) & 1) == 0;
+  int limb = int(aBone.w + .5), only = int(aTone.z + .5), mask = int(iC.z + .5); bool gone = ((mask >> limb) & 1) == 1; if (only >= 100 && only < 255) gone = gone || ((mask >> (only - 100)) & 1) == 0; else if (only < 255) gone = gone || ((mask >> only) & 1) == 0;
   vec4 p = vec4(position, 1.); vec3 q, m, q2, m2; int f0 = int(iB.x + .5); at(f0, p, normal, q, m);
   if (iB.z > .01) { at(int(iB.y + .5), p, normal, q2, m2); q = mix(q, q2, iB.z); m = mix(m, m2, iB.z); }
   if (iC.y > .01) { at(int(iC.x + .5), p, normal, q2, m2); q = mix(q, q2, iC.y); m = mix(m, m2, iC.y); }

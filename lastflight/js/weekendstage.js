@@ -5,6 +5,7 @@ import { P, teleport, floorAt } from '../../engine/walk.js';
 import { Time, arrive } from '../../engine/boot.js';
 import { setWorld, Squares } from '../../engine/stream.js';
 import { Traffic } from '../../engine/traffic.js';
+import { nearestCar } from '../../engine/cars.js';
 import { War, Crowd, Combat, W as ARMS, FX } from '../../combat/index.js';
 import { Gate } from '../../combat/field.js';
 import { K } from '../../engine/city.js';
@@ -44,6 +45,8 @@ V.homeLights = function () { this.lamps(S.dark ? 'off' : hourNow() > 17.5 || hou
 // the lamps of the house: 'on' for the rooms people sit in, 'off' for all, 'candles' once the power is gone
 V.lamps = function (m, site = L.home) { const p = site?.plan; if (!p) return; for (const t of p.things) { const d = KIND[t.k]; if (!d.lamp) continue; const flame = /candle|veladora|lantern/.test(t.k), main = /ceiling|chandelier|pendant/.test(t.k), day = /^(living|kitchen|dining|hall)/.test(p.rooms[t.room]?.kind || ''); if (/tv|screen/.test(t.k)) continue; const on = m === 'on' ? main && day || /lamp/.test(t.k) && day && t.seed % 2 : m === 'candles' ? flame && day : 0; (t.st ||= {}).on = on ? 1 : 0; } };
 // no street in the whole city has power any more (things/use/power.js asks by the name of the area)
+// a car that is yours for the way home: it stands at the curb, with the key in it
+V.mine = function (s) { if (this.skip || L.ride && Cars.get(L.ride)?.ride) return; const r = K.Map_.roadNear(P.x, P.z, 80, e => e.k > 0 && !e.ramp); if (!r) return; const p = roadPoint(r, P.x, P.z), w = (r.e.hw || 4) * .5; for (const v of [6, -6, 11, -11, 0]) { const x = p.x + cos(p.dir) * w + sin(p.dir) * v, z = p.z - sin(p.dir) * w + cos(p.dir) * v; if (nearestCar(x, z, 2)) continue; const c = Cars.get(Cars.spawn(s.model, x, z, p.dir, { own: 'you', fuel: s.fuel || 40 })); if (c) { c.keep = 1; HUD.mark('mycar', { at: () => P.car || !L.traveling && L.place === 'home' || !Cars.get(c.id) ? null : { x: c.x, z: c.z }, ic: 'wheel', up: 2.2 }); } return; } };
 V.powerOut = function (out) { const T = S.things ||= {}; T.dead = out ? new Proxy({}, { get: (o, k) => typeof k === 'string' && k !== 'toJSON' ? 1 : undefined }) : {}; };
 
 // ---------- the road ----------

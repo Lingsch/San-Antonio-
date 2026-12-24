@@ -58,9 +58,6 @@ export const Coach = {
 const leave0 = X.canLeave; X.canLeave = c => { if (Coach.c && c === Coach.c && L.on) { if (c.speed < 1.4) { Coach.stand(); Coach.up?.(); } else HUD.tip?.('Stop first'); return false; } return leave0 ? leave0(c) : true; };
 onStep(dt => { const B = Coach; if (!B.c || !L.on || G.menu) return; if (L.teller?.part === 'weekend') return B.give(); let moved = 0; for (const n of ['f', 'b']) { const w = B.want[n], k = B.k[n]; if (k !== w) { B.k[n] = w > k ? min(1, k + dt * 1.7) : max(0, k - dt * 1.7); moved = 1; } } if (moved && B.parked) B.look(); if (B.parked) { B.c.vx = B.c.vz = B.c.w = 0; } }, 60);
 onFrame(() => Coach.draw(), 43); Bus.on('strike', () => Coach.end());
-// ---------- the wheelchair ----------
-const wheelchair = () => { const c = 0x2c3134, m = 0x9aa2a8, l = [box(0x3a2f4a, .5, .09, .48, 0, .47, .02), box(0x3a2f4a, .48, .55, .08, 0, .78, -.24, -.12), box(c, .46, .22, .62, 0, .28, -.02), box(c, .1, .05, .34, .3, .7, .02), box(c, .1, .05, .34, -.3, .7, .02), box(0x6a2f3a, .05, .1, .05, .3, .77, .17), box(m, .4, .03, .2, 0, .12, .46, -.2)]; for (const s of [1, -1]) l.push(tube(0x1c1e20, .17, .17, .07, s * .29, .17, -.12, 0, 0, H, 16), tube(m, .08, .08, .075, s * .29, .17, -.12, 0, 0, H, 10), tube(0x1c1e20, .08, .08, .05, s * .22, .08, .33, 0, 0, H, 12), bar(m, [s * .3, .44, -.2], [s * .3, .7, -.12], .014), bar(m, [s * .22, .4, .25], [s * .19, .14, .42], .014)); return own(l, 0, 0, 0, { y: -40 }); };
-onFrame(() => { const w = Coach.chair; if (!w) return; const e = L.stage?.body?.('chair'); if (!e || e.gone || e === P) { w.m.visible = false; return; } const q = e.pose0?.(), sunk = e.y0 ?? 0; w.m.visible = true; w.m.position.set(q ? q[0] : e.dx ?? e.x, (q ? q[1] : e.y) + sunk * 0, q ? q[2] : e.dz ?? e.z); w.m.rotation.y = q ? q[3] : e.yaw; }, 46);
 // ---------- the yard and the way ----------
 const YARD = { x: -1588, z: -2045, a: PI, w: 32, d: 46 };
 // a stop on the right side of a street, for a bus that comes along in the direction hx, hz
@@ -86,7 +83,7 @@ function line() {
     // the bus itself, where this part of the day needs it
     if (scene === 'yard' || scene === 'rounds' || scene === 'traffic' || scene === 'full') { const q = st[{ full: 2, traffic: 4, rounds: 5, yard: 5 }[scene]]; Coach.launch(q.x, q.z, q.yaw); if (scene === 'full' || scene === 'traffic') Coach.fill(scene === 'full' ? 16 : 28, 'folk', 1); teleport(q.x, q.z, q.yaw); Coach.stand(); } else { Coach.launch(start[0], start[1], a, { open: 'f' }); if (L.stage?.teller !== 0 && !scene) Coach.stand(); }
   };
-  s.tick = () => { const c = Coach.c; if (!c) return; const e = L.stage?.body?.('chair'); if (e && e !== P && !Coach.chair) Coach.chair = wheelchair(); if (e && e !== P && !e.dead && e.alive && !e.deck && e.act !== 'sit' && e.state === 'stand') e.act = 'sit'; };
+  s.tick = () => { };
   return s;
 }
 SITES.bus = () => line();

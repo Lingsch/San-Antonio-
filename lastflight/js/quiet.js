@@ -6,6 +6,8 @@ import { L } from './state.js';
 const NO = [
   // you are the one behind the register, and later nobody sells anything
   r => /^(Check out|Pay|Buy)\b/.test(r.label),
+  // on a working day nobody carries off the till
+  r => L.world?.past === 1 && !L.hot && /^Take (the )?(cash )?(register|card reader|till)/i.test(r.label),
   // the bus you already stand in, the boat you already ride, the car a story still needs
   r => /^Get (in|on): /.test(r.label) && (() => { const n = nearestCar(P.x, P.z, 1.5), c = n?.car; return !!c && (c.ride === 'bus' || c.noride || L.ride === c.id && c.hidden); })(),
   // while somebody talks to you or a scene runs, the furniture waits
