@@ -4,7 +4,7 @@ import { G, S, X, onStep, onFrame } from '../../engine/core.js';
 import { Input } from '../../engine/contracts.js';
 import { In } from '../../engine/input.js';
 import { P } from '../../engine/walk.js';
-const NAMES = ['use', 'take', 'more', 'put', 'mine', 'hit', 'tab', 'back', 'jump', 'menu']; let got = new Set(), cur = new Set(), tap = null, zoom = 0, e1 = 0, seen = -9; void S;
+const NAMES = ['use', 'take', 'more', 'put', 'mine', 'hit', 'tab', 'back', 'jump', 'menu', 'also1', 'also2']; let got = new Set(), cur = new Set(), tap = null, zoom = 0, e1 = 0, seen = -9; void S;
 // tap: where a finger touched, zoom: the wheel, this picture only
 export const Hit = { tap: null, zoom: 0 }; export const hit = n => cur.has(n);
 // while something of mine uses the wheel (turning what you hold, a list), the camera doesn't get it

@@ -20,7 +20,7 @@ export class Deck {
   board(e, u, v, a = 0, o = {}) { this.on.set(e, { u, v, a, up: o.up || 0, act: o.act }); e.deck = this; e.fixed = 1; e.path = null; e.follow = o.follow ? 1 : e.follow; if (o.act) e.act = o.act; const [x, z] = this.w(u, v); if (hyp(e.x - x, e.z - z) > 6 || o.now) { e.x = e.px = x; e.z = e.pz = z; e.y = e.py = this.fy + (o.up || 0); } else { const q = this.on.get(e), [eu, ev] = this.l(e.x, e.z); q.gu = u; q.gv = v; q.u = eu; q.v = ev; } return e; }
   sit(e, s = this.free(), o = {}) { if (!s) return this.standing(e); return this.board(e, s[0], s[1], s[2], { act: 'sit', up: s[3] || 0, now: 1, ...o }); }
   standing(e, o = {}) { const s = this.free(this.stand) || [0, 0, 0]; return this.board(e, s[0], s[1], s[2], { act: Math.random() < .5 ? 'idle' : 'idle2', now: 1, ...o }); }
-  leave(e) { if (!this.on.delete(e)) return; e.deck = null; e.fixed = 0; e.sit = 0; if (/^sit/.test(e.act || '')) e.act = null; }
+  leave(e) { if (!this.on.delete(e)) return; e.deck = null; e.pose0 = null; e.fixed = 0; e.sit = 0; if (/^sit/.test(e.act || '')) e.act = null; }
   // from one place on it to another, on foot
   go(e, u, v, a = 0, then) { let q = this.on.get(e); if (!q) { this.board(e, ...this.l(e.x, e.z), 0, { now: 1 }); q = this.on.get(e); } Object.assign(q, { gu: u, gv: v, ga: a, then, up: 0 }); }
   empty() { for (const e of [...this.on.keys()]) if (e.gone || !e.alive || e.dead) this.leave(e); return !this.on.size; }

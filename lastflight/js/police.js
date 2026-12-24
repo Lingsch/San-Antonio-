@@ -1,0 +1,39 @@
+// A patrol downtown: a crossing on Commerce, a house on Cedar, a corner store on Flores, a clinic, an alley, a roadblock, and a small station with two cells.
+import { X, hyp } from '../../engine/core.js';
+import { City } from '../../engine/contracts.js';
+import { K } from '../../engine/city.js';
+import { P } from '../../engine/walk.js';
+import { Cars } from '../../engine/contracts.js';
+import { Crowd } from '../../combat/index.js';
+import { Site, SITES, snap, roadPoint } from './sites.js';
+import { Leaves, own, put } from './sets.js';
+import { box, bar, tube } from './kit.js';
+import { board } from './zoo.js';
+import { one, stroll } from './crowds.js';
+import { L } from './state.js';
+const { sin, cos, PI, random } = Math, H = PI / 2, rnd = (a, b) => a + random() * (b - a);
+// the nearest building of a kind, as a small site of its own that knows its doors
+export const nearest = (x, z, r, k) => City.near(x, z, r).filter(b => k.test(b.kind)).sort((a, b) => hyp(a.x - x, a.z - z) - hyp(b.x - x, b.z - z))[0];
+export const siteFor = b => b ? new Site({ key: 'b' + b.id, set: 'sub', name: '', x: b.x, z: b.z, a: b.yaw || 0, w: b.w, d: b.d, id: b.id }) : null;
+export const kerb = (x, z, name, side = 1, off = 1.6) => { const r = (name && K.Map_.roadNear(x, z, 260, e => name.test(e.name || ''))) || K.Map_.roadNear(x, z, 200); if (!r) return { x, z, yaw: 0 }; const p = roadPoint(r, x, z), w = (r.e?.hw || 4) - off; return { x: p.x + cos(p.dir) * w * side, z: p.z - sin(p.dir) * w * side, yaw: p.dir, hw: r.e?.hw || 4, e: r.e, cx: p.x, cz: p.z }; };
+function street() {
+  const st = nearest(33, 744, 60, /./), S0 = siteFor(st), s = new Site({ key: 'police', set: 'street', name: 'Central patrol', x: st.x, z: st.z, a: st.yaw || 0, w: st.w, d: st.d }), home = kerb(st.x, st.z), at = (n, q, yaw = 0, o) => s.spotW(n, q.x, q.z, (q.yaw || 0) + yaw, o), sub = (n, S1, k, o = {}) => { if (S1) s.spots[n] = { fn: () => { const q = S1.at(k); if (S1.got[k] && !S1.b_) delete S1.got[k]; return q && { ...q, ...o }; }, x: S1.x, z: S1.z, yaw: 0 }; else s.spotW(n, home.x, home.z, 0); };
+  // the station: its right half, a bay with one door
+  s.spot('station', 5.4, 5.6, 0); s.spot('stationin', 3.6, 2.6, 0); s.spot('desk', 4.4, 1.2, 0); s.spot('cells', 3.6, -2.4, PI); s.spot('armory', 7, 2.2, H); s.spot('roof', 4, 9.6, 0);
+  const pk = kerb(home.x + 6, home.z + 2, null, 1), pt = kerb(home.x - 4, home.z, null, 1, -1.6); at('car', pk); at('patrol', pt, -H); at('street', kerb(home.x, home.z, null, 1, -1.8));
+  const cr = { x: -110, z: 257 }, A = kerb(-132, 252, /Commerce/, 1, 1.8); at('fender', A); at('fender2', kerb(-146, 248, /Commerce/, 1, 2.6), PI); at('corner', { ...cr, yaw: A.yaw });
+  const house = siteFor(nearest(-402, 1392, 220, /^house/)), shop = siteFor(nearest(-800, 880, 700, /cornerstore/)), flat = siteFor(nearest(-411, 1203, 260, /flats|apartments/)), cl = siteFor(nearest(-530, -414, 200, /clinic/)); sub('porch', house, 'porch'); sub('porchin', house, 'front'); sub('store', shop, 'porch'); sub('storein', shop, 'front'); sub('apt', flat, 'porch'); sub('aptstairs', flat, 'front'); sub('aptin', flat, 'back'); sub('clinic', cl, 'porch');
+  at('alley', kerb(-318, -44, /Houston/, 1, -2.2)); const B = kerb(-690, -52, /Houston/, 1, 2), C = { x: B.cx ?? B.x, z: B.cz ?? B.z, yaw: B.yaw }; at('block', C, PI); at('blockbus', { x: C.x + sin(C.yaw) * 11 + cos(C.yaw) * 2, z: C.z + cos(C.yaw) * 11 - sin(C.yaw) * 2, yaw: C.yaw }, PI); at('far', { x: C.x + sin(C.yaw) * 58, z: C.z + cos(C.yaw) * 58, yaw: C.yaw }, PI); at('back', { x: C.x - sin(C.yaw) * 34, z: C.z - cos(C.yaw) * 34, yaw: C.yaw }, PI); at('bridge', kerb(-590, 98, /Commerce/, 1, 1.8));
+  s.exits = ['block', 'back']; s.out = { block: [[0, 0]], back: [[0, 0]] }; delete s.out; s.out = {}; s.depts = [];
+  s.fill = (stg, q, n) => { const c = q.at === 'street' ? s.at('street') : s.at(q.at); if (!c || !['street', 'block'].includes(q.at)) return 0; const pts = [], R = q.at === 'block' ? 9 : 26, back = q.at === 'block' ? 9 : 0; for (let i = 0; i < n * 4 && pts.length < n + 8; i++) { const u = rnd(-R, R), v = q.at === 'block' ? rnd(4, 24) : rnd(-1.6, 1.6), a = q.at === 'block' ? C.yaw : c.yaw, x = q.at === 'block' ? c.x + cos(a) * u * .7 + sin(a) * v : c.x + sin(a) * u + cos(a) * v, z = q.at === 'block' ? c.z - sin(a) * u * .7 + cos(a) * v : c.z + cos(a) * u - sin(a) * v, p = snap(x, z, P, { r: 4 }); if (p && !pts.some(o => hyp(o[0] - p[0], o[1] - p[1]) < .9)) pts.push([p[0], p[1], q.at === 'block' ? a + PI + rnd(-.4, .4) : rnd(0, 6.28)]); } void back; pts.slice(0, n).forEach((p, i) => { const e = one(q.mix, p[0], p[1], p[2], { act: ['idle', 'talk', 'text', 'phone', 'hips', 'crossed', 'hold'][i % 7] }); if (e && q.at === 'street' && i % 2) stroll(e, pts); }); return 1; };
+  s.open = scene => {
+    s.leaves = {}; s.built = 0; const w = (u, v) => s.w(u, v), a = s.a, [sx, sz] = w(5.4, 7.95), y = X.hgt(sx, sz); board('Police', sx, y + 3.05, sz, a, 2.6, .62, { bg: '#1f2f4a' });
+    // two cells of bars along the back wall, a rack for the armory
+    const [bx, bz] = w(4.3, -3.5), l = []; for (let i = 0; i <= 26; i++) { const u = -3.6 + i * 7.1 / 26; if (u > -2.4 && u < -1.4 || u > 1.3 && u < 2.3) continue; l.push(bar(0x3a3f44, [u, 0, 0], [u, 2.5, 0], .016)); } for (const yy of [.12, 1.25, 2.5]) l.push(...[[-3.6, -2.4], [-1.4, 1.3], [2.3, 3.5]].map(([p, q]) => box(0x3a3f44, q - p, .05, .05, (p + q) / 2, yy, 0))); l.push(box(0x3a3f44, 7.1, .08, .08, 0, 2.5, 0)); for (let i = 0; i < 12; i++) l.push(bar(0x3a3f44, [0, 0, -i * .3], [0, 2.5, -i * .3], .016)); for (const u of [-1.9, 1.8]) l.push(box(0x7a828a, 1.9, .1, .7, u, .46, -2.9), box(0xd8d2c4, 1.8, .1, .64, u, .55, -2.9)); own(l, bx, bz, a, { solids: [[-3, 0, 1.2, 2.5, .08], [-.05, 0, 2.7, 2.5, .08], [2.9, 0, 1.2, 2.5, .08], [0, -1.8, .08, 2.5, 3.4]] }); const [cx, cz] = w(4.3 - 1.9, -3.5); s.leaves.cells = new Leaves(cx, cz, a, 1, { one: 1, h: 2.45, kind: 'iron', hp: 1200, swing: 1.6 }); const [dx, dz] = w(4.3 + 1.8, -3.5); s.leaves.cell2 = new Leaves(dx, dz, a, 1, { one: 1, h: 2.45, kind: 'iron', hp: 1200, swing: 1.6, k: 1 });
+    const [rx, rz] = w(7.62, 2.2); own([box(0x2f3a44, .3, 1.9, 1.7, 0, .95, 0), ...[-.6, -.3, 0, .3, .6].map(v => bar(0x5a4630, [-.18, .5, v], [-.2, 1.5, v], .03)), box(0x4a565f, .06, 1.7, 1.6, -.17, .95, 0)], rx, rz, a, { solids: [[0, 0, .3, 1.9, 1.7]] }); void scene;
+  };
+  // the two cars that met on Commerce, and the barricades of the roadblock, stand there when you come near
+  s.tick = () => { if (!s.f1 && hyp(P.x - A.x, P.z - A.z) < 130 && !['road', 'station', 'alleys'].includes(L.F.scene)) { s.f1 = 1; const q = kerb(-138, 250, /Commerce/, 1, 2.2); for (const [m, d, yw] of [['sedan', 3.4, .16], ['pickup', -3.2, -.1]]) { const id = Cars.spawn(m, q.x + sin(q.yaw) * d, q.z + cos(q.yaw) * d, q.yaw + yw, { own: 'story', fuel: 10 }), c = Cars.get(id); if (c) c.fixed = 1; (s.cars_ ||= []).push(id); } const e = one('folk', q.x + cos(q.yaw) * 2.4, q.z - sin(q.yaw) * 2.4, q.yaw - H, { act: 'handsup' }); if (e) { e.brave = 1; e.script = 1; } } if (s.f1 && L.F.scene === 'patrol' && !s.cones && hyp(P.x - A.x, P.z - A.z) < 40) { s.cones = 1; } if (!s.f2 && L.F.scene === 'road' && hyp(P.x - C.x, P.z - C.z) < 150) { s.f2 = 1; const n = 4; for (let i = 0; i < n; i++) { const k = (i - (n - 1) / 2) * 3.1; if (i === 1) continue; put('prop_barrier', C.x + cos(C.yaw) * k + sin(C.yaw) * 1.6, C.z - sin(C.yaw) * k + cos(C.yaw) * 1.6, C.yaw, { size: [3, .82, .6], solid: 1 }); } for (const [m, u, v, yw] of [['police', 4.6, -4, H + .4], ['police', -4.4, -5, -H - .3], ['van', 2, 13, PI]]) { const id = Cars.spawn(m, C.x + cos(C.yaw) * u + sin(C.yaw) * v, C.z - sin(C.yaw) * u + cos(C.yaw) * v, C.yaw + yw, { own: 'story', fuel: 10 }), c = Cars.get(id); if (c) c.fixed = 1; } } };
+  void Crowd; void tube; void S0; return s;
+}
+SITES.street = () => street();
