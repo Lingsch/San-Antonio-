@@ -22,6 +22,7 @@ import { liquid } from './use/cook.js';
 import './use/cookbook.js';
 import './use/openings.js';
 import './use/breaking.js';
+import './use/builder.js';
 import { lookIn } from './use/panel.js';
 import { KIND } from './kinds/index.js';
 import { useShapes } from './view/icon.js';
