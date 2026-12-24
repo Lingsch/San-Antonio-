@@ -7,7 +7,7 @@ import { G, X } from '../engine/core.js';
 import { Folk } from '../engine/folk.js';
 import { buildHuman, makeLook, animate, disposeModel, flash } from '../engine/wf/js/chars.js';
 import { loadFolk, folkData } from '../engine/wf/js/folk.js';
-import { dress, level, tend, fists } from './people.js';
+import { dress, level, tend, fists, THIN } from './people.js';
 import { Mover, MOTION } from './motion.js';
 import { work } from '../engine/work.js';
 // how far somebody is from the eye (they hang in the engine's root, which stands at -G.org)
@@ -18,7 +18,7 @@ const soon = (f, go) => { line.push({ f, go, d: 0 }); kick(); };
 const TOPS = [0x2f5d7c, 0xa83a32, 0x3f6b46, 0xd9a441, 0x5a4a7a, 0xe9e2d0, 0x39424c, 0x8a4f2a, 0x7fa8b8, 0xc26a4a], LEGS = [0x2b3a55, 0x3a3632, 0x5a5348, 0x23262b, 0x6b5a45, 0x324a6e], SHOES = [0x2a2422, 0xe8e4da, 0x5c3b23];
 const plain = (sd, w) => { const at = (l, k) => l[Math.abs((sd >> k) % l.length)]; return { top: { k: at(['tee', 'polo', 'buttonup_short', 'longsleeve'], 2), c: w.top ?? at(TOPS, 3) }, bottom: { k: at(['jeans', 'jeans', 'slacks', 'shorts'], 5), c: w.legs ?? at(LEGS, 7) }, shoes: { k: 'sneakers', c: w.shoes ?? at(SHOES, 11), c2: 0xe8e4da } }; };
 const NEAR = [6.5, 17, 42];
-export function takeOver() { if (Folk.before) return; const make0 = Folk.before = Folk.make;
+export function takeOver() { if (Folk.before) return; THIN.low = !!G.low; const make0 = Folk.before = Folk.make;
   // a hairstyle takes long the first time somebody has it (up to 60 ms): all of them beforehand, one by one, when there is nothing else to do
   loadFolk().then(() => work(function* () { for (const s of folkData()?.styles || []) { X.folkTest?.pieceOf?.(s.k); yield; } }, { order: 9 }));
   Folk.make = function (seed, look = {}, wear = {}) { if (!this.ready || X.noWear) return make0.call(this, seed, look, wear);
