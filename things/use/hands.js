@@ -22,6 +22,8 @@ export function wayOf(k) { const d = KIND[k], n = hands(k), [w, h, z] = d.size, 
 // ---------- everybody who holds something or is doing something with his hands ----------
 const all = new Map(); export const handsOf = who => all.get(who); const need = who => { let h = all.get(who); if (!h) all.set(who, h = { who, hold: null, move: null, k: 0, kl: 0, turn: 0, x: 0, y: 0, z: 0, yaw: 0, tilt: 0 }); return h; };
 export function hold(who, t, from) { const h = need(who); if (h.hold) unhold(who); const L = LIVE.get(t.id); if (L) L.drop(); h.t = t; h.way = wayOf(t.k); h.turn = 0; h.hold = new Live({ ...t, id: t.id, bld: null, x: 0, y: 0, z: 0, yaw: 0, q: null }, { parent: G.moving }); h.hold.t = t; t.live = 1; h.hold.held = 1; h.fresh = from ? { ...from, t: 0 } : null; h.sway = 0; return h; }
+// another save: whatever the hands were doing is over
+export function forgetHands() { for (const h of all.values()) { h.move = h.riders = h.fresh = null; const l = h.hold; h.hold = h.t = null; try { l?.drop(); } catch { /* it is gone already */ } } }
 export function unhold(who) { const h = all.get(who); if (!h || !h.hold) return null; const t = h.t, w = { x: h.x, y: h.y, z: h.z, yaw: h.yaw, q: h.q }; h.hold.drop(); h.hold = null; h.t = null; return { t, ...w }; }
 export const holding = who => all.get(who)?.t || null;
 // name: take put use eat drink read wash wipe type push pull open turn write throw point pour. at: a place on the map the hands go to

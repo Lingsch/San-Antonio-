@@ -16,7 +16,7 @@ import { KIND, hands } from '../kinds/index.js';
 import { shapeOf } from '../view/rooms.js';
 import { seen } from '../plans/fill.js';
 import { bodyOf, whereIs, outOf, pointed, around, DULL, quat, mul } from './aim.js';
-import { holding, handsOf, unhold, move as motion, stopMove, hold } from './hands.js';
+import { holding, handsOf, unhold, move as motion, stopMove, hold, forgetHands } from './hands.js';
 import { usesOf, use, VERB, lift, grab, drop, draw, pocket, canLift, fitsBag, the, low, nameOf, getUp, sleep, spotOf, taken, takeOff, turnInto } from './verbs.js';
 import { letGo, homeOf, hang, flying } from './fall.js';
 import { spotFor, roomFor, riders } from './place.js';
@@ -102,4 +102,6 @@ own(Things, {
   // extra: where to sit or lie ('seat' or 'bed'), what somebody holds, how much of something he has, everything he carries
   spot: (id, kind = 'seat', i = 0) => { const t = get(id); if (!t || !KIND[t.k][kind]?.[i]) return null; const s = spotOf(t, kind, i); return { ...s, y: s.y + s.h, foot: s.y }; /* y: the height of the seat or mattress, foot: the floor under it, h: one minus the other */ }, taken: (id, kind = 'seat', i = 0) => taken.get((typeof id === 'string' ? id : id.id) + ':' + kind + i) || null, held: who => view(holding(who)), count, draw: (who, k) => view(draw(who, k)), load, mark: (id, o) => { const t = get(id); return t ? view(mark(t, o)) : null; }, turn: (id, k, o) => view(turnInto(get(id), k, o)), label: (id, verb) => { const t = get(id), v = t && (verb ? VERB[verb] : usesOf(t)[0]); return v ? v.label(t, 'you') : ''; }
 }, 'things');
-Bus.on('fresh', () => { for (const L of [...LIVE.values()]) L.drop(); flying.clear(); press = null; drag = null; P.sits = null; taken.clear(); }); void Player; void quat; void mul; void low; void nameOf;
+const anew = () => { if (P.sits) getUp('you'); forgetHands(); for (const L of [...LIVE.values()]) L.drop(); flying.clear(); press = null; drag = null; P.sits = null; taken.clear(); }; let takeUp = 0; Bus.on('fresh', anew); Bus.on('loaded', () => { if (G.ready) anew(); takeUp = 1; });
+// what somebody held when the save was made is in his hands again, or at his feet when they are full
+onFrame(() => { if (!takeUp || !G.ready || G.menu || !bodyOf('you')) return; takeUp = 0; const D = S.things?.ch || {}; for (const id of Object.keys(D)) { const w = D[id]?.at?.held; if (!w) continue; const t = get(id), b = bodyOf(w); if (!t || !b || handsOf(w)?.t?.id === id) continue; if (holding(w)) move(t, homeOf(b.x, b.y + .02, b.z, b.yaw)); else { hold(w, t); arm(w); } } }, 95); void Player; void quat; void mul; void low; void nameOf;
