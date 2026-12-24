@@ -3,7 +3,7 @@
 import sys; sys.path.insert(0,__file__.rsplit('/',1)[0]+'/lib')
 from kit import *
 T0=0; T1=1      # tint zones: 0 the trim's colour, 1 a second colour
-def K(name,**meta): m=Model('kit_'+name); m.meta=meta; m.smooth=32; return m
+def K(name,**meta): m=Model('kit_'+name+('~1' if LITE[0] else '')); m.meta=meta; m.smooth=32; return m
 def done(m,**k): m.save(floor=k.pop('floor',None),**k)
 # ---------- windows ----------
 def pane(m,x0,x1,y0,y1,z=-.045): m.col(0x5b7d90,GLASS).quad((x0,y0,z),(x1,y0,z),(x1,y1,z),(x0,y1,z))
@@ -259,5 +259,7 @@ def yard_():
     m=K('tank_water'); m.col(0xb4b0a4); m.cyl(1.6,2.6,(0,2.4,0),n=20); m.lathe([(1.68,5.0),(.1,5.7)],20); [m.tube([(1.2*math.cos(a),0,1.2*math.sin(a)),(1.2*math.cos(a),2.4,1.2*math.sin(a))],.08,6) for a in(.785,2.356,3.927,5.498)]; done(m,floor=0)
 if __name__=='__main__':
     want=sys.argv[1:]
-    for f in(windows_,doors_,trims_,porch_,things_,yard_):
-        if not want or f.__name__[:-1] in want: f()
+    for lite in(0,1):      # each piece twice: as it is, and light (~1) for floors above the street
+        LITE[0]=lite
+        for f in(windows_,doors_,trims_,porch_,things_,yard_):
+            if not want or f.__name__[:-1] in want: f()
