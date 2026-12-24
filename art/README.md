@@ -1,6 +1,6 @@
 # Art (Chat 2)
 
-Look at it: `art/style/` in the site (the style sheet: a street, a person, a car, a room, colors, materials, proportions).
+Look at it: `art/style/` in the site (the style sheet: a street, a person, a car, a room, colors, materials, proportions), `art/look/` (every model, person, motion, fire and weather, one at a time, to be turned; `art/look/#veh_tractor` opens one), `art/icons/` (pictographs).
 
 ## Use it
 
@@ -13,15 +13,21 @@ import '../art/index.js';      // fills in the Art contract and lays the painted
 | `Art.get(id, { paint: [colors], tint, lod, then })` | an Object3D at once: a box of the right size, then the model. `userData.parts` holds what moves (wheels, doors, a trigger) |
 | `Art.geo(id, lod)` | one geometry for many copies (InstancedMesh); it fills itself when the file is here. Material: `Art.mats.world` |
 | `Art.has(id)`, `Art.size(id)`, `Art.info(id)` | is the model here; its box in meters; its line in `manifest.json` |
-| `Art.icon(id)` | address of the pictograph, or the engine's stand-in |
+| `Art.icon(id, color)` | address of a pictograph (`food_taco`, `veh_bus`, `taco`), or the engine's stand-in. `icon('taco')` of `engine/icons.js` knows them all too. See `art/icons/` |
 | `Art.clip(name)` | a motion |
+| `Folk.make(...)` then `f.wear = outfit`, `f.play('cook.stir', { speed, fade, done })`, `f.stop()`, `X.fists(f.m, right, left)` | a person in clothes of today, 199 motions, hands that close |
+| `X.land.at('alamo')`, `X.land.near(x, z)` | the landmarks: `{ x, y, z, yaw, L }`, in `L`: `doors`, `lamps`, `top`, `r`. Plain data for a worker: `art/landmarks.js` (`LM`, `taken(x, z, m)`, `levelOut(L, x, z)`) |
+| `X.fire.at(id, { kind, x, y, z, w, d, h, power })`, `X.fire.out(id)` | something burns until you put it out. Kinds: `candle torch stove camp barrel pool grass car house block smoke steam` |
+| `X.fire.boom(x, y, z, r)`, `.sparks(...)`, `.puff(...)`, `.work(x, y, z, 'ball', color)`, `.rocket(x, y, z)` | a blast, sparks, a cloud, fireworks |
+| `X.air.set({ fog, hail, snow, leaves, dust, pollen, fireflies })`, `X.air.let('fog')`, `X.air.temp()` | what hangs and flies in the air, 0 to 1; without it the calendar decides. Degrees Fahrenheit |
+| `X.doorLeaf(d)` | the leaf for one of a shell's doors |
 
 ## Buildings: `art/shell.js` (runs in a worker, no three.js)
 
 ```js
 import { loadKit, shell, facade } from '../art/shell.js';
 await loadKit(new URL('../art/', import.meta.url).href);     // once: 87 modelled pieces, 551 KB
-const f = facade(b);                  // { style, main, raise, h: [floor heights], walls: [[wall, ...] per floor] }: the outside walls with their doors and windows, as the contract has them
+const f = facade(b);                  // { style, main, garage, raise, h: [floor heights], walls: [[wall, ...] per floor] }: the outside walls with their doors and windows, as the contract has them
 const s = shell(b, { lod: 2 });       // 2 near (3,000-9,000 triangles), 1 further off (300-1,000), 0 far (40-250)
 ```
 
