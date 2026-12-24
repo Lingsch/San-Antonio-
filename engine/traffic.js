@@ -6,7 +6,7 @@ import { work } from './work.js';
 import { Solid } from './solid.js';
 import { P } from './walk.js';
 import { Squares } from './stream.js';
-import { SPEC, PAINT, Car } from './cars.js';
+import { SPEC, PAINT, Car, anyPaint } from './cars.js';
 import { Lights } from './light.js';
 import { Glow } from './glow.js';
 import { MIX as FLEET, pick } from '../art/cars.js';
@@ -50,7 +50,7 @@ const MIX = [['sedan', 27], ['suv', 24], ['pickup', 27], ['hatch', 9], ['van', 6
 function drivesBy(e) { const P0 = e.P, x = P0[0], z = P0[1], rich = X.richAt ? X.richAt(x, z) : .5, u = Math.random(); if (e.k > 0 && e.k <= 2 && Math.random() < .012) return 'bus'; const h = (S.clock % 1440) / 60, wd = Math.floor(S.clock / 1440) % 7 < 5; if (e.k > 0 && wd && (h > 6.7 && h < 8.3 || h > 14.8 && h < 16.4) && Math.random() < .02) return 'schoolbus'; const m = pick(e.k === 0 ? FLEET.highway : e.rural ? FLEET.country : rich < .36 ? FLEET.westside : rich > .72 ? FLEET.northside : FLEET.street, u); return SPEC[m] && !(e.k > 3 && SPEC[m].L > 7.5) ? m : 'sedan'; }
 function make(e, dir, lane, d, v) {
   const m = X.fleet ? drivesBy(e) : e.k === 0 && !e.ramp && Math.random() < .09 ? pickOf(BIG) : e.k > 0 && e.k <= 2 && Math.random() < .014 ? 'bus' : pickOf(e.k > 3 ? MIX.slice(0, 5) : MIX), s = SPEC[m], o = lanes(e, dir)[lane], q = spot(e, dir, d, o, [0, 0, 0, 0]);
-  const t = { id: 't' + no++, tr: 1, model: m, s, paint: m === 'police' ? [.05, .05, .06] : m === 'bus' ? [.86, .88, .9] : m === 'semi' || m === 'truck' ? PAINT[[1, 1, 3, 4, 7][Math.random() * 5 | 0]] : PAINT[Math.random() * PAINT.length | 0], e, dir, lane, off: o, d, v, a: 0, mood: .82 + Math.random() * .36, gapT: .9 + Math.random() * .7, F: [q[0], q[1]], x: q[0] - q[2] * s.wb, z: q[1] - q[3] * s.wb, yaw: Math.atan2(q[2], q[3]), y: 0, pitch: 0, roll: 0, steer: 0, spin: Math.random() * 6, brake: 0, on: true, wait: 0, shift: 0, shiftAt: 0, rx: q[0] - q[2] * s.wb * 2, rz: q[1] - q[3] * s.wb * 2, seed: Math.random() };
+  const t = { id: 't' + no++, tr: 1, model: m, s, paint: m === 'police' ? [.05, .05, .06] : m === 'bus' ? [.86, .88, .9] : m === 'semi' || m === 'truck' ? PAINT[[1, 1, 3, 4, 7][Math.random() * 5 | 0]] : anyPaint(Math.random() * 24), e, dir, lane, off: o, d, v, a: 0, mood: .82 + Math.random() * .36, gapT: .9 + Math.random() * .7, F: [q[0], q[1]], x: q[0] - q[2] * s.wb, z: q[1] - q[3] * s.wb, yaw: Math.atan2(q[2], q[3]), y: 0, pitch: 0, roll: 0, steer: 0, spin: Math.random() * 6, brake: 0, on: true, wait: 0, shift: 0, shiftAt: 0, rx: q[0] - q[2] * s.wb * 2, rz: q[1] - q[3] * s.wb * 2, seed: Math.random() };
   if (X.K.Land) t.y = roadH(t); height(t); t.px = t.x; t.py = t.y; t.pz = t.z; t.pyaw = t.yaw; t.ppitch = t.pitch; t.proll = t.roll; plan(t); list.push(t); return t;
 }
 // near you on the ground as it is drawn, further off by the heights of the map

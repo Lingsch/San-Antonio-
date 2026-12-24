@@ -1,4 +1,5 @@
 'use strict';
+const CARC = (() => { const W = [.82, .82, .8], B = [.03, .03, .035], G = [.16, .17, .18], S = [.62, .62, .6], R = [.42, .05, .04], U = [.05, .11, .26], N = [.06, .18, .12], T = [.28, .22, .14]; return [W, B, G, W, S, W, B, R, G, W, B, U, S, W, B, G, T, W, R, G, B, S, U, N]; })();
 // ---------- streaming world: ground, roads, water, props, collision ----------
 const GL_ = VF.GROUND, BLEND = 2048;
 const World = { ch: new Map(), queue: [], hash: new Map(), near: [], lz: null, removed: new Set(), looted: new Set(), doors: {}, dead: {}, moved: {}, gen: null, viewR: 2, tall: [], version: 0 };
@@ -164,7 +165,8 @@ function dressChunk(c, o) {
   const tree = (k, x, z, sc = 1, tint) => { const v = r.int(2), t = tint || mulc([1, 1, 1], r.range(.86, 1.1)), n = c.tn = (c.tn || 0) + 1, T = [k + v, x, z, r() * TAU, sc * r.range(.85, 1.15), t[0], t[1], t[2]]; placed.push([x, z, (TREES[k] || 1) * .42 * sc]); if (World.removed.has('t' + c.ci + ':' + n)) return; c.trees.push(T); if (k !== 'shrub' && k !== 'bloom') { cc(x, z, k === 'oak' || k === 'cypress' ? .42 : .26, 4); const q = c.cols[c.cols.length - 1]; q.tree = { ci: c.ci, i: n, t: T, x, z, col: q }; } };
   const outC = (k, type, x, z, rr) => { const key = k[0] + 'o' + c.ci + ':' + c.conts.length; c.conts.push({ x, z, k, type, r: rr, key, looted: World.looted.has(key) }); }, cactus = (x, z, a, sc) => { P('prickly', x, z, a, sc); outC('cactus', 'prickly', x, z, .4); };
   const tuft = (cell, x, z, w, h, n = 2, t) => upright(G, r, cell, x - X, z - Zz, w, h, n, { tint: t });
-  const carC = () => r.pick([[.62, .62, .6], [.82, .82, .8], [.03, .03, .035], [.42, .05, .04], [.05, .11, .26], [.16, .17, .18], [.28, .22, .14], [.06, .18, .12], [.7, .68, .6], [.5, .28, .05]]);
+  // what drives here: mostly white, black, gray and silver, now and then red or blue, seldom anything else
+  const carC = () => CARC[Math.min(23, Math.floor(r() * 24))];
   const car = (x, z, a, o2 = {}) => { if (keepOff.some(q => hyp(q[0] - x, q[1] - z) < q[2] + 2.6) || M.city && (City.inB(x, z, 1.5) || City.fireLane(x, z))) return; const key = 'c' + c.ci + ':' + c.cars.length; const t = o2.t || weighted([['car_sedan', 30], ['car_suv', 22], ['car_pickup', 26], ['car_hatch', 14], ['car_van', 8]], r); const D = CARS[t.slice(4)]; placed.push([x, z, D.L * .42]); const home = nearStart(x, z, 17), wreck = home ? false : o2.wreck !== undefined ? o2.wreck : r() < .83 * World.ruin(); const q = { key, t, x, z, a, tint: o2.tint || carC(), wreck, burnt: wreck && r() < .22, fuel: home ? 46 : r.range(9, 72), hp: 100, L: D.L, W: D.W, loot: r() < .55, tg: TG }; if (q.burnt) q.tint = [.035, .03, .028]; if (t === 'car_police') q.tint = [.025, .025, .03]; c.cars.push(q); return q; };
   // roads: abandoned cars, lamps, barriers
   let builtN = -1; const built = () => { if (builtN < 0) { builtN = 0; for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) builtN += City.real(c.ci + v * M.NC + u).length; } return builtN; };

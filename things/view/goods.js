@@ -6,8 +6,9 @@ import { KIND } from '../kinds/index.js';
 import { sells, seen } from '../plans/fill.js';
 import { Pile, takeOut } from './pile.js';
 import { roomMat, lightOf } from './mat.js';
+import { G } from '../../engine/core.js';
 // how far each level reaches (m), and how big the fields are that are drawn in one go
-export const GOODS = { R: [4.2, 8.5, 20, 48], far: 48 }; const STAY = [.7, 1, 1.6, 4], FIELD = [0, 4.5, 9, 14], abs = Math.abs, min = Math.min, max = Math.max;
+const FARS = [4.2, 8.5, 20, 48], PHONE = [2.8, 6, 14, 38]; export const GOODS = { get R() { return G.low ? PHONE : FARS; }, get far() { return this.R[3]; } }; const STAY = [.7, 1, 1.6, 4], FIELD = [0, 4.5, 9, 14], abs = Math.abs, min = Math.min, max = Math.max;
 export const isStock = t => sells(t.k) && seen(t.k) && t.k !== 'clothing_rack';
 const isBack = q => !!q && abs(q[1]) > .7 && abs(q[3]) < .2, qkey = q => q ? q.map(v => Math.round(v * 5)).join() : '';
 // a point or direction as it is seen from the aisle in front of it
