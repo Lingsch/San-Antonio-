@@ -47,7 +47,7 @@ export const sells = k => !!(SELL[k] || WEAR[k]);
 const parse = (line, r) => { const o = []; if (!line) return o; for (const w of line.split(' ')) { if (!w) continue; const m = /^([a-z0-9_]+)(?:\?([\d.]+))?(?::(\d+)(?:-(\d+))?)?$/.exec(w); if (!m || !KIND[m[1]]) continue; if (m[2] !== undefined && r() >= +m[2]) continue; const n = m[3] === undefined ? 1 : m[4] === undefined ? +m[3] : r.int(+m[3], +m[4]); for (let i = 0; i < n; i++) o.push(m[1]); } return o; };
 // the inside of a container: [[x0, y0, z0, x1, y1, z1, part], ...] from the model, or worked out from its size
 let INFO = null; export const useInfo = f => { INFO = f; };
-export function roomIn(k) { const d = KIND[k], m = INFO && INFO(d.model), n = d.in?.n || 1; if (m && m.inside) return m.inside; const [w, h, dp] = d.size, o = []; for (let i = 0; i < n; i++) o.push([-w * .44, h * (.05 + .9 * i / n), -dp * .42, w * .44, h * (.05 + .9 * (i + .92) / n), dp * .4]); return o; }
+export function roomIn(k, t) { if (t?.hold) return t.hold; const d = KIND[k], m = INFO && INFO(d.model), n = d.in?.n || 1; if (m && m.inside) return m.inside; const [w, h, dp] = d.size, o = []; for (let i = 0; i < n; i++) o.push([-w * .44, h * (.05 + .9 * i / n), -dp * .42, w * .44, h * (.05 + .9 * (i + .92) / n), dp * .4]); return o; }
 const BOOKISH = /book|manual|novel|paperback|bible|hymnal|poetry|dictionary|recipes|comic|magazine|folder|record$|photo_album/;
 // sets a list of kinds down in one compartment. full: as a store does it, facing front, whole rows of the same
 export function pack(box, kinds, o = {}) {
