@@ -29,6 +29,7 @@ import { startNoise } from './noise.js';
 import { Traffic } from './traffic.js';
 import './faraway.js';
 import './speed.js';
+import './home.js';
 import { Cars } from './contracts.js';
 import './mats.js';
 import { loadParts, Parts } from './parts.js';
