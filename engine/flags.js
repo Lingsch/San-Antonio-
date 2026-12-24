@@ -7,7 +7,7 @@ export const FLAGS = {
   combat: false,      // Chat 4: weapons, hordes and crowds from combat/
   people: true,       // Chat 5: who lives and works where, talk, phone from people/
   shells: true,       // Chat 1 with 2: outsides from art/shell.js on every building
-  landmarks: false,   // Chat 2: art/landmarks.js, true to size, instead of the maker's small ones
+  landmarks: true,    // Chat 2: art/landmarks.js, true to size, instead of the maker's small ones
   hills: true,        // Chat 1: real ground heights
   traffic: true,      // Chat 1: moving cars
   far: true,          // Chat 1: the city beyond the near squares
