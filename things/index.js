@@ -20,6 +20,7 @@ import './use/lift.js';
 import './use/water.js';
 import { liquid } from './use/cook.js';
 import './use/cookbook.js';
+import './use/openings.js';
 import { lookIn } from './use/panel.js';
 import { KIND } from './kinds/index.js';
 import { useShapes } from './view/icon.js';
