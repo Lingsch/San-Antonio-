@@ -32,7 +32,11 @@ export function glassMat({ THREE: T, U, SKY, rooms = false, dark = null }) {
         float vy = (vU.y - y0) / max(y1 - y0, .1), vx = vU.x / max(hw, .1); float bl = 0.; vec3 bc = vec3(.9); if (kind < .5) { if (a < .34) { bl = step(1. - .30 - .20 * c, abs(vx)); bc = mix(vec3(.93, .90, .84), pick(e), .55) * (.84 + .16 * sin(vU.x * 58.)); } else if (a < .62) { float dn = .25 + .75 * b; bl = step(1. - dn, vy) ; bc = vec3(.93, .91, .85) * (.80 + .20 * step(.28, fract(vU.y / .055))); } else if (a < .72) { bl = 1.; bc = pick(c) * .95 * (.86 + .14 * sin(vU.x * 40.)); } } else if (off > .5 && a < .5) { bl = step(1. - b * .8, vy); bc = vec3(.86, .87, .85) * (.82 + .18 * step(.3, fract(vU.y / .06))); }
         if (bl > .5) o = mix(bc * uShade * 1.02, bc * mix(vec3(.10, .12, .18), warm * .82, lit), uGlow); return vec4(o, lit); }
       #endif
-      void main(){ vec3 V = normalize(vW - uCamPos), n = normalize(vN); if (dot(V, n) > 0.) n = -n; float f = pow(1. - abs(dot(V, n)), 3.); vec3 r = reflect(V, n); float up = r.y; bool win = vR > 3.5; float hw = win ? max(vC.r * 4., .1) : .5, y0 = win ? vC.g * 4. : 0., y1 = win ? vC.b * 8. : 1.;
+      void main(){ vec3 V = normalize(vW - uCamPos), n = normalize(vN);
+        #ifdef ROOMS
+          if (vR > 3.5 && dot(V, n) > 0.) discard;      // seen from a room behind it: a clean pane, nothing painted
+        #endif
+        if (dot(V, n) > 0.) n = -n; float f = pow(1. - abs(dot(V, n)), 3.); vec3 r = reflect(V, n); float up = r.y; bool win = vR > 3.5; float hw = win ? max(vC.r * 4., .1) : .5, y0 = win ? vC.g * 4. : 0., y1 = win ? vC.b * 8. : 1.;
         vec3 sky = mix(uBot, uMid, smoothstep(.0, .22, up)); sky = mix(sky, uTop, smoothstep(.2, .8, up)); vec3 low = mix(uShade * vec3(.62, .66, .60), uSunCol * vec3(.60, .60, .52), .45); float tree = up - .10 - .07 * sin(r.x * 9. + r.z * 7.) - .04 * sin(r.x * 23. - r.z * 17.); sky = mix(low * .72, sky, smoothstep(-.015, .015, tree)); sky = mix(low, sky, smoothstep(-.10, -.02, up));
         vec2 q = win ? vec2(vU.x / hw, (vU.y - y0) / max(y1 - y0, .1) * 2. - 1.) : vW.xy * .7; float par = dot(uCamPos.xz, vec2(n.z, -n.x)) * .02, k = q.x * .55 + q.y * .5 + par; float gl = smoothstep(.02, .04, abs(fract(k * .55) - .5) - .40) * .16 + smoothstep(.01, .03, abs(fract(k * .55 + .16) - .5) - .465) * .12;
         float sun = pow(max(dot(r, normalize(uSunDir)), 0.), 220.) * (1. - uGlow); vec3 c; float a;

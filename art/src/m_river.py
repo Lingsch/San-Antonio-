@@ -253,7 +253,7 @@ def riverpiece(name,k0,k1,bridges=(),seed=1,cafe=()):
                         walls_.append((ka,kb,s)); rgb_=stains(ST,.10,.45,seed*7+int(ka),0.); m.surf('ashlar' if R.random()<.55 else 'rubble',rgb_,1.); strip(m,[V(q,0,w-.5) for q,w in zip(K,Wy)],[V(q,0,t) for q,t in zip(K,T)],flip=fl)
                         for q,t,g in((K[0],T[0],0),(K[-1],T[-1],1)): strip(m,[V(q,0,t-4.2),V(q,back(q),t-4.2)],[V(q,0,t),V(q,back(q),t)],flip=(g==0)==(s>0))      # its two ends
                         m.surf('limestone',0xc9b99a,1.2); strip(m,[V(q,.4,t+.03) for q,t in zip(K,T)],[V(q,back(q),t+.03) for q,t in zip(K,T)],flip=fl)      # the terrace up there
-                        gap=lambda q: St and ka<=St[1]<=kb+1 and St[1]-1.0<q<St[1]+.15 or any(abs(q-kb_)<.80 for kb_ in bridges); m.surf('concrete',CAP)
+                        gap=lambda q: St and ka<=St[1]<=kb+1 and St[1]-1.75<q<St[1]-.12 or any(abs(q-kb_)<.95 for kb_ in bridges); m.surf('concrete',CAP)
                         for i in range(n-1):
                             if gap((K[i]+K[i+1])/2): continue
                             q=K[i:i+2]; t=T[i:i+2]
@@ -261,9 +261,14 @@ def riverpiece(name,k0,k1,bridges=(),seed=1,cafe=()):
                         if not lt:
                             c=max(1,round((kb-ka)/2.))
                             for j in range(c):      # solids: the wall, the terrace behind it
-                                qa,qb=ka+(kb-ka)*j/c,ka+(kb-ka)*(j+1)/c; mid=(qa+qb)/2; A,B=V(qa,0,0),V(qb,0,0); yaw=math.atan2(B[0]-A[0],B[2]-A[2]); l=math.hypot(B[0]-A[0],B[2]-A[2]); t=float(np.interp(mid,K,T)); w=walkY(mid); p0,p1=V(mid,back(mid)/2,0),V(mid,.16,0)
+                                qa,qb=ka+(kb-ka)*j/c,ka+(kb-ka)*(j+1)/c; mid=(qa+qb)/2; A,B=V(qa,0,0),V(qb,0,0); yaw=math.atan2(B[0]-A[0],B[2]-A[2]); l=math.hypot(B[0]-A[0],B[2]-A[2]); t=float(np.interp(mid,K,T)); w=walkY(mid); p0=V(mid,back(mid)/2,0)
                                 m.cols.append([round(p0[0],2),round(p0[2],2),round(back(mid),2),round(l+.1,2),round(yaw,4),round(w-.5,2),round(t+.03,2),'floor'])
-                                if not gap(mid): m.cols.append([round(p1[0],2),round(p1[2],2),.4,round(l+.05,2),round(yaw,4),round(t-.2,2),round(t+1.12,2),''])
+                            i=0
+                            while i<n-1:      # the railing: solid exactly where it is drawn, up to two meters at a time
+                                if gap((K[i]+K[i+1])/2): i+=1; continue
+                                j=i+1
+                                while j<n-1 and j-i<4 and not gap((K[j]+K[j+1])/2): j+=1
+                                A,B=V(K[i],.16,0),V(K[j],.16,0); m.cols.append([round((A[0]+B[0])/2,2),round((A[2]+B[2])/2,2),.4,round(math.hypot(B[0]-A[0],B[2]-A[2]),2),round(math.atan2(B[0]-A[0],B[2]-A[2]),4),round(min(T[i:j+1])-.2,2),round(max(T[i:j+1])+1.12,2),'']); i=j
                             m.col(IR)      # iron railing on the cap, pillars, lanterns, vines
                             for i in range(0,n-1):
                                 if gap((K[i]+K[i+1])/2): continue
@@ -305,7 +310,7 @@ def riverpiece(name,k0,k1,bridges=(),seed=1,cafe=()):
                             pal=R.choice((0xe2607e,0xf0d8d8,0xd84868)); cn=R.choice((0xe0452c,0xf0a02c,0xe0452c)); sow(.15,.55,1.1,lambda: calad(R,pal) if R.random()<.5 else fern(R)); sow(1.0,2.1,1.5,lambda: ears(R) if R.random()<.62 else canna(R,cn),.9,1.25); sow(2.4,3.8,4.2,lambda: banana(R) if R.random()<.5 else bush_(R,R.choice((0xe04a6a,0xf0c040,None,0xf4f0ea)),R.uniform(1.,1.5)),.95,1.25)
                 # ---- the stairs: along the wall, up to a gap in the railing
                 if St:
-                    PLACES.append(dict(kind='stairs',piece=name,foot=[round(float(v),1) for v in spot(St[0]-1.,s,DW(St[0],s)-.95)],top=[round(float(v),1) for v in spot(St[1]-.4,s,DW(St[1],s)+1.6)])) if not lt else None; s0,s1=St; q_=[g for g in segs if g[0]<=s1-.4<=g[1]][0]; top=max(G(*spot(s1-.4,s,min(q_[3]-.3,DW(s1,s)+e))) for e in(2.4,3.4,4.4)); w=walkY(s0); H_=top+.03-w; off=min(DW(v,s) for v in np.linspace(s0,s1,7))-.95; A=np.array(W3(s0,s,off,0)); B=np.array(W3(s1,s,off,0)); L_=math.hypot(*(B-A)[[0,2]]); yaw=math.atan2(B[0]-A[0],B[2]-A[2]); hw=.92; land_=1.7; run=L_-land_; n=max(8,round(H_/.17)) if not lt else 5; m.push((A[0],w,A[2]),(0,yaw,0)); side=1 if s<0 else -1      # +x is to the river when s<0? (checked below)
+                    PLACES.append(dict(kind='stairs',piece=name,foot=[round(float(v),1) for v in spot(St[0]-1.,s,DW(St[0],s)-.95)],top=[round(float(v),1) for v in spot(St[1]-.4,s,DW(St[1],s)+1.6)])) if not lt else None; s0,s1=St; q_=[g for g in segs if g[0]<=s1-.4<=g[1]][0]; top=max(G(*spot(s1-.4,s,min(q_[3]-.3,DW(s1,s)+e))) for e in(2.4,3.4,4.4)); w=walkY(s0); H_=top+.03-w; off=min(DW(v,s) for v in np.linspace(s0,s1,7))-.95; A=np.array(W3(s0,s,off,0)); B=np.array(W3(s1,s,off,0)); L_=math.hypot(*(B-A)[[0,2]]); yaw=math.atan2(B[0]-A[0],B[2]-A[2]); hw=.92; land_=1.7; ex=max(.75,max(DW(v,s) for v in np.linspace(s1-1.7,s1-.2,5))-off-hw+.55); run=L_-land_; n=max(8,round(H_/.17)) if not lt else 5; m.push((A[0],w,A[2]),(0,yaw,0)); side=1 if s<0 else -1      # +x is to the river when s<0? (checked below)
                     m.meta['bare']+=[[round(x_-ox-.62,2),round(z_-oz-.62,2),round(x_-ox+.62,2),round(z_-oz+.62,2)] for x_,z_ in [spot(q,s,1.05) for q in np.arange(St[0]-1.8,St[1]+1.4,.6)]]      # nobody's table beside the flight
                     r_=np.array(W3((s0+s1)/2,s,0.,0))-np.array(W3((s0+s1)/2,s,off,0)); side=1 if (r_[0]*math.cos(yaw)-r_[2]*math.sin(yaw))>0 else -1; m.surf('limestone',0xd2c3a2,1.1)
                     for i in range(n): z0,z1=run*i/n,run*(i+1)/n; y0,y1=H_*i/n,H_*(i+1)/n; m.quad((-hw,y0,z0),(-hw,y1,z0),(hw,y1,z0),(hw,y0,z0),uv=((0,0),(0,.1),(.8,.1),(.8,0))) if 0 else m.quad((hw,y0,z0),(-hw,y0,z0),(-hw,y1,z0),(hw,y1,z0),uv=((0,0),(.8,0),(.8,.1),(0,.1))); m.quad((hw,y1,z0),(-hw,y1,z0),(-hw,y1,z1),(hw,y1,z1),uv=((0,0),(.8,0),(.8,.14),(0,.14)))
@@ -315,17 +320,18 @@ def riverpiece(name,k0,k1,bridges=(),seed=1,cafe=()):
                         if g==0: m.quad(*((( -hw-.02,-.5,z),(hw+.02,-.5,z),(hw+.02,H_+.95,z),(-hw-.02,H_+.95,z))),uv=((0,0),(.8,0),(.8,1.6),(0,1.6))); m.quad(*(((hw+.02,-.5,z-.25),(-hw-.02,-.5,z-.25),(-hw-.02,H_+.95,z-.25),(hw+.02,H_+.95,z-.25))),uv=((0,0),(.8,0),(.8,1.6),(0,1.6))); m.quad((hw+.02,H_+.95,z-.25),(-hw-.02,H_+.95,z-.25),(-hw-.02,H_+.95,z),(hw+.02,H_+.95,z))
                     if not lt:
                         k_=max(1,round(H_/.34)); [sol(m,-hw,hw,run*i/k_,run*(i+1)/k_,-.5,H_*(i+1)/k_,'floor') for i in range(k_)]; sol(m,-hw,hw,run,L_-.2,-.5,H_,'floor'); x0,x1=sorted((xo,xi)); [sol(m,x0,x1,L_*i/5,L_*(i+1)/5,-.5,min(H_,H_*(i+1)/5*L_/run)+.95) for i in range(5)]; sol(m,-hw,hw,L_-.25,L_,-.5,H_+.95); lamp(m,0,H_+2.,L_-.5,0xffcf86,9,.7)
-                        x_=side*(-hw-.6); sol(m,min(x_,-x_*0-side*hw),max(x_,-side*hw),run,L_-.2,H_-.6,H_,'floor')
+                        x_=side*(-hw-ex+.15); sol(m,min(x_,-x_*0-side*hw),max(x_,-side*hw),run,L_-.2,H_-.6,H_,'floor')
                         m.meta['bare'].append([round(min(A[0],B[0])-1.1,1),round(min(A[2],B[2])-1.1,1),round(max(A[0],B[0])+1.1,1),round(max(A[2],B[2])+1.1,1)])
                     # the step from the landing to the terrace, over the wall
-                    m.surf('limestone',0xd2c3a2,1.1); xa,xb=sorted((-side*(hw-.05),-side*(hw+.75))); m.quad((xb,H_+.012,run),(xa,H_+.012,run),(xa,H_+.012,L_-.25),(xb,H_+.012,L_-.25)); m.pop()
+                    m.surf('limestone',0xd2c3a2,1.1); xa,xb=sorted((-side*(hw-.05),-side*(hw+ex))); m.quad((xb,H_+.012,run),(xa,H_+.012,run),(xa,H_+.012,L_-.25),(xb,H_+.012,L_-.25)); m.pop()
         for kb_ in bridges:
             ends=[]
             for s in(-1,1): d=min(7.2,behind(kb_,s)-.9,DW(kb_,s)+2.9); q_=behind(kb_,s); ends.append((spot(kb_,s,d),max(G(*spot(kb_,s,min(q_-.3,DW(kb_,s)+e))) for e in(2.4,3.4,4.4))+.03))
             (A,ya),(B,yb)=ends; w=walkY(kb_); PLACES.append(dict(kind='footbridge',piece=name,one_end=[round(float(v),1) for v in A],other_end=[round(float(v),1) for v in B])) if not lt else None; footbridge(m,(A[0]-ox,ya,A[1]-oz),(B[0]-ox,yb,B[1]-oz),1.55,hump(kb_,A,ya,B,yb,w),w-ya-.4,stains(ST,.12,.45,seed*11+int(kb_),.12),.84,0xb8a888,box=3.)
             if not lt:
                 for (p,y),(q,_) in((ends[0],ends[1]),(ends[1],ends[0])):
-                    a=math.atan2(q[0]-p[0],q[1]-p[1]); 
+                    a=math.atan2(q[0]-p[0],q[1]-p[1])
+                    m.push((p[0]-ox,y,p[1]-oz),(0,a,0)); m.surf('limestone',0xd2c3a2,1.1); m.slab(-.98,.98,-.7,.02,-1.25,.12); sol(m,-.98,.98,-1.25,.35,-.7,.02,'floor'); m.pop()      # a threshold: the bank falls away between the terrace and the arch
                     for e in(-1,1): x,z=p[0]-ox+math.cos(a)*e*1.42,p[1]-oz-math.sin(a)*e*1.42; m.push((x,y-.6,z),(0,a,0)); m.surf('ashlar',ST); m.slab(-.32,.32,0,1.75,-.32,.32); m.surf('concrete',CAP); m.slab(-.4,.4,1.75,1.92,-.4,.4); m.col(IR); m.cyl(.03,.5,(0,1.9,0),n=6); m.slab(-.12,.12,2.72,2.78,-.12,.12); m.col(0xffdf9c,NIGHT); m.slab(-.09,.09,2.40,2.72,-.09,.09); lamp(m,0,2.6,0,0xffcf86,10,.8); sol(m,-.32,.32,-.32,.32,-1,1.9); m.pop()
             m.meta['bare'].append([round(min(A[0],B[0])-ox-2,1),round(min(A[1],B[1])-oz-2,1),round(max(A[0],B[0])-ox+2,1),round(max(A[1],B[1])-oz+2,1)]) if 0 else None
         fronts(m,name,ox,oz,walls_,bed)

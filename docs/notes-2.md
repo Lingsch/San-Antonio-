@@ -49,9 +49,16 @@ Owns: `art/`. Everything is made here with Blender scripts (`art/src`) and code.
 - A test in Safari's engine: `apt-get install webkit2gtk-driver xvfb`, then drive `/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/MiniBrowser --automation` through `WebKitWebDriver`. The style page runs there without a warning.
 
 ## Next
-Rear doors on hatchbacks and vans, whatever the test runs and the other chats find.
+In this order, if somebody goes on from here:
+1. Rear doors on hatchbacks and vans that open (the front doors do).
+2. The heavy ones on a diet: `menger`, `marketsquare`, `artmuseum`, `fiesta`, `cityhall`, `quadrangle`, `truckplant`, `stanthony`, `contessa`, `gunter`, `lamansion` and the houses 338, 248, 201, 310, 123, 280, 156, 53 have 31,000 to 40,000 triangles, the budget is 30,000. Only their near versions; from 150 m on all are light.
+3. A look at dusty and rusted cars (`X.carAge`) and at the winter lawn in the running city: both were only looked at in the viewer.
+4. Whatever Rod says about the questions below.
 
-Known and open: a thin line may show where a shirt meets the trousers on some bodies; moustaches turn into scribbles on the lightest crowd shapes; `prop_signal` shows no lit lamp in the viewer; rocks show concrete lines close up.
+Known and open:
+- Six places along the River Walk where a house of the map stands on the water and nobody gets past on that side: (-436, 83), (-276, 50), (-304, 71), (-278, 63), (-202, 202), (-322, 358). `quick/passage.py` finds them. Three restaurants stand partly on the walk (224979745, 224979776, 225099619): five meters back would open it.
+- Small wedges of bare ground beside a bed near (-243, 62) and at the foot of a house near (-199, 205).
+- A thin line may show where a shirt meets the trousers on some bodies; moustaches turn into scribbles on the lightest crowd shapes; `prop_signal` shows no lit lamp in the viewer; rocks show concrete lines close up.
 
 ## How to test
 - `python3 -m http.server` in the repository, then `/art/style/`, `/art/look/` (every model, person, motion and effect by itself) and `/art/icons/`.
@@ -60,6 +67,7 @@ Known and open: a thin line may show where a shirt meets the trousers on some bo
   - `python3 m_land.py [names] && node pack.mjs bld [bld_name ...] && node landdata.mjs`
   - `python3 icons.py` (`--quick` without the ones traced from models)
   - `python3 m_wear.py [names]` (clothes, straight into `art/wear/`), then `python3 crowdbake.py` (the crowd's shapes)
+- Can one walk through? `python3 quick/passage.py rva` (in `art/src`) goes along both sides of the River Walk with a body of 0.6 m and prints every place that is closed, without a browser. `python3 quick/doors.py` looks whether anything of mine stands in a door downtown.
 - Far versions are made by `pack.mjs`. It keeps the outline of every model, and thins out loose leaves.
 - A thin sheet that is seen from both sides: `both(m, rings)` in `m_yard.py` and `m_work.py`. `m.mesh` without `uv` turns all faces outward by itself.
 
