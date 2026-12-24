@@ -6,7 +6,7 @@ from type import say, quads
 from mathutils.geometry import tessellate_polygon
 import shapely
 from shapely.geometry import Polygon
-HOME,SHOP,OFFICE,EMPTY=0,1,2,3
+HOME,SHOP,OFFICE,EMPTY,HALL=0,1,2,3,4
 class Land(Model):
     def __init__(s,name): super().__init__(name+('~1' if LITE[0] else '')); s.cols=[]; s.lamps=[]; s.doors=[]; s.props=[]; s.segs=1; s.smooth=30; s.fast={}; s.ins=0
     def col(s,c,zone=PAINT,layer=None,uvs=1.,ao=None): return super().col(c,INSIDE if s.ins and zone==PAINT else zone,layer,uvs,ao)      # m.ins = 1: from here on everything is indoors

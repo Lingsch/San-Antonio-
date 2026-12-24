@@ -16,7 +16,7 @@ def arena():
             g=58.
             for s in(-1,1):
                 a,b=sorted((s*g/2,s*L_/2)); m.surf('brick',BR,1.4); wall(m,[(a,0),(b,0),(b,hb),(a,hb)],[dict(p=arch((a+b)/2+q*8.6,1.0,4.6,6.6,0),d=.7,fill='glass',room=(OFFICE,0),frame=DK,bars=(4,3),rev=0xcdb78f) for q in(-1,0,1)]); m.surf('ashlar',ST,1.5); m.slab(a,b,0,1.0,0,.18,.03); m.slab(a,b,8.4,8.9,0,.16,.02)
-            glassface(m,(-g/2,0,-3.),(g/2,0,-3.),(g/2,16.4,-3.),(-g/2,16.4,-3.),22 if not lt else 8,5,EMPTY,DK,.16,DK,.05,mz=.12)
+            glassface(m,(-g/2,0,-3.),(g/2,0,-3.),(g/2,16.4,-3.),(-g/2,16.4,-3.),22 if not lt else 8,5,HALL,DK,.16,DK,.05,mz=.12)
             m.surf('brick',BR,1.4)
             for s in(-1,1):      # the sides of the recess
                 x=s*g/2; A=[(x,0,0),(x,0,-3.2),(x,16.4,-3.2),(x,16.4,0)]; U=[(0,0),(1.7,0),(1.7,8.5),(0,8.5)]; m.quad(*(A if s<0 else A[::-1]),uv=U if s<0 else U[::-1]); B=[(x,hb,-9),(x,hb,0),(x,16.4,0),(x,16.4,-9)]; m.quad(*(B if s>0 else B[::-1]),uv=((0,0),(4.6,0),(4.6,2.8),(0,2.8)) if s>0 else ((0,2.8),(4.6,2.8),(4.6,0),(0,0)))
@@ -256,7 +256,7 @@ def terminal():
         m.col(0xe6e2d4); [m.quad((x,.035,36.4),(x+3,.035,36.4),(x+3,.035,36.25),(x,.035,36.25)) for x in np.arange(-X,66,7.)]
         for q in range(4): x=-88+q*44; [m.quad((x-3+i*1.0,.035,41.4),(x-2.5+i*1.0,.035,41.4),(x-2.5+i*1.0,.035,31.6),(x-3+i*1.0,.035,31.6)) for i in range(6)]
     # the main hall: glass 12 m high, a roof in three waves, held by slanting posts
-    HX=62.; Z1=20.; Z0=-14.; m.surf('concrete',PC); m.slab(-HX,HX,0,.4,Z1-.1,Z1+.1); glassface(m,(-HX,.4,Z1),(HX,.4,Z1),(HX,11.,Z1),(-HX,11.,Z1),44 if not lt else 12,4,EMPTY,0xd8dcdc,.14,DK,.07,mz=.12); m.surf('concrete',0x5a5f60); m.quad((-HX,.3,Z0),(HX,.3,Z0),(HX,.3,Z1),(-HX,.3,Z1)) if False else None
+    HX=62.; Z1=20.; Z0=-14.; m.surf('concrete',PC); m.slab(-HX,HX,0,.4,Z1-.1,Z1+.1); glassface(m,(-HX,.4,Z1),(HX,.4,Z1),(HX,11.,Z1),(-HX,11.,Z1),44 if not lt else 12,4,HALL,0xd8dcdc,.14,DK,.07,mz=.12); m.surf('concrete',0x5a5f60); m.quad((-HX,.3,Z0),(HX,.3,Z0),(HX,.3,Z1),(-HX,.3,Z1)) if False else None
     n=3; nx=12 if not lt else 5; wv=lambda t: 3.6*abs(math.sin(math.pi*t))**.8
     for k in range(n):
         w=2*(HX+5)/n; x0=-HX-5+k*w
@@ -265,7 +265,7 @@ def terminal():
             if abs((xa+xb)/2)<HX: glassface(m,(xa,11.,Z1),(xb,11.,Z1),(xb,yb,Z1),(xa,ya,Z1),2 if not lt else 1,1,OFFICE,0xd8dcdc,.10,None,0,mz=.1); glassface(m,(xb,11.,Z0),(xa,11.,Z0),(xa,ya,Z0),(xb,yb,Z0),2 if not lt else 1,1,OFFICE,0xd8dcdc,.10,None,0,mz=.1)
         m.col(0xf2f0e8); [m.tube([(x0+w*q,.2,Z1+4.6),(x0+w*q+s*3.4,11.4+wv(q+s*3.4/w),Z1+6.6)],.20,n=6) for q in((.02,.5,.98) if not lt else (.5,)) for s in(-1,1) if abs(x0+w*q)<HX+4]; [m.cyl(.34,1.2,(x0+w*q,.16,Z1+4.6),n=10) for q in(.02,.5,.98) if abs(x0+w*q)<HX+4] if not lt else None; [sol(m,x0+w*q-.35,x0+w*q+.35,Z1+4.3,Z1+4.9,0,4) for q in(.02,.5,.98) if abs(x0+w*q)<HX+4]
     for s in(-1,1): m.push((s*HX,0,(Z0+Z1)/2),(0,s*math.pi/2,0)); m.surf('ashlar',ST,1.4); wall(m,[(-(Z1-Z0)/2,0),((Z1-Z0)/2,0),((Z1-Z0)/2,11.6),(-(Z1-Z0)/2,11.6)],[]); m.pop()
-    m.push((0,0,Z0),(0,math.pi,0)); glassface(m,(-HX,4.6,0),(HX,4.6,0),(HX,11.,0),(-HX,11.,0),40 if not lt else 10,2,EMPTY,0xd8dcdc,.12,DK,.1,mz=.1); m.surf('concrete',PC); wall(m,[(-HX,0),(HX,0),(HX,4.6),(-HX,4.6)],[dict(p=arch(x,.1,4.6,3.6,0),d=.8,fill=0x39444a) for x in range(-54,60,12)]); m.pop()
+    m.push((0,0,Z0),(0,math.pi,0)); glassface(m,(-HX,4.6,0),(HX,4.6,0),(HX,11.,0),(-HX,11.,0),40 if not lt else 10,2,HALL,0xd8dcdc,.12,DK,.1,mz=.1); m.surf('concrete',PC); wall(m,[(-HX,0),(HX,0),(HX,4.6),(-HX,4.6)],[dict(p=arch(x,.1,4.6,3.6,0),d=.8,fill=0x39444a) for x in range(-54,60,12)]); m.pop()
     m.col(0x24526e,SIGN); m.push((0,0,Z1+8.7)); say(m,'SAN ANTONIO INTERNATIONAL AIRPORT',(0,11.62,.0),.0 or .62,'block') if False else None; m.pop(); m.col(BL); m.slab(-31,31,8.4,10.9,Z1+.3,Z1+.7); m.col(0xffffff,SIGN); say(m,'SAN ANTONIO INTERNATIONAL AIRPORT',(0,9.3,Z1+.74),1.35 if not lt else 1.35,'block')
     for i,x in enumerate((-45,-15,15,45)):      # doors, with the letters people look for
         m.col(DK); m.slab(x-3.2,x+3.2,.16,3.6,Z1+.0,Z1+1.6); m.col((.4,.0,.30),GLASS,LAYERS[SHOP]) if False else None; pane(m,x-2.9,x+2.9,.3,3.3,Z1+1.66,SHOP,.16); m.col(YE); m.slab(x-1.1,x+1.1,4.0,6.2,Z1+1.2,Z1+1.5); m.col(0x1c262c,SIGN); say(m,'1234'[i],(x,4.45,Z1+1.53),1.3,'block'); door_at(m,x,Z1+1.7,5.6,3.0,0,'airport')
@@ -273,7 +273,7 @@ def terminal():
     # the two wings with their gates
     for s in(-1,1):
         a,b=sorted((s*HX,s*X)); zc0,zc1=-14.,10.; m.push(((a+b)/2,0,zc1)); L_=b-a; m.surf('ashlar',ST,1.3); wall(m,[(-L_/2,0),(L_/2,0),(L_/2,9.2),(-L_/2,9.2)],[dict(p=arch(x,.9,5.,3.0,0),d=.4,fill='glass',room=(OFFICE,0),frame=DK,bars=(4,1)) for x in np.arange(-24,25,8.)]+[dict(p=arch(x,5.4,6.6,2.6,0),d=.4,fill='glass',room=(OFFICE,4.6),frame=DK,bars=(4,1)) for x in np.arange(-24,25,8.)]); m.surf('concrete',PC); m.slab(-L_/2,L_/2,4.5,4.9,0,.25); m.pop()
-        m.push(((a+b)/2,0,zc0),(0,math.pi,0)); glassface(m,(-L_/2,4.6,0),(L_/2,4.6,0),(L_/2,8.6,0),(-L_/2,8.6,0),22 if not lt else 6,1,OFFICE,0xd8dcdc,.12,DK,.1,mz=.1); m.surf('concrete',PC); wall(m,[(-L_/2,0),(L_/2,0),(L_/2,4.6),(-L_/2,4.6)],[dict(p=arch(x,.1,4.4,3.6,0),d=.8,fill=0x39444a) for x in range(-24,28,10)]); m.slab(-L_/2,L_/2,8.6,9.2,-.1,.4); m.pop()
+        m.push(((a+b)/2,0,zc0),(0,math.pi,0)); glassface(m,(-L_/2,4.6,0),(L_/2,4.6,0),(L_/2,8.6,0),(-L_/2,8.6,0),22 if not lt else 6,1,HALL,0xd8dcdc,.12,DK,.1,mz=.1); m.surf('concrete',PC); wall(m,[(-L_/2,0),(L_/2,0),(L_/2,4.6),(-L_/2,4.6)],[dict(p=arch(x,.1,4.4,3.6,0),d=.8,fill=0x39444a) for x in range(-24,28,10)]); m.slab(-L_/2,L_/2,8.6,9.2,-.1,.4); m.pop()
         m.push((s*X,0,(zc0+zc1)/2),(0,s*math.pi/2,0)); m.surf('ashlar',ST,1.3); wall(m,[(-12,0),(12,0),(12,9.2),(-12,9.2)],[dict(p=arch(0,5.2,14,2.8,0),d=.4,fill='glass',room=(OFFICE,4.6),frame=DK,bars=(6,1))]); m.pop()
         P=rect(L_,24,(a+b)/2,-2.); m.surf('flatroof',0xc8c4b6); lid(m,P,9.2); m.surf('concrete',PC); parapet(m,P,9.2,.8,.3,0xf0ece0)
         if not lt: [ (m.col(0xb8bcba),m.slab(x-1.6,x+1.6,9.3,11.0,-5,-1),m.col(0x7c8486),m.cyl(.6,.3,(x,11.0,-3),n=10)) for x in np.linspace(a+8,b-8,4)]
@@ -712,7 +712,7 @@ def palacio():      # twenty one storeys of rooms set in like drawers, a balcony
 def hemisfair():      # thirty four storeys beside the convention halls: glass on a podium of stone, a sail of light at one end
     m=new('hemisfair'); lt=LITE[0]; C=0xb9c4c6; ST=stains(0xdccbaa,.06,.08,171,.05); WH=0xeceae2; DK=0x3a464c; plinth(m,rect(96,58),-5,.12,0xbdb49e,'concrete',0xc8bea6); B=rect(86,46)
     for i in range(4):
-        L_=edge(m,ccw(B),i); n=round(L_/6.2); front=i in(0,2) and False; mid=(np.array(ccw(B)[i])+np.array(ccw(B)[(i+1)%4]))/2; fr=mid[1]>1; bw=L_/n; H_=[dict(p=arch(-L_/2+(k+.5)*bw,.2,bw-1.3,7.2,0),d=.7,fill='glass',room=(EMPTY if fr else SHOP,.12),frame=DK,bars=(3,3),rev=0xcab892) for k in range(n)]+[dict(p=arch(-L_/2+(k+.5)*bw,9.4,bw-1.3,5.4,0),d=.4,fill='glass',room=(OFFICE,8.6),frame=DK,bars=(4,2),rev=0xcab892) for k in range(n)]; m.surf('ashlar',ST,1.4); wall(m,[(-L_/2,0),(L_/2,0),(L_/2,17),(-L_/2,17)],H_)
+        L_=edge(m,ccw(B),i); n=round(L_/6.2); front=i in(0,2) and False; mid=(np.array(ccw(B)[i])+np.array(ccw(B)[(i+1)%4]))/2; fr=mid[1]>1; bw=L_/n; H_=[dict(p=arch(-L_/2+(k+.5)*bw,.2,bw-1.3,7.2,0),d=.7,fill='glass',room=(HALL if fr else SHOP,.12),frame=DK,bars=(3,3),rev=0xcab892) for k in range(n)]+[dict(p=arch(-L_/2+(k+.5)*bw,9.4,bw-1.3,5.4,0),d=.4,fill='glass',room=(OFFICE,8.6),frame=DK,bars=(4,2),rev=0xcab892) for k in range(n)]; m.surf('ashlar',ST,1.4); wall(m,[(-L_/2,0),(L_/2,0),(L_/2,17),(-L_/2,17)],H_)
         if not lt: m.surf('ashlar',0xeadfc6); m.slab(-L_/2,L_/2,8.1,8.7,0,.3,.03); m.slab(-L_/2,L_/2,16.4,17.6,0,.4,.03)
         if fr: m.surf('concrete',WH); m.slab(-16,16,5.0,5.6,0,7.5); m.col(0x8c9498); [m.cyl(.22,5.0,(x,.1,6.6),n=8) for x in(-14,-5,5,14)]; [sol(m,x-.25,x+.25,6.3,6.9,0,5) for x in(-14,-5,5,14)]; m.col(0xffe2ac,NIGHT); [m.slab(x-.7,x+.7,4.93,4.99,2,5) for x in(-12,-6,0,6,12)]; [lamp(m,x,4.6,4,0xffe2ac,11,1.) for x in(-10,0,10)]; [door_at(m,x,0,2.6,2.8,0,'hotel') for x in(-4,4)]
         m.pop()

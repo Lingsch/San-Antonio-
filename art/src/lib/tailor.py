@@ -166,6 +166,11 @@ class Wear:
         if len(F)==0: return
         if I is None: I,W=s.tie(P,kind)
         if N is None: P,I,W,F,N,ex=split_normals(P,I,W,F,sharp); cw=None if cw is None else np.asarray(cw)[ex]; J=None if J is None else np.asarray(J)[ex]; jw=None if jw is None else np.asarray(jw)[ex]
+        g=getattr(s,'tg',None)      # what is sewn onto hanging cloth (hem lines, flowers, pockets) hangs and swings as that cloth does
+        if J is None and kind==0 and g is not None and hasattr(g,'J') and len(g.J)==len(g.P) and (np.asarray(g.cw)>0).any():
+            d,i=cKDTree(g.P).query(P,k=3); on=d[:,0]<.035
+            if on.any():
+                q=1/(d+1e-5); q/=q.sum(1)[:,None]; J,jw=joints(I,W); J=np.array(J); jw=np.array(jw,float); c0=np.zeros(len(P)) if cw is None else np.array(cw,float); J[on]=np.asarray(g.J)[i[on,0]]; jw[on]=(np.asarray(g.jw)[i]*q).sum(1)[on]; c0[on]=(np.asarray(g.cw)[i]*q).sum(1)[on]; cw=c0
         n=len(P); c,z=s.col0; s.parts.append(dict(P=P,N=N,F=F,I=I,W=W,T=np.full(n,kind),cw=np.zeros(n) if cw is None else np.asarray(cw,float),J=J,jw=jw,C=np.tile(c,(n,1)),z=np.full(n,z),late=s.late,flat=flat,cover=cover,shade=shade)); return s.parts[-1]
     def sheet(s,sh,**k):
         s.last=s.tg=sh

@@ -10,7 +10,8 @@ FR=lambda s: s.P[:,2]>0
 def rho(s,z0=-.018): return np.where(s.P[:,1]<1.08,9.,np.hypot(s.P[:,0]/1.02,s.P[:,2]-z0))
 def neck_crew(R=.066,a=.004,b=.0):      # how the hole for the head is cut: round, a deeper than the back in front
     return lambda s: rho(s)-R-a*np.maximum(0,np.cos(np.arctan2(s.P[:,0],s.P[:,2]+.018)))-b*np.maximum(0,-np.cos(np.arctan2(s.P[:,0],s.P[:,2]+.018)))
-def neck_v(yv=1.10,k=.62,R=.064): return lambda s: np.minimum(rho(s)-R,np.where((s.P[:,2]>.0),np.abs(s.P[:,0])-(s.P[:,1]-yv)*k,9)+np.where(s.P[:,1]<yv,9,0))
+def neck_v(yv=1.10,k=.62,R=.064): return lambda s: np.minimum(np.where((s.P[:,2]<-.012)&(s.P[:,1]<1.172),9.,rho(s)-R),      # behind, the cloth goes up to the neck
+                                                                     np.where((s.P[:,2]>.0),np.abs(s.P[:,0])-(s.P[:,1]-yv)*k,9)+np.where(s.P[:,1]<yv,9,0))
 def neck_scoop(R=.078,a=.034): return neck_crew(R,a)
 def loosen(sh,d,loose,k,sl,flare=0,ys=.70,puff=0):      # how the cloth stands off: d on the shoulders and chest, falling from there; sl on the arms, wider towards the hem
     P=sh.P; S=P.copy(); N=sh.SN; a=ss(.25,.75,sh.arm); th=np.arctan2(P[:,0],P[:,2]-ZC); r=np.hypot(P[:,0],P[:,2]-ZC); y=P[:,1]; dd=d(y) if callable(d) else d; want=np.maximum(r+dd,look(falls(k),th,y)*loose+(1-loose)*r+dd); t=ss(1.12,1.04,y)[:,None]; H=np.stack([np.sin(th),0*th,np.cos(th)],1); T=(P+H*(want-r)[:,None])*t+(P+N*np.broadcast_to(dd,r.shape)[:,None])*(1-t)

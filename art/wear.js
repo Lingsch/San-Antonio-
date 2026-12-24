@@ -4,7 +4,7 @@
 import { unzip } from '../engine/wf/js/packed.js';
 import * as FK from '../engine/wf/js/folk.js';
 
-const have = {}, waiting = {}, WV = 1;
+const have = {}, waiting = {}, WV = 2;
 const bits = (s, n) => { const o = new Uint8Array(n); if (!s) return o; const b = atob(s); for (let i = 0; i < n; i++) o[i] = b.charCodeAt(i >> 3) >> (i & 7) & 1; return o; };
 function open(b) { const n = b[0] | b[1] << 8 | b[2] << 16 | b[3] << 24, h = JSON.parse(new TextDecoder().decode(b.subarray(4, 4 + n))), { nv, ni } = h; let o = 4 + n;
   const wide = (len, cols) => { const m = len * cols, out = new Uint16Array(m); for (let c = 0; c < cols; c++) { let v = 0; for (let i = 0; i < len; i++) { v = v + b[o + c * len + i] + (b[o + m + c * len + i] << 8) & 65535; out[i * cols + c] = v; } } o += m * 2; return out; };
