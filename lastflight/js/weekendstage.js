@@ -124,7 +124,10 @@ V.fly = function* () {
 };
 // everybody who goes takes a seat: whoever flies it in front, you beside the open door, the others on the benches
 V.board_ = function (f, on, aboard) {
-  const D = f.deck, l = this.aboard_ = [], p = this.body('pilot'), go = this.followers().filter(e => !on || on.includes(e.key || e.id)); if (!D) { for (const e of go) Crowd.drop(e); if (p) Crowd.drop(p); return; } if (p) { D.board(p, .5, 2.35, 0, { act: 'sit', up: -.2, now: 1 }); l.push(p); }
+  const D = f.deck, l = this.aboard_ = [], p = this.body('pilot'), go = this.followers().filter(e => !on || on.includes(e.key || e.id));
+  // whoever stays while you go doesn't run after you: they stand together at the edge of the H, between the lens and the helicopter, and wave
+  if (aboard && on) { const h = f.heli, a0 = h.rotation.y + 2.5 + PI; this.followers().filter(e => !go.includes(e)).forEach((e, i) => { const b = a0 + (i % 2 ? 1 : -1) * (.3 + (i >> 1) * .22), r = 8.2 + (i % 3) * .8, q = snap(h.position.x + sin(b) * r, h.position.z + cos(b) * r, P, { r: 3 }); e.follow = 0; e.state = 'stand'; e.keep = 1; e.safe = 1; e.path = null; e.held = null; if (q) { const yaw = atan2(h.position.x - q[0], h.position.z - q[1]); this.put(e, { x: q[0], z: q[1], yaw }); } if (!e.animal) e.act = 'wave'; }); }
+  if (!D) { for (const e of go) Crowd.drop(e); if (p) Crowd.drop(p); return; } if (p) { D.board(p, .5, 2.35, 0, { act: 'sit', up: -.2, now: 1 }); l.push(p); }
   if (aboard) { const e = Crowd.one('person', P.x, P.z, 0, { look: { ...heroDress(L.job, L.hero.g), ...L.hero.look }, name: '' }); if (e) { e.script = 1; e.keep = 1; e.safe = 1; D.sit(e, D.seats[0]); l.push(e); } }
   for (const e of go) { e.follow = 0; e.state = 'stand'; e.keep = 1; e.safe = 1; e.held = null; const s = D.free(); if (s && !e.animal) { D.sit(e, s); l.push(e); } else Crowd.drop(e); }
 };
