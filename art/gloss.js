@@ -2,7 +2,9 @@
 //   const M_gloss = glossy(toonMat({ arr: 1, fx: 1, band: .12, soft: .03 }))
 // aFx.x says which corners shine: -2 car paint, -3 chrome. Everything else on the model stays as it is.
 // signs: aFx.z = .6 is painted by day and lit by night (a lamp's glass, 1, is dull by day). Every material of ours goes through this
-export function signed(m) { const cut = 'if (vFx.z > 2.5) c = base * 1.24;'; if (!m.fragmentShader.includes(cut)) { console.warn('art: this painted material has changed, signs stay dark'); return m; } m.fragmentShader = m.fragmentShader.replace(cut, 'if (vFx.z > .5 && vFx.z < .8) c = mix(c, base * 1.22 + .02, uGlow); else ' + cut); m.needsUpdate = true; return m; }
+export function signed(m) { const cut = 'if (vFx.z > 2.5) c = base * 1.24;'; if (!m.fragmentShader.includes(cut)) { console.warn('art: this painted material has changed, signs stay dark'); return m; } m.fragmentShader = m.fragmentShader.replace(cut, 'if (vFx.z > .5 && vFx.z < .8) c = mix(c, base * 1.22 + .02, uGlow); else ' + cut + LIT); m.needsUpdate = true; return m; }
+// the painted fronts (surface 34 a glass wall, 35 a wall with windows): each square of the picture is one room, and after dark about half of them have somebody in
+const LIT = /* glsl */` if (uGlow > .01 && vFx.x > 33.5 && vFx.x < 35.5) { vec2 ce = floor(vUv), f = fract(vUv); float r1 = fract(sin(dot(ce, vec2(12.9898, 78.233))) * 43758.5453), r2 = fract(r1 * 57.31), on = vFx.x > 34.5 ? step(.295, f.x) * step(f.x, .705) * step(.28, f.y) * step(f.y, .82) * step(.018, abs(f.x - .5)) * step(.015, abs(f.y - .54)) : step(.28, f.y) * step(f.y, .97) * step(.035, abs(f.x - .5)) * step(.035, f.x) * step(f.x, .965); c = mix(c, mix(vec3(1.02, .80, .46), vec3(.80, .92, 1.), step(.72, r2)) * (.55 + .5 * r2) * (.8 + .25 * f.y), uGlow * on * step(r1, .44)); }`;
 export function glossy(m) { signed(m); const S = m.fragmentShader, cut = '  c += base * lamps(n);'; if (!S.includes(cut)) { console.warn('art: this painted material has changed, cars stay matt'); return m; }
   m.fragmentShader = S.replace(cut, cut + /* glsl */`
   #ifdef USE_FX

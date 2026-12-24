@@ -1,0 +1,37 @@
+// node landdata.mjs: where each landmark stands and what comes with it -> art/landmarks.js (plain data, no three.js, a worker may read it)
+import fs from 'fs'; import path from 'path';
+const ART = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..'), D = JSON.parse(fs.readFileSync(ART + '/bld/data.json', 'utf8')), M = JSON.parse(fs.readFileSync(ART + '/manifest.json', 'utf8')), rad = d => d * Math.PI / 180;
+// name, place, which way its front faces (0 south, 90 east), what is cleared for it (oblongs in its own meters), old: the maker's small one it replaces, skin: 1 only new walls on a real building
+const AT = {
+  alamo: { name: 'The Alamo', x: 1.55, z: 5.76, yaw: -103.6, clear: [[-48.5, -27, 26, 27]], more: [[-14, 47, 1, 55]] },
+  tower_americas: { name: 'Tower of the Americas', x: 250.3, z: 768.3, yaw: 0, clear: [[-24, -24, 24, 24], [-20, -32, 6, -20]] },
+  alamodome: { name: 'Alamodome', x: 730.6, z: 1001, yaw: 0, clear: [[-95, -116, 95, 116]] },
+  frost: { name: 'Frost Tower', x: -850.8, z: -104.3, yaw: 11.3, clear: [[-25, -25, 25, 25]], old: [[-927.6, -214, 11]] },
+  majestic: { name: 'Majestic Theatre', x: -442.5, z: -20.9, yaw: 180.35, clear: [[-30.7, -24.8, 30.7, 25]], old: [[-333.4, 3.7, 6]] },
+  sanfernando: { name: 'San Fernando Cathedral', x: -789.4, z: 160, yaw: 90, clear: [[-13.5, -30, 13.5, 30]], old: [[-782.1, 174.1, 13]] },
+  towerlife: { name: 'Tower Life Building', x: -511.4, z: 336.6, yaw: 0, skin: 1, bid: 3e8 + 323, old: [[-481.3, 340.3, 9]] },
+  courthouse: { name: 'Bexar County Courthouse', x: -725.6, z: 303.7, yaw: 172.6, skin: 1, bid: 3e8 + 308 },
+  library: { name: 'Central Library', x: -650, z: -716, yaw: 270, skin: 1, bid: 3e8 + 110, old: [[-592.1, -768.3, 16]] },
+  pearl: { name: 'The Pearl', x: 460.2, z: -1858.8, yaw: 351.6, clear: [[-20.6, -25, 20.6, 25]], old: [[595.8, -1832.5, 17]] },
+  concepcion: { key: 'mission_concepcion', name: 'Mission Concepción', x: -487, z: 3873, yaw: 270, clear: [[-19, -20, 32, 24]], old: [[-549.2, 3910, 22]] },
+  sanjose: { key: 'mission_sanjose', name: 'Mission San José', x: 611.7, z: 7052.6, yaw: 243.3, clear: [[-12, -19, 14, 20]], more: [[-26, -37, 1, -24]], bare: [[-32, 62, 165, 84], [151, -84, 166, 84], [-32, -20, -13, 84], [20, -82, 165, -62], [-60, -64, -28, -38]], old: [[692.8, 7125, 29]] },
+  sanjuan: { key: 'mission_sanjuan', name: 'Mission San Juan', x: 2989.6, z: 10304.2, yaw: 81.6, clear: [[-14, -8, 14, 9]], old: [[2992.4, 10362.1, 21], [2977.3, 10303.8, 6]] },
+  espada: { key: 'mission_espada', name: 'Mission Espada', x: 3526.1, z: 12013.9, yaw: 90, clear: [[-15, -15, 15, 15]] },
+  lighthouse: { name: 'Woodlawn Lake Lighthouse', x: -4682, z: -3182.8, yaw: 263.7, clear: [[-6, -6, 6, 6]] },
+  taj: { name: 'The Taj Mahal', x: 19665.2, z: -12403.2, yaw: 209.5, clear: [[-23, -23, 23, 23]] }
+};
+const out = {}; for (const k in AT) { const q = AT[k], id = 'bld_' + k, m = M[id]; if (!m) continue; const d = D[id] || {}, B = m.box, a = rad(q.yaw), r = Math.max(...[B[0][0], B[1][0]].flatMap(x => [B[0][2], B[1][2]].map(z => Math.hypot(x, z))), ...(q.bare || []).flatMap(b => [Math.hypot(b[0], b[1]), Math.hypot(b[2], b[3]), Math.hypot(b[0], b[3]), Math.hypot(b[2], b[1])])); const { key, more, clear, old, skin, bare, ...o } = q, far = d.cols ? [...d.cols] : []; for (const p of d.props || []) { const e = D[p[0]]; if (!e?.cols) continue; const c = Math.cos(p[4]), n = Math.sin(p[4]); for (const [u, v, w, dd, t, y0, y1, kind] of e.cols) far.push([+(p[1] + u * c + v * n).toFixed(2), +(p[3] - u * n + v * c).toFixed(2), w, dd, +(t + p[4]).toFixed(4), y0 - 3, y1, kind]); } out[key || k] = { id, ...o, yaw: +a.toFixed(5), r: Math.ceil(r), top: Math.ceil(B[1][1]), box: [B[0][0], B[0][2], B[1][0], B[1][2]].map(v => +v.toFixed(1)), clear: [...(clear || []), ...(more || []), ...(bare || [])], flat: skin ? [] : [...(clear || []), ...(more || [])], ...(old ? { old } : {}), ...(skin ? { skin } : {}), cols: skin ? [] : far, doors: d.doors || [], lamps: d.lamps || [], props: d.props || [] }; }
+fs.writeFileSync(ART + '/landmarks.js', `// art/landmarks.js (Chat 2, made by src/landdata.mjs): the landmarks of San Antonio, true to size. Plain data: no three.js, no page.
+// LM[key] = { id, name, x, z, yaw, r (how far it reaches), top, box [x0, z0, x1, z1], clear and flat [[x0, z0, x1, z1], ...]: what has to be empty and level (in its own meters, like everything below),
+//   old [[x, z, r], ...]: a small one elsewhere that goes (world), skin 1: only the walls are new and the real building with its rooms and doors stays,
+//   cols [[x, z, w, d, turn, y0, y1, kind], ...]: what stands in the way (kind 'floor' and 'step': walk on it), doors [[x, z, y, w, h, yaw, kind], ...], lamps [[x, y, z, color, r, strength], ...], props [[id, x, y, z, yaw, scale], ...] }
+export const LM = {\n${Object.keys(out).map(k => JSON.stringify(k) + ': ' + JSON.stringify(out[k])).join(',\n')}\n};
+// from the world into a landmark's own meters, and back
+export const into = (L, x, z) => { const c = Math.cos(L.yaw), s = Math.sin(L.yaw), dx = x - L.x, dz = z - L.z; return [dx * c - dz * s, dx * s + dz * c]; };
+export const outof = (L, u, v) => { const c = Math.cos(L.yaw), s = Math.sin(L.yaw); return [L.x + u * c + v * s, L.z - u * s + v * c]; };
+const inR = (l, u, v, m) => { for (const r of l) if (u > r[0] - m && u < r[2] + m && v > r[1] - m && v < r[3] + m) return true; return false; };
+// is this point on ground that a landmark takes up (m meters round it)? -> its key, or null
+export const taken = (x, z, m = 0) => { for (const k in LM) { const L = LM[k]; if (Math.abs(x - L.x) > L.r + m || Math.abs(z - L.z) > L.r + m) { if (L.old) for (const o of L.old) if (Math.hypot(x - o[0], z - o[1]) < o[2]) return k; continue; } const [u, v] = into(L, x, z); if (inR(L.clear, u, v, m)) return k; if (L.old) for (const o of L.old) if (Math.hypot(x - o[0], z - o[1]) < o[2]) return k; } return null; };
+// how far a point is outside the level ground of a landmark (0 inside)
+export const levelOut = (L, x, z) => { const [u, v] = into(L, x, z); let b = 1e9; for (const r of L.flat) b = Math.min(b, Math.hypot(Math.max(r[0] - u, 0, u - r[2]), Math.max(r[1] - v, 0, v - r[3]))); return b; };\n`);
+console.log('landmarks.js', Object.keys(out).join(' '), (fs.statSync(ART + '/landmarks.js').size / 1024).toFixed(0) + ' KB');
