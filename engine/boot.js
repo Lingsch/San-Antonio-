@@ -46,7 +46,9 @@ export async function start(o = {}) {
 }
 const tick = () => new Promise(r => setTimeout(r, 0));
 // go somewhere and wait until the ground is there
-export async function arrive(x, z, yaw, on) { shift(x, z); G.eye.x = x; G.eye.z = z; G.eye.y = X.hill(x, z) + 2; let n = 0, most = 1; const t = performance.now(); do { follow(x, z); landSquares(12); patch(); most = Math.max(most, Stream.busy() + 1); on?.(clamp(Squares.size / (Math.PI * Stream.near ** 2), 0, 1)); await tick(); n++; } while (!settled() && performance.now() - t < 60000); teleport(x, z, yaw); lightAgain(); }
+export async function arrive(x, z, yaw, on) { shift(x, z); G.eye.x = x; G.eye.z = z; G.eye.y = X.hill(x, z) + 2; let n = 0, most = 1; const t = performance.now(); do { follow(x, z); landSquares(12); patch(); most = Math.max(most, Stream.busy() + 1); on?.(clamp(Squares.size / (Math.PI * Stream.near ** 2), 0, 1)); await tick(); n++; } while (!settled() && performance.now() - t < 60000); teleport(x, z, yaw); lightAgain(); await hurry(); }
+// what else has to stand before anybody looks: X.hurry holds functions (ms) => still busy? (the rooms of the house you are in)
+async function hurry(most = 6000) { if (!G.ready || !X.hurry) return; const t = performance.now(); let n = 0; G.eye.x = P.x; G.eye.z = P.z; G.eye.y = P.y + 1.7; for (;;) { let more = false; bite(20); for (const f of X.hurry) try { if (f(30)) more = true; } catch (e) { fail('hurry', e); } if (!more && ++n > 1 || performance.now() - t > most) return; await tick(); } }
 // you and your cars the way the save has them
 function wake() { putCars(); const p = S.players?.[0]; if (!p) return; if (p.y !== undefined && Math.abs(p.y - P.y) < 60 && Math.hypot(p.x - P.x, p.z - P.z) < 2) { P.y = P.py = p.y + .02; } if (p.car && Cars.get(p.car)) Cars.enter('you', p.car, p.seat || 0); }
 // the running city once more from S (after a save is loaded)

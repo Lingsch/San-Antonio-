@@ -4,7 +4,7 @@ import { FLAGS } from '../engine/flags.js';
 import { own, Plan, City } from '../engine/contracts.js';
 import { floorsOf, useMaker } from './plans/index.js';
 import { loadManifest, want } from './models/load.js';
-import { startRooms, plan, build, Houses, houseAt, stats, lamps } from './view/rooms.js';
+import { startRooms, plan, build, here, Houses, houseAt, stats, lamps } from './view/rooms.js';
 import './view/outside.js';
 import { burns } from './use/power.js';
 import { inner } from './view/rooms.js';
@@ -29,7 +29,9 @@ own(Plan, { of(b, floor = 0) { const r = rec(b); if (!r) return null; if (X.K) u
 useShapes(shapeOf, tintOf); lamps.on = burns; inner.list = t => { const w = liquid(t); return w.length ? (KIND[t.k].in ? [...inside(t), ...w] : w) : inside(t); }; inner.put = putIn; useInfo(m => manifest()?.[m]); floorsOf.busy = id => Houses.has(id); let on = false, t = 0, lt = 0; const models = want('all').catch(e => { fail('models', e); }), papers = work(surfaceSteps, { order: 1 }).catch(e => fail('surfaces', e));
 async function begin() { if (on || !FLAGS.rooms) return; await models; await Promise.race([papers, new Promise(r => setTimeout(r, 1500))]); surfaces(); startRooms(); on = true; plan(); }
 Bus.on('ready', begin); if (G.ready) begin();
-onFrame(dt => { if (!on) return; if ((t -= dt) <= 0) { t = .3; plan(); } if ((lt -= dt) <= 0) { lt = 1.1; for (const h of Houses.values()) h.ask = 1; } const t0 = performance.now(), n = build(G.test ? 60 : 5); if (n) { stats.ms = performance.now() - t0; stats.list++; } }, 72);
+// while a place is being loaded: the house around you is finished before the curtain goes up (engine/boot.js, arrive)
+(X.hurry ||= []).push(ms => { if (!on) return false; plan(); build(ms); return here(); });
+onFrame(dt => { if (!on) return; if ((t -= dt) <= 0) { t = .3; plan(); } if ((lt -= dt) <= 0) { lt = 1.1; for (const h of Houses.values()) h.ask = 1; } const t0 = performance.now(), n = build(G.test ? 60 : here() ? 11 : 5); if (n) { stats.ms = performance.now() - t0; stats.list++; } }, 72);
 export { Houses, houseAt, stats, begin, plan, build, lookIn, KIND };
 export { aim } from './use/act.js';
 // another save, or a new game: everything is read again from the seed and what has changed
