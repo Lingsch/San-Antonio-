@@ -99,19 +99,21 @@ def alamo():
     barrack(m,S); cenotaph(m); grounds(m,S)
     finish(m,reach=2.6)
 def inner_alamo(m,z1,zt0,zt1,zb):      # a high bare hall: stone floor, flags, bronze names on tables, candles
-    S=stains(0xe2d3b2,.08,.5,11,.10); hi=6.4; w=3.85
+    S=stains(0xd8c8a6,.08,.5,11,.10); hi=6.4; w=3.85; m.ins=1
     m.surf('ashlar',0xb9a582); m.quad((-w,.02,zb+1.1),(-w,.02,z1),(w,.02,z1),(w,.02,zb+1.1),uv=((-w/2.4,0),(-w/2.4,12),(w/2.4,12),(w/2.4,0)))
     for s in(-1,1): m.quad((s*w,.02,zt0+1.1),(s*w,.02,zt1-1.1),(s*8.6,.02,zt1-1.1),(s*8.6,.02,zt0+1.1),uv=((0,0),(0,2.5),(2,2.5),(2,0))[::1]) if s>0 else m.quad((-8.6,.02,zt0+1.1),(-8.6,.02,zt1-1.1),(-w,.02,zt1-1.1),(-w,.02,zt0+1.1),uv=((0,0),(0,2.5),(2,2.5),(2,0)))
     m.surf('limestone',S)
     for s in(-1,1):
-        for a,b in((zt1-1.1,z1),(zb+1.1,zt0+1.1)): Q=[(s*w,0,b),(s*w,0,a),(s*w,hi,a),(s*w,hi,b)]; m.quad(*(Q if s>0 else Q[::-1]),uv=((b/2.4,0),(a/2.4,0),(a/2.4,hi/2.4),(b/2.4,hi/2.4)) if s>0 else ((b/2.4,hi/2.4),(a/2.4,hi/2.4),(a/2.4,0),(b/2.4,0)))
+        for a,b in((zt1-1.1,z1),(zb+1.1,zt0+1.1)): Q=[(s*w,0,b),(s*w,0,a),(s*w,hi,a),(s*w,hi,b)]; m.quad(*(Q if s<0 else Q[::-1]),uv=((b/2.4,0),(a/2.4,0),(a/2.4,hi/2.4),(b/2.4,hi/2.4)) if s<0 else ((b/2.4,hi/2.4),(a/2.4,hi/2.4),(a/2.4,0),(b/2.4,0)))
         for z,f in((zt1-1.1,-1),(zt0+1.1,1)): Q=[(s*w,0,z),(s*8.6,0,z),(s*8.6,hi,z),(s*w,hi,z)]; m.quad(*(Q if s*f>0 else Q[::-1]),uv=((0,0),(2,0),(2,2.6),(0,2.6)) if s*f>0 else ((0,2.6),(2,2.6),(2,0),(0,0)))
-        Q=[(s*8.6,0,zt1-1.1),(s*8.6,0,zt0+1.1),(s*8.6,hi,zt0+1.1),(s*8.6,hi,zt1-1.1)]; m.quad(*(Q if s>0 else Q[::-1]),uv=((0,0),(2.4,0),(2.4,2.6),(0,2.6)) if s>0 else ((0,2.6),(2.4,2.6),(2.4,0),(0,0)))
+        Q=[(s*8.6,0,zt1-1.1),(s*8.6,0,zt0+1.1),(s*8.6,hi,zt0+1.1),(s*8.6,hi,zt1-1.1)]; m.quad(*(Q if s<0 else Q[::-1]),uv=((0,0),(2.4,0),(2.4,2.6),(0,2.6)) if s<0 else ((0,2.6),(2.4,2.6),(2.4,0),(0,0)))
     m.quad((-w,0,zb+1.1),(w,0,zb+1.1),(w,hi,zb+1.1),(-w,hi,zb+1.1),uv=((0,0),(3.2,0),(3.2,2.6),(0,2.6)))
     k=8
     for a,b,q0,q1 in((-w,w,zb+1.1,z1),):
         P=[(-w*math.cos(math.pi*j/k),hi+1.55*math.sin(math.pi*j/k)) for j in range(k+1)]; m.surf('stucco',0xd9cbb0)
         for j in range(k): c,d=P[j],P[j+1]; m.quad((c[0],c[1],q0),(d[0],d[1],q0),(d[0],d[1],q1),(c[0],c[1],q1),uv=((0,j*.5),(0,j*.5+.5),(8,j*.5+.5),(8,j*.5)))
+        for z,r in((q0+.01,0),(q1,math.pi)): m.push((0,0,z),(0,r,0)); flat(m,[(x,y) for x,y in P[::-1]]); m.pop()      # the two ends under the vault
+        m.surf('limestone',S); m.push((0,0,z1),(0,math.pi,0)); wall(m,[(-w,0),(w,0),(w,hi),(-w,hi)],[dict(p=arch(0,0,2.25,3.62,.92),d=0,fill=None)]); m.pop()
     m.surf('stucco',0xcfc0a4)
     for s in(-1,1): m.quad(*[(min(s*w,s*8.6),hi,zt0+1.1),(max(s*w,s*8.6),hi,zt0+1.1),(max(s*w,s*8.6),hi,zt1-1.1),(min(s*w,s*8.6),hi,zt1-1.1)],uv=((0,0),(2,0),(2,3),(0,3)))
     FL=((0x2a4a8a,0xf0ece0,0xb23a30),(0xb23a30,0xf0ece0,0x2f7a4a),(0x2f6cb0,0xf0ece0,0xe0b040),(0x20305a,0xc23a34,0xf0ece0),(0x2f7a4a,0xf0ece0,0xc23a34),(0xe0b040,0xc23a34,0x20305a))
@@ -124,6 +126,7 @@ def inner_alamo(m,z1,zt0,zt1,zb):      # a high bare hall: stone floor, flags, b
     m.surf('ashlar',0xcdbb96); m.box((2.6,.95,1.0),(0,.475,zb+2.6),.05); m.box((2.9,.12,1.25),(0,1.0,zb+2.6),.03); sol(m,-1.45,1.45,zb+2,zb+3.2,0,1.05); m.col(0x9a7a42); m.box((1.9,1.2,.08),(0,2.4,zb+1.16),.02); m.col(0x2f2a22); [m.box((1.6,.03,.02),(0,1.98+j*.11,zb+1.21)) for j in range(9)]
     for s in(-1,1): m.col(0x9a7a42); m.lathe([(.16,0),(.05,.08),(.035,.5),(.05,.95),(.09,1.0)],8,(s*1.0,1.06,zb+2.6)); m.col(0xfff0c8,SHINE); m.lathe([(.03,0),(.05,.06),(.004,.18)],6,(s*1.0,2.06,zb+2.6)); lamp(m,s*1.0,2.2,zb+2.7,0xffc070,7)
     for z in(zt1+6.5,zt1+1.0,(zt0+zt1)/2): m.col(IRON); m.tube([(0,hi+1.5,z),(0,4.3,z)],.02,4); m.lathe([(.62,0),(.66,.04),(.62,.08)],14,(0,4.2,z),caps=False); [(m.col(0xffe2a8,NIGHT),m.ball(.075,(math.sin(TAU*j/8)*.64,4.36,z+math.cos(TAU*j/8)*.64),6,4)) for j in range(8)]; lamp(m,0,4.2,z,0xffcf8a,10)
+    m.ins=0
 def barrack(m,S):      # the long barrack, north of the church: a low wall of old stone with doors, an arcade on the court behind
     x0,x1=-47.,-12.5; z0,z1=11.5,18.6; h=5.1; n=len(range(8)); c=(x0+x1)/2; w=x1-x0; m.push((c,.0,(z0+z1)/2)); d=z1-z0
     plinth(m,rect(w+1.2,d+4.4,0,-1.6),-3.,.12,0xb9aa8a,'ashlar',0xc2b08c); m.push((0,.12,0)); S=stains(0xd6c096,.17,.5,21,.22,0,.12)
@@ -738,6 +741,7 @@ def quarters(name,w,d,h=3.1,seed=0):      # a stretch of the mission's outer wal
     m.push((0,0,d/2)); m.surf('rubble',S); wall(m,[(-w/2,0),(w/2,0),(w/2,h),(-w/2,h)],hs); m.pop(); m.push((0,0,-d/2),(0,math.pi,0)); m.surf('rubble',S); wall(m,[(-w/2,0),(w/2,0),(w/2,h+.9),(-w/2,h+.9)],[]); m.pop()
     for s_ in(-1,1): m.push((s_*w/2,0,0),(0,s_*math.pi/2,0)); m.surf('rubble',S); wall(m,[(-d/2,0),(d/2,0),(d/2,h+(.9 if s_>0 else 0)),(-d/2,h+(0 if s_>0 else .9))],[]); m.pop()
     m.surf('stucco',0xbfae88); m.quad((-w/2,h,d/2),(w/2,h,d/2),(w/2,h+.02,-d/2),(-w/2,h+.02,-d/2),uv=((0,0),(w/2,0),(w/2,d/2),(0,d/2))); m.surf('rubble',S); m.quad((w/2,h,-d/2+.02),(-w/2,h,-d/2+.02),(-w/2,h+.9,-d/2+.02),(w/2,h+.9,-d/2+.02)[::1]) if False else None
+    m.surf('rubble',S); m.quad((-w/2,h,-d/2+.02),(w/2,h,-d/2+.02),(w/2,h+.9,-d/2+.02),(-w/2,h+.9,-d/2+.02),uv=((0,0),(w/3,0),(w/3,.3),(0,.3)))
     if not lt: m.col(0x6a4e32); [m.cyl(.075,.5,(-w/2+.8+k*1.25,h-.22,d/2-.05),n=6,r=(math.pi/2,0,0)) for k in range(int((w-1)/1.25))]
     sol(m,-w/2,w/2,-d/2,d/2,0,h); finish(m,reach=1.8)
 @land
@@ -749,7 +753,7 @@ def granary():      # long, with a round vault and leaning buttresses
     m=new('granary'); lt=LITE[0]; S=MS(145); T=stains(PALE,.13,.5,146,.1); w,d,h=34.,9.2,4.4; plinth(m,rect(w+.6,d+.6),-3.,.08,0xb0a284,'rubble',0xb8aa88)
     for r,q in((0,d/2),(math.pi,d/2)): m.push((0,0,0),(0,r,0)); m.push((0,0,q)); m.surf('rubble',S); wall(m,[(-w/2,0),(w/2,0),(w/2,h),(-w/2,h)],[dict(p=arch(0,0,2.0,3.0,.9),d=.7,fill='door',col=0x6a4a2c,rev=0xcab68e)]+[dict(p=arch(x,2.6,.6,.8,0),d=.6,fill=0x2e2822,rev=0xcab68e) for x in(-12,-6,6,12)]); m.pop(); m.pop()
     k=6 if lt else 14; p=[(-d/2*math.cos(math.pi*j/k),h+3.0*math.sin(math.pi*j/k)) for j in range(k+1)]; m.surf('stucco',stains(0xd6c69e,.14,.4,147))
-    for j in range(k): a,b_=p[j],p[j+1]; m.quad((-w/2,a[1],-a[0]),(-w/2,b_[1],-b_[0]),(w/2,b_[1],-b_[0]),(w/2,a[1],-a[0]),uv=((0,j*.5),(0,j*.5+.5),(w/2,j*.5+.5),(w/2,j*.5)))
+    for j in range(k): a,b_=p[j],p[j+1]; m.quad((w/2,a[1],-a[0]),(w/2,b_[1],-b_[0]),(-w/2,b_[1],-b_[0]),(-w/2,a[1],-a[0]),uv=((w/2,j*.5),(w/2,j*.5+.5),(0,j*.5+.5),(0,j*.5)))
     for s_ in(-1,1): m.push((s_*w/2,0,0),(0,s_*math.pi/2,0)); m.surf('rubble',S); wall(m,[(-d/2,0),(d/2,0)]+[(-q[0],q[1]) for q in p],[dict(p=arch(0,3.6,.9,1.2,.45),d=.6,fill=0x2e2822,rev=0xcab68e)]); m.pop()
     for x in(-14.5,-8.7,-2.9,2.9,8.7,14.5):
         for s_ in(-1,1): m.surf('rubble',S); z0,z1=s_*d/2,s_*(d/2+2.6); m.mesh([(x-.55,0,z0),(x-.55,0,z1),(x-.55,.9,z1),(x-.55,h+.4,z0),(x+.55,0,z0),(x+.55,0,z1),(x+.55,.9,z1),(x+.55,h+.4,z0)],[(0,1,2,3),(7,6,5,4),(1,5,6,2),(2,6,7,3)]) if abs(x)>2.5 else None
