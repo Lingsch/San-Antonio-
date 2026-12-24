@@ -67,6 +67,8 @@ const AT = {
   bluehole: { name: 'The Blue Hole', x: 1817, z: -4752, yaw: 60, clear: [[-7, -7, 7, 7]] },
   bandstand: { name: 'San Pedro Springs', x: -1487, z: -2284, yaw: 250, clear: [[-6, -6, 6, 8]] },
   kiddie: { name: 'Kiddie Park', x: 1277, z: -3996, yaw: 200, clear: [[-14, -10, 14, 12]] },
+  bandstand: { name: 'The bandstand on Alamo Plaza', x: -66.2, z: 119, yaw: -12.8, clear: [[-9.4, -9.4, 9.4, 9.4]], bare: [[-9.6, -18.6, 9.6, 21]] },
+  plazacolumn: { name: 'The column on Alamo Plaza', x: -59, z: 41, yaw: -4.8, clear: [[-8.8, -8.8, 8.8, 8.8]], bare: [[-8.4, -37, 7.2, 9], [-12, 9, 12, 30]] },
   haysbridge: { name: 'Hays Street Bridge', x: 865, z: -480, yaw: 0, y: 6.6, bare: [[-64, -4.6, 89, 4.6]] },
   palace: { name: 'Spanish Governor’s Palace', x: -938.35, z: 126.68, yaw: 90, skin: 1, bid: 225019264 },
   villa: { name: 'A mansion in King William', x: -791.72, z: 1332.71, yaw: 142.03, skin: 1, bid: 226017760 },
