@@ -22,13 +22,16 @@ import { pay, money } from './money.js';
 import { homeOf } from './homes.js';
 import { meWindow } from './me.js';
 import { inBld, bldOf } from './spots.js';
+import { daysOf } from '../../people/data/calendar.js';
 import './life.js';
 import './skills.js';
 const q = new URLSearchParams(location.search), TEST = q.has('test'); if (TEST) G.test = true;
 X.pay = pay; host.tell = t => UI.tell(t); X.money = money;
 // a year here is 112 days; the sun keeps to it, so summer is bright and winter evenings are early
 Sky.date = (d = Math.floor((S.clock || 0) / 1440)) => new Date(Date.UTC(2027, 0, 1) + (d - 5) * 864e5 * 365 / 112);
-const PARTS = ['./jobs.js', './shop.js', './real.js', './places.js', './cook.js', './phone.js', './homeview.js', './clothes.js', './crime.js', './police.js', './ties.js', './cars.js', './business.js', './ventures.js', './press.js', './story.js', './gates.js', './politics.js', './council.js', './crews.js', './heist.js', './decor.js', './radio.js', './links.js', './doorstep.js', './practice.js', './cards.js', './calendar.js', './family.js', './heirs.js', './mates.js', './flight.js', './firstdays.js', '../../people/happenings.js'];
+// known before the first street is built: flags and floats hang there only in Fiesta week
+X.fiesta = () => daysOf(Math.floor((S.clock || 0) / 1440) + 1).some(q => q.id === 'fiesta');
+const PARTS = ['./jobs.js', './shop.js', './real.js', './places.js', './cook.js', './phone.js', './homeview.js', './clothes.js', './crime.js', './police.js', './ties.js', './cars.js', './business.js', './ventures.js', './press.js', './story.js', './gates.js', './fence.js', './politics.js', './council.js', './crews.js', './heist.js', './decor.js', './radio.js', './links.js', './doorstep.js', './practice.js', './cards.js', './calendar.js', './team.js', './trial.js', './family.js', './heirs.js', './mates.js', './pets.js', './flight.js', './firstdays.js', '../../people/happenings.js'];
 const extras = []; export const add = p => { extras.push(p); return p; };      // the parts that come with this game: each may have begin(), step(dt)
 export async function boot() {
   document.title = 'Two-One-Oh'; addOptions(); await start({ at: { x: -330, z: -58, yaw: 4.6 }, clock: 29 * 1440 + 18.7 * 60, past: 1, still: TEST || q.has('still'), test: TEST, tex: q.has('tex') ? +q.get('tex') : undefined }); hud(); loadPeople(); X.menuBase = pause; Screen.menu = pause; window.two = { mine, two, S, skip, settle, newLife, Sv, People, Street, host, meWindow, go: begin };
@@ -46,7 +49,7 @@ const esc2 = s => String(s);
 const card0 = () => { const p = Player('you'), h = homeOf('you'); return { name: p.name, note: [dateWords(S.clock), h?.area].filter(Boolean).join(', ') }; };
 export const save = slot => Sv.store(card0(), slot);
 // ---------- every step ----------
-let st = 0; onStep(dt => { if (!X.live || G.menu) return; if ((st -= dt) > 0) return; st = .5; const near = [...Street.Actors.values()].some(a => a.d2 < 90 && !a.flee), d = doing.you ||= {}; d.alone = near ? .35 : 1; d.sitting = P.car ? .5 : P.pose?.sit || P.rest ? 1 : 0; if (P.running) d.working = .5; else delete d.working; settle(); const w = hourWeather(); Sky.set({ rain: w.rain, cloud: w.cloud }); Sky.wind = .2 + w.wind * .8;  }, 58);
+let st = 0; onStep(dt => { if (!X.live || G.menu) return; if ((st -= dt) > 0) return; st = .5; const near = [...Street.Actors.values()].some(a => a.d2 < 90 && !a.flee), d = doing.you ||= {}; d.alone = near ? .35 : X.petNear?.() ? .55 : 1; d.sitting = P.car ? .5 : P.pose?.sit || P.rest ? 1 : 0; if (P.running) d.working = .5; else delete d.working; settle(); const w = hourWeather(); Sky.set({ rain: w.rain, cloud: w.cloud, storm: w.storm ? .85 : 0, wind: .2 + w.wind * .8, hot: clamp((w.temp - 90) / 14, 0, 1) });  }, 58);
 onStep(dt => { if (X.live) for (const e of extras) e.step?.(dt); }, 59);
 Bus.on('wake', () => { if (X.live && !TEST) save('auto'); });
 Input.map('me', ['KeyJ', 'pad13']); Input.map('phone', ['KeyP', 'pad12'], { icon: 'number' }); onFrame(() => { if (!X.live || G.menu || Screen.on) return; if (Input.hit('me')) meWindow(); if (Input.hit('phone')) X.phone?.(); }, 93);

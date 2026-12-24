@@ -10,6 +10,7 @@ import { People } from './maker.js';
 import { cityOf } from './city.js';
 import './hours.js';
 import * as Street from './street.js';
+import './beasts.js';
 import { JOBS } from './data/jobs.js';
 import { TalkView, nameFor, knowsName } from './talkview.js';
 import { Talk } from './talk.js';

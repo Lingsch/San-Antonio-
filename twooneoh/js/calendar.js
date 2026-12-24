@@ -15,7 +15,7 @@ import { choose, pass } from './ui.js';
 const place = q => { const A = q.at && areaNamed(q.at); return A ? { x: A.x, z: A.z } : null; }, inHours = (q, h) => !q.hour || h >= q.hour[0] && h < q.hour[1];
 // more people around it, while it is on: street.js asks this
 X.dayCrowd = (x, z, clock) => { let k = 1; const h = T.hour(clock); for (const q of daysOf(T.day(clock))) { const A = place(q); if (!A || !q.crowd || !inHours(q, h)) continue; const d = hyp(x - A.x, z - A.z); if (d < q.r * 1.6) k = Math.max(k, 1 + (q.crowd - 1) * Math.min(1, 1.6 - d / q.r)); } return k; };
-X.fiesta = () => daysOf(today()).some(q => q.id === 'fiesta');
+
 // the first thing in the morning: what day it is, and where to go for it
 Bus.on('ownday', () => { if (!S.two?.p?.you?.bg) return; const L = daysOf(today()); for (const q of L) { const A = place(q); if ((S.clock / 1440 | 0) % 112 % 28 + 1 !== q.day) continue; const near = A ? nearestArea(A.x, A.z).n : null; tell(`${q.n}. ${q.line}`); if (A) { const M = X.K?.Map_, r = M?.roadNear(A.x, A.z, 260, e => e.k > 1); addEvent({ x: A.x, z: A.z, k: 'story', head: q.n, body: `${q.line} ${near ? `Around ${near}` : ''}${q.hour ? `, from ${T.clock(q.hour[0] * 60).replace(':00', '')}` : ''}${q.len > 1 ? `, for ${q.len} days` : ''}.`, by: null }); void r; } } for (const w in S.two.p) { const m = mine(w); for (const t of m.tasks) if (t.day && !t.done && !L.some(q => q.id === t.day)) finish(w, t.id, 'over'); } });
 // for the phone: the next few dates

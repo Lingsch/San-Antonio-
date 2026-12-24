@@ -5,38 +5,52 @@ Owns: `people/ twooneoh/`
 ## Done
 
 **People (both games)**
-- **Lists as data** (`people/data/`): 121 skills with two perks at 25, 50, 75 and 100; 24 kinds of task; 28 papers and licenses; 84 jobs with ranks, pay, tasks, hours and papers; 28 factions; 34 crimes; prices from the end of 2026; 13 backgrounds; 40 recipes; 4 radio stations; what people like, say and know.
-- **People maker** (`people/maker.js`): 2.4 million people behind 1,049,000 doors, 1.1 million jobs in 77,000 businesses, all from the seed. 71 people are written by hand (`data/written.js`).
-- **Daily hours** (`hours.js`), **talk** (`talk.js` without a page, `talkview.js` the window), **the street** (`street.js`: bodies near you, figures further off, by place and hour).
+- **Lists as data** (`people/data/`): 121 skills with two perks at 25, 50, 75 and 100; 24 kinds of task; 28 papers and licenses; 84 jobs with ranks, pay, tasks, hours and papers; 28 factions; 35 crimes; prices from the end of 2026; 13 backgrounds; 40 recipes; 4 radio stations; the year's calendar; what people like, say and know.
+- **People maker** (`people/maker.js`): 2.4 million people behind 1,049,000 doors, 1.1 million jobs in 77,000 businesses, all from the seed. 71 people are written by hand (`data/written.js`). People age with the year, move (`People.change(id, { home })`), marry and die; children grow.
+- **Daily hours** (`hours.js`), **talk** (`talk.js` without a page, `talkview.js` the window), **the street** (`street.js`: one body at a time gets a face, figures further off, by place and hour).
 - **City events** (`events.js`): about 125 a day over the whole city, forty kinds, the same for everybody with the same seed, whether you are there or not. They change people, and neighbors talk about them. `running()`, `lately(days)`, `news(e)`, `addEvent(o)`.
-- **Street scenes** (`happenings.js` on top of `stage.js` and `driver.js`): when you come close to an event it is played out; a director adds more around you (slider "People on foot" and "Things going on in the city"). Wrecks, road rage, thieves you can trip, fights, fires, somebody on the ground, police stops, crime scenes, street music, carts, garage sales, races, marches. Children are never in a bad one.
+- **Street scenes** (`happenings.js` on top of `stage.js`, `stageprops.js` and `driver.js`): when you come close to an event it is played out; a director adds more around you (sliders "People on foot" and "Things going on in the city"). Wrecks, road rage, thieves you can trip, fights, fires, high water, a fallen wall, somebody on the ground, police stops, crime scenes, street music, carts, garage sales, races, marches. Children are never in a bad one. `Happen.start(kind)` puts one near you; `sees(x, y, z, tx, ty, tz)` in `stage.js` says if a camera can stand there.
+- **Animals** (`beasts.js`, bodies in `beastart.js` and `art/beasts/`, from Wayfarer): dogs on leashes and in yards, cats, hens on the West Side, grackles on parking lots at dusk, deer in the far north, cattle and horses outside of 1604. Slider "Animals".
 - **Invented names for signs** (`firms.js`): `useCity(K)`, `signName(rec, name)`.
 
 **Two-One-Oh** (`twooneoh/js/`)
-- Shell: title, 13 backgrounds, face, family, home, how life goes (`shell.js`, `start.js`, `options.js`).
+- Shell: title, 13 backgrounds, face, family, home, how life goes (`shell.js`, `start.js`, `options.js`), the first days with a short list and the few keys (`firstdays.js`).
 - State without a page: `state.js`, `time.js`, `needs.js`, `skills.js`, `money.js`, `homes.js`, `work.js`, `law.js`. Everything takes `who`, so a second player fits in.
-- Work by hand: 24 tasks (`bench.js`, `tasks1..3.js`, `face.js`, `workdata.js`), shifts, ranks, bosses, interviews (`jobs.js`), days that go wrong (`shiftdays.js`).
+- **Work by hand**: 24 tasks (`bench.js`, `surface.js`, `sfx.js`, `tasks1..3.js`, `face.js`, `workdata.js`), shifts, ranks, bosses, interviews (`jobs.js`, `jobtalk.js`), days that go wrong (`shiftdays.js`).
 - Shops, restaurants, services (`goods.js`, `shop.js`, `places.js`), cooking three ways with 40 recipes (`cook.js`), the furnished rooms joined to needs and money (`real.js`, `spots.js`).
 - Phone (`phone.js`, `citymap.js`): map, messages, people, bank, jobs, homes, cars, news, lists, camera, weather, rides.
-- Homes to see, rent, buy (`homeview.js`), clothes and closets (`clothes.js`), cars to buy, fix and sell (`cars.js`), plans, dates, gifts, favors, friends who come along (`ties.js`).
-- Crime (`crime.js`): witnesses who can be talked out of it, stores, houses, cars, stolen goods. Police (`police.js`): search by description, questions, chase, jail desk, a hearing you play, time inside, traffic stops.
+- Homes to see, rent, buy (`homeview.js`), paint and furniture (`decor.js`), clothes and closets (`clothes.js`), cars to buy, fix and sell (`cars.js`), radio in the car (`radio.js`), what comes to your door (`doorstep.js`).
+- **Ties**: plans, dates, gifts, favors, friends who come along (`ties.js`), love, moving in, a wedding, children, divorce (`family.js`), weddings and funerals as scenes (`moments.js`), a will, retiring, going on as somebody else (`heirs.js`), roommates (`mates.js`), pets (`pets.js`).
+- **Twelve storylines in two acts**, 183 steps (`acts1..8.js` are data, `story.js` plays them). Act two starts four to eight days after act one ends. What crosses: the shed by the tracks (the Yard has the base's pumps, the hospital's boxes and the pistol) and the orange map (Voss Land).
+- **Politics**: volunteer and neighborhood president (`politics.js`), council and mayor (`council.js`), the state house and Congress with two invented parties (`capitol.js`). What is voted on changes `S.two.city` (patrols, streets, rents, water, parks, buses, tax), and that changes police, prices, events and buses.
+- **Factions**: standing with all 28, three favors each (`favors.js`).
+- **Crime and law**: `crime.js`, `police.js`, `law.js`, `nerve.js`; six crews with work, ranks, running one, testifying (`crews.js`); planned jobs (`heist.js`); cards (`cards.js`).
+- **Trials** (`trial.js` the room, `jury.js` the reasoning, `people/data/cases.js` eight cases and sixteen small matters): you can be one of twelve (jury duty, or "They're one short" at the courthouse), argue a case as a lawyer from the third rank on, or sit as the judge at the sixth. What really happened comes out days later.
+- **The home team** (`people/data/team.js`, `team.js`): the Drovers, a season from the first of fall to the end of winter, the same scores for everybody with the same seed. On television at home, in bars, at the arena, on the radio of the street, and with money on it at Mr. Gaspar's.
+- **Own places**: the taco truck and the taqueria (`business.js`), twelve kinds of businesses, houses to let, bids (`ventures.js`), a small press (`press.js`).
+- **Bases**: gates and passes (`gates.js`), a hole in the fence and a patrol (`fence.js`), flying lessons, a license, charters, stolen aircraft and what answers them (`flight.js`).
+- "Fiesta week" copies the life for Last Flight Out (`across.js`).
 
 ## How it fits together
 
 - `people/host.js` is the only file under `people/` that knows the engine; `people/index.js` plugs the real parts in.
 - Building ids are the ones of `City.building`: `2e8 + cell * 32 + place` and `3e8 + number` for downtown outlines. A person's id is `building.household.member`, `w:name` for the written ones, `x:seed` for one made on the spot, `you` for the player.
-- Saved: `S.people` (only what changed) and `S.two.p[who]` (your life). `S.clock` is minutes since day 1; a new life starts on day 29, Spring 1.
+- Saved: `S.people` (only what changed) and `S.two.p[who]` (your life). `S.clock` is minutes since day 1; a new life starts on day 29, Spring 1. A season has 28 days; one season is about one year of a life.
 - `main.js` loads the parts in `PARTS`; each may export `begin(fresh)` and `step(dt)`.
-- `due[kind] = (who, plan) => …` answers a plan when its time comes; `plan(who, { k, t, … })` makes one. `.id` of a plan is its own; the person is `.pal`.
+- `due[kind] = (who, plan) => ...` answers a plan when its time comes; `plan(who, { k, t, ... })` makes one. `.id` of a plan is its own; the person is `.pal`.
 - `X.talkOffers.push((who, id, bld, o) => [{ label, icon, act(tv) }])` adds a button to the talk window; `X.prompts.set(name, [{ label, icon, act, top }])` one to the use button.
+- Windows: `choose(title, html, opts, { icon, must })`, `win({...})`, `pass(min, label, d => skip(who, d, {...}))` in `ui.js`; somebody across from you: `across({ a, title, sub })` in `face.js`, `atDoor(id)` puts you at a real door.
+- A step of a storyline is described at the top of `acts1.js`; which scenes stay outdoors is the list `OUT` in `story.js`.
+- Rows on the phone's bank page and on "Me": `X.ownRows`, `X.pressRows`, `X.mateRows`, `X.petRows`, `X.politicsRows`, `X.crewRows`, `X.planRows`, `X.willRows`.
 
 ## Next
 
-Three first acts plus Write your own; a taco truck; volunteering and neighborhood president; factions in play; the gates of the bases; furniture and paint; the way across to Last Flight Out; the radio in the car; a pass over every text.
+See the end of this file for what the last test runs showed. Then: more small stories and written people, trials as juror, lawyer and judge, cons and smuggling, prison as a place, sports and a home team, your own faction, walls and rooms at home (with Chat 3).
 
 ## How to test
 
-`node people/test/run.mjs quick` (28 s) and `node twooneoh/test/run.mjs` (3 s) need no browser. In the browser: `node tools/shot.mjs "twooneoh/index.html?test" 1280x720 /tmp/x steps.mjs`; helpers for the steps are in `twooneoh/test/page.js`: `await life('new')`, `await job('grocery')`, `await at(building, true)`, `frames(30)`. One browser at a time: a second one runs this machine out of memory.
+- No browser: `node people/test/run.mjs quick` (28 s), `node twooneoh/test/run.mjs` (5 s; `names.mjs` checks that every imported name exists, `e_words.mjs` that every skill, group, pictograph, person, place, motion and sound in the texts exists, `f_stories.mjs` plays every storyline in both acts a few hundred times, `g_politics.mjs` looks at what is voted on). `node tools/check.mjs people twooneoh` for the syntax. An ESLint run with only `no-undef`, `no-dupe-keys` and `no-unreachable` over both folders has found real mistakes; it is worth doing after every new script.
+- In the browser: `node tools/shot.mjs "twooneoh/index.html?test" 1280x720 /tmp/x steps.mjs`; helpers for the steps are in `twooneoh/test/page.js`: `await life('new')`, `await job('grocery')`, `await at(building, true)`, `frames(30)`. `?test` stops the clock: only `sa.sim(seconds)` and `sa.frame()` move anything. `?nosync&still` is the real game without the cloud, for a run like a player's. One browser at a time: a second one runs this machine out of memory. Copy the folder before a long run, or saving a file meanwhile breaks it.
 
 ## Questions for Rod
 
@@ -45,3 +59,9 @@ Three first acts plus Write your own; a taco truck; volunteering and neighborhoo
 - The strongest things that can happen near you (a killing, a shooting) are only seen afterward: tape, police, neighbors, no victim. More, or is that right?
 - A night in jail and the days of a sentence go by in a few seconds, with one choice of how you spend them. Do you want to walk around inside?
 - About four people in ten on a downtown sidewalk are strangers without a written story; everybody still has a home, a job and a family. Enough, or more written people?
+- The council, the mayor, the state house and Congress: a term lasts one game year (112 days). City elections come about four weeks after you file; the state house and Congress are always decided on the Tuesday in the fall. Too quick?
+- The two parties are called the Compact and the Alliance, and each wants about as much as the other. Do the names suit you?
+- A funeral costs $6,000, a big wedding $9,500, a small press $1,100, a barber shop from $9,000, a dance hall from $70,000. Say which of these feel wrong.
+- Pets can't be hurt and don't die of age. If nobody feeds one for days, a neighbor keeps it. All right?
+- The animals are Wayfarer's own models. I took them over as they are. Do you want new ones for San Antonio (a longhorn, a javelina, an armadillo)?
+- Marriage works for any two adults who want it.
