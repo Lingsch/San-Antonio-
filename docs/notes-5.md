@@ -94,6 +94,7 @@ Owns: `people/ twooneoh/`
 - **Instruments in hands** (`people/instruments.js`): whoever plays a trumpet, guitar, guitarrón, violin or accordion holds one, in every scene.
 - **Dark rooms** (`holdup.js`): a store that's closed is dark, from the street too, but for the drinks and the sign over the door; so is a house that you have no business in at night. `lamps.on` of `things/view/rooms.js` is asked first. In there you see by the light on your phone.
 - **While a stage is up** (`sets.js`, `alone`), nothing else is drawn: trials, halls and films run four times as fast.
+- **The first minutes**: the question pages of a new life lie side by side on a low screen (`.qa` in `shell.js`), every list fades out at its lower edge while more lies below (`ui.js`, class `more`), the lamp of your room is on (`X.lampsOn` in `real.js`), an outlet offers nothing while the power is on (`hush`), and tips lie under the task line on a phone (`#tip` in `firstdays.js`).
 
 ## How it fits together
 
