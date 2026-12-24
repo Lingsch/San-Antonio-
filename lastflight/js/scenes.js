@@ -81,6 +81,10 @@ const cells = new Map(); export function sceneIn(i, j) {
 }
 const up = new Map(); let t = 0; onStep(dt => {
   if ((t -= dt) > 0) return; t = .7; if (!L.on || !S.lf?.endless || !K?.Map_ || L.world.past) { if (up.size) { for (const s of up.values()) s.end(); up.clear(); } return; } const k = Slider.get('lfscenes') ?? 1, i0 = floor(P.x / CELL), j0 = floor(P.z / CELL), H0 = L.home; for (let j = j0 - 1; j <= j0 + 1; j++) for (let i = i0 - 1; i <= i0 + 1; i++) { const q = sceneIn(i, j); if (!q || up.has(q.key) || h2(i, j, 83) > k || day() < KIND[q.kind].from) continue; const d = hyp(q.x - P.x, q.z - P.z); if (d > (G.low ? 105 : 175)) continue; if (H0 && hyp(q.x - H0.x, q.z - H0.z) < 55 || L.pad && hyp(q.x - L.pad.x, q.z - L.pad.z) < 90) continue; const s = new Scene_(q); up.set(q.key, s); try { if (KIND[q.kind].off) clearLot(q.x, q.z, 13); KIND[q.kind].build(s); } catch (e) { console.error('scene ' + q.kind, e); } SPOTS.push(...s.loot); break; }
+  for (const s of up.values()) if (s.kind === 'graves' && !P.car && hyp(s.x - P.x, s.z - P.z) < 8 && !L.hot) { s.stood = (s.stood || 0) + .7; if (s.stood > 9) { s.stood = -1e9; Bus.emit('stoodby', { id: 'knewthem' }); } }
   for (const [key, s] of up) if (hyp(s.x - P.x, s.z - P.z) > (G.low ? 160 : 235)) { s.end(); up.delete(key); }
 }, 65); Bus.on('strike', () => { for (const s of up.values()) { s.l = []; s.end(); } up.clear(); SPOTS.length = 0; });
+export { CELL };
+// which kind of place a thing you searched belongs to
+X.sceneOf = key => { const m = /^z(-?\d+\.-?\d+)\./.exec(key); return m ? cells.get(m[1])?.kind : undefined; };
 export const Scenes = { up, KIND, sceneIn, CELL, SPOTS, build(kind, x, z, dir = 0, w = 5) { const s = new Scene_({ key: 'try' + kind, kind, x, z, dir, w, r: k => h2(k, 3, 90) }); up.set(s.key, s); KIND[kind].build(s); SPOTS.push(...s.loot); return s; } };
