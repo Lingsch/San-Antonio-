@@ -3,7 +3,7 @@
 # humpbacked bridges of stone. First: node quick/river.mjs -520 -160 120 720 (the river step by step, streets, outlines, the exact ground). Pieces are in world meters less their middle, heights are the world's own (y: 0 in landdata.mjs)
 import sys; sys.path.insert(0,__file__.rsplit('/',1)[0]+'/lib')
 from m_land3 import *
-from m_land2 import footbridge
+from m_land2 import footbridge,awn
 from panel import raw
 from mathutils import noise as MN
 import json,os,random,re
@@ -34,10 +34,15 @@ def free(k,s,d0=3.4,d1=8.2,m=.9):
         x,z=spot(k,s,d)
         if road_d(x,z)<m or any(a-1<x<c+1 and b-1<z<e+1 for a,b,c,e in KEEP): return False
     return True
-def behind(k,s):
-    for d in np.arange(3.4,13,.6):
-        if inhouse(*spot(k,s,d)): return d
-    return 13.
+_bh={}
+def behind(k,s):      # how far from the water the next house, street or the theater's own ground is
+    q=(round(float(k),2),s)
+    if q not in _bh:
+        _bh[q]=13.
+        for d in np.arange(1.8,13,.4):
+            x,z=spot(k,s,d)
+            if inhouse(x,z) or road_d(x,z)<.7 or any(a-1<x<c+1 and b-1<z<e+1 for a,b,c,e in KEEP): _bh[q]=float(d); break
+    return _bh[q]
 # how wide the level walk is: up to where the bank begins to rise (houses near by lift it). The walls and beds follow that line, never nearer to the water than 1.7 m
 KK=np.arange(0,NP-1,.5)
 def toe(k,s):
@@ -140,12 +145,41 @@ def strip(m,A,B,uvs=2.4,flip=False,u0=0.):      # quads between two lines of poi
     u=u0
     for i in range(len(A)-1):
         w=math.dist(A[i],A[i+1]); h0,h1=math.dist(A[i],B[i]),math.dist(A[i+1],B[i+1]); q=(A[i],A[i+1],B[i+1],B[i]); uv=((u/uvs,0),((u+w)/uvs,0),((u+w)/uvs,h1/uvs),(u/uvs,h0/uvs)); m.quad(*(q if not flip else q[::-1]),uv=uv if not flip else uv[::-1]); u+=w
+BLD=[(o[3],o[4],3e8+o[0]) for o in D['dt']]+[([(x+u*math.cos(a)+v*math.sin(a),z-u*math.sin(a)+v*math.cos(a)) for u,v in((-w/2,-d/2),(w/2,-d/2),(w/2,d/2),(-w/2,d/2))],y,i) for i,x,z,w,d,a,y in D['lots'] if w*d>120]
+def fronts(m,name,ox,oz,walls_,bed):      # the feet of the houses along the river, bare concrete in the city maker's version: stone or brick, arched windows of the bars down there, awnings, lanterns, flower boxes
+    lt=LITE[0]; n_=0
+    for P,py,bid in BLD:
+        R=random.Random(int(bid)); q=Polygon(P); layer,col,tc=R.choice((('ashlar',0xd0bf9c,0xe6dcc4),('rubble',0xc6b592,0xddd0b2),('brick',0xb06248,0xd8c8a8),('limestone',0xdcd0b4,0xc8b898),('brick',0x9c5440,0xcdbb98))); aw=R.choice(((0xb8342c,0xf2ead6),(0x2c6a4c,0xf2ead6),(0x2f5688,0xf2ead6),(0xd08a2a,0xf2ead6))); fc=R.choice((0x24282a,0x5a2a20,0x22443a))
+        for i in range(len(P)):
+            a,b=np.array(P[i],float),np.array(P[(i+1)%len(P)],float); L_=math.dist(a,b)
+            if L_<2.6: continue
+            mid=(a+b)/2; k=int(np.hypot(PR[:,0]-mid[0],PR[:,1]-mid[1]).argmin())
+            if math.dist(mid,PR[k][:2])>HWR+13+L_/2: continue
+            t=(b-a)/L_; n=np.array([t[1],-t[0]]); n=n if not q.contains(Point(*(mid+n*.25))) else -n; yaw=math.atan2(n[0],n[1]); nb=max(1,round(L_/4.2)); w=L_/nb
+            for j in range(nb):
+                c=a+t*(j+.5)*w; k=int(np.hypot(PR[:,0]-c[0],PR[:,1]-c[1]).argmin()); r=PR[k][:2]-c; dist=math.hypot(*r)
+                if dist>HWR+12 or (r@n)<.35*dist or PIECE_OF(*c)!=name or inhouse(*(c+n*1.1)) or road_d(*(c+n*.6))<1.: continue
+                g=min(G(*(c+n*.4+t*e*w*.45)) for e in(-1,-.5,0,.5,1)); gt=max(G(*(c+n*.4+t*e*w*.3)) for e in(-1,0,1)); H=py-g
+                sd=1 if (c-PR[k][:2])@np.array([-TG[k][1],TG[k][0]])>0 else -1
+                if H<1.3 or any(s_==sd and ka-.5<=k<=kb+.5 for ka,kb,s_ in walls_): continue
+                p=c+n*.17; m.push((p[0]-ox,0,p[1]-oz),(0,yaw,0)); y1=py-.02; hs=[]; sill=gt+.75; h=min(1.8,py-.42-sill); ww=min(1.9,w-1.1)
+                if h>1.0 and ww>.9: hs=[dict(p=arch(0,sill,ww,h,min(.6,h*.4)),d=.26,fill='glass',room=(SHOP if (n_+j)%3 else HALL,gt),frame=fc,bars=(3,2),rev=tc)]
+                big(m,layer,stains(col,.10,.45,int(bid)%97,0.),1.); wall(m,[(-w/2-.02,g-.5),(w/2+.02,g-.5),(w/2+.02,y1),(-w/2-.02,y1)],hs); m.surf('concrete',tc); m.slab(-w/2-.03,w/2+.03,y1-.16,y1+.02,-.1,.07)
+                if not lt:
+                    if j in(0,nb-1): e=-1 if j==0 else 1; m.surf(layer,col); m.slab(*sorted((e*(w/2-.02),e*(w/2+.04))),g-.5,y1,-.3,.03)
+                    if hs:
+                        m.surf('concrete',tc); trim(m,hs[0]['p'],.14,.06)
+                        if n_%5 in(0,1,2): awn(m,ww+.6,.95,sill+h+.22,.03,*aw,.42,8)
+                        elif n_%5==3: m.col(0x4a3626); m.slab(-ww/2,ww/2,sill-.30,sill-.04,.02,.30); [bed.put(calad(R,0xe2607e) if u%2 else bush_(R,0xe0452c,.42),p[0]-ox+math.cos(yaw)*x+math.sin(yaw)*.17,sill-.22,p[1]-oz-math.sin(yaw)*x+math.cos(yaw)*.17,yaw+u,.8) for u,x in enumerate(np.arange(-ww/2+.25,ww/2,.42))]
+                    if n_%2==0 and w>2.4 and gt+2.7<y1: x=-w/2+.02; y=gt+2.15; m.col(IR); m.slab(x-.03,x+.03,y+.36,y+.42,0,.36); m.slab(x-.12,x+.12,y+.30,y+.36,.24,.48); m.col(0xffdf9c,NIGHT); m.slab(x-.08,x+.08,y,y+.30,.28,.44); lamp(m,x,y+.1,.6,0xffcf86,9,.8)
+                m.pop(); n_+=1
+    return n_
 def riverpiece(name,k0,k1,bridges=(),seed=1,cafe=()):
     def f():
-        m=Land('bld_'+name); lt=LITE[0]; R=random.Random(seed); bed=Bed(m); ox,oz=ORG[name]; W3=lambda k,s,d,y: (lambda p:(p[0]-ox,y,p[1]-oz))(spot(k,s,d)); step=.5 if not lt else 2.; m.meta['bare']=[]; m.meta['at']=[ox,oz]; m.meta['bare']+=[[round(x-ox-.6,1),round(z-oz-.6,1),round(x-ox+.6,1),round(z-oz+.6,1)] for x,z in AIR if PIECE_OF(x,z)==name]; lantern=0
+        m=Land('bld_'+name); lt=LITE[0]; R=random.Random(seed); bed=Bed(m); ox,oz=ORG[name]; W3=lambda k,s,d,y: (lambda p:(p[0]-ox,y,p[1]-oz))(spot(k,s,d)); step=.5 if not lt else 2.; m.meta['bare']=[]; m.meta['at']=[ox,oz]; walls_=[]; m.meta['bare']+=[[round(x-ox-.6,1),round(z-oz-.6,1),round(x-ox+.6,1),round(z-oz+.6,1)] for x,z in AIR if PIECE_OF(x,z)==name]; lantern=0
         for s in(-1,1):
             fl=s>0      # which way round a face of the bank looks at the river
-            ok=[room(k,s)>1.2 and free(k,s,DW(k,s)) and behind(k,s)>DW(k,s)+.55 for k in np.arange(k0,k1+.01,.5)]; runs=[]; i=0
+            ok=[room(k,s)>1.2 and behind(k,s)>DW(k,s)+.8 for k in np.arange(k0,k1+.01,.5)]; runs=[]; i=0
             while i<len(ok):
                 if ok[i]:
                     j=i
@@ -171,7 +205,7 @@ def riverpiece(name,k0,k1,bridges=(),seed=1,cafe=()):
                         for q in np.arange(ka+.4,kb,.8):
                             if DW(q,s)<(3.6 if kind=='B' else 3.): x,_,z=V(q,.75,0); m.meta['bare'].append([round(x-.8,1),round(z-.8,1),round(x+.8,1),round(z+.8,1)])
                     if kind=='B':
-                        rgb_=stains(ST,.10,.45,seed*7+int(ka),0.); m.surf('ashlar' if R.random()<.55 else 'rubble',rgb_,1.); strip(m,[V(q,0,w-.5) for q,w in zip(K,Wy)],[V(q,0,t) for q,t in zip(K,T)],flip=fl)
+                        walls_.append((ka,kb,s)); rgb_=stains(ST,.10,.45,seed*7+int(ka),0.); m.surf('ashlar' if R.random()<.55 else 'rubble',rgb_,1.); strip(m,[V(q,0,w-.5) for q,w in zip(K,Wy)],[V(q,0,t) for q,t in zip(K,T)],flip=fl)
                         for q,t,g in((K[0],T[0],0),(K[-1],T[-1],1)): strip(m,[V(q,0,t-4.2),V(q,back(q),t-4.2)],[V(q,0,t),V(q,back(q),t)],flip=(g==0)==(s>0))      # its two ends
                         m.surf('limestone',0xc9b99a,1.2); strip(m,[V(q,.4,t+.03) for q,t in zip(K,T)],[V(q,back(q),t+.03) for q,t in zip(K,T)],flip=fl)      # the terrace up there
                         gap=lambda q: St and ka<=St[1]<=kb+1 and St[1]-1.0<q<St[1]+.15 or any(abs(q-kb_)<.80 for kb_ in bridges); m.surf('concrete',CAP)
@@ -195,7 +229,7 @@ def riverpiece(name,k0,k1,bridges=(),seed=1,cafe=()):
                             for q in np.arange(ka+1.6,kb-1.,2.7):
                                 if St and St[0]-.8<q<St[1]+.8 or any(abs(q-kb_)<1.2 for kb_ in bridges): continue
                                 t=float(np.interp(q,K,T)); w=walkY(q); x,_,z=V(q,0,0); m.push((x,0,z),(0,turn(q),0)); m.surf('ashlar',rgb_); m.slab(-.34,.34,w-.5,t-.05,-.1,.16); m.surf('concrete',CAP); m.slab(-.40,.40,t-.06,t+.16,-.1,.24); lantern+=1
-                                if lantern%2==0: m.col(IR); m.slab(-.03,.03,w+2.36,w+2.42,.1,.42); m.slab(-.13,.13,w+2.28,w+2.34,.30,.56); m.col(0xffdf9c,NIGHT); m.slab(-.085,.085,w+1.98,w+2.28,.345,.515); lamp(m,0,w+2.1,.6,0xffcf86,9,.8)
+                                if lantern%2==0: m.col(IR); m.slab(-.03,.03,w+2.36,w+2.42,.1,.42); m.slab(-.13,.13,w+2.28,w+2.34,.30,.56); m.col(0xffdf9c,NIGHT); m.slab(-.085,.085,w+1.98,w+2.28,.345,.515); lamp(m,0,w+2.1,.6,0xffcf86,11,1.25)
                                 m.pop()
                             q=ka+1.
                             while q<kb-1.:
@@ -220,6 +254,9 @@ def riverpiece(name,k0,k1,bridges=(),seed=1,cafe=()):
                                     dd=R.uniform(d0,d1)
                                     if dd<back(q)-.3: x,_,z=V(q,dd,0); bed.put(make(),x,G(x+ox,z+oz)+.04 if dd>.3 else max(G(x+ox,z+oz),walkY(q)+.32),z,R.uniform(0,6.3),R.uniform(k0_,k1_))
                                     q+=gap_*R.uniform(.7,1.3)/2
+                            for u,q in enumerate(np.arange(ka+1.2,kb-.6,1.6)):      # low lamps in the wall of the bed
+                                x,y,z=V(q,f0+.14,walkY(q)+.52); m.push((x,y,z),(0,turn(q),0)); m.col(IR); m.slab(-.07,.07,0,.05,-.07,.07); m.slab(-.08,.08,.24,.28,-.08,.08); m.col(0xffdf9c,NIGHT); m.slab(-.055,.055,.05,.24,-.055,.055); m.pop()
+                                if u%3==0: lamp(m,x,y+.5,z,0xffcf86,8,.8)
                             pal=R.choice((0xe2607e,0xf0d8d8,0xd84868)); cn=R.choice((0xe0452c,0xf0a02c,0xe0452c)); sow(.15,.55,1.1,lambda: calad(R,pal) if R.random()<.5 else fern(R)); sow(1.0,2.1,1.5,lambda: ears(R) if R.random()<.62 else canna(R,cn),.9,1.25); sow(2.4,3.8,4.2,lambda: banana(R) if R.random()<.5 else bush_(R,R.choice((0xe04a6a,0xf0c040,None,0xf4f0ea)),R.uniform(1.,1.5)),.95,1.25)
                 # ---- the stairs: along the wall, up to a gap in the railing
                 if St:
@@ -245,6 +282,7 @@ def riverpiece(name,k0,k1,bridges=(),seed=1,cafe=()):
                     a=math.atan2(q[0]-p[0],q[1]-p[1]); 
                     for e in(-1,1): x,z=p[0]-ox+math.cos(a)*e*1.42,p[1]-oz-math.sin(a)*e*1.42; m.push((x,y-.6,z),(0,a,0)); m.surf('ashlar',ST); m.slab(-.32,.32,0,1.75,-.32,.32); m.surf('concrete',CAP); m.slab(-.4,.4,1.75,1.92,-.4,.4); m.col(IR); m.cyl(.03,.5,(0,1.9,0),n=6); m.slab(-.12,.12,2.72,2.78,-.12,.12); m.col(0xffdf9c,NIGHT); m.slab(-.09,.09,2.40,2.72,-.09,.09); lamp(m,0,2.6,0,0xffcf86,10,.8); sol(m,-.32,.32,-.32,.32,-1,1.9); m.pop()
             m.meta['bare'].append([round(min(A[0],B[0])-ox-2,1),round(min(A[1],B[1])-oz-2,1),round(max(A[0],B[0])-ox+2,1),round(max(A[1],B[1])-oz+2,1)]) if 0 else None
+        fronts(m,name,ox,oz,walls_,bed)
         # ---- strings of bulbs over the tables
         if not lt:
             for ka,kb,s in cafe:
@@ -257,7 +295,7 @@ def riverpiece(name,k0,k1,bridges=(),seed=1,cafe=()):
                 for (a_,da),(b_,db) in zip(pts,pts[1:]):
                     A=np.array(W3(a_,s,da if da<1 else DW(a_,s)-.2,walkY(a_)+3.)); B=np.array(W3(b_,s,db if db<1 else DW(b_,s)-.2,walkY(b_)+3.)); n=9; L_=[A+(B-A)*j/n-np.array([0,.32*4*(j/n)*(1-j/n),0]) for j in range(n+1)]; m.col(0x1c1c1c); m.tube([tuple(p) for p in L_[::3]],.008,n=3,caps=False); m.col(0xffe0a0,NIGHT)
                     for p in L_[1:-1]: x,y,z=p; r=.036; V=[(x+r,y-.06,z),(x-r,y-.06,z),(x,y-.06,z+r),(x,y-.06,z-r),(x,y-.012,z),(x,y-.115,z)]; m.mesh(V,[(4,2,0),(4,0,3),(4,3,1),(4,1,2),(5,0,2),(5,3,0),(5,1,3),(5,2,1)])
-                c=(ka+kb)/2; [lamp(m,*W3(q_,s,2.,walkY(q_)+2.6),0xffca78,9,.9) for q_ in np.arange(ka+1.5,kb,4.)]
+                c=(ka+kb)/2; [lamp(m,*W3(q_,s,2.,walkY(q_)+2.6),0xffca78,11,1.3) for q_ in np.arange(ka+1.,kb,3.)]
         bed.done(); finish(m,reach=2.,floor=None,rays=24)
     L[name]=f
 MID=lambda a,b: tuple(round(float(v),1) for v in lerp_(PR,(a+b)/2)[:2])
@@ -266,7 +304,7 @@ def bridge_at(k):      # the nearest place where both ends of a footbridge stand
         q=k+e
         if all(free(q+o,s,3.,7.,1.6) and behind(q+o,s)>DW(q+o,s)+1.9 and room(q+o,s)>2. for s in(-1,1) for o in(-1.2,0,1.2)): return float(q)
     return None
-PIECES=dict(river_0=(3,38,(20,),21,((24,32,1),)),river_1=(38,76,(56,),22,((60,70,-1),)),river_a=(84,130,(104,),10,((90,98,-1),(110,120,-1))),river_b=(170,205,(190,),11,((197,204,1),(174,184,1))),river_c=(205,240,(222,),12,((212,224,-1),)),river_d=(244,284,(262,),13,((266,278,-1),(246,254,-1))),river_e=(289,332,(312,),14,((294,304,1),(316,328,-1))),river_f=(332,372,(362,),15,((356,370,-1),)),river_g=(372,407,(388,),16,((390,400,1),(376,384,-1))),river_h=(412,440,(426,),17,((416,424,1),)),river_i=(446,473,(462,),18,((452,460,-1),)),river_j=(473,501,(486,),19,((476,484,1),)))
+PIECES=dict(river_0=(2,38,(20,),21,((24,32,1),)),river_1=(38,84,(56,),22,((60,70,-1),)),river_a=(84,140,(104,),10,((90,98,-1),(110,120,-1))),river_b=(140,205,(190,),11,((197,204,1),(174,184,1))),river_c=(205,240,(222,),12,((212,224,-1),)),river_d=(244,284,(262,),13,((266,278,-1),(246,254,-1))),river_e=(289,332,(312,),14,((294,304,1),(316,328,-1))),river_f=(332,372,(362,),15,((356,370,-1),)),river_g=(372,411,(388,),16,((390,400,1),(376,384,-1))),river_h=(411,446,(426,),17,((416,424,1),)),river_i=(446,473,(462,),18,((452,460,-1),)),river_j=(473,501,(486,),19,((476,484,1),)))
 PIECES={n:(a,b,tuple(q for q in(bridge_at(k) for k in br) if q),sd,cf) for n,(a,b,br,sd,cf) in PIECES.items()}
 ORG={n:MID(p[0],p[1]) for n,p in PIECES.items()}
 for n,(a,b,br,sd,cf) in PIECES.items(): riverpiece(n,a,b,br,sd,cf)

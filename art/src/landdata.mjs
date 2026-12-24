@@ -25,6 +25,17 @@ const AT = {
   waxworks: { name: 'The old opera house', x: -96.8, z: 69.25, yaw: 83.55, skin: 1, bid: 3e8 + 264 },
   oddities: { name: 'House of Oddities', x: -94.95, z: 54.95, yaw: 81.1, skin: 1, bid: 3e8 + 265 },
   menger: { name: 'The grand old hotel', x: -35.35, z: 133.85, yaw: -107.66, skin: 1, bid: 3e8 + 283 },
+  // hotels, theaters and halls downtown (m_land7.py)
+  gunter: { name: 'The Gunter Hotel', x: -473.75, z: -67.05, yaw: -0.12, skin: 1, bid: 300000203 },
+  stanthony: { name: 'The Saint Anthony Hotel', x: -291.05, z: -121.3, yaw: -0.23, skin: 1, bid: 300000206 },
+  crockett: { name: 'The Crockett Hotel', x: 120.3, z: 98.45, yaw: 82.79, skin: 1, bid: 300000266 },
+  contessa: { name: 'The hotel at the bend of the river', x: -339.35, z: 297.9, yaw: 164.16, skin: 1, bid: 300000311 },
+  lamansion: { name: 'La Mansión del Río', x: -382.45, z: 85.45, yaw: 3.71, skin: 1, bid: 300000262 },
+  briscoe: { name: 'The museum of the West', x: -311.3, z: 327.45, yaw: -103.81, skin: 1, bid: 300000312 },
+  empire: { name: 'The Empire Theatre', x: -495.65, z: -21.25, yaw: -90.35, skin: 1, bid: 300000227 },
+  buckhorn: { name: 'The saloon with the horns', x: -274.3, z: -46.95, yaw: -178.82, skin: 1, bid: 300000230 },
+  fairmount: { name: 'The hotel that moved', x: -210.35, z: 598.5, yaw: 77.17, skin: 1, bid: 300000356 },
+  villitahall: { name: 'The round hall at La Villita', x: -328.9, z: 410.45, yaw: -90.87, skin: 1, bid: 300000329 },
   // the banks of the river downtown (m_river.py): place and bare ground come from the model
   river_0: { name: 'The River Walk', yaw: 0, y: 0 },
   river_1: { name: 'The River Walk', yaw: 0, y: 0 },
