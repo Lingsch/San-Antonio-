@@ -86,5 +86,5 @@ onFrame(() => { if (!X.grab || !G.renderer) return; const c = G.renderer.domElem
 // ---------- the battery, and time on the screen ----------
 let bt = 0, dt0 = 0; onStep(dt => { if (!X.live) return; if ((bt -= dt) > 0) return; bt = 2; const p = ph('you'), c = now(), d = Math.max(0, Math.min(60, c - dt0)); dt0 = c; if (!p.have) return; p.bat = clamp(p.bat - d * (V ? .09 : .03) * (opt('phonebat', 100) / 100), 0, 100); if (p.bat <= 0 && V) { close(); tell('Your phone dies.'); } else if (p.bat < 10 && !p.low) { p.low = 1; tell('Your phone is at ten percent.'); } else if (p.bat > 30) p.low = 0; if (V) { const s = V.el.querySelector('.st'); s.children[0].textContent = T.clock(c); s.children[1].textContent = Math.round(p.bat) + '%'; } }, 59);
 host.on('wake', ({ who, min }) => { if (min > 60) ph(who).bat = 100; });
-X.phone = open; X.phoneGo = go; X.text = text; X.ringUp = ringUp;
+X.phone = (a, b) => (typeof a === 'string' && SCREEN[a] ? open(a, b) : open()); X.phoneGo = go; X.text = text; X.ringUp = ringUp;
 export { TalkView, nameFor, JOBS, two, finish, can, byId, plan, pass, win, Bus };
