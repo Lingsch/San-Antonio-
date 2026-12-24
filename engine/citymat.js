@@ -7,7 +7,7 @@ const dark = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); dark.n
 export const CU = {
   uAlb: { value: null }, uNrm: { value: null }, uNoise: { value: null }, uSign: { value: dark }, uName: { value: dark }, uLeaf: { value: null },
   uOrg: { value: new THREE.Vector3() }, uNight: { value: 0 }, uLitW: { value: .4 }, uWetC: { value: 0 }, uMud: { value: 0 }, uHeat: { value: 0 }, uBlow: { value: new THREE.Vector4(.8, .3, .35, 0) }, uSkyT: { value: new THREE.Color(.35, .6, .95) },
-  uLA: U.uLA ||= { value: dark }, uLB: U.uLB ||= { value: dark }, uLR: U.uLR ||= { value: new THREE.Vector4(0, 0, 0, 0) }, uSeeC: { value: new THREE.Vector4(0, 0, 0, 0) }, uClip: { value: new THREE.Vector4(0, 0, 0, 0) }
+  uLA: U.uLA ||= { value: dark }, uLB: U.uLB ||= { value: dark }, uLR: U.uLR ||= { value: new THREE.Vector4(0, 0, 0, 0) }, uInA: { value: new THREE.Vector4(0, 0, 1, 0) }, uInB: { value: new THREE.Vector4(0, 0, 0, 0) }, uSeeC: { value: new THREE.Vector4(0, 0, 0, 0) }, uClip: { value: new THREE.Vector4(0, 0, 0, 0) }
 };
 const VERT = /* glsl */`
 uniform mat4 uShM0, uShM1, uShMD; uniform float uShOff, uTime; uniform vec4 uBlow; uniform vec3 uOrg;
@@ -54,7 +54,7 @@ void main(){
 }`;
 const HEAD = /* glsl */`
 precision highp float; precision highp int; precision highp sampler2DArray;
-uniform vec3 uSunDir, uSunCol, uShade, uFogCol, uCamPos, uOrg, uSkyT; uniform float uFogNear, uFogFar, uFogMax, uTime, uNight, uLitW, uWetC, uMud, uHeat; uniform vec4 uMist, uSeeC; uniform sampler2D uNz;
+uniform vec3 uSunDir, uSunCol, uShade, uFogCol, uCamPos, uOrg, uSkyT; uniform float uFogNear, uFogFar, uFogMax, uTime, uNight, uLitW, uWetC, uMud, uHeat; uniform vec4 uInA, uInB, uMist, uSeeC; uniform sampler2D uNz;
 uniform sampler2DArray uAlb, uNrm; uniform sampler2D uNoise, uSign, uName;
 varying vec3 vW, vN, vC; varying vec2 vUv; varying float vAO, vD, vE; flat varying float vL; flat varying float vB; flat varying vec2 vI;
 ${LUME}
@@ -80,6 +80,8 @@ void main(){
   int fl = int(vI.y + .5); float L = vL; if (L > 199.5 && L < 200.5) { gl_FragColor = vec4(hazed(settle(water())), 1.); return; }
   bool sg = L > 200.5, gnd = (fl & 256) != 0, bl = (fl & 2048) != 0, pane = (fl & 32) != 0; if (!gnd) see();
   vec3 G = normalize(vN); if (!gl_FrontFacing) G = -G;
+  // where you stand in a house with rooms, they bring their own walls and ceilings: the bare inside of the shell gives way (engine/inner.js)
+  if (uInB.x > 0. && !gnd && !pane && G.y < .5 && vW.y < uInB.w && (vW.y > uInB.z || G.y < -.5 && vW.y > uInB.w - .9)) { vec2 q = vW.xz - uInA.xy, l = abs(vec2(q.x * uInA.z - q.y * uInA.w, q.x * uInA.w + q.y * uInA.z)); if (l.x < uInB.x && l.y < uInB.y) discard; }
   vec3 uvl = vec3(vUv, sg ? 0. : L); float bw = 0.; if (bl) uvl.xy /= tsz(L); vec4 A = texture(uAlb, uvl), Mm = texture(uNrm, uvl); vec2 wn = vW.xz + uOrg.xz;
   if (bl) { float L2 = vI.x - 1.; vec3 u2 = vec3(vUv / tsz(L2), L2); vec4 A2 = texture(uAlb, u2), M2 = texture(uNrm, u2); bw = smoothstep(.36, .64, vAO + (A2.a - A.a) * .22 + (texture(uNoise, wn * .13).g - .5) * .55); A = mix(A, A2, bw); Mm = mix(Mm, M2, bw); }
   if (sg) A = vec4((L > 201.5 ? texture(uName, vUv) : texture(uSign, vUv)).rgb, .5);

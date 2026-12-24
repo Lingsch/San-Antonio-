@@ -53,7 +53,8 @@ void main(){
   #ifdef PIC
     b = texture2D(uPic, vC.xy).rgb;
   #endif
-  if (vS.x > .5 && vD < 26.) { int l = int(vS.x + .5); float k = uSpan[l]; vec2 q = vS.y > 1.5 ? vP.xy : vS.y > .5 ? (l == 3 ? vP.zx : vP.xz) : vP.zy; vec3 t = texture(uSurf, vec3(q * k, float(l))).rgb * 2.; t = mix(t, vec3(1.), smoothstep(.5, .85, dot(b, vec3(.33))) * .72); b *= mix(t, vec3(1.), smoothstep(9., 26., vD)); }
+  float pale = 0.; if (vS.x > 23.5 && n.y > .7) { pale = smoothstep(.45, .85, dot(b, vec3(.33))); b *= 1. - .14 * pale; }      // a pale floor under many lamps stays a floor and not a blank sheet
+  if (vS.x > .5 && vD < 26.) { int l = int(vS.x + .5); float k = uSpan[l]; vec2 q = vS.y > 1.5 ? vP.xy : vS.y > .5 ? (l == 3 ? vP.zx : vP.xz) : vP.zy; vec3 t = texture(uSurf, vec3(q * k, float(l))).rgb * 2.; t = mix(t, vec3(1.), smoothstep(.5, .85, dot(b, vec3(.33))) * mix(.72, .2, pale)); b *= mix(t, vec3(1.), smoothstep(9., 26., vD)); }
   b = mix(b, b * vec3(.62, .55, .46), vDirt * .7);
   float form = .84 + .20 * n.y + .10 * n.z + .05 * n.x;
   #ifndef OPENAIR
@@ -69,7 +70,7 @@ void main(){
     #else
       vec4 lm = texture2D(uLm, clamp(vLu, uLmC.xy, uLmC.zw)); lm = vec4(lm.rgb * 1.9922, lm.a * 1.275);
     #endif
-    float grey = dot(uShade, vec3(.33)); vec3 seep = mix(uShade, vec3(grey) * vec3(1.10, 1., .88), .8) * .5, day = mix(vec3(grey), uSunCol, .5) * lm.a * 1.45; shd = (seep + day) * form; el = lm.rgb * mix(1., form, .6) * 1.25 + lamps(n) * .5; float top = max(shd.r + el.r, max(shd.g + el.g, shd.b + el.b)); if (top > .7) { float k = (.7 + (top - .7) / (1. + (top - .7) * 2.2)) / top; shd *= k; el *= k; } c = b * mix(shd, max(shd, uSunCol * .96), lit * smoothstep(.02, .1, lm.a)) + b * el;
+    float grey = dot(uShade, vec3(.33)); vec3 seep = mix(uShade, vec3(grey) * vec3(1.10, 1., .88), .8) * .5, day = mix(vec3(grey), uSunCol, .5) * lm.a * 1.45; shd = (seep + day) * form; el = lm.rgb * mix(1., form, .6) * 1.25 + lamps(n) * .5; float top = max(shd.r + el.r, max(shd.g + el.g, shd.b + el.b)); if (top > .7) { float k = (.7 + (top - .7) / (1. + (top - .7) * 2.9)) / top; shd *= k; el *= k; } c = b * mix(shd, max(shd, uSunCol * .96), lit * smoothstep(.02, .1, lm.a)) + b * el;
   #endif
   vec3 v = normalize(uCamPos - vW); float f = 1. - max(dot(n, v), 0.); c += b * smoothstep(.6, .98, f) * .07 * (shd + el);
   if (vS.x > 4.5 && vS.x < 5.5) { float hi = pow(max(dot(reflect(-v, n), normalize(vec3(.2, 1., .3))), 0.), 14.); c += (.16 * hi + .05 * smoothstep(.2, .9, f)) * (shd + el); }

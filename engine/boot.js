@@ -28,6 +28,7 @@ import { putCars } from './save.js';
 import { startNoise } from './noise.js';
 import { Traffic } from './traffic.js';
 import './faraway.js';
+import './inner.js';
 import './speed.js';
 import './citylights.js';
 import './trail.js';
