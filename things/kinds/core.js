@@ -13,7 +13,7 @@
 //   lamp   [height, reach, colour, strength]      heat  [[x, z], ...] places to cook on      oven  1
 //   food   { fill, wet, days, cold, raw, parts, salt, sour, sweet, bitter, hot, fat, crisp, kind }: see food.js
 //   med    { for: [...], n: how many times }      book  { skill, hours }      tool  what kind of tool it is
-//   liq    litres it can carry      full  what is in it when it is new      n  pieces in a pack      of  the kind each piece is
+//   liq    litres it can carry      full  what is in it when it is new      pcs  pieces in a pack (written n in the lists)      of  the kind each piece is
 //   tints  colors it comes in (first paint of the model), tints2 (second paint)
 export const KIND = {};
 let pre = 'prop';
@@ -21,7 +21,8 @@ export const family = p => { pre = p; };
 const words = s => (s ? s.split(' ') : []);
 export function K(id, n, size, kg, mat, price, uses, tags, more) {
   if (KIND[id]) throw Error('two kinds are called ' + id);
-  return KIND[id] = { id, n, model: pre + '_' + id, size, kg, mat, price, uses: words(uses), tags: words(tags), ...more };
+  const { n: pcs, ...rest } = more || {}; if (pcs !== undefined) rest.pcs = pcs;      // in the lists a number of pieces is written n; here n is the name
+  return KIND[id] = { id, n, model: pre + '_' + id, size, kg, mat, price, uses: words(uses), tags: words(tags), ...rest };
 }
 
 // What a thing is made of: the sound it makes, how hard it is to break (per kilo), whether it burns, floats or shatters, what is left of it
