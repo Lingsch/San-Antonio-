@@ -5,7 +5,7 @@ import weekend from './weekend.js';
 import { Teller } from './run.js';
 import { BODIES } from '../../../combat/body.js';
 import { W } from '../../../combat/weapons.js';
-let items = null; try { items = (await import('../items.js')).ITEM; } catch (e) { }
+let items = null; try { items = ((m => new Proxy({}, { get: (_, k) => m.itemOf(k) }))(await import('../items.js'))); } catch (e) { }
 const jobs = await allJobs(), bad = [], say = (...a) => bad.push(a.join(' ')), N = +(process.argv[2] || 300);
 const VERBS = new Set(['say', 'bub', 'box', 'ask', 'go', 'use', 'task', 'work', 'opt', 'close', 'either', 'when', 'set', 'scene', 'end', 'cast', 'folks', 'send', 'act', 'face', 'follow', 'stay', 'gone', 'flee', 'drop', 'turn', 'bite', 'wave', 'beat', 'hold', 'panic', 'calm', 'shut', 'open', 'look', 'cut', 'fx', 'snd', 'lights', 'amb', 'hour', 'stage', 'title', 'banner', 'card', 'check', 'wait', 'give', 'take', 'arm', 'mate', 'medal', 'bg', 'lines', 'kin', 'hook', 'home', 'day', 'place', 'chapter', 'sleep', 'travel', 'search', 'herd', 'herdend', 'seats', 'board', 'meet', 'free', 'sub', 'level', 'until', 'stream', 'harm', 'busturn', 'fallon', 'steer', 'lead', 'checkarms', 'armsback', 'count', 'feed']);
 const PLACES = new Set('stop stopfar home door front back porch kitchen pantry tub tv win1 win2 bed noisy yard davila streetnear streetfar roof line line0 line1 line2 line3 line4 line5 line6 line7 line8 line9 doorl doorr doorin dock dockyard aisle3 aisle5 lot lotcar gate desk desk2 cot cot2 row9 ward band out west north east river church step pew pew2 altar candles h fence hangar ramp creek far car'.split(' '));
