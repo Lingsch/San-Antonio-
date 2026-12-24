@@ -119,6 +119,8 @@ Owns: `people/ twooneoh/`
 
 6. **Seen once and not again**: in one run of the random player (24 Dec, 07:10) three trips across town in a row took the whole minute that `there()` in `engine/boot.js` waits at most. Three more rounds with a log of `asked`, `want` and `ready` were all under four seconds. If it comes back, log those three first; two trips at the same time would be my guess.
 
+7. **Small things seen in the last hour, not mended**: figures indoors look a little blue early in the morning although the lamp is on (their light comes from the window, not from the lamp); one walker by the "River Walk" sign near (-190, 250) steps over the edge of the water; two people sometimes say the same sentence at once. The branch `chat5-register` on GitHub is merged and can be deleted (it couldn't be from here).
+
 ## How to test
 
 - No browser: `node people/test/run.mjs quick` (28 s), `node twooneoh/test/run.mjs` (5 s; `names.mjs` checks that every imported name exists, `e_words.mjs` that every skill, group, pictograph, person, place, motion and sound in the texts exists, `f_stories.mjs` plays every storyline in both acts a few hundred times, `g_politics.mjs` looks at what is voted on). `node tools/check.mjs people twooneoh` for the syntax. An ESLint run with only `no-undef`, `no-dupe-keys` and `no-unreachable` over both folders has found real mistakes; it is worth doing after every new script.
