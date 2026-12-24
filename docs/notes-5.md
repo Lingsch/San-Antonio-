@@ -31,6 +31,9 @@ Owns: `people/ twooneoh/`
 - **Stories, screens and trunks** (`tricks.js`, `people/data/tricks.js`): cons by what somebody hopes for, a password puzzle on your computer at home, goods without stamps from the lot behind the flea market (Friday to Sunday, after ten), people who need insulin.
 - **Time inside** (`prison.js`, `people/data/inside.js`): a cell, a yard, a kitchen and a visiting room, twelve scenes, five people who write to you later.
 - **Own places**: the taco truck and the taqueria (`business.js`), twelve kinds of businesses, houses to let, bids (`ventures.js`), a small press (`press.js`).
+- **Rooms of their own** (`sets.js`): a courtroom from the front and from below, a docket, a jury room, a hall with folding chairs, a cell, a yard, a kitchen, a visiting room. `const set = await openSet('court'); set.put('front', person); await set.here(); … set.end()`; the words lie over it with `across({ nobody: 1, title, sub })`. Used by trials, your own day in court, prison and your group's meetings.
+- **More on the phone** (`apps.js`, `people/data/feed.js`): The Block (what neighbors write about the same events that happen in the streets, answers, posts of your own), Hello Again (dates, adults only), Eats (dinner at your door), Tickets (home games).
+- **A group of your own** (`ours.js`, `people/data/ours.js`): seven kinds, from a lamp on every porch to a crew. Two friends, a name, a night, a room; 24 matters that come up, 12 things to take on (lamps make a street quieter, `S.two.calm`), growth by the week (`grow`), the other groups answer. Me, Standing, first button.
 - **Bases**: gates and passes (`gates.js`), a hole in the fence and a patrol (`fence.js`), flying lessons, a license, charters, stolen aircraft and what answers them (`flight.js`).
 - "Fiesta week" copies the life for Last Flight Out (`across.js`).
 
