@@ -1,6 +1,7 @@
 // Pictographs for people, talk and the phone, drawn on the engine's 24 x 24 grid. One shape for each thing, no two alike.
 import { addIcons } from '../engine/icons.js';
 addIcons({
+  sun: 'M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zM11 1.500h2v3.500h-2zM11 19h2v3.500h-2zM1.500 11H5v2H1.500zM19 11h3.500v2H19zM4.200 5.600l1.400-1.400 2.500 2.500-1.400 1.400zM15.900 17.300l1.400-1.400 2.500 2.500-1.400 1.400zM18.400 4.200l1.400 1.400-2.500 2.500-1.400-1.400zM6.700 15.900l1.400 1.400-2.500 2.500-1.400-1.400z',
   strength: 'M2 9.500h2.500V7H8v3.600h8V7h3.500v2.500H22v5h-2.500V17H16v-3.600H8V17H4.500v-2.500H2z',
   box: 'M3 7l9-4 9 4v10l-9 4-9-4zm9 1.800l4.700-2.100L12 4.700 7.300 6.700zM5 8.700v7l6 2.700v-7zm14 0l-6 2.700v7l6-2.700z',
   basket: 'M7 9l3.200-6h2.200L9.300 9h5.400l-3.100-6h2.200L17 9h5l-2.300 11.500H4.300L2 9zm1 3v5.500h1.800V12zm3.100 0v5.500h1.800V12zm3.100 0v5.500H16V12z',

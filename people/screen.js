@@ -15,7 +15,7 @@ export const Screen = {
   menu: null      // what Escape opens when nothing is open: the game's own menu
 };
 onStep(() => { if (stack.some(q => !q.free)) P.frozen = 1; }, 1);
-X.menuKey = () => { const t = Screen.top; if (t) { t.close ? t.close() : Screen.shut(t); return; } if (Screen.menu) Screen.menu(); else UI.settings(); };
+const key = X.menuKey2 = () => { const t = Screen.top; if (t) { t.close ? t.close() : Screen.shut(t); return; } if (Screen.menu) Screen.menu(); else UI.settings(); }; X.menuKey ||= key;      // things/use/panel.js closes its own boxes first and then asks this one
 addEventListener('keydown', e => { const t = Screen.top; if (!t?.keys || G.menu || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName)) return; if (t.keys(e)) { e.preventDefault(); e.stopPropagation(); } }, true);
 css(`.pbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:9px 14px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--ink);font:700 16px/1.2 var(--font);text-align:left;cursor:pointer}.pbtn:active{transform:translateY(1px)}.pbtn.pri{background:var(--acc);border-color:transparent;color:#fff}.pbtn.amb{background:var(--acc2);border-color:transparent;color:#221703}.pbtn[disabled]{opacity:.42}.pbtn kbd{font:800 11px var(--font);background:rgba(255,255,255,.18);border-radius:4px;padding:1px 6px;margin-left:2px}.touch .pbtn kbd{display:none}
 body.panel #uprompt,body.panel #utouch{visibility:hidden}.scrl{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent}`);
