@@ -75,4 +75,4 @@ const M4 = {
 // ---------- tiny event bus ----------
 const Bus = { m: {}, on(k, f) { (this.m[k] || (this.m[k] = [])).push(f); }, emit(k, a, b, c) { const l = this.m[k]; if (l) for (const f of l) f(a, b, c); } };
 // query flags used by the automated checks: #test, #low ...
-const FLAGS = new Set();
+const FLAGS = new Set(); let FAR = 0;      // FAR: only the big shapes are drawn (20-far.js)

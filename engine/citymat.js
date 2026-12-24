@@ -12,9 +12,23 @@ export const CU = {
 const VERT = /* glsl */`
 uniform mat4 uShM0, uShM1, uShMD; uniform float uShOff, uTime; uniform vec4 uBlow; uniform vec3 uOrg;
 attribute vec4 aCol, aNrm; attribute vec2 aIdf;
+#ifdef FARV
+attribute vec2 aCell; uniform sampler2D uNearM, uTileM; float aLift;
+#endif
 varying vec3 vW, vN, vC; varying vec2 vUv; varying float vAO, vD, vE; flat varying float vL; flat varying vec2 vI; varying vec3 vS0, vS1, vSD;
 void main(){
+  #ifdef FARV
+    // where the city stands in full, or in a finer version, the coarse one steps aside
+    if (texelFetch(uNearM, ivec2(aCell), 0).r > .5
+    #ifdef HORIZON
+      || texelFetch(uTileM, ivec2(aCell / 8.), 0).r > .5
+    #endif
+    ) { gl_Position = vec4(2., 2., 2., 1.); return; }
+  #endif
   vec4 wp = vec4(position, 1.); vec3 n = aNrm.xyz; vC = aCol.rgb; vE = 1.;
+  #ifdef FARV
+    aLift = mod(aNrm.w * 127. + .5, 128.) > 200. ? 0. : position.y * 83.;
+  #endif
   #ifdef USE_INSTANCING
     wp = instanceMatrix * wp; n = mat3(instanceMatrix) * n;
     #ifdef USE_INSTANCING_COLOR
@@ -31,6 +45,9 @@ void main(){
   vW = wp.xyz; vN = n; vUv = uv; vAO = aNrm.w; vL = floor(aCol.a * 255. + .5); vI = aIdf;
   { vec4 so = vec4(vW + vN * uShOff, 1.); vS0 = (uShM0 * so).xyz; vSD = (uShMD * so).xyz; vS1 = (uShM1 * vec4(vW + vN * uShOff * 5., 1.)).xyz; }
   vec4 mv = viewMatrix * wp; vD = -mv.z; gl_Position = projectionMatrix * mv;
+  #ifdef FARV
+    if (mod(floor(aIdf.y / 256.), 2.) > .5) gl_Position.z -= (aLift * 2.4e-6 + 2e-7) * gl_Position.w;
+  #endif
   #ifdef GROUNDS
     gl_Position.z -= (1.5e-5 + vAO0) * gl_Position.w;
   #endif
@@ -67,17 +84,22 @@ void main(){
   if (bl) { float L2 = vI.x - 1.; vec3 u2 = vec3(vUv / tsz(L2), L2); vec4 A2 = texture(uAlb, u2), M2 = texture(uNrm, u2); bw = smoothstep(.36, .64, vAO + (A2.a - A.a) * .22 + (texture(uNoise, wn * .13).g - .5) * .55); A = mix(A, A2, bw); Mm = mix(Mm, M2, bw); }
   if (sg) A = vec4((L > 41.5 ? texture(uName, vUv) : texture(uSign, vUv)).rgb, .5);
   vec3 base = A.rgb * vC, rel = vec3(0.); float ao = (bl ? 1. : clamp(vAO, 0., 1.)) * mix(1., Mm.w, .7);
-  if (!sg && !pane && vD < 90.) { vec3 d1 = dFdx(vW), d2 = dFdy(vW); vec2 u1 = dFdx(vUv), u2 = dFdy(vUv); vec3 q2 = cross(d2, G), q1 = cross(G, d1); vec3 T = q2 * u1.x + q1 * u2.x, B = q2 * u1.y + q1 * u2.y; float im = max(dot(T, T), dot(B, B)); if (im > 1e-16) { im = inversesqrt(im); vec2 m = Mm.xy * 2. - 1.; rel = (T * im * m.x + B * im * m.y) * smoothstep(90., 40., vD); } }
+  if (!sg && !pane && vD < 90.) { vec3 d1 = dFdx(vW), d2 = dFdy(vW); vec2 u1 = dFdx(vUv), u2 = dFdy(vUv); vec3 q2 = cross(d2, G), q1 = cross(G, d1); vec3 T = q2 * u1.x + q1 * u2.x, B = q2 * u1.y + q1 * u2.y; float im = max(dot(T, T), dot(B, B)); if (im > 1e-16) { im = inversesqrt(im); vec2 m = Mm.xy * 2. - 1.; rel = (T * im * m.x + B * im * m.y) * smoothstep(90., 40., vD) * (gnd ? .62 : L == 8. ? .34 : .6); } }
   if (gnd) { vec4 n1 = texture(uNoise, wn * .0117), n2 = texture(uNoise, wn * .0031 + .37); float k = n1.r * .6 + n2.g * .4; base *= mix(.82, 1.16, k); if (L == 3. && bw < .5) base = mix(base, base * vec3(1.16, 1.02, .76), smoothstep(.45, .75, n2.b * .6 + n1.b * .4) * .8); if (L == 1.) base *= 1. - .14 * smoothstep(.62, .8, texture(uNoise, wn * .043).b); }
   vec3 V = normalize(uCamPos - vW), c; float lit, sky = openSky(vW + vN * mix(.75, .05, abs(vN.y)));
   float wet = 0.; if (uWetC > .01) { float up = smoothstep(.55, .95, G.y); wet = uWetC * (.35 + .65 * up) * mix(.25, 1., sky); base *= 1. - .30 * wet; if (gnd && L < 24. && L != 3.) { float pd = smoothstep(.56, .64, texture(uNoise, wn * .036).a) * uWetC; wet = max(wet, pd * 1.6); base *= 1. - .22 * pd; } }
   if (gnd) lit = smoothstep(-.12, .98, dot(normalize(G + rel), uSunDir)) * sunlit(1.); else { lit = smoothstep(.09, .15, dot(G, uSunDir)); lit *= sunlit(lit); }
   base *= 1. + clamp(dot(rel, uSunDir + vec3(0., .35, 0.)), -.65, .65) * (.36 + .34 * lit);
   base *= mix(.66, 1., ao); vec3 n = normalize(G + rel);
-  c = base * mix(uShade * mix(uBounce, vec3(1.), .5 + .5 * n.y) * mix(.56, 1., sky), uSunCol * mix(.86, 1., sky), lit);
+  vec3 shd = uShade * mix(uBounce, vec3(1.), .5 + .5 * n.y) * mix(.62, 1., sky); if (sky < .5) shd = mix(shd, vec3(dot(shd, vec3(.33))) * vec3(1.06, 1., .92), (.5 - sky) * 1.6); c = base * mix(shd, uSunCol * mix(.86, 1., sky), lit);      // indoors the shade is warm, not blue
+  
   if (wet > 0.) { vec3 R = reflect(-V, normalize(vec3(rel.x * .4, 1., rel.z * .4))); float fr = pow(1. - max(dot(V, G), 0.), 4.) * min(1., wet) * smoothstep(.5, .9, G.y); c = mix(c, skyIn(R) * mix(.55, .9, sky), fr * .75); }
   if ((fl & 8) != 0) { vec3 R = reflect(-V, n); c = mix(c, c * .6 + skyIn(R) * .45, .45) + uSunCol * lit * smoothstep(.9, .97, dot(R, uSunDir)) * .4; }
   float fres = .10 + .62 * pow(1. - max(dot(V, G), 0.), 3.);
+  #ifdef GLASSY
+    float alpha = 1.;
+    if ((fl & 4096) != 0 && vD < 62.) { vec3 R = reflect(-V, G); float k = smoothstep(44., 62., vD); c = skyIn(R) * mix(.7, 1.02, lit) + uSunCol * lit * smoothstep(.965, .985, dot(R, uSunDir)) * .9; alpha = clamp(fres * 1.15 + .04, .06, .9); if (k > 0.) { vec3 in_ = roomBehind(G, 3.4, 2.9, mod(vI.x, 97.), 1.); c = mix(c, mix(in_, c, fres), k); alpha = mix(alpha, 1., k); } gl_FragColor = vec4(hazed(settle(c)), alpha); return; }
+  #endif
   if (pane) { vec3 R = reflect(-V, G); vec3 in_ = vI.x > .5 && abs(G.y) < .3 ? roomBehind(G, 3.4, 2.9, mod(vI.x, 97.), 1.) : base * mix(uShade, uSunCol, lit * .5) * .8; c = mix(in_, skyIn(R) * mix(.7, 1.02, lit), fres) + uSunCol * lit * smoothstep(.965, .985, dot(R, uSunDir)) * .7; }
   else if ((L == 18. || L == 17.) && vD > 0.) { float win_ = L == 17. ? smoothstep(.62, .5, A.a) : smoothstep(.46, .34, A.a); if (win_ > .02 && abs(G.y) < .3) { vec3 R = reflect(-V, G); vec3 in_ = roomBehind(G, L == 17. ? 3. : 1.7, 3.4, mod(vI.x, 97.), L == 17. ? 0. : 1.); c = mix(c, mix(in_, skyIn(R) * mix(.7, 1.02, lit), fres + (L == 17. ? .22 : 0.)), win_); } }
   c += base * lamps(n);
@@ -94,6 +116,11 @@ const base = (o = {}) => new THREE.ShaderMaterial({ uniforms: uni(), vertexShade
 export const cityMat = base(), leafMat = base({ fragmentShader: LEAFF, defines: { LEAF: 1 } });
 // the ground is drawn first, in its own order: every layer is pulled a hair towards the lens, so that paint lies on asphalt and asphalt on dirt
 export const groundMat = base({ vertexShader: VERT.replace('attribute vec2 aIdf;', 'attribute vec2 aIdf; attribute float aLay;').replace('(1.5e-5 + vAO0)', '(aLay * 2.2e-6)'), defines: { GROUNDS: 1 } }); groundMat.vertexShader = groundMat.vertexShader; cityMat.vertexShader = VERT.replace('(1.5e-5 + vAO0)', '0.'); leafMat.vertexShader = cityMat.vertexShader;
+CU.uNearM = { value: dark }; CU.uTileM = { value: dark };
+const farOf = (m, d) => { const f = new THREE.ShaderMaterial({ uniforms: uni(), vertexShader: cityMat.vertexShader, fragmentShader: m.fragmentShader, side: THREE.DoubleSide, defines: { ...m.defines, FARV: 1, ...d } }); return f; };
+export const farMat = farOf(cityMat, {}), farLeafMat = farOf(leafMat, {}), horizonMat = farOf(cityMat, { HORIZON: 1 });
+// panes are drawn after everything solid: clear ones near you, painted rooms behind the rest
+export const glassMat = new THREE.ShaderMaterial({ uniforms: uni(), vertexShader: cityMat.vertexShader, fragmentShader: FRAG, side: THREE.DoubleSide, transparent: true, defines: { GLASSY: 1 } });
 for (const m of [cityMat, leafMat, groundMat]) m.isCity = true;
 // what throws a shadow, as the sun sees it
 const DV = 'varying vec2 vUv; void main(){ vUv = uv; vec4 p = vec4(position, 1.);\n#ifdef USE_INSTANCING\np = instanceMatrix * p;\n#endif\ngl_Position = projectionMatrix * modelViewMatrix * p; }';

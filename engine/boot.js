@@ -5,7 +5,7 @@ import { FLAGS } from './flags.js';
 import { City, Ents, Slider, Save, Act, Cam, Input } from './contracts.js';
 import * as SM from './citymat.js';
 import { bakeMaterials, paintLeaves } from './bake.js';
-import { openStream, follow, settled, landSquares, Stream, Squares } from './stream.js';
+import { openStream, follow, settled, landSquares, patch, Stream, Squares } from './stream.js';
 import { loadCity, openCity, K } from './city.js';
 import { light, lightAgain, Shadow } from './light.js';
 import { Sky } from './sky.js';
@@ -14,7 +14,9 @@ import { cam } from './cam.js';
 import { P, teleport, setBody } from './walk.js';
 import { U } from './wf/js/toon.js';
 import { UI } from './ui.js';
+import { openFar, farBusy, farTick } from './far.js';
 import './presets.js';
+import { Doors } from './doors.js';
 import './mats.js';
 G.eye = { x: 0, y: 2, z: 0 }; G.org = { x: 0, z: 0 }; G.built = 0; Bus.on('square', () => { G.built++; }); Bus.on('gone', () => { G.built++; });
 const grp = n => { const g = new THREE.Group(); g.name = n; return g; };
@@ -23,13 +25,13 @@ export async function start(o = {}) {
   const R = G.renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: !G.noAA, powerPreference: 'high-performance', stencil: false, preserveDrawingBuffer: !!o.test }); R.info.autoReset = true; R.setClearColor(0x9fc4e6, 1); G.scene = new THREE.Scene(); G.root = grp('root'); G.scene.add(G.root); for (const n of ['near', 'props', 'still', 'moving', 'fx']) { G[n] = grp(n); G.root.add(G[n]); } G.near.matrixAutoUpdate = false; G.props.matrixAutoUpdate = false;
   G.scene.add(G.props); G.cam = new THREE.PerspectiveCamera(62, 1, .16, 9000); G.root.add(G.cam); const size = () => { const w = innerWidth, h = innerHeight; R.setPixelRatio(Math.min(devicePixelRatio || 1, G.maxDpr || 2) * (G.scaleBy || 1)); R.setSize(w, h, false); cv.style.width = '100%'; cv.style.height = '100%'; G.cam.aspect = w / h; G.cam.updateProjectionMatrix(); X.sized?.(w, h); }; addEventListener('resize', size); X.resize = size; X.presetNow?.(); size();
   UI.load('Mixing asphalt', .06); await tick(); const T = SM.CU, ts = o.tex || (low ? 512 : 1024), b = bakeMaterials(R, ts, Math.min(512, ts), o.paint ?? 1); T.uAlb.value = b.alb; T.uNrm.value = b.nrm; T.uNoise.value = b.noise; T.uLeaf.value = paintLeaves(low ? 1024 : 2048);
-  UI.load('Fetching the map of San Antonio', .12); const [sa, ba] = await loadCity(n => UI.load('Fetching the map of San Antonio', .12 + .4 * Math.min(1, n / 13.5e6))); UI.load('Unfolding the map', .55); await tick(); const w = openStream(sa.slice(0), ba.slice(0), { past: o.past ?? 1, stage: o.stage || 0, sign: low ? 1024 : 2048 }); await openCity(sa, ba); await w;
+  UI.load('Fetching the map of San Antonio', .12); const [sa, ba] = await loadCity(n => UI.load('Fetching the map of San Antonio', .12 + .4 * Math.min(1, n / 13.5e6))); UI.load('Unfolding the map', .55); await tick(); const w = openStream(sa.slice(0), ba.slice(0), { past: o.past ?? 1, stage: o.stage || 0, sign: low ? 1024 : 2048 }); const fa = sa.slice(0), fb = ba.slice(0); await openCity(sa, ba); await w;
   if (!S.players) { setState({ v: 1, seed: o.seed ?? 210, clock: o.clock ?? 9 * 60 + 20, players: [{ id: 'you', name: 'You', hp: 100, inv: {} }], opts: { ...(S.opts || {}) } }); Bus.emit('fresh', S); }
-  startInput(cv); UI.start(); const at = o.at || { x: S.players[0].x ?? -34, z: S.players[0].z ?? 40, yaw: S.players[0].yaw ?? 2.4 }; UI.load('Walking the streets', .66); await arrive(at.x, at.z, at.yaw, n => UI.load('Walking the streets', .66 + .3 * n)); setBody(o.look, o.wear); UI.load('Here we are', 1); UI.loaded(); G.ready = true; window.READY = 1; Bus.emit('ready', G); if (!o.still) loop(); return { G, S, X, City, P, cam };
+  startInput(cv); UI.start(); const at = o.at || { x: S.players[0].x ?? -34, z: S.players[0].z ?? 40, yaw: S.players[0].yaw ?? 2.4 }; UI.load('Walking the streets', .66); await arrive(at.x, at.z, at.yaw, n => UI.load('Walking the streets', .66 + .3 * n)); openFar(fa, fb, o); setBody(o.look, o.wear); UI.load('Here we are', 1); UI.loaded(); G.ready = true; window.READY = 1; Bus.emit('ready', G); if (!o.still) loop(); return { G, S, X, City, P, cam };
 }
 const tick = () => new Promise(r => setTimeout(r, 0));
 // go somewhere and wait until the ground is there
-export async function arrive(x, z, yaw, on) { shift(x, z); G.eye.x = x; G.eye.z = z; G.eye.y = 2; let n = 0, most = 1; const t = performance.now(); do { follow(x, z); landSquares(12); most = Math.max(most, Stream.busy() + 1); on?.(clamp(Squares.size / (Math.PI * Stream.near ** 2), 0, 1)); await tick(); n++; } while (!settled() && performance.now() - t < 60000); teleport(x, z, yaw); lightAgain(); }
+export async function arrive(x, z, yaw, on) { shift(x, z); G.eye.x = x; G.eye.z = z; G.eye.y = 2; let n = 0, most = 1; const t = performance.now(); do { follow(x, z); landSquares(12); patch(); most = Math.max(most, Stream.busy() + 1); on?.(clamp(Squares.size / (Math.PI * Stream.near ** 2), 0, 1)); await tick(); n++; } while (!settled() && performance.now() - t < 60000); teleport(x, z, yaw); lightAgain(); }
 X.moved = () => { shift(P.x, P.z); lightAgain(); };
 // the moving origin: everything hangs in G.root at its true place on the map, and G.root is moved so that you are never far from 0, 0
 export function shift(x, z) { const ox = Math.round(x / 512) * 512, oz = Math.round(z / 512) * 512; if (ox === G.org.x && oz === G.org.z && G.shifted) return; G.shifted = true; G.org.x = ox; G.org.z = oz; G.root.position.set(-ox, 0, -oz); G.root.updateMatrix(); SM.CU.uOrg.value.set(ox, 0, oz); G.root.updateMatrixWorld(true); lightAgain(); X.refill?.(); Bus.emit('origin', G.org); }
@@ -46,4 +48,4 @@ export function frame(dt) {
 }
 export function draw() { const R = G.renderer; G.cam.updateMatrixWorld(true); U.uCamPos.value.setFromMatrixPosition(G.cam.matrixWorld); light(); X.before?.(); R.setRenderTarget(null); R.render(G.scene, G.cam); stat.draw = R.info.render.calls; stat.tri = R.info.render.triangles; }
 // for tests: go(x, z, yaw, hour) then look at the picture
-window.sa = { G, S, X, City, P, cam, Sky, Stream, Squares, Shadow, Time, Slider, Save, Act, Cam, Input, In, Ents, frame, draw, arrive, teleport, get K() { return K; }, async go(x, z, yaw = 0, o = {}) { if (o.hour !== undefined) S.clock = Math.floor(S.clock / 1440) * 1440 + o.hour * 60; await arrive(x, z, yaw); cam.pitch = o.pitch ?? .12; if (o.dist) { cam.want = cam.d = o.dist; } for (let i = 0; i < (o.n || 6); i++) { frame(1 / 30); landSquares(20); } return [stat.draw, stat.tri, Squares.size]; } };
+window.sa = { Doors, farBusy, G, S, X, City, P, cam, Sky, Stream, Squares, Shadow, Time, Slider, Save, Act, Cam, Input, In, Ents, frame, draw, arrive, teleport, get K() { return K; }, async go(x, z, yaw = 0, o = {}) { if (o.hour !== undefined) S.clock = Math.floor(S.clock / 1440) * 1440 + o.hour * 60; await arrive(x, z, yaw); cam.pitch = o.pitch ?? .12; if (o.dist) { cam.want = cam.d = o.dist; } if (o.far) { const t = performance.now(); while (farBusy() && performance.now() - t < o.far * 1000) { farTick(); await new Promise(r => setTimeout(r, 30)); } } for (let i = 0; i < (o.n || 6); i++) { frame(1 / 30); landSquares(20); } return [stat.draw, stat.tri, Squares.size]; } };
