@@ -1,7 +1,7 @@
 # The modelling bench for San Antonio's art, on Blender's Python (pip install bpy). Metres, +y up, front +z, base at y = 0.
 # A Model is a heap of parts. Every part has a colour (or a tint zone), maybe a surface from tiles/surf.py, and is shaded by what stands round it (ao.c).
 #   m=Model('veh_x'); m.col(0xb03a30); m.box((1,.5,2),(0,.25,0),bevel=.03); m.save()
-# Zones, kept in the alpha of the colour: 255 painted | 0..7 takes a tint (colour holds brightness/2) | 240 glass | 252 painted, stirs in the wind | 253 always shines | 254 shines by night
+# Zones, kept in the alpha of the colour: 255 painted | 0..7 takes a tint (colour holds brightness/2) | 240 glass | 250 a sign: painted by day, lit by night | 251 chrome | 252 painted, stirs in the wind | 253 always shines | 254 shines by night
 import bpy, bmesh, math, random, ctypes, os, json, struct, sys
 import numpy as np
 from mathutils import Vector, Matrix, Euler, noise as MN
@@ -10,7 +10,7 @@ _ao=ctypes.CDLL(HERE+'/ao.so'); _fp=np.ctypeslib.ndpointer(np.float32,flags='C')
 _ao.ao.argtypes=[_fp,ctypes.c_int,_ip,ctypes.c_int,_fp,_fp,ctypes.c_int,ctypes.c_int,ctypes.c_float,ctypes.c_float,ctypes.c_float,_fp]
 LAYERS=['brick','brickmix','limestone','ashlar','rubble','stucco','adobe','concrete','block','siding','batten','corrugate','rust','seam','shingle','tileroof','flatroof','planks','deck','fence','woodfloor','tilefloor','saltillo','vct','subway','polished','carpet','drywall','ceiling','serape','cloth','bark','leaf','garage','glass','windows','books','goods']
 METRES=dict(brick=1.92,brickmix=2.4,limestone=2.4,ashlar=2.4,rubble=3,stucco=2,adobe=2.5,concrete=3,block=1.6,siding=1.6,batten=1.6,corrugate=1.8,rust=1.8,seam=1.6,shingle=2,tileroof=1.8,flatroof=4,planks=2,deck=1.6,fence=1.8,woodfloor=2,tilefloor=2,saltillo=1.8,vct=2.4,subway=1.2,polished=4,carpet=1,drywall=2,ceiling=2.4,serape=2,cloth=1,bark=1.2,leaf=1.6,garage=2,glass=2,windows=2,books=2,goods=2)
-GLASS,WIND,SHINE,NIGHT,PAINT=240,252,253,254,255
+GLASS,SIGN,CHROME,WIND,SHINE,NIGHT,PAINT=240,250,251,252,253,254,255
 def rgb(h):
     if isinstance(h,(int,np.integer)): return np.array([(h>>16&255)/255,(h>>8&255)/255,(h&255)/255])
     return np.asarray(h,float)

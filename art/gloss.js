@@ -1,7 +1,9 @@
 // art/gloss.js (Chat 2): car paint and chrome. Takes a painted material (toonMat with fx) and gives one that also holds the sky, the ground and the sun.
 //   const M_gloss = glossy(toonMat({ arr: 1, fx: 1, band: .12, soft: .03 }))
 // aFx.x says which corners shine: -2 car paint, -3 chrome. Everything else on the model stays as it is.
-export function glossy(m) { const S = m.fragmentShader, cut = '  c += base * lamps(n);'; if (!S.includes(cut)) { console.warn('art: this painted material has changed, cars stay matt'); return m; }
+// signs: aFx.z = .6 is painted by day and lit by night (a lamp's glass, 1, is dull by day). Every material of ours goes through this
+export function signed(m) { const cut = 'if (vFx.z > 2.5) c = base * 1.24;'; if (!m.fragmentShader.includes(cut)) { console.warn('art: this painted material has changed, signs stay dark'); return m; } m.fragmentShader = m.fragmentShader.replace(cut, 'if (vFx.z > .5 && vFx.z < .8) c = mix(c, base * 1.22 + .02, uGlow); else ' + cut); m.needsUpdate = true; return m; }
+export function glossy(m) { signed(m); const S = m.fragmentShader, cut = '  c += base * lamps(n);'; if (!S.includes(cut)) { console.warn('art: this painted material has changed, cars stay matt'); return m; }
   m.fragmentShader = S.replace(cut, cut + /* glsl */`
   #ifdef USE_FX
     if (vFx.x < -1.5) { vec3 gv0 = normalize(vW - uCamPos), gr = reflect(gv0, n); float ch = step(vFx.x, -2.5), fr = mix(.05 + .55 * pow(1. - max(dot(-gv0, n), 0.), 4.), .86, ch), sun_ = sunlit(1.);

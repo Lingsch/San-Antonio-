@@ -10,11 +10,11 @@ import { Art as Mine } from './art.js';
 import { loadSurfaces } from './surf.js';
 import { glassMat } from './glass.js';
 import { repaint } from './tex.js';
-import { glossy } from './gloss.js';
+import { glossy, signed } from './gloss.js';
 export const Mats = {}; let up = null;
 // the painted material for models: its surfaces come once there is a picture to draw on
 export function setup() { return up ||= (async () => { if (!G.renderer) await new Promise(r => { const t = setInterval(() => { if (G.renderer) { clearInterval(t); r(); } }, 40); }); const low = !!G.low, a = await loadSurfaces({ THREE, renderer: G.renderer, size: low ? 256 : 512, wait: false }); G.renderer.resetState(); U.uArr.value = a[0]; U.uArn.value = a[1]; return a; })(); }
-Mats.world = toonMat({ arr: 1, fx: 1, band: .12, soft: .03 }); Mats.glass = glassMat({ THREE, U, SKY }); Mats.rooms = glassMat({ THREE, U, SKY, rooms: true }); Mats.gloss = glossy(toonMat({ arr: 1, fx: 1, band: .12, soft: .03 })); X.artMats = Mats;
+Mats.world = signed(toonMat({ arr: 1, fx: 1, band: .12, soft: .03 })); Mats.glass = glassMat({ THREE, U, SKY }); Mats.rooms = glassMat({ THREE, U, SKY, rooms: true }); Mats.gloss = glossy(toonMat({ arr: 1, fx: 1, band: .12, soft: .03 })); X.artMats = Mats;
 Mine.init({ THREE, world: Mats.world, glass: Mats.glass, gloss: Mats.gloss }); setup();
 // an id with nothing behind it yet keeps the engine's coloured box, at the size asked for
 const known = id => Mine.has(id), size = (id, s) => { if (s) asked[id] = s; return Mine.info(id)?.size || asked[id]; }, asked = {};
