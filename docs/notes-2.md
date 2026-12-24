@@ -8,7 +8,7 @@ Owns: `art/`. Everything is made here with Blender scripts (`art/src`) and code.
 | Building kit (87 pieces) and an outside for every building, from its record or its outline, at three distances. Buildings nobody can enter (kind `closed`) get a real outside too: offices, schools, warehouses, flats, by size and area, some for lease | `art/kit/`, `art/shell.js` |
 | 37 surfaces, 18 grounds, glass with rooms behind it, nine letterings with Spanish accents | `art/surf/`, `ground/`, `tex.js`, `glass.js`, `letters.js` |
 | 200 things that stand outdoors: signals, signs, lamps, benches, billboards, camps and checkpoints, building sites, yards, carts, Fiesta, Christmas, graves, and the 14 pieces of a fort (`fort_wall` ...) | `art/street/`, made by `m_street.py` and `m_yard.py`, put into the city by `props.js` |
-| Plants: 69, with their colors in four seasons. The city follows the game's calendar: lawns turn tan in winter, bluebonnets bloom in spring only, pecans and elms stand bare, corn dries and is cut (`seasons.js`); crowns are cards of painted leaves, 200 to 3,400 triangles near, 400 to 1,100 in the city | `art/tree/`, `Art.season(id, 'fall')` |
+| Plants: 76 with the vines, with their colors in four seasons. The city follows the game's calendar: lawns turn tan in winter, bluebonnets bloom in spring only, pecans and elms stand bare, corn dries and is cut (`seasons.js`); crowns are cards of painted leaves, 200 to 3,400 triangles near, 400 to 1,100 in the city | `art/tree/`, `Art.season(id, 'fall')` |
 | 91 vehicles with doors, wheels, lamps and a steering wheel that turn: cars, work trucks, machines, the army, the airport, boats, planes, three Fiesta floats, a freight train | `art/veh/`, on the road through `cars.js` and `fleet.js` |
 | 152 pieces of clothing, hats, bags, wounds and bandages; 56 outfits, 14 of them the story jobs | `art/wear/`, `outfits.js`, `people.js`, `folk.js` |
 | The dead, close by and by the hundred, with limbs that come off | `dead.js`, `crowd.js`, `art/crowd/` |
@@ -51,7 +51,7 @@ Owns: `art/`. Everything is made here with Blender scripts (`art/src`) and code.
 ## Next
 In this order, if somebody goes on from here:
 1. Rear doors on hatchbacks and vans that open (the front doors do).
-2. The heavy ones on a diet: `menger`, `marketsquare`, `artmuseum`, `fiesta`, `cityhall`, `quadrangle`, `truckplant`, `stanthony`, `contessa`, `gunter`, `lamansion` and the houses 338, 248, 201, 310, 123, 280, 156, 53 have 31,000 to 40,000 triangles, the budget is 30,000. Only their near versions; from 150 m on all are light.
+2. The heavy ones on a diet: 22 models have more than 30,000 triangles close by (the budget). In thousands: `marketsquare` 49, `artmuseum` 48, `fiesta` 45, `cityhall` 41, house 338 40, `contessa`, `quadrangle` and `truckplant` 39, house 248 and `stanthony` 38, house 201 37, house 310 and `gunter` 36, house 123, `pearl`, `lamansion` and `menger` 35, house 280 33, house 156 32, `alamo` 31, house 53 and `medarts` 30. Only their near versions; from 150 m on all are light.
 3. A look at dusty and rusted cars (`X.carAge`) and at the winter lawn in the running city: both were only looked at in the viewer.
 4. Whatever Rod says about the questions below.
 
@@ -68,7 +68,7 @@ Known and open:
   - `python3 m_land.py [names] && node pack.mjs bld [bld_name ...] && node landdata.mjs`
   - `python3 icons.py` (`--quick` without the ones traced from models)
   - `python3 m_wear.py [names]` (clothes, straight into `art/wear/`), then `python3 crowdbake.py` (the crowd's shapes)
-- Can one walk through? `python3 quick/passage.py rva` (in `art/src`) goes along both sides of the River Walk with a body of 0.6 m and prints every place that is closed, without a browser. `python3 quick/climb.py` climbs all its stairs and footbridges in both directions. `python3 quick/doors.py` looks whether anything of mine stands in a door downtown. What is solid on a landmark is in `cols` (`sol(...)` while modeling): after changing a wall or a railing, run the first two.
+- Can one walk through? `python3 quick/passage.py rva` (in `art/src`) goes along both sides of the River Walk with a body of 0.6 m and prints every place that is closed, without a browser. `python3 quick/climb.py` climbs all its stairs and footbridges in both directions. `python3 quick/doors.py` looks whether anything of mine stands in a door downtown. What is solid on a landmark is in `cols` (`sol(...)` while modeling): after changing a wall or a railing, run the first two. A solid that hangs (the parapet of a bridge one walks under) needs the kind `'hang'`, or it reaches down to the ground.
 - Far versions are made by `pack.mjs`. It keeps the outline of every model, and thins out loose leaves.
 - A thin sheet that is seen from both sides: `both(m, rings)` in `m_yard.py` and `m_work.py`. `m.mesh` without `uv` turns all faces outward by itself.
 
