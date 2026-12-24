@@ -31,7 +31,7 @@ export const stopMove = who => { const h = all.get(who); if (h && h.move) { cons
 const bump = u => Math.sin(Math.min(1, Math.max(0, u)) * Math.PI), ease = u => u * u * (3 - 2 * u);
 const modelOf = who => who === 'you' ? You.model : bodyOf(who)?.model; let clock = 0;
 function pose(h, dt) {
-  const b = bodyOf(h.who), m = modelOf(h.who); if (!b) { all.delete(h.who); return; } const at = b.at || b, yaw = at.yaw ?? b.yaw, fx = Math.sin(yaw), fz = Math.cos(yaw), rx = -fz, rz = fx, eye = h.who === 'you' && cam.first && !cam.scene, duck = (b.duck || 0) * .28, S = m ? m.root.scale.y / .835 : 1, spd = b.speed || 0;
+  const b = bodyOf(h.who), m = modelOf(h.who); if (!b) { all.delete(h.who); return; } const at = b.at || b, yaw = at.yaw ?? b.yaw, fx = Math.sin(yaw), fz = Math.cos(yaw), rx = -fz, rz = fx, eye = h.who === 'you' && (cam.first || cam.tight) && !cam.scene, duck = (b.duck || 0) * .28, S = m ? m.root.scale.y / .835 : 1, spd = b.speed || 0;
   const put = (r, u, f) => [at.x + rx * r + fx * f, at.y + u, at.z + rz * r + fz * f]; let hand = null, left = null, kr = 0, kl = 0, sit = b.pose?.sit ? .16 : 0;
   // fingers close round a handle, stay open under a box or a plate
   if (m && X.fists) { const g = !h.hold ? 0 : h.way === 'big' || /plate|tray|book|paper|phone|letter|magazine|box|bowl/.test(h.t?.k || '') ? 0 : h.way === 'two' ? 2 : 1; if (g !== (h.grip || 0) || g && h.gripM !== m) { h.grip = g; h.gripM = m; X.fists(m, g > 0, g > 1); } }
