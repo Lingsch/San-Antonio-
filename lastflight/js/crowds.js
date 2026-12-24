@@ -5,11 +5,14 @@ import { G } from '../../engine/core.js';
 import { Slider } from '../../engine/contracts.js';
 import { War, Crowd } from '../../combat/index.js';
 import { snap } from './sites.js';
+import { dress } from './dress.js';
 import { Stage } from './stage.js';
 const { PI, sin, cos, random } = Math, H = PI / 2, rnd = (a, b) => a + random() * (b - a), pick = a => a[Math.floor(random() * a.length)];
 Slider.add({ id: 'packed', group: 'People', name: 'How full places are', min: .2, max: 1.6, step: .1, value: 1 });
 const LOOK = { shop: 'shop', campus: 'campus', office: 'office', hospital: 'hospital', park: 'park', fiesta: 'fiesta', ramp: 'ramp', downtown: 'downtown', army: 'army', folk: undefined };
-const one = (mix, x, z, yaw, o = {}) => { const e = Crowd.one('person', x, z, 0, { place: LOOK[mix], yaw, ...o }); if (e) { e.face = yaw; e.brave = 0; } return e; };
+// who wears the clothes of the place, and how many of them
+const WEAR = { army: ['m_army', 'f_army', 'soldier', 1], ramp: ['m_worker', 'f_worker', 'rampworker', .85] };
+const one = (mix, x, z, yaw, o = {}) => { const W = WEAR[mix], look = W && !o.look && random() < W[3] ? dress({ body: random() < .28 ? W[1] : W[0], wear: W[2] }, mix + random()) : null, e = Crowd.one('person', x, z, 0, { place: LOOK[mix], yaw, ...(look ? { look } : {}), ...o }); if (e) { e.face = yaw; e.brave = 0; } return e; };
 // somebody who walks about: a goal now and then, a while of standing in between
 function stroll(e, pts, act) { let t = rnd(1, 9); e.brain = (q, dt) => { if (q.state !== 'stand') return false; if ((t -= dt) > 0) return false; t = rnd(4, 14); const p = pick(pts); if (p) Crowd.send(q, p[0], p[1], { speed: q.push ? rnd(.7, 1) : rnd(.9, 1.35), yaw: p[2], act: q.push ? null : p[3] ?? act ?? pick([null, 'shelf', null, 'text', 'hips']) }); return false; }; }
 Stage.prototype.crowdOf = function (s) {

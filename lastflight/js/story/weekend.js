@@ -14,8 +14,8 @@ export default {
   scenes: {
     // ---------------------------------------------------------------- Thursday
     leave: [
-      chapter('thu.leave'), day(1, 1, 16, 'Thursday, 4 pm', 'Still the same day'), place('work'), when('mate', kin('leave'), kin('alone')), wait(.6), snd('phonering'), wait(1), kin('ring', { phone: 1 }), card('Get home', 'Find a car if you can. Half the city is trying to do the same thing.', 'home'), hook('thu.leave'),
-      travel('home', 'Get home to {K}', { stops: [['wreck', .28], ['block', .55], ['smoke', .8]], radio: ['This is Radio Bexar, ninety-eight six. I\'m Connie. I\'m not on until six, but nobody else came in. If you\'re driving, don\'t. If you\'re home, lock it.', 'Every ambulance in the county is out. So if you\'re waiting on one, stop waiting and start knocking on doors.'] }), scene('home')
+      chapter('thu.leave'), day(1, 1, 16, 'Thursday, 4 pm', 'Still the same day'), place('work'), when('mate', kin('leave'), kin('alone')), wait(.6), when('stays', [wait(.6), kin('ring', { phone: 1 }), hook('thu.leave')], [snd('phonering'), wait(1), kin('ring', { phone: 1 }), card('Get home', 'Find a car if you can. Half the city is trying to do the same thing.', 'home'), hook('thu.leave'),
+      travel('home', 'Get home to {K}', { stops: [['wreck', .28], ['block', .55], ['smoke', .8]], radio: ['This is Radio Bexar, ninety-eight six. I\'m Connie. I\'m not on until six, but nobody else came in. If you\'re driving, don\'t. If you\'re home, lock it.', 'Every ambulance in the county is out. So if you\'re waiting on one, stop waiting and start knocking on doors.'] })]), scene('home')
     ],
     // what you pass on the way. travel() calls them at their part of the road; you can drive past every one of them
     wreck: [
