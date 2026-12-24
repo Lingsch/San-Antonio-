@@ -75,7 +75,7 @@ html:root{--g:#0b5d3f;--gd:#083f2c;--gk:#06281d;--w:#fbfaf2;--y:#f4b61f;--b:#1c4
 #mTitle h1{font-size:28px!important}
 #mTitle .mb{min-height:44px;padding-top:7px;padding-bottom:7px}#mTitle{width:min(640px,94vw)}#mTitle .bt [data-a=go],#mTitle .bt [data-a=go]~[data-a=new]{grid-column:span 3}#mTitle .big{padding:12px 20px 8px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
-body.saying #uprompt{bottom:max(calc(var(--sb) + 96px),calc(var(--sb) + 44px + var(--said,0px)))}
+body.saying #uprompt{bottom:max(calc(var(--sb) + 96px),calc(var(--said,0px) + 10px))}body.saying.touch #uprompt{bottom:calc(var(--said,0px) + 8px)}
 body.under #uprompt,body.under #uwhere,body.under #umini{visibility:hidden}
 body.quiet #umini,body.quiet #uwhere,body.quiet #uprompt,body.quiet #utouch,body.quiet #lf{visibility:hidden}
 #uprompt button{background:var(--g);border:2px solid var(--w);box-shadow:0 0 0 3px var(--g),0 4px 12px #0006;border-radius:10px;font-weight:800;font-family:var(--font)}#uwhere{font-family:var(--font)}
