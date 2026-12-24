@@ -17,7 +17,7 @@ const LOD = JSON.parse(opt('lod') || 'null') || { veh: [[2400, 16], [700, 60], [
 const NEAR = +(opt('near') || { veh: 7000 }[fam] || 0);
 const mf = path.join(ART, 'manifest.json'), M = JSON.parse(fs.readFileSync(mf, 'utf8')), dir = path.join(ART, fam); fs.mkdirSync(dir, { recursive: true });
 // what stands in the way, lamps, doors and trees of a landmark go into bld/data.json (landmarks.js reads it), not into the manifest
-const LAND = new Set(['cols', 'lamps', 'doors', 'props']), land = fam === 'bld' && fs.existsSync(path.join(dir, 'data.json')) ? JSON.parse(fs.readFileSync(path.join(dir, 'data.json'), 'utf8')) : {};
+const LAND = new Set(['cols', 'lamps', 'doors', 'props', 'ride']), land = fam === 'bld' && fs.existsSync(path.join(dir, 'data.json')) ? JSON.parse(fs.readFileSync(path.join(dir, 'data.json'), 'utf8')) : {};
 const prims = d => d.getRoot().listMeshes().flatMap(m => m.listPrimitives()), tris = d => prims(d).reduce((a, p) => a + p.getIndices().getCount() / 3, 0);
 const small = d => { for (const p of prims(d)) { const l = p.getAttribute('_LAYER'); if (l) l.setArray(Uint8Array.from(l.getArray())); const u = p.getAttribute('TEXCOORD_0'); if (u) { const a = u.getArray(); for (let i = 0; i < a.length; i++) a[i] = Math.fround(Math.round(a[i] * 1024) / 1024); } } };
 const squeeze = d => d.transform(dedup(), prune({ keepExtras: true, keepLeaves: true, keepAttributes: true }), unpartition(), meshopt({ encoder: MeshoptEncoder, level: 'medium' }));

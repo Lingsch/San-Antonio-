@@ -13,8 +13,8 @@ Owns: `art/`. Everything is made here with Blender scripts (`art/src`) and code.
 | 152 pieces of clothing, hats, bags, wounds and bandages; 56 outfits, 14 of them the story jobs | `art/wear/`, `outfits.js`, `people.js`, `folk.js` |
 | The dead, close by and by the hundred, with limbs that come off | `dead.js`, `crowd.js`, `art/crowd/` |
 | 77 weapons, tools and carried things, in every hand | `art/wpn/`, `arms.js` |
-| 199 motions | `motion.js` |
-| 16 landmarks, true to size, on the map's own outlines, by day and by night | `art/bld/`, `landmarks.js` (plain data), `land.js` |
+| 202 motions | `motion.js` |
+| 33 landmarks, true to size, on the map's own outlines, by day and by night: the missions, the Alamo and the tower beside it, the market hall (walk in), the river theater, the arena, the airport, the Quadrangle, the tea garden, the flour mill, a park with a coaster that runs, the tall hotels of the skyline | `art/bld/`, `landmarks.js` (plain data), `land.js` |
 | 886 pictographs, no two alike | `art/icons/` (its page shows and searches them), `icons.js` |
 | Fire, smoke, embers, blasts, fireworks | `fire.js` |
 | Falling rain near and far, hail, snow, leaves, dust, cedar pollen, fireflies, fog | `weather.js`, started by `live.js` |
@@ -27,8 +27,9 @@ Owns: `art/`. Everything is made here with Blender scripts (`art/src`) and code.
 - Models: `Art.get(id)`. Parts that move by themselves are in `userData.parts`. `manifest.json`: `paint` (places that take a color), `hold` (how a hand holds it: `at`, `lie` 1 flat with the edge aside, 2 flat with the face up; `tip`, `g2` second hand, `mz` muzzle, `top`, `rail`), `sit` (hips of the driver), `lamp` (where a lamp shines), `also` (other names).
 - People: `Folk.make(...)` as before. `f.wear = outfit`, `f.play('cook.stir')`, `f.stop()`, `X.fists(f.m, right, left)`.
 - Motions: `MOTION` in `motion.js`. A motion says where feet and hands have to be, the rest is solved. New one: `M('name', seconds, loop, u => sheet)`. `Art.clip(name)` gives one to anybody.
-- Landmarks: `src/m_land.py` and `src/m_land2.py` model them, `src/landdata.mjs` says where they stand and what is cleared for them. The engine keeps their ground free and level (`engine/maker/23-own.js` reads `LM`); `land.js` puts the models there and does all of it alone if `X.K.Own` is missing. The courthouse, Tower Life and the library are skins: the real building with its rooms and doors stays.
+- Landmarks: `src/m_land.py` and `src/m_land2.py` model them, `src/landdata.mjs` says where they stand and what is cleared for them. The engine keeps their ground free and level (`engine/maker/23-own.js` reads `LM`); `land.js` puts the models there and does all of it alone if `X.K.Own` is missing. The courthouse, Tower Life and the library are skins: the real building with its rooms and doors stays. `on: bid` puts one on top of a building of the map (the tall hotels). `m.ins = 1` while modeling: from here on it is indoors, under electric light. `ride` in the data: a train on a track, a wheel, a drop tower (`X.ridesOff = 1` stops them).
 - A model can be looked at in two seconds without a browser, on the real ground with its neighbors: `src/quick/README.md`.
+- `python3 src/quick/holes.py bld_ veh_ prop_` finds faces that look the wrong way (they are not drawn in the game): run it after modeling. In `lathe` without caps the order of the list decides: from below upward it faces out.
 - Windows of landmarks: glass with `room=(kind, floor)` shows a painted room behind it, and lights up room by room at night.
 - Fire: `X.fire.at(id, { kind, x, y, z, w, d, h, power })` and `X.fire.out(id)`. Everything moves on the graphics card; three draws for all fires together. Weather: `X.air.set({ fog: .8 })`, `X.air.let('fog')`. One slider for both: `fx`.
 - Leaves: a corner with surface number 99 shows a cluster of the leaf sheet; its uv runs from 0 to 1 over the colored half and from 1 to 2 over the gray one. `leafy(material)` teaches a painted material to show them. In `m_tree.py`: `t.clump(...)` as often as you like, then `t.cards((cell, ...), cover, size)`.

@@ -10,7 +10,7 @@ const hgt = (x, z) => X.hgt ? X.hgt(x, z) : 0;
 export function start() {
   if (Fire.made || !G.scene) return; const low = !!G.low; Slider.add({ id: 'fx', group: 'Power', name: 'Rain, leaves, smoke and fire', min: 0, max: 1, step: .1, value: low ? .5 : 1 });
   const on = { scene: G.scene, X, G, Bus, Sky, Lights, hgt, low, engine: true }; Fire.init(on); Weather.init(on); X.fire = Fire; X.air = Weather; let drops = null, look = 0;
-  onFrame(dt => { const k = Slider.get('fx') ?? 1; Weather.level = k; Weather.tick(dt); Fire.tick(dt); if (!drops && (look -= dt) < 0) { look = 1; G.scene.traverse(o => { if (o.isLineSegments && o.material?.uniforms?.uCam && o.material.uniforms.uA) drops = o; }); } if (drops && k > .02 && !X.noWeather) drops.visible = false; }, 61.5);
+  onFrame(dt => { const k = Slider.get('fx') ?? 1; Weather.level = k; Weather.tick(dt); Fire.tick(dt); if (!drops && Weather.now.rain > .01 && (look -= dt) < 0) { look = 1; for (const o of [...G.scene.children, ...(G.sky?.children || [])]) for (const q of [o, ...(o.children.length < 40 ? o.children : [])]) if (q.isLineSegments && q.material?.uniforms?.uCam && q.material.uniforms.uA) drops = q; } if (drops && k > .02 && !X.noWeather) drops.visible = false; }, 61.5);
   onFrame(() => Weather.light(), 61); Bus.emit('effects', { Fire, Weather });
 }
 // the fight's own particles stay for blood, shells and sparks; what burns and what blows up is painted here
