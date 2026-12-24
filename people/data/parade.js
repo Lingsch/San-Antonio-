@@ -1,0 +1,13 @@
+// The parades: where they go, who comes by in which order, and what gets yelled from the curb. day: the id in calendar.js.
+export const PARADE = {
+  flowers: { n: 'THE PARADE OF FLOWERS', a: [2185, -4796], b: [1979, -4072], hour: [11, 14.5], list: ['police', 'banner', 'band', 'queen', 'charros', 'dancers', 'guitar', 'king', 'pinata', 'band2', 'lowriders', 'boots', 'vets', 'taco', 'fire', 'broom'] },
+  nightparade: { n: 'THE NIGHT PARADE', a: [-30, -58], b: [-741, -55], hour: [19, 23], night: 1, list: ['police', 'banner', 'band', 'moon', 'dancers', 'guitar', 'charros', 'pinata', 'lowriders', 'queen', 'band2', 'boots', 'king', 'fire', 'broom'] },
+  veterans: { n: 'THANK YOU', a: [-30, -58], b: [-741, -55], hour: [10, 13], list: ['police', 'banner', 'band', 'vets', 'king', 'vets', 'charros', 'band2', 'fire', 'broom'] }
+};
+// on the River Walk, on the boats that go round there anyway
+export const AFLOAT = { riverparade: { hour: [18.5, 23], list: ['moon', 'queen', 'guitar', 'pinata'] }, green: { hour: [13, 20], list: ['guitar', 'queen', 'guitar', 'queen'] } };
+export const YELL = ['Show us your shoes!', '¡Enséñanos los zapatos!', 'SHOES! SHOES! SHOES!'];
+export const SHOES = ['She pulls up a hundred and ten pounds of beads with both hands, and she\'s wearing boxing shoes.', 'Cowboy boots. Red ones, with her name on them. Broadway loses its mind.', 'House slippers. The big kind, like a bear. She points at them, and at you.', 'No shoes. She wiggles her toes, and an old lady next to you says "good for her."', 'Running shoes, and she runs in place for a second, crown and all.'];
+export const CURB = ['Mija, sit down, you\'re in front of the lady!', 'That\'s my cousin! That\'s my cousin on the drum!', 'We\'ve had this spot since 1991. My brother slept here.', 'Who wants a churro? I bought nine churros.', 'Here come the horses. Watch your feet after the horses.', 'Look at the beads on that one. That\'s a car payment.', 'I was in that band. We were terrible, and it was the best year of my life.', 'Wave! They only wave back if you wave!', 'He\'s asleep. We came at five in the morning for this, and he\'s asleep.'];
+export const BROOM = 'The last one is a man in an orange vest, with a broom and a wheelbarrow, behind the horses. He gets the biggest cheer of the day.';
+export const CATCH = [['fiesta_medal', 'A medal, with a tiny taco on it that spins.'], ['fiesta_medal', 'A medal. It lights up. It won\'t stop lighting up.'], [null, 'Beads. You put them on. There\'s no other thing to do with beads.'], [null, 'A piece of hard candy, right in the forehead. Everybody saw it.'], [null, 'A paper flower, the size of a cabbage.']];

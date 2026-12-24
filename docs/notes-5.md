@@ -64,6 +64,9 @@ Owns: `people/ twooneoh/`
 - **The scales** (`crews.js`, `scales`): a weigh station on the highway in the smuggling runs.
 - **Two houses that don't like each other** (`spy.js`, `people/data/whispers.js`): once you're liked in one group, its rival asks what it's up to; tell them, lie, say no, or go and ask what you should say.
 - **Somebody is always behind the counter** (`people/maker.js`, `cover`; `people/hours.js`, `inside`): small stores have two or three people on the payroll and their shifts leave holes; whoever fills in is worked out from the building (`x:cover.<building>.<firm>.<half of the day>`).
+- **Parades** (`parade.js`, `people/data/parade.js`): the parade of flowers on Broadway, the night parade and Veterans Day on Houston Street, and floats on the boats of the River Walk. Units move along the real street, looping, and exist only near you: police car, banner, a school band that marches and plays, riders, floats made of paper flowers with giant things on them, dancers, lowriders that hop, a fire truck, and a man with a broom. The curb is full of people; traffic stays out. `X.parade` for tests (`state().run` moves it).
+- **Fireworks** (`fireworks.js`, `people/data/fireworks.js`): over Woodlawn Lake on the Fourth, downtown after the night parade and at New Year's, and out of driveways all over town on both nights. The bursts are Chat 2's (`X.fire.rocket`); the thunder comes as late as the distance says. You can sit down on the grass among the others.
+- **Instruments in hands** (`people/instruments.js`): whoever plays a trumpet, guitar, guitarrón, violin or accordion holds one, in every scene.
 - **Dark rooms** (`holdup.js`): in a store after hours, and in a house where everybody's asleep, the lamps are off and you see by the light on your phone.
 - **While a stage is up** (`sets.js`, `alone`), nothing else is drawn: trials, halls and films run four times as fast.
 
@@ -81,7 +84,7 @@ Owns: `people/ twooneoh/`
 
 ## Next
 
-Left from "A day off": mudding. Then a long play like a player's, on a computer and on a phone, and whatever it shows.
+The first hour on a phone, after what Chat 1's tester found (`docs/requests.md`, 24 Dec 02:45, 1 → 5): a way to get around on day one, eating, buttons big enough for a thumb. Then a long play like a player's, on a computer and on a phone, and whatever it shows.
 
 ## How to test
 
