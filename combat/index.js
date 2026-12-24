@@ -64,7 +64,7 @@ export const War = {
     } else if (locked) P.aiming = false;
     // walking while you fight
     cam.aim = !!P.aiming && w.c === 'gun'; cam.wide = P.aiming && w.zoom > 1.6 ? -(62 - 62 / w.zoom - 18) : 0; const swing = f.w && f.t < f.T; P.face = P.aiming || w.c === 'gun' && P.ready > 0 ? cam.yaw : this.faceT > 0 ? P.face : null; P.slow = held ? .02 : (P.hurtLeg ? .62 : 1) * (P.load || 1) * (P.aiming ? .52 : swing ? (f.heavy ? .32 : .58) : 1); if (held && Input.hit('jump')) Input.clear?.();
-    if (P.running) { P.sta = max(0, P.sta - 8.5 * (P.tireless || 1) * dt); P.staT = .8; } if (P.staT > 0) P.staT -= dt; else P.sta = min(P.staMax ?? 100, P.sta + 20 * (P.rest ?? 1) * dt); P.tired = P.sta < 1 ? 1 : P.tired && P.sta < 18 ? 1 : 0; if ((P.inv0 || 0) > 0) P.inv0 -= dt; const kd = Math.exp(-dt * 6); if (P.kx || P.kz) { P.x += P.kx * dt; P.z += P.kz * dt; P.kx *= kd; P.kz *= kd; if (abs(P.kx) + abs(P.kz) < .05) P.kx = P.kz = 0; Solid.push(P, P.r, 1.7, .46); } if (S.players?.[0]) S.players[0].hp = P.hp;
+    if (P.running) { P.sta = max(0, P.sta - 8.5 * (P.tireless || 1) * dt); P.staT = .8; } if (P.staT > 0) P.staT -= dt; else P.sta = min(P.staMax ?? 100, P.sta + 20 * (P.breath ?? 1) * dt); P.tired = P.sta < 1 ? 1 : P.tired && P.sta < 18 ? 1 : 0; if ((P.inv0 || 0) > 0) P.inv0 -= dt; const kd = Math.exp(-dt * 6); if (P.kx || P.kz) { P.x += P.kx * dt; P.z += P.kz * dt; P.kx *= kd; P.kz *= kd; if (abs(P.kx) + abs(P.kz) < .05) P.kx = P.kz = 0; Solid.push(P, P.r, 1.7, .46); } if (S.players?.[0]) S.players[0].hp = P.hp;
   },
   // ---------- everybody, every picture ----------
   frame(dt) {
