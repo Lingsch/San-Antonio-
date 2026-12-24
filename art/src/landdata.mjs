@@ -50,6 +50,16 @@ const AT = {
   powerplant: { name: 'The power station at Calaveras Lake', x: 16162, z: 12936, yaw: 0, clear: [[-56, -92, 56, 92], [-94, 58, -56, 98]] },
   truckplant: { name: 'The truck plant', x: -5517, z: 17845, yaw: 261, clear: [[-118, -232, 118, -30], [-64, 30, 64, 96]] },
   morgan: { name: 'Morgan’s Wonderland', x: 9143, z: -12611, yaw: 250, clear: [[-17, -13, 17, 14]] },
+  // churches (m_land6.py)
+  stmarks: { name: 'Saint Mark’s Episcopal Church', x: -316.85, z: -344.05, yaw: -90.25, skin: 1, bid: 3e8 + 164 },
+  firstpres: { name: 'First Presbyterian Church', x: 173.55, z: -308.85, yaw: 45.38, skin: 1, bid: 3e8 + 158 },
+  stmary: { name: 'Saint Mary’s Catholic Church', x: -496.75, z: 36.5, yaw: -90.54, skin: 1, bid: 3e8 + 243 },
+  gracelutheran: { name: 'Grace Lutheran Church', x: 309.95, z: -334.8, yaw: -44.73, skin: 1, bid: 3e8 + 167 },
+  stjohns: { name: 'Saint John’s Lutheran Church', x: -316.5, z: 606.7, yaw: 81.76, skin: 1, bid: 3e8 + 355 },
+  sanfrancesco: { name: 'San Francesco di Paola', x: -1253.35, z: -561.5, yaw: -95.71, skin: 1, bid: 3e8 + 126 },
+  redeemer: { name: 'Redeemer Presbyterian Church', x: -275.8, z: -771.05, yaw: 123.81, skin: 1, bid: 3e8 + 101 },
+  centralchristian: { name: 'Central Christian Church', x: -759.4, z: -898.5, yaw: -89.02, skin: 1, bid: 3e8 + 77 },
+  ollu_main: { model: 'ollu', name: 'Our Lady of the Lake University', x: -5568.94, z: -42.73, yaw: 82.97, skin: 1, bid: 224896356 },
   library: { name: 'Central Library', x: -650, z: -716, yaw: 270, skin: 1, bid: 3e8 + 110, old: [[-592.1, -768.3, 16]] },
   pearl: { name: 'The Pearl', x: 460.2, z: -1858.8, yaw: 351.6, clear: [[-20.6, -25, 20.6, 25]], old: [[595.8, -1832.5, 17]] },
   concepcion: { key: 'mission_concepcion', name: 'Mission Concepción', x: -487, z: 3873, yaw: 270, clear: [[-19, -20, 32, 24]], old: [[-549.2, 3910, 22]] },
@@ -78,6 +88,11 @@ const AT = {
   medcenter: { name: 'Medical Center', x: -8622, z: -9094, yaw: 101.3, jacket: 1, y: 108.74 },
   usaa: { name: 'The insurance bank', x: -8469.6, z: -11944.1, yaw: 279.6, jacket: 1, y: 112.08 },
   nvc: { name: 'Mountain Laurel Hall', x: -21411.4, z: -5025.9, yaw: 344, jacket: 1, y: 81.94 },
+  trinity: { name: 'Trinity University', x: 256, z: -4016, yaw: 253.19, jacket: 1, y: 36.4 },
+  utsa: { name: 'UTSA', x: -12891, z: -17408, yaw: 7.9, jacket: 1, y: 102.17 },
+  wolff: { name: 'Wolff Stadium', x: -11135, z: 1866.9, yaw: 89.9, jacket: 1, y: 12.17 },
+  stinson: { name: 'Stinson Field', x: 1225.8, z: 9524.2, yaw: 314.73, jacket: 1, y: -27.33 },
+  zoogate: { name: 'San Antonio Zoo', x: 1372.7, z: -4050, yaw: 344.3, jacket: 1, y: 3.32 },
   bigstore: { name: 'The big store on Alamo Plaza', x: -73, z: 211.4, yaw: 257.316, jacket: 1, y: -2.39 },
   rolling: { name: 'The mall on the northeast side', x: 13138.2, z: -18964.7, yaw: 304.8, jacket: 1, y: 60.58 }
 };

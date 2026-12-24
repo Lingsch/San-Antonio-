@@ -190,6 +190,102 @@ def bigstore():
     m.surf('flatroof',0xb9ac92); lid(m,off(ccw(P),-.4),H+.1)
     if not lt: [prop(m,'kit_rtu_l',x,z,0,1.,H+.1) for x in(-20,0,20,34) for z in(-7,6)]; m.surf('stucco',0xd8c8a4); [m.box((6,3.2,5),(x,H+1.7,-9)) for x in(-8,28)]
     finish(m,reach=2.4,floor=None)
+# ============================================================ THE UNIVERSITY ON THE HILL: red brick under thin flat roofs, and the bell tower one sees from the highway
+@land
+def trinity():
+    m=new('trinity'); lt=LITE[0]; BK=stains(0xb05a42,.07,.3,361,.07); CN=0xe6dcc6; MC=0x2b2f33; Y0=3.3; FH=3.7; N=3; T=Y0+N*FH
+    for s in(-1,1):
+        m.push((s*8.5,0,-5.)); P=rect(13.9,11.9); Q=ccw(P); skirt(m,P,Y0)
+        for i in range(4):
+            L_=edge(m,P,i); front=Q[i][1]>0 and Q[(i+1)%4][1]>0
+            if lt: ribbon(m,L_,Y0,N,FH,BK,'brick',u=i*5); m.pop(); continue
+            for k in range(N):
+                y=Y0+k*FH; n=3; bw=L_/n; big(m,'brick',BK); wall(m,[(-L_/2,y),(L_/2,y),(L_/2,y+FH),(-L_/2,y+FH)],[dict(p=arch(-L_/2+(j+.5)*bw,y+.35,bw-1.5,2.7,0),d=.6,fill='glass',room=(OFFICE,y),frame=MC,bars=(3,2),rev=0x8a4434) for j in range(n)]); m.surf('concrete',CN); m.slab(-L_/2-.2,L_/2+.2,y-.12,y+.12,0,.9 if front else .14); 
+                if front: m.col(MC); m.slab(-L_/2,L_/2,y+1.0,y+1.06,.82,.86); [m.slab(x-.015,x+.015,y+.12,y+1.,.83,.85) for x in np.linspace(-L_/2,L_/2,29)]
+            m.pop()
+        m.surf('concrete',CN); m.slab(-8.1,8.1,T,T+.34,-7.2,7.4); m.pop()
+    m.push((0,0,7.)); w=5.; HT=47.
+    for i in range(4):
+        L_=edge(m,rect(w,w),i); big(m,'brick',BK); m.quad((-L_/2,-1.5,0),(L_/2,-1.5,0),(L_/2,38.,0),(-L_/2,38.,0),uv=((0,0),(2.6,0),(2.6,20),(0,20))); m.surf('concrete',CN); [m.slab(q*(L_/2-.42)-.42,q*(L_/2-.42)+.42,-1.5,HT,-.5,.24) for q in(-1,1)]; [m.slab(-L_/2,L_/2,y,y+.5,-.3,.3) for y in(12.,25.,37.6,HT-1.2)]
+        if not lt: m.col(0x22262a); [m.slab(-.34,.34,y,y+9.,.0,.04) for y in(1.8,14.2,27.2)]; m.surf('concrete',CN); [m.slab(x-.12,x+.12,38.,HT-1.2,-.3,0) for x in np.linspace(-1.3,1.3,5)]; pane(m,-.3,.3,2.,2.2,.05,HALL,0) if 0 else None
+        m.pop()
+    m.surf('concrete',CN); lid(m,ccw(rect(w-.4,w-.4)),38.); m.slab(-3.3,3.3,HT-.2,HT+.35,-3.3,3.3); m.surf('seam',0x6f8a80); hipped(m,rect(4.6,4.6),rect(.5,.5),HT+.35,HT+2.6); m.col(0xc99a4a); m.cyl(.07,3.4,(0,HT+2.5,0),r1=.02,n=5)
+    if not lt: m.col(0x9a7a3a); [m.lathe([(.85,40.),(.62,40.5),(.5,41.4),(.28,41.8),(.05,42.)],12,(x,0,0),caps=False) for x in(-1.,1.)]; [sol(m,-2.6,2.6,-2.6,2.6,-1,47)]
+    m.col(0xffe6b4,NIGHT); m.ball(.45,(0,44.4,0),7,5); lamp(m,0,43,3.,0xffe2b0,18,.9); lamp(m,0,3.,4.4,0xffe2b0,9,.8); m.pop(); finish(m,reach=2.2,floor=None)
+# ============================================================ THE STATE UNIVERSITY in the northwest: blocks of pale concrete behind fins, the great wooden shade over the plaza
+@land
+def utsa():
+    m=new('utsa'); lt=LITE[0]; CN=stains(0xdcccae,.05,.25,371,.05); WH=0xefe6d2; MC=0x2f2a26; OR=0xd9622a; BL=0x24406e; Y0=3.3; FH=3.9; WD=0x9a7450
+    for k,(x,N) in enumerate(((-15.33,4),(0.,3),(15.33,5))):
+        m.push((x,0,-10.)); P=rect(12.3,11.9); Q=ccw(P); T=Y0+N*FH; skirt(m,P,Y0)
+        for i in range(4):
+            L_=edge(m,P,i); front=Q[i][1]>0 and Q[(i+1)%4][1]>0; ribbon(m,L_,Y0,N,FH,CN,'concrete',sill=.7,h=2.4,step=2.6,ends=.6,mc=MC,u=k*20+i*5)
+            if not lt: m.surf('concrete',WH); [m.slab(q-.13,q+.13,Y0,T+.2,0,.75) for q in np.linspace(-L_/2+.6,L_/2-.6,9)]
+            m.pop()
+        m.surf('concrete',WH); molding(m,P,T,[(0,0),(.85,.02),(.85,.8),(-.3,.8),(-.3,.1)]); m.surf('flatroof',0xb9b2a2); lid(m,off(ccw(P),-.3),T+.15)
+        if not lt: prop(m,'kit_rtu_l',0,-1.,0,1.,T+.15); m.push((0,0,6.05)); m.col((OR,BL,OR)[k]); m.slab(-4.6,-3.4,Y0+.6,T-1.,.78,.84) if k!=1 else None; m.pop()
+        m.pop()
+    # the shade: eight columns, a lattice twenty meters wide, a fountain under it
+    H=12.4; W,D=24.,17.; m.push((0,0,7.6)); m.surf('concrete',CN); C=[(-W/2+2,-D/2+2),(W/2-2,-D/2+2),(-W/2+2,D/2-2),(W/2-2,D/2-2)]
+    for x,z in C: m.box((1.1,H,1.1),(x,H/2-.5,z)); m.box((2.0,.5,2.0),(x,H-.9,z)); sol(m,x-.6,x+.6,z-.6,z+.6,-1,H)
+    m.surf('planks',WD); [m.slab(-W/2,W/2,H,H+.9,z-.16,z+.16) for z in(-D/2+2,D/2-2)]; [m.slab(x-.16,x+.16,H,H+.9,-D/2,D/2) for x in(-W/2+2,0,W/2-2)]
+    for z in np.linspace(-D/2,D/2,7 if lt else 22): m.slab(-W/2,W/2,H+.9,H+1.35,z-.05,z+.05)
+    if not lt: [m.slab(x-.05,x+.05,H+1.35,H+1.7,-D/2,D/2) for x in np.linspace(-W/2,W/2,28)]; prop(m,'prop_fountain',0,0,0,1.25); [prop(m,'prop_bench',x,z,a) for x,z,a in((-6.4,0,math.pi/2),(6.4,0,-math.pi/2),(0,6.2,math.pi))]; [prop(m,'prop_planter',x,-6.6,0,1.) for x in(-8,8)]
+    lamp(m,0,8,0,0xffe6c0,20,1.); m.pop(); finish(m,reach=2.2,floor=None)
+# ============================================================ THE BALLPARK ON THE WEST SIDE: two towers of brick, a screen of arches with the name on it, flags
+@land
+def wolff():
+    m=new('wolff'); lt=LITE[0]; BK=stains(0xb4684a,.08,.35,381,.08); ST=0xe8dcc0; GR=0x2f5f4c; FR=0x24302c; Y0=4.3; H=10.2
+    m.push((0,0,-1.2)); L_=26.; 
+    for q in(0,1): m.push((0,0,4.5 if q==0 else 3.7),(0,q*math.pi,0)); big(m,'brick',BK); wall(m,[(-L_/2,Y0),(L_/2,Y0),(L_/2,H),(-L_/2,H)],[dict(p=arch(x,Y0+.5,3.1,3.6,1.55),d=.8,fill=None,rev=ST,open=1) for x in(-10.,-5.,0.,5.,10.)] if not lt else []); m.surf('ashlar',ST); [trim(m,arch(x,Y0+.5,3.1,3.6,1.55),.3,.10,0,True) for x in(-10.,-5.,0.,5.,10.)] if not lt else None; m.slab(-L_/2,L_/2,Y0+.2,Y0+.5,-.05,.16); m.pop()
+    m.surf('ashlar',ST); m.slab(-L_/2,L_/2,H,H+.4,3.5,4.75); m.slab(-L_/2,L_/2,Y0-.3,Y0,3.6,4.6); m.col(GR); m.slab(-8.6,8.6,H+.4,H+2.7,3.9,4.2); 
+    if not lt: m.col(0xfff2cc,SIGN); say(m,'WOLFF STADIUM',(0,H+1.55,4.22),1.55,'slab',max=16.4)
+    m.pop()
+    for s in(-1,1):
+        m.push((s*15.8,0,2.)); w=5.4; HT=13.2
+        for i in range(4):
+            l_=edge(m,rect(w,w),i); big(m,'brick',BK); wall(m,[(-l_/2,-1.),(l_/2,-1.),(l_/2,HT),(-l_/2,HT)],[dict(p=arch(0,0,2.6,4.6,1.3),d=.5,fill=0x2a3430,rev=ST),dict(p=arch(0,8.2,2.9,3.6,1.45),d=.45,fill='glass',room=(HALL,8),frame=FR,bars=(3,3),rev=ST)] if not lt else []); m.surf('ashlar',ST); [m.slab(-l_/2-.08,l_/2+.08,y,y+.3,0,.14) for y in(-1.,6.4,7.4,HT-.3)]; [trim(m,p_,.28,.10,0,True) for p_ in(arch(0,0,2.6,4.6,1.3),arch(0,8.2,2.9,3.6,1.45))] if not lt else None; m.pop()
+        m.surf('seam',GR); hipped(m,rect(w+1.4,w+1.4),rect(.3,.3),HT,HT+3.6); m.surf('ashlar',ST); lid(m,ccw(rect(w+1.3,w+1.3)),HT,False); m.col(0xd8dcde); m.cyl(.05,4.2,(0,HT+3.5,0),n=5); m.col((0xb8322a,0x24406e)[s>0]); m.mesh([(0,HT+7.5,0),(0,HT+6.4,0),(1.9,HT+6.95,.1)],[(0,1,2),(2,1,0)]); sol(m,-w/2,w/2,-w/2,w/2,-1,HT); lamp(m,0,3.4,3.6,0xffe0a8,9,.9); m.pop()
+    lamp(m,0,H+1,6.4,0xffe6b8,15,.8); finish(m,reach=2.2,floor=None)
+# ============================================================ THE FIELD WHERE THE FLYING BEGAN: a small white terminal of the thirties
+@land
+def stinson():
+    m=new('stinson'); lt=LITE[0]; WH=stains(0xf2ecdc,.04,.3,391,.07); TQ=0x2f8a8a; RD=0xb8432e; FR=0x2b3438; Y0=4.2; P=rect(17.,10.); Q=ccw(P); H=7.9; skirt(m,P,Y0)
+    for i in range(4):
+        L_=edge(m,P,i); front=Q[i][1]>0 and Q[(i+1)%4][1]>0; n=max(2,round(L_/2.9)); bw=L_/n
+        if lt: ribbon(m,L_,Y0,1,H-Y0,WH,'stucco',u=i*5)
+        else: big(m,'stucco',WH); wall(m,[(-L_/2,Y0),(L_/2,Y0),(L_/2,H),(-L_/2,H)],[dict(p=arch(-L_/2+(k+.5)*bw,5.2,1.7,1.6,0),d=.25,fill='glass',room=(OFFICE,4.4),frame=FR,bars=(3,2),rev=0xdccfb4) for k in range(n) if not(front and abs(-L_/2+(k+.5)*bw)<3)])
+        m.col(TQ); [m.slab(-L_/2,L_/2,y,y+.14,0,.07) for y in(4.5,4.8,7.2,7.45)]; m.surf('stucco',WH); m.slab(-L_/2-.1,L_/2+.1,H,H+.4,-.3,.16)
+        if front:
+            m.surf('stucco',WH); m.slab(-3.1,3.1,Y0,H+1.9,-1.,.5); m.slab(-2.3,2.3,H+1.9,H+2.7,-1.,.4); m.col(RD); [m.slab(x-.12,x+.12,Y0+.3,H+1.6,.5,.62) for x in(-2.7,-2.3,2.3,2.7)]
+            if not lt: m.col(0x24323a); say(m,'STINSON FIELD',(0,H+.6,.52),.62,'block',max=4.2); say(m,'1915',(0,H-.4,.52),.62,'block'); m.col(0xc99a4a); [m.mesh([(s*.3,H-1.6,.52),(s*2.1,H-1.25,.52),(s*2.0,H-1.6,.52),(s*.3,H-2.0,.52)],[(0,1,2,3) if s<0 else (3,2,1,0)]) for s in(-1,1)]; m.ball(.3,(0,H-1.7,.5),8,6)
+        m.pop()
+    m.surf('flatroof',0xb9b2a2); lid(m,off(ccw(P),-.3),H+.02); lamp(m,0,4.,6.6,0xffe6b8,10,.8); finish(m,reach=2.,floor=None)
+# ============================================================ THE GATE OF THE ZOO: quarry stone, a sign, an elephant and a giraffe to meet you
+@land
+def zoogate():
+    m=new('zoogate'); lt=LITE[0]; RB=stains(0xcdb98f,.11,.5,395,.09); ST=0xe6d8b6; GR=0x3f6b4a
+    for s in(-1,1):
+        m.push((s*5.4,0,0)); m.surf('rubble',RB); m.box((2.4,5.6,1.8),(0,2.6,0)); m.surf('ashlar',ST); m.box((2.8,.35,2.2),(0,5.55,0)); m.surf('seam',GR); hipped(m,rect(3.2,2.6),rect(.6,.2),5.7,6.9); m.surf('rubble',RB); m.slab((1.2 if s>0 else -7.6),(7.6 if s>0 else -1.2),-1.,1.5,-.35,.35); m.surf('ashlar',ST); m.slab((1.2 if s>0 else -7.7),(7.7 if s>0 else -1.2),1.5,1.66,-.42,.42); sol(m,-1.25,1.25,-.95,.95,-1,6); sol(m,(1.2 if s>0 else -7.6),(7.6 if s>0 else -1.2),-.4,.4,-1,1.66); m.pop()
+    m.col(GR); n=6 if lt else 16; T=[math.pi*(.16+.68*k/n) for k in range(n+1)]; R0=6.2; 
+    for q in(0,1): m.push((0,0,.12 if q==0 else -.12),(0,q*math.pi,0)); [m.quad((-math.cos(a)*R0,-1.05+math.sin(a)*R0,0),(-math.cos(b)*R0,-1.05+math.sin(b)*R0,0),(-math.cos(b)*(R0+1.3),-1.05+math.sin(b)*(R0+1.3),0),(-math.cos(a)*(R0+1.3),-1.05+math.sin(a)*(R0+1.3),0)) for a,b in zip(T,T[1:])]; m.pop()
+    m.surf('ashlar',ST); [m.quad((-math.cos(a)*r,-1.05+math.sin(a)*r,-.16),(-math.cos(a)*r,-1.05+math.sin(a)*r,.16),(-math.cos(b)*r,-1.05+math.sin(b)*r,.16),(-math.cos(b)*r,-1.05+math.sin(b)*r,-.16)) for r in(R0+1.34,) for a,b in zip(T,T[1:])]; [m.quad((-math.cos(b)*r,-1.05+math.sin(b)*r,-.16),(-math.cos(b)*r,-1.05+math.sin(b)*r,.16),(-math.cos(a)*r,-1.05+math.sin(a)*r,.16),(-math.cos(a)*r,-1.05+math.sin(a)*r,-.16)) for r in(R0-.04,) for a,b in zip(T,T[1:])]
+    if not lt:
+        for q in(0,1): m.push((0,0,.14 if q==0 else -.14),(0,q*math.pi,0)); m.col(0xffe9a8,SIGN); t='ZOO'; [ (m.push((x,5.72,0)),say(m,ch,(0,0,0),.95,'round'),m.pop()) for ch,x in zip(t,(-.95,0.,.95))]; [ (m.push((s*2.35,5.38,0),(0,0,-s*.36)),m.mesh(*_star(.34)),m.pop()) for s in(-1,1)]; m.pop()
+    # the elephant
+    def loft(S,n=12,c=None): m.mesh([(cx+math.sin(TAU*i/n)*w,y+math.cos(TAU*i/n)*h,z_) for y,h,w,z_,cx in S for i in range(n)],[(a*n+i,a*n+(i+1)%n,(a+1)*n+(i+1)%n,(a+1)*n+i)[::-1] for a in range(len(S)-1) for i in range(n)]+[tuple(range(n)),tuple((len(S)-1)*n+i for i in range(n))[::-1]])
+    k=6 if lt else 12; m.push((-10.4,0,3.2),(0,.5,0)); m.surf('concrete',0xc4b89e); m.lathe([(2.6,-.6),(2.6,.35),(.01,.35)],10 if lt else 20,caps=False); sol(m,-2.,2.,-2.4,2.4,-.6,.35,'floor'); m.push((0,.35,0)); m.col(0x8a8782); loft([(2.0,.6,.5,-1.9,0),(2.05,1.0,.95,-1.5,0),(1.95,1.15,1.1,-.5,0),(2.0,1.15,1.05,.5,0),(2.25,.95,.85,1.15,0),(2.5,.75,.68,1.6,0)],k); loft([(2.65,.74,.62,1.4,0),(2.7,.80,.68,1.9,0),(2.45,.62,.50,2.35,0),(2.2,.36,.30,2.65,0)],k)
+    m.tube([(0,2.15,2.6),(0,1.6,2.95),(0,1.0,3.0),(0,.55,3.1),(0,.45,3.4)],.17,5 if lt else 8); [m.tube([(s*.62,1.4,z),(s*.62,.7,z),(s*.62,.0,z)],.34,6 if lt else 9) for s in(-1,1) for z in(-1.3,.85)]
+    for s in(-1,1): V=[(s*.55,3.25,1.5),(s*1.25,3.35,1.15),(s*1.75,2.85,.95),(s*1.65,2.1,1.0),(s*1.1,1.65,1.3),(s*.60,2.1,1.6)]; m.mesh(V,[(0,1,2,3,4,5),(5,4,3,2,1,0)])
+    m.col(0xf0e8d4); [m.tube([(s*.32,2.0,2.45),(s*.40,1.6,2.9),(s*.36,1.6,3.35)],.065,5) for s in(-1,1)]; m.col(0x1c1816); [m.ball(.05,(s*.56,2.8,2.15),5,3) for s in(-1,1)]; sol(m,-1.1,1.1,-1.9,2.6,0,3.2); m.pop(); m.pop()
+    # the giraffe looks over the wall
+    m.push((10.2,0,-2.6),(0,-.25,0)); GF=0xd8a65a; m.col(GF); loft([(2.4,.35,.28,-1.0,0),(2.45,.62,.46,-.6,0),(2.6,.66,.48,.0,0),(2.85,.62,.42,.5,0),(3.0,.40,.30,.85,0)],k); m.tube([(0,2.9,.6),(0,3.8,1.05),(0,4.7,1.35),(0,5.2,1.45)],.25,6 if lt else 9); m.tube([(0,3.8,1.05),(0,4.7,1.35),(0,5.25,1.5)],.20,6); loft([(5.35,.24,.19,1.25,0),(5.32,.25,.20,1.55,0),(5.18,.17,.14,1.95,0),(5.10,.12,.12,2.2,0)],k); [m.tube([(s*.26,2.3,z),(s*.25,1.2,z),(s*.25,.0,z)],.12,5 if lt else 7) for s in(-1,1) for z in(-.75,.55)]; [m.tube([(s*.09,5.5,1.35),(s*.10,5.85,1.3)],.035,4) for s in(-1,1)]; [m.mesh([(s*.16,5.45,1.35),(s*.52,5.55,1.2),(s*.20,5.28,1.3)],[(0,1,2),(2,1,0)]) for s in(-1,1)]
+    if not lt:
+        m.col(0x8a5426); [m.ball(.17,(sx*w,y,z_),5,3,(.35,1.,1.1)) for sx in(-1,1) for w,y,z_ in((.44,2.6,-.5),(.46,2.35,-.1),(.45,2.85,.05),(.42,2.7,.45),(.27,3.4,.85),(.25,3.9,1.1),(.235,4.4,1.28),(.40,2.3,-.8),(.42,2.2,.35))]; m.col(0x5a3418); [m.ball(.05,(s*.10,5.9,1.3),5,3) for s in(-1,1)]; m.tube([(0,2.6,-1.05),(0,1.7,-1.2)],.03,4); m.ball(.08,(0,1.6,-1.2),5,3); m.col(0x1c1816); [m.ball(.04,(s*.19,5.38,1.6),5,3) for s in(-1,1)]
+        sol(m,-.6,.6,-1.1,1.,0,3.4); 
+    m.pop()
+    if not lt: [prop(m,'prop_planter',s*7.6,2.4,0,1.) for s in(-1,1)]; prop(m,'tree_palm2',13.6,1.4,0,1.); prop(m,'tree_palm1',-14.2,.4,0,1.); prop(m,'prop_bench',6.8,3.6,-.3)
+    lamp(m,-3.6,4.4,1.6,0xffe0a8,9,.9); lamp(m,3.6,4.4,1.6,0xffe0a8,9,.9); finish(m,reach=2.,floor=None)
 def _star(r,at=(0,0,0)): V=[(at[0]+math.sin(TAU*k/10)*(r if k%2==0 else r*.42),at[1]+math.cos(TAU*k/10)*(r if k%2==0 else r*.42),at[2]+.02) for k in range(10)]; V.append((at[0],at[1],at[2]+.12)); return V,[(10,(k+1)%10,k) for k in range(10)]
 if __name__=='__main__':
     names=[a for a in sys.argv[1:] if a in L] or list(L)
