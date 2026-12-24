@@ -419,8 +419,8 @@ def quadrangle():
     for s in(-1,1): prop(m,'prop_cannon',s*7,9,s*.3,1.); prop(m,'prop_bench',s*8.5,0,-s*math.pi/2,1.); prop(m,'prop_cannon',s*8,D/2+5,0,1.); prop(m,'prop_flagpole',s*13,D/2+4,0,1.); prop(m,'prop_lamp_park',s*4,30,0,1.); prop(m,'prop_lamp_park',s*4,-30,0,1.)
     finish(m,reach=2.4)
 # ============================================================ THE JAPANESE TEA GARDEN: the round house of stone and palm thatch over the lily pond, footbridges, an island, the fall, the gate of posts like tree trunks
-def footbridge(m,A,B,W,rise,foot,ST,span=.80,deckc=0xb8a888,n=None,rail=.85):      # a humpbacked bridge of stone from A to B (points on the walk); foot: how deep its feet go
-    lt=LITE[0]; n=n or (6 if lt else 14); A,B=Vector(A),Vector(B); d=B-A; L_=math.hypot(d.x,d.z); m.push(tuple(A),(0,math.atan2(d.x,d.z),0)); h=lambda t: d.y*t+rise*math.sin(math.pi*t); a0,a1=(1-span)/2,(1+span)/2; inn=lambda t: foot+(h(.5)-.45-foot)*math.sqrt(max(0,1-((t-.5)/(span/2))**2)) if a0<t<a1 else foot
+def footbridge(m,A,B,W,rise,foot,ST,span=.80,deckc=0xb8a888,n=None,rail=.85,box=2.):      # a humpbacked bridge of stone from A to B (points on the walk); foot: how deep its feet go
+    lt=LITE[0]; n=n or (6 if lt else 14); A,B=Vector(A),Vector(B); d=B-A; L_=math.hypot(d.x,d.z); m.push(tuple(A),(0,math.atan2(d.x,d.z),0)); h=lambda t: d.y*t+rise*math.sin(math.pi*t); a0,a1=(1-span)/2,(1+span)/2; inn=lambda t: foot+(h(.5)-.45-foot)*max(0,1-abs((t-.5)/(span/2))**box)**(1/box) if a0<t<a1 else foot
     T=sorted(set([0,1,a0,a1]+[a0+(a1-a0)*(.5-.5*math.cos(math.pi*k/n)) for k in range(1,n)])); m.surf('rubble',ST,1.1)
     for t0,t1 in zip(T,T[1:]):
         z0,z1=t0*L_,t1*L_; i0,i1=inn(t0+1e-6),inn(t1-1e-6)
@@ -428,8 +428,8 @@ def footbridge(m,A,B,W,rise,foot,ST,span=.80,deckc=0xb8a888,n=None,rail=.85):   
             q=[(s*W,i0,z0),(s*W,i1,z1),(s*W,h(t1)+rail,z1),(s*W,h(t0)+rail,z0)]; q=q if s<0 else q[::-1]; m.quad(*q,uv=[(p[2]/3,p[1]/3) for p in q]); q=[(s*(W-.3),h(t0),z0),(s*(W-.3),h(t1),z1),(s*(W-.3),h(t1)+rail,z1),(s*(W-.3),h(t0)+rail,z0)]; q=q if s>0 else q[::-1]; m.quad(*q,uv=[(p[2]/3,p[1]/3) for p in q]); q=[(s*W,h(t0)+rail,z0),(s*W,h(t1)+rail,z1),(s*(W-.3),h(t1)+rail,z1),(s*(W-.3),h(t0)+rail,z0)]; m.quad(*(q if s<0 else q[::-1]))
         if t0>=a0-1e-6 and t1<=a1+1e-6: m.quad((W,i0,z0),(W,i1,z1),(-W,i1,z1),(-W,i0,z0),uv=((0,z0/3),(0,z1/3),(.8,z1/3),(.8,z0/3)))
         m.surf('concrete',deckc); m.quad((-W,h(t1),z1),(W,h(t1),z1),(W,h(t0),z0),(-W,h(t0),z0),uv=((0,z1/3),(.8,z1/3),(.8,z0/3),(0,z0/3))); m.surf('rubble',ST,1.1)
-    k=max(6,int(L_/1.6))
-    for j in range(k): t0,t1=j/k,(j+1)/k; y=max(h(t0),h(t1)); sol(m,-W+.3,W-.3,t0*L_,t1*L_,y-1.2,y,'step'); [sol(m,*sorted((s*W,s*(W-.3))),t0*L_,t1*L_,y-1.2,y+rail) for s in(-1,1)]
+    k=max(6,int(L_/1.0))
+    for j in range(k): t0,t1=j/k,(j+1)/k; y=max(h(t0),h(t1)); lo=min(y-.25,max(inn(t0),inn(t1))); sol(m,-W+.3,W-.3,t0*L_,t1*L_,lo,y,'step'); [sol(m,*sorted((s*W,s*(W-.3))),t0*L_,t1*L_,lo,y+rail) for s in(-1,1)]      # one can walk through under the arch
     m.pop()
 @land
 def teagarden():

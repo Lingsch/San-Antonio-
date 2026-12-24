@@ -460,8 +460,8 @@ def rockpile():
             GT=[-L_/2+q*sw for q in(1,3,5)]; ED=[-L_/2]+[v for g_ in GT for v in(g_-.75,g_+.75)]+[L_/2]      # three ways up from the track, each at the foot of a stair
             for a,b in zip(ED[::2],ED[1::2]): m.col(0x8a9094); [m.tube([(a,y,-xa+.05),(b,y,-xa+.05)],.03,4) for y in(Y0+.5,Y0+1.)]; [m.cyl(.03,1.,(x,Y0,-xa+.05),n=4) for x in np.linspace(a,b,max(2,round((b-a)/5)+1))]; sol(m,a,b,-xa,-xa+.12,0,Y0+1.)
             for g_ in GT:
-                for j in range(3): y=UP_+(j+1)*(Y0-UP_)/4; z=-xa+1.05-j*.35; m.surf('concrete',0xe0d8c4); m.slab(g_-.75,g_+.75,-.2,y,-xa,z); sol(m,g_-.75,g_+.75,z-.35,z,-1,y,'step')
-                m.col(0x8a9094); [(m.tube([(g_+e*.72,UP_,-xa+1.1),(g_+e*.72,UP_+1.05,-xa+1.1),(g_+e*.72,Y0+1.,-xa+.05)],.03,4)) for e in(-1,1)]
+                for j in range(4): y=(j+1)*Y0/5; z=-xa+1.4-j*.35; m.surf('concrete',0xe0d8c4); m.slab(g_-.75,g_+.75,-.2,y,-xa,z); sol(m,g_-.75,g_+.75,z-.35,z,-1,y,'step')
+                m.col(0x8a9094); [(m.tube([(g_+e*.72,0,-xa+1.45),(g_+e*.72,1.05,-xa+1.45),(g_+e*.72,Y0+1.,-xa+.05)],.03,4)) for e in(-1,1)]
             for q in range(1,ns):      # half steps on the stairs, to walk on too
                 x=-L_/2+q*sw; [sol(m,x-.6,x+.6,-xa-k*run-run,-xa-k*run-run/2,-1,Y0+k*rise+rise/2,'step') for k in range(n-1)]
         # behind: a wall of quarry stone with arches
