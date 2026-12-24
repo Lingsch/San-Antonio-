@@ -38,7 +38,10 @@ export class Teller {
     }
   }
   // the one you go home to. their lines sit in the job's file: a sentence, or lines back and forth
-  *kin(s) { const K = this.job.kin, q = K[s.k]; if (!q) return; if (typeof q === 'string') { yield* this.step({ do: 'say', w: s.k === 'alone' ? 'you' : 'kin', t: q }); return; } yield* this.step({ do: 'lines', q, phone: s.phone }); }
+  *kin(s) { const K = this.job.kin; let k = s.k, q = K[k];
+    // somebody of the day speaks here who may have stayed behind: then you say your own piece, or the lines go on without them
+    if (Array.isArray(q)) { const M = this.F.mates || [], away = w => w !== 'you' && w !== 'kin' && w !== K.id && !M.includes(w); if (q.some(l => away(l[0]))) q = k === 'leave' ? K[k = 'alone'] : K[k + 'x'] || q.filter(l => !away(l[0])); }
+    if (!q) return; if (typeof q === 'string') { yield* this.step({ do: 'say', w: k === 'alone' ? 'you' : 'kin', t: q }); return; } yield* this.step({ do: 'lines', q, phone: s.phone }); }
   *hook(id) { for (const b of this.job.back || []) { if (b.at !== id || this.done[b.id] || !this.ok(b.if)) continue; this.done[b.id] = 1; const r = yield* this.run(b.s); if (r) return r; } }
   // the other thirteen: whoever can be met here, one or two of them, never yourself
   *meet(where) { const L = this.others.filter(j => j.id !== this.job.id && j.meet && j.meet.at === where && !this.met[j.id]); if (!L.length) return; const k = (this.seed * 7 + where.length * 13) % L.length, j = L[k]; this.met[j.id] = 1; this.stage.hero?.(j); const r = yield* this.run(j.meet.s); this.stage.heroEnd?.(j); return r; }

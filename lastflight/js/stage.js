@@ -2,7 +2,7 @@
 // One method for every word of the scripts (story/dsl.js). A generator: yield waits a tick, yield 2 two seconds, yield () => x until x.
 import { decks } from './decks.js';
 import { G, S, X, Bus, onStep, onFrame, clamp, lerp, wrapA, turnTo, hyp } from '../../engine/core.js';
-import { City, Input, Slider, Cam, Act } from '../../engine/contracts.js';
+import { City, Input, Slider, Cam, Act, Cars } from '../../engine/contracts.js';
 import { P, floorAt, teleport } from '../../engine/walk.js';
 import { cam } from '../../engine/cam.js';
 import { Solid } from '../../engine/solid.js';
@@ -72,7 +72,7 @@ export class Stage {
   doing_(dt) { const D = this.doing; if (!D) return; D.t += dt; HUD.hold(min(1, D.t / D.T), D.o.ic || 'hand'); if (D.o.tick) D.o.tick(D.t / D.T, dt); if (P.hp < D.hp - .5 || Combat.fight(P).hold.length || P.hp <= 0) { this.doing = null; HUD.hold(null); P.frozen = 0; P.scenePose = null; return; } if (D.t >= D.T) { this.doing = null; HUD.hold(null); P.frozen = 0; P.scenePose = null; if (D.o.snd) this.snd({ n: D.o.snd, at: D.q }); D.o.act(); } }
   goal(t, at, ic) { this.task_ = t; const q = at && (typeof at === 'function' ? at : () => this.at(at)); HUD.obj(words(t), q, ic); HUD.mark('goal', q ? { at: q, ic: ic || 'pin' } : null); }
   task(s) { if (!this.skip) this.goal(s.t, null); }
-  *go(s) { const r = max(s.r || 1.8, 1.3); if (this.skip) { this.skipTo(s.at); return; } this.goal(s.t, s.at, 'pin'); yield () => { const q = this.at(s.at); return !q || hyp(q.x - P.x, q.z - P.z) < r; }; this.goal(''); }
+  *go(s) { const r = max(s.r || 1.8, 1.3); if (this.skip) { this.skipTo(s.at); return; } this.goal(s.t, s.at, 'pin'); /* the way to your car: any car that you get into will do */ let took = null; yield () => { if (s.at === 'car' && P.car && !P.car.ride) { took = P.car; return true; } const q = this.at(s.at); return !q || hyp(q.x - P.x, q.z - P.z) < r; }; if (took) { Cars.leave('you', true); Object.assign(took, { vx: 0, vz: 0, w: 0 }); } this.goal(''); }
   *use(s) { if (this.skip) { this.skipTo(s.at); return; } if (s.ring) this.bg(function* () { }); let ok = false; this.goal(s.t, s.at, 'hand'); this.offer('use', { label: s.label || s.t, at: s.at, time: s.time || 0, snd: s.snd, need: s.need, r: 2.1, top: 5, pose: s.act, act: () => { ok = true; } }); if (s.bub) this.bub({ w: s.bub[0], t: s.bub[1], sec: 3 }); let late = s.late || 0; yield () => { if (late > 0 && (late -= this.dt) <= 0) return true; return ok; }; if (/candle/i.test(s.t)) this.lamps?.('candles'); this.offer('use'); this.goal(''); if (!ok && s.lateflag) return { [s.lateflag]: 1 }; }
   opt(s, yes, no) { if (this.skip) { if (L.F[s.id]) this.quick(yes); return; } const rec = { s, yes, no, on: 1 }; this.opts.set(s.id, rec); this.run(function* () { if (s.after) yield s.after; if (!rec.on) return; this.offer('opt.' + s.id, { label: s.label, at: s.w ? undefined : s.at, w: s.w, r: s.r || 2, time: s.time || 0, ic: s.w ? 'person' : 'hand', top: 4, act: () => { rec.on = 0; this.shutOpt(s.id); this.run(yes, { bg: 1 }); } }); HUD.mark('opt.' + s.id, { at: () => s.w ? this.body(s.w) : this.at(s.at), ic: s.w ? 'person' : 'hand', opt: 1 }); if (s.hint) HUD.card(words(s.label), words(s.hint), s.w ? 'person' : 'hand'); }.call(this)); }
   shutOpt(id) { { const r = this.opts.get(id); if (r?.s?.hint) HUD.uncard(words(r.s.label)); } this.offer('opt.' + id); HUD.mark('opt.' + id, null); this.opts.delete(id); }
