@@ -1,0 +1,17 @@
+// What in a room can be used, wherever the room comes from: the city maker's furnished ground floors, or the objects chat's rooms when they are on.
+import { G, X, hyp } from '../../engine/core.js';
+import { Squares } from '../../engine/stream.js';
+import { Things } from '../../engine/contracts.js';
+import { P } from '../../engine/walk.js';
+// the same few uses, by many names of furniture
+const USE = [['bed', /^bed|bunk|cot|mattress|futon/], ['toilet', /^toilet|urinal/], ['shower', /^shower|^tub|bathtub/], ['sink', /^sink|^basin|faucet|kitchen_sink|bath_sink/], ['fridge', /^fridge|refrigerator|icebox$/], ['stove', /^stove|^range_|camp_stove|hotplate|^grill|smoker/], ['tv', /^tv/], ['seat', /^sofa|armchair|^chair|stool|booth|bench|recliner|pew|couch/], ['desk', /^desk|computer|laptop/], ['shelf', /gondola|^shelf|^rack|bookshelf/], ['cooler', /^cooler|freezer_case/], ['register', /^register|checkout/], ['counter', /^counter|barcounter|glasscase/], ['wardrobe', /wardrobe|closet|dresser/], ['washer', /washer|washing/], ['table', /table/], ['bench', /toolbench|workbench/], ['gym', /treadmill|weight|bench_press|dumbbell/], ['phone', /^phone$/], ['vending', /vending/], ['locker', /locker|safe/]];
+export const useOf = t => { for (const [k, re] of USE) if (re.test(t)) return k; return null; };
+let list = [], at = { x: 1e9, z: 0, t: -9 };
+// everything usable within r meters: { use, t, x, y, z, yaw, w, d, bid, room }
+export function around(x = P.x, z = P.z, r = 9) { if (hyp(x - at.x, z - at.z) > 1.2 || G.time - at.t > 2) { list = []; at = { x, z, t: G.time }; for (const q of Squares.values()) { if (Math.abs(q.x + 24 - x) > 60 || Math.abs(q.z + 24 - z) > 60) continue; for (const B of q.blds) { if (!B.furn?.length || Math.abs(B.x - x) > 60 || Math.abs(B.z - z) > 60) continue; const c = Math.cos(B.a), s = Math.sin(B.a); for (const f of B.furn) { const u = useOf(f.t); if (!u) continue; const fx = B.x + f.x * c + f.z * s, fz = B.z - f.x * s + f.z * c; if (hyp(fx - x, fz - z) < 26) list.push({ use: u, t: f.t, x: fx, z: fz, y: X.hgt(B.x, B.z), yaw: B.a + f.a, w: f.w, d: f.d, bid: B.id, f }); } } }
+    if (Things.real || X.roomsOn) for (const t of Things.near(x, P.y, z, 26) || []) { const u = useOf(t.k); if (u && t.at?.x !== undefined) list.push({ use: u, t: t.k, x: t.at.x, y: t.at.y, z: t.at.z, yaw: t.at.yaw || 0, w: .8, d: .6, bid: t.at.bld, thing: t }); } }
+  return list.filter(q => hyp(q.x - x, q.z - z) < r && Math.abs((q.y ?? P.y) - P.y) < 2.2); }
+// the one in front of you
+export function facing(r = 1.7) { const L = around(P.x, P.z, r + 1.4); let b = null, bs = 9; for (const q of L) { const dx = q.x - P.x, dz = q.z - P.z, d = Math.max(0, hyp(dx, dz) - Math.min(q.w || .6, q.d || .6) * .45), f = (dx * Math.sin(P.yaw) + dz * Math.cos(P.yaw)) / (hyp(dx, dz) || 1); if (d > r || f < .15 && d > .5) continue; const s = d - f * .7; if (s < bs) { bs = s; b = q; } } return b; }
+export const inBld = (bid, use) => { const out = []; for (const q of Squares.values()) for (const B of q.blds) if (B.id === bid) { const c = Math.cos(B.a), s = Math.sin(B.a); for (const f of B.furn || []) { const u = useOf(f.t); if (!u || use && u !== use) continue; out.push({ use: u, t: f.t, x: B.x + f.x * c + f.z * s, z: B.z - f.x * s + f.z * c, y: X.hgt(B.x, B.z), yaw: B.a + f.a, w: f.w, d: f.d, bid, f }); } } return out; };
+export const bldOf = bid => { for (const q of Squares.values()) for (const B of q.blds) if (B.id === bid) return B; return null; };
