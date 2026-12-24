@@ -20,6 +20,26 @@ export function looks(h, o = {}) { const r = k => (hashOf(h, k) >>> 0) % 1009 / 
 export const chilly = () => { const s = T.season(S.clock); return s === 0 || s === 3 && T.dayOfSeason(S.clock) > 15; };
 // ---------- a free place ----------
 export function standAt(x, z, y0 = City.hgt(x, z)) { if (City.inside(x, z)) return null; const p = { x, z, y: y0 + .05 }; Solid.push(p, .24, 1.6, .35); if (hyp(p.x - x, p.z - z) > .4 || City.inside(p.x, p.z)) return null; return { x: p.x, z: p.z, y: floorAt(p.x, p.z, y0 + .3, .15, .35) }; }
+// On a river path, leave enough stone for both feet after somebody makes room.
+// Project a small shove back to the bank. At a junction or a large jump the caller
+// keeps the last safe position instead of moving the person across a channel.
+export function keepToBank(p) {
+  const K = X.K, r = K.World.riverAt(p.x, p.z, .4);
+  if (!r) return true;
+  const M = K.Map_, land = K.Land;
+  if (!land) return false;
+  let nearest = null;
+  for (const code of M.rivIn(M.ci(p.x, p.z))) {
+    if (M.rivers[Math.floor(code / 65536)] !== r) continue;
+    const g = land.segAt(r.P, code % 65536, p.x, p.z);
+    if (!nearest || g[0] < nearest[0]) nearest = g;
+  }
+  if (!nearest || nearest[0] < r.w - 1 || !nearest[0]) return false;
+  const [d, , cx, cz] = nearest, scale = (r.w + .45) / d;
+  const x = cx + (p.x - cx) * scale, z = cz + (p.z - cz) * scale;
+  if (K.World.riverAt(x, z, .4)) return false;
+  p.x = x; p.z = z; return true;
+}
 // ---------- the crowd ----------
 export const throngs = new Set();
 export class Throng {
@@ -29,7 +49,13 @@ export class Throng {
   get n() { let n = 0; for (const q of this.m.values()) if (q) n++; return n; }
   step(n) { while (n-- > 0 && this.q.length) { const [key, mk] = this.q.shift(); if (!this.m.has(key)) continue; let p = null; try { p = mk(); } catch (e) { console.error('throng', e); } if (!p) continue; const h = hashOf(key, this.o.id || 'throng'), f = Fig.lend(looks(h, this.o)); if (!f) { this.m.delete(key); this.q.unshift([key, mk]); this.m.set(key, null); return; } this.m.set(key, { h: (h >>> 0) % 997 / 997, made: G.time, f, ...p }); } }
   // the nearest have every triangle, those further off fewer; nobody stands where you stand, and whoever walks goes around you
-  draw(dt, sx, sz) { this.step(G.test ? 40 : 7); const e = G.eye, car = P.car?.s ? P.car : null, cs = car ? Math.cos(car.yaw) : 1, sn = car ? Math.sin(car.yaw) : 0, hw = car ? car.s.W / 2 + .55 : 0, hl = car ? car.s.L / 2 + .5 : 0; let fine = G.low ? 5 : 26; for (const q of this.m.values()) { if (!q || q.tick && q.tick(q, dt) === false) continue; let x = q.x, z = q.z; const dx = x - e.x, dz = z - e.z, d2 = dx * dx + dz * dz; if (d2 > 22500 || d2 > 30 && dx * sx + dz * sz < -4) continue; const px = x - P.x, pz = z - P.z, p2 = px * px + pz * pz; if (p2 < 1.1) { if (q.tick) { const p = Math.sqrt(p2) || .01; x = P.x + px * 1.05 / p; z = P.z + pz * 1.05 / p; } else if (p2 < .3) continue; } if (car) { /* and around your car */ const rx = x - car.x, rz = z - car.z, u = rx * cs - rz * sn, v = Math.abs(rx * sn + rz * cs); if (Math.abs(u) < hw && v < hl + 2.6) { const k = clamp((hl + 2.6 - v) / 2.2, 0, 1), m = ((u < 0 ? -hw : hw) - u) * k; x += m * cs; z -= m * sn; } } const C = q.clips; Fig.show(q.f, x, q.y, z, q.yaw, C ? C[Math.floor(G.time / 6.5 + q.h * 40) % C.length] : q.clip || 'idle', q.rate ?? .85 + q.h * .3, dt, d2 < 95 && fine-- > 0 ? 0 : d2 < 1700 ? 1 : 2, d2, clamp(1 - (G.time - q.made) * 1.7, 0, 1)); } }
+  draw(dt, sx, sz) { this.step(G.test ? 40 : 7); const e = G.eye, car = P.car?.s ? P.car : null, cs = car ? Math.cos(car.yaw) : 1, sn = car ? Math.sin(car.yaw) : 0, hw = car ? car.s.W / 2 + .55 : 0, hl = car ? car.s.L / 2 + .5 : 0; let fine = G.low ? 5 : 26; for (const q of this.m.values()) { if (!q || q.tick && q.tick(q, dt) === false) continue; let x = q.x, z = q.z; const dx = x - e.x, dz = z - e.z, d2 = dx * dx + dz * dz; if (d2 > 22500 || d2 > 30 && dx * sx + dz * sz < -4) continue; const px = x - P.x, pz = z - P.z, p2 = px * px + pz * pz; if (p2 < 1.1) { if (q.tick) { const p = Math.sqrt(p2) || .01; x = P.x + px * 1.05 / p; z = P.z + pz * 1.05 / p; } else if (p2 < .3) continue; } if (car) { /* and around your car */ const rx = x - car.x, rz = z - car.z, u = rx * cs - rz * sn, v = Math.abs(rx * sn + rz * cs); if (Math.abs(u) < hw && v < hl + 2.6) { const k = clamp((hl + 2.6 - v) / 2.2, 0, 1), m = ((u < 0 ? -hw : hw) - u) * k; x += m * cs; z -= m * sn; } }
+      if (q.bank && (x !== q.x || z !== q.z)) {
+        const p = { x, z };
+        if (!keepToBank(p) || (p.x - P.x) ** 2 + (p.z - P.z) ** 2 < .3) continue;
+        x = p.x; z = p.z;
+      }
+      const C = q.clips; Fig.show(q.f, x, q.y, z, q.yaw, C ? C[Math.floor(G.time / 6.5 + q.h * 40) % C.length] : q.clip || 'idle', q.rate ?? .85 + q.h * .3, dt, d2 < 95 && fine-- > 0 ? 0 : d2 < 1700 ? 1 : 2, d2, clamp(1 - (G.time - q.made) * 1.7, 0, 1)); } }
   drop() { for (const q of this.m.values()) if (q) Fig.give(q.f); this.m.clear(); this.q.length = 0; throngs.delete(this); }
 }
 // Nobody drives into a crowd: a car that heads for one brakes by itself, early enough, and stands in front of it.

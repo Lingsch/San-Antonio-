@@ -109,38 +109,61 @@ Owns: `people/ twooneoh/`
 - A step of a storyline is described at the top of `acts1.js`; which scenes stay outdoors is the list `OUT` in `story.js`.
 - Rows on the phone's bank page and on "Me": `X.ownRows`, `X.pressRows`, `X.mateRows`, `X.petRows`, `X.politicsRows`, `X.crewRows`, `X.planRows`, `X.willRows`.
 
-## Next
+## First week and places around town, December 24
 
-1. **A whole first week by thumb**, on a real phone: the tester's list of 24 Dec 05:00 is done, but nobody has played seven days in a row on glass yet.
-2. **Names over the doors of strips**: inside, every room is the right store now (`storefronts.js`, `match`). Outside, a strip without names on the map still shows the kind of store ("BAKERY"). If the sign painter (Chat 1's worker) asks `match()` too, the sign can carry the name.
-3. **Crowds indoors** (`people/throng.js`): the seats of the arena, a church on Sunday morning, the benches in court.
-4. **Storylines**: all twelve have three acts. A fourth, or the big crossing of all of them, would be the next thing to write; `acts1.js` says how a step looks.
-5. **A second player**: every action says who does it, and everything is kept per player. Nothing has been tried with two yet.
-
-6. **Seen once and not again**: in one run of the random player (24 Dec, 07:10) three trips across town in a row took the whole minute that `there()` in `engine/boot.js` waits at most. Three more rounds with a log of `asked`, `want` and `ready` were all under four seconds. If it comes back, log those three first; two trips at the same time would be my guess.
-
-7. **Small things seen in the last hour, not mended**: figures indoors look a little blue early in the morning although the lamp is on (their light comes from the window, not from the lamp); one walker by the "River Walk" sign near (-190, 250) steps over the edge of the water; two people sometimes say the same sentence at once. The branch `chat5-register` on GitHub is merged and can be deleted (it couldn't be from here).
+- The calendar charges for each date crossed. The final morning no longer counts as an extra day of food. A shift that would run past the chosen stop leaves time to get ready. Advancing overnight triggers the wake event, including a phone charge and a rotating save when enabled.
+- Concurrent trips wait for the previous arrival to finish. A slow trip logs outstanding, requested and ready squares after eight seconds. Inspect `sa.Stream.pending()` if it happens again.
+- The shop worker and indoor rooms share `people/storefronts.js`. The signs use the business assigned to the door, including written names and player renames.
+- The player's room supplies the lamp color to people in it at night. River Walk pedestrians stay on their bank when pushed aside. Two nearby people who choose the same words share one line and one voice.
+- The Tickets app and the box office share a home schedule. A pair bought by phone admits the player to the middle section. A new pin marks the plaza by the arena. During a fourth-quarter timeout, the ticket determines the view of the huddles and the stands. The rest of the game uses the existing simulation.
+- Spectators also fill available pews on Sunday mornings and the courtroom benches in the judge's view. The existing crowd setting controls the extra people.
 
 ## How to test
 
 - No browser: `node people/test/run.mjs quick` (28 s), `node twooneoh/test/run.mjs` (5 s; `names.mjs` checks that every imported name exists, `e_words.mjs` that every skill, group, pictograph, person, place, motion and sound in the texts exists, `f_stories.mjs` plays every storyline in both acts a few hundred times, `g_politics.mjs` looks at what is voted on). `node tools/check.mjs people twooneoh` for the syntax. An ESLint run with only `no-undef`, `no-dupe-keys` and `no-unreachable` over both folders has found real mistakes; it is worth doing after every new script.
 - In the browser: `node tools/shot.mjs "twooneoh/index.html?test" 1280x720 /tmp/x steps.mjs`; helpers for the steps are in `twooneoh/test/page.js`: `await life('new')`, `await job('grocery')`, `await at(building, true)`, `frames(30)`. `?test` stops the clock: only `sa.sim(seconds)` and `sa.frame()` move anything. `?nosync&still` is the real game without the cloud, for a run like a player's. One browser at a time: a second one runs this machine out of memory. Copy the folder before a long run, or saving a file meanwhile breaks it.
 
-## Questions for Rod
+Additional checks from the repository root
 
-- In Two-One-Oh every store and company gets an invented name, and all branches of a chain get the same one. In Last Flight Out they keep the name on the map. Streets, parks and neighborhoods are real in both. All right?
-- "How work goes" starts at *Ask me each time*: by hand, or quickly. Do you want by hand as the rule?
-- The strongest things that can happen near you (a killing, a shooting) are only seen afterward: tape, police, neighbors, no victim. More, or is that right?
-- A night in jail and the days of a sentence go by in a few seconds, with one choice of how you spend them. Do you want to walk around inside?
-- About four people in ten on a downtown sidewalk are strangers without a written story; everybody still has a home, a job and a family. Enough, or more written people?
-- The council, the mayor, the state house and Congress: a term lasts one game year (112 days). City elections come about four weeks after you file; the state house and Congress are always decided on the Tuesday in the fall. Too quick?
-- The two parties are called the Compact and the Alliance, and each wants about as much as the other. Do the names suit you?
-- A funeral costs $6,000, a big wedding $9,500, a small press $1,100, a barber shop from $9,000, a dance hall from $70,000. Say which of these feel wrong.
-- Pets can't be hurt and don't die of age. If nobody feeds one for days, a neighbor keeps it. All right?
-- The animals are Wayfarer's own models. I took them over as they are. Do you want new ones for San Antonio (a longhorn, a javelina, an armadillo)?
-- Marriage works for any two adults who want it.
-- Hunting is in (your list has it): fall and early winter, a license, an old man who knows the hill, and nothing dies on the screen. Is that how you want it, or should it go?
-- The picture on the loading screen of Two-One-Oh is the river parade at night now (`twooneoh/cover.webp`). Do you want the walk along the river by day back?
-- "Let the days go by" takes you to any holiday in half a minute, with shifts worked and bills paid. Good, or should time only pass while you play?
-- The January march shows people with painted signs ("Keep walking", "Still here"), and nobody who really lived. Las Posadas shows the walk with candles, the doors and the food after, and no service. Is that the right tone for both?
-- Betting on horses works like the card rooms: it loses slowly, and nobody in the game says so. Fine?
+```sh
+node people/test/street.mjs
+TOUCH=1 UA=iPhone node tools/shot.mjs "twooneoh/index.html?nosync&nosw&still&tex=128" 844x390 /tmp/life tools/first-week.mjs
+node tools/shot.mjs "twooneoh/index.html?test&tex=128" 960x540 /tmp/trip tools/check-trips.mjs
+```
+
+## Two-One-Oh decisions, December 24, 2026
+
+These are working design choices for this game. They leave the other game's campaign alone.
+
+| Topic | Direction |
+| --- | --- |
+| Business names | Use invented businesses, consistent names across branches and real public geography. Last Flight Out keeps the map names already in use there. A shared storefront displays the usual tenant. |
+| Work | Keep Ask each time in San Antonio. A new job is a reason to try the task by hand. Repeating a shift is a reason to have Quick. Easygoing and Hard Living still default to Quick and By hand respectively. |
+| Serious street incidents | Arrive afterward. Let police tape, witnesses and neighbors tell the story. Keep victims out of view. |
+| Time in custody | Keep the short sentence and playable choices in the cell, yard, kitchen and visiting room. No mandatory walking between scenes. |
+| Strangers | Keep the present mix. When adding a written role, favor someone the player has a reason to meet twice, such as a landlord or a coworker. |
+| Terms of office | Keep 112 days. A player should see the costs of a decision, one full cycle of holidays and the next election. Retain the current local filing window and fall election calendar. |
+| Parties | Keep the Compact and the Alliance. Each should have supporters who can explain a local benefit and a cost. |
+| Prices | Keep the $6,000 funeral, $9,500 large wedding, $1,100 press, $9,000 starting barber shop and $70,000 starting dance hall. Balance later changes against take-home pay after rent, with separate checks for new and established players. |
+| Pets | Pets stay safe and do not die of age. Keep the neighbor who takes over care after prolonged neglect. |
+| Wildlife | Reuse the existing animals for this build. Give the armadillo priority for a future local model, then a longhorn and a javelina. |
+| Marriage | Any two consenting adults may marry. Keep romance optional and fade to black. |
+| Hunting | Keep the licensed seasonal outing with the guide, camera and binoculars. Protect does with fawns and keep any death off screen. |
+| Cover | Keep the nighttime river parade. It gives the game a recognizable setting before a player chooses where to live. |
+| Calendar | Keep optional time advancement and interruption for commitments. Work, earnings, bills, meals and messages must agree with the elapsed dates. |
+| January march and Las Posadas | Keep the original signs and intergenerational march. Keep the candlelight procession, doors and food. Leave the service private. No real participants. |
+| Selma Downs | Keep the existing odds and free viewing. State on the race card that the track keeps a cut before the player stakes money. |
+
+### Shared choices for this game
+
+- Keep the current adjustable camera. Keep the invented plaza details. Wait for accessible steps before raising homes, and for reliable doors and elevators before adding more playable floors to match the facades.
+- Keep generic goods labels, untaxed food and the current 8.25% game rate on other goods. A priced item is for sale. Fixtures still belong to the store. Keep the current distinction between private yard items and public road barriers.
+- Keep the abstract lock action, the existing garage access mix and the protections at schools and places of worship. Keep the current 6 to 12 day growing schedule, general hotel pool access, invented films, posters and artwork, and plain interiors for worship. Give additional faith communities their own researched spaces in a later art pass.
+- Keep the $24 replacement pane. For future repair billing, the landlord should cover ordinary wear in rentals and the player should cover damage they cause. This build has no new insurance or landlord reimbursement system.
+
+## What to verify next
+
+1. Play a normal week on a physical phone. Use continuous movement, buy groceries, do a shift by hand, visit a friend and reopen the save. Record cold start time, frame rate, thermal behavior and automatic quality reductions. Repeat on a PC with a dedicated GPU. A simulated touch run using the calendar covers different risks.
+2. Test cloud saves across devices through the game's own setup dialog. Keep credentials out of the repository, tests, logs and conversation.
+3. Check the seats and signage at different times of day. Test a new character and an older save, particularly a player-owned store and a playoff ticket.
+4. For story expansion, bring the existing threads together at the rail yard before adding new independent arcs. Test a second player on a separate branch when the single-player week is stable.

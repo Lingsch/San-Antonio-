@@ -18,8 +18,6 @@ Open Street Map has no outline for some of them, only their paths. `areasOf(ci)`
 ## Not proven
 - No real iPhone, no real graphics card and no controller was at hand. The settings lower themselves by the pictures per second they measure, with made-up speeds it works.
 - Sync with a real key: only with a pretend GitHub.
-- **First thing next:** the doctor's shift plays among the rooms of the ground floor. The maker can build the seventh floor of Methodist Stone Oak (`World.floor`, `LANDMARK.stoneoak` in `engine/maker/08b-sites.js`), and the story asks for it, but only the worker hears it, not the page. Chat 4 wrote down the whole repair in `docs/requests.md`, 24 Dec 07:57.
-- Signs of strip malls show the kind of store, not the name the room inside has (`match()` in `twooneoh/js/storefronts.js` knows it).
 - Co-op: every action says who does it and everything is kept per player, but nobody has tried two.
 
 ## Questions for Rod

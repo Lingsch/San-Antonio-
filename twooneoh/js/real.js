@@ -6,6 +6,7 @@ import { KIND } from '../../things/kinds/index.js';
 import { floors, inside, mark, destroy, get, bagOf } from '../../things/use/state.js';
 import { roomFor } from '../../things/use/place.js';
 import { People } from '../../people/index.js';
+import './roomlight.js';
 import { host, T } from '../../people/host.js';
 import { NEEDS, mine, tell, inv, now } from './state.js';
 import { eat, shift as needShift } from './needs.js';

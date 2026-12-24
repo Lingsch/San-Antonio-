@@ -11,7 +11,8 @@ import { T } from '../../people/host.js';
 import { allNews } from '../../people/events.js';
 import { into } from '../../people/talk.js';
 import { ABOUT, DAILY, WANTS, UNDER, SAD, REPLY, YOURS, ABOUTME, MATCH, NOMATCH } from '../../people/data/feed.js';
-import { gameOn, nextGame, ROUND } from '../../people/data/team.js';
+import { gameOn, ROUND } from '../../people/data/team.js';
+import { forSale, listings } from './seats.js';
 import { mine, body, now, today, tell, plan, due, give } from './state.js';
 import { level, learn } from './skills.js';
 import { shift as needShift, eat } from './needs.js';
@@ -50,8 +51,28 @@ function eats(b) { const m = mine(who), h = homeOf(who); if (m.order) { none(b, 
 due.eats = async () => { const m = mine(who), o = m.order; if (!o) return; const home = G.indoors?.id === homeOf(who)?.bld; // on foot somewhere: they find you. In a car or in the middle of something: they try again, and then it's on your step
   const here = !P.car && !Screen.on && !G.menu && !(P.frozen > 0); if (!home && !here) { if ((m.orderWait = (m.orderWait || 0) + 1) < 4) { if (m.orderWait === 1) tell('Somebody with a bag calls. They\'re where you were a minute ago.'); plan(who, { k: 'eats', t: now() + 9, title: '' }); return; } m.order = null; m.orderWait = 0; tell('They left it at your door. A cat is looking at it.'); if (KIND[o.k]) m.step = { k: o.k, t: now() }; return; } m.order = null; m.orderWait = 0; const opts = [{ t: 'Eat it right there, standing up', v: 1, cls: 'pri', icon: 'food' }, ...(KIND[o.k] ? [{ t: home ? 'Put it on the table' : 'Take it with you', v: 2, icon: 'bag' }] : [])]; let v; if (!home) { const p = People.visit('eats' + today() + '.' + Math.floor(now() / 60), { age: 20 + today() % 17, near: [P.x, P.z] }), w = await across({ p, title: p.first, sub: 'With a square bag, out of breath' }); v = await w.ask(w.say(o.tip ? 'There you are. I went around the block twice. No, it\'s fine! It\'s fine. Thank you.' : pick(['You\'re the tacos? You look like the tacos.', 'Is this you? The picture on here is just a gray circle.', 'It\'s still hot. I ran the last part.'])), opts); w.end(); v ??= 2; } else { X.sfx?.('knock', { v: .7 }); v = await choose('Somebody knocks', `<p>${o.tip ? '"You\'re the first one today," he says. He means the three dollars.' : 'There\'s a bag on the mat, and a car already pulling out.'}</p><p class="dim">${esc(o.n)}.</p>`, opts, { must: 1, icon: 'door' }); } if (v === 1) { S.clock += 10; eat(who, { fill: o.fill, water: 4, joy: 7 }); needShift(who, 'comfort', 6); } else give(who, o.k, 1); };
 // ---------- tickets ----------
-function tickets(b) { const m = mine(who), L = []; let d = today(); for (let i = 0; i < 9 && L.length < 4; i++) { const g = nextGame(S.seed || 210, d, 0); if (!g || g.day > today() + 24) break; d = g.day + 1; if (g.home) L.push(g); } if (!L.length) { none(b, gameOn(S.seed || 210, today()) ? 'Sold out.' : 'Nothing at the arena for a while. There\'s a man who does card tricks, but he\'s sick.'); return; } head(b, 'At the arena'); for (const g of L) { const has = (m.tix || []).includes(g.day), p = Math.round(42 * (g.round ? 2 : 1)); row(b, `${icon('basketball')}<div><b>The Drovers and ${esc(g.vs)}</b><small>${g.day === today() ? 'Today' : T.date((g.day - 1) * 1440).split(',').slice(0, 2).join(',')}, ${T.clock(g.hour * 60).replace(':00', '')}${g.round ? `, ${ROUND[g.round]}` : ''}. ${has ? 'You have two.' : `Two for ${money(p * 2)}`}</small></div>`, () => { if (has || !pay(who, p * 2, 'Two tickets')) return; (m.tix ||= []).push(g.day); if (m.tix.length > 20) m.tix.shift(); plan(who, { k: 'gametime', t: T.at(g.day, g.hour - 2), title: `The Drovers and ${g.vs}`, place: 'The arena', g: g.day }); go('tickets'); }); } }
-due.gametime = (w, q) => { const g = gameOn(S.seed || 210, q.g); if (g) { tell(`${g.vs} plays here at ${T.clock(g.hour * 60).replace(':00', '')}. You have two seats.`); X.goToGame?.(g); } };
+function tickets(b) {
+  const m = mine(who), games = listings(S.seed || 210, now());
+  if (!games.length) return none(b, 'No home games in the next few weeks.');
+  head(b, 'At the arena');
+  for (const g of games) {
+    const has = m.tix?.includes(g.day), cost = g.round ? 168 : 84;
+    const date = g.day === today() ? 'Today' : T.date(T.at(g.day, 0));
+    const when = T.clock(g.hour * 60).replace(':00', '') + (g.round ? ', ' + ROUND[g.round] : '');
+    row(b, `${icon('basketball')}<div><b>The Drovers and ${esc(g.vs)}</b><small>${date}, ${when}. ${has ? 'Two seats paid for. Mark the entrance.' : 'Two for ' + money(cost)}</small></div>`, () => {
+      if (!forSale(g, now())) return go('tickets');
+      if (m.tix?.includes(g.day)) return X.goToGame?.(g);
+      if (!pay(who, cost, 'Two tickets')) return;
+      (m.tix ||= []).push(g.day);
+      if (m.tix.length > 20) m.tix.shift();
+      const t = T.at(g.day, g.hour - 2);
+      if (t > now()) plan(who, { k: 'gametime', t, title: `The Drovers and ${g.vs}`, place: 'The arena', g: g.day });
+      else X.goToGame?.(g);
+      go('tickets');
+    });
+  }
+}
+due.gametime = (w, q) => { const g = gameOn(S.seed || 210, q.g); if (forSale(g, now()) && mine(w).tix?.includes(q.g)) { tell(`${g.vs} plays here at ${T.clock(g.hour * 60).replace(':00', '')}. You have two seats.`); X.goToGame?.(g); } };
 add('block', 'The Block', 'home', '#2f7d5b', block); add('meet', 'Hello Again', 'heart', '#c9486a', meet); add('eats', 'Eats', 'food', '#d9691f', eats); add('tickets', 'Tickets', 'basketball', '#7a3fae', tickets);
 // a bag on the step, if you came home late
 let t = 0; onStep(dt => { if ((t -= dt) > 0) return; t = 1; const m = S.two?.p?.[who], q = m?.step; if (!q || !X.live || G.menu) { X.prompts?.delete('step'); return; } const h = homeOf(who), d = h?.bld != null && City.door(h.bld); if (now() - q.t > 600) { m.step = null; return; } if (!G.indoors && d && hyp(d.x - P.x, d.z - P.z) < 3.4) X.prompts.set('step', [{ label: 'Pick up the bag', icon: 'food', top: 3, act: () => { m.step = null; give(who, q.k, 1); tell('It\'s cold now. The cat didn\'t want it.'); } }]); else X.prompts?.delete('step'); }, 66);

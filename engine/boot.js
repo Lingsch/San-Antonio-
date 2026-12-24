@@ -53,8 +53,37 @@ const tick = () => new Promise(r => setTimeout(r, 0));
 // go somewhere and wait until the ground is there. The running loop looks there too meanwhile (a title camera somewhere else would throw the new squares away again) and draws nothing: that time goes into loading
 let going = null; onFrame(() => { if (going) { G.eye.x = going.x; G.eye.z = going.z; G.eye.y = X.hill(going.x, going.z) + 2; } }, 31);
 // o.quick: don't wait for the rooms (a title picture)
-export async function arrive(x, z, yaw, on, o) { const me = going = { x, z }; try { await there(x, z, yaw, on, o); } finally { if (going === me) going = null; } }
-async function there(x, z, yaw, on, o) { shift(x, z); G.eye.x = x; G.eye.z = z; G.eye.y = X.hill(x, z) + 2; let n = 0, most = 1; const t = performance.now(); do { follow(x, z); landSquares(12); patch(); most = Math.max(most, Stream.busy() + 1); on?.(clamp(Squares.size / (Math.PI * Stream.near ** 2), 0, 1)); await tick(); n++; } while (!settled() && performance.now() - t < 60000); teleport(x, z, yaw); lightAgain(); if (!o?.quick) await hurry(); }
+// One stream follows one position. Interleaving two distant trips causes each to
+// discard the other's outstanding squares, even when the worker answers promptly.
+// Give each call its own turn, including the room pass, and release it on errors.
+let tail = null;
+export async function arrive(x, z, yaw, on, o) {
+  const prev = tail;
+  let release;
+  const turn = tail = new Promise(resolve => { release = resolve; });
+  if (prev) await prev;
+  going = { x, z };
+  try {
+    shift(x, z); G.eye.x = x; G.eye.z = z; G.eye.y = X.hill(x, z) + 2;
+    const t = performance.now();
+    let warned = false;
+    do {
+      follow(x, z); landSquares(12); patch();
+      on?.(clamp(Squares.size / (Math.PI * Stream.near ** 2), 0, 1));
+      await tick();
+      if (!warned && !settled() && performance.now() - t > 8000) {
+        warned = true;
+        console.warn('Slow arrival', x, z, JSON.stringify(Stream.pending()));
+      }
+    } while (!settled() && performance.now() - t < 60000);
+    teleport(x, z, yaw); lightAgain();
+    if (!o?.quick) await hurry();
+  } finally {
+    going = null;
+    if (tail === turn) tail = null;
+    release();
+  }
+}
 // what else has to stand before anybody looks: X.hurry holds functions (ms) => still busy? (the rooms of the house you are in)
 async function hurry(most = 12000) { if (!G.ready || !X.hurry) return; const t = performance.now(); let n = 0; G.eye.x = P.x; G.eye.z = P.z; G.eye.y = P.y + 1.7; for (;;) { let more = false; bite(20); for (const f of X.hurry) try { if (f(30)) more = true; } catch (e) { fail('hurry', e); } if (!more && ++n > 1 || performance.now() - t > most) return; await tick(); } }
 // you and your cars the way the save has them

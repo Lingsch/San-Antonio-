@@ -70,6 +70,11 @@ function cover(id) { const m = /^x:cover\.(\d+)\.(\d+)\.(\d)$/.exec(id); if (!m 
 function staff(bld, firm) { const k = C.k(bld); if (k < 0 || !M?.ready) return []; const key = k + '.' + (firm ?? 'a'), had = staffCache.get(key); if (had) return had; const out = [], off = [0, 0, 0]; for (const f of firmsOf(C, k)) { const R = rollOf(f.trade, f.n, f.army); if (firm == null || f.i === firm) for (let t = 0; t < 3; t++) R.tier[t].forEach((slot, q) => { const j = M.across(k, off[t] + q, t, 1); if (!j) { out.push({ id: null, firm: f.i, slot, job: R.slots[slot][0], rank: R.slots[slot][1] }); return; } const w = H.workerAt(C, seed(), j[0], t, j[1], H.wealthOf(C, j[0])); if (w) out.push({ id: C.id(j[0]) + '.' + w[0] + '.' + w[1], firm: f.i, slot, job: R.slots[slot][0], rank: R.slots[slot][1] }); }); for (let t = 0; t < 3; t++) off[t] += R.n[t]; if ((firm == null || f.i === firm) && COUNTER.has(f.trade)) for (const q of [0, 1]) out.push({ id: `x:cover.${bld}.${f.i}.${q}`, firm: f.i, slot: -1, job: TRADES[f.trade].jobs[0][0], rank: 0, fill: 1 }); } return staffCache.set(key, out); }
 
 export const People = {
+  shopSigns: () => {
+    const names = { ...Object.fromEntries(signs), ...P().signs };
+    for (const id in names) if (!C || ![10, 57].includes(C.type(C.k(+id.split(':')[0])))) delete names[id];
+    return names;
+  },
   ready: false, style: 'made', C: () => C, match: () => M,
   // src: the address of city/buildings.bin.gz, its bytes, or a city already read. onStep(0..1) while the city is counted
   async load(src, onStep) { if (!C) C = src && src.n0 ? src : await readCity(src); if (!M) M = makeMatch(C, seed(), { isHome: H.isHome, count: (k, o) => H.countWorkers(C, seed(), k, o) }); while (M.step(14) < 1) { onStep?.(M.step(0)); await new Promise(r => setTimeout(r, 0)); } onStep?.(1); place();

@@ -72,6 +72,16 @@ const bad = new Set(); let last = -1, want = [];
 export function openStream(streets, buildings, o = {}, land) { sheets(o.sign || 2048); W = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); W.onmessage = heard; W.onerror = e => { console.error('worker did not start', e.message); G.errors = (G.errors || 0) + 1; }; return new Promise(r => { opened = r; W.postMessage({ t: 'open', low: !!G.low, landmarks: FLAGS.landmarks, signs: o.signs, shells: o.shells ? 1 : 0, rooms: o.rooms ? 1 : 0, streets, buildings, land, past: o.past ?? 1, stage: o.stage || 0, sign: o.sign || 2048 }, [streets, buildings, land].filter(Boolean)); streets = buildings = land = null; }); }
 // a phone has one worker for near and far (each keeps the whole map in memory)
 Stream.share = on => { Stream.farMail = on; return W; };
+// Only redraw squares containing a renamed shop. Loading a different life can remove a name.
+let shopSigns = {};
+Bus.on('shopSigns', names => {
+  const changed = new Set();
+  for (const k in { ...shopSigns, ...names }) if (shopSigns[k] !== names[k]) changed.add(+k.split(':')[0]);
+  if (!changed.size || !W) return;
+  shopSigns = names;
+  W.postMessage({ t: 'world', shopSigns });
+  renew(q => q.blds.some(b => changed.has(b.id)));
+});
 export const askModel = n => { if (!Models.has(n)) W?.postMessage({ t: 'model', n }); };
 // squares once more, one after the other, each old one standing until the new one is there
 export function renew(ok) { for (const q of [...Squares.values()].sort((a, b) => hyp2(a) - hyp2(b))) if (!ok || ok(q)) { asked.set(q.ci, performance.now()); W.postMessage({ t: 'sq', ci: q.ci }); } } const hyp2 = q => (q.x + 24 - G.eye.x) ** 2 + (q.z + 24 - G.eye.z) ** 2;
@@ -84,5 +94,7 @@ export function follow(x, z, dx = 0, dz = 0) { if (!Number.isFinite(x + z)) retu
   while (want.length && asked.size < Stream.flight) { const [c] = want.pop(); if (Squares.has(c) || asked.has(c)) continue; asked.set(c, performance.now()); W.postMessage({ t: 'sq', ci: c }); }
 }
 export function landSquares(max = Stream.up) { let n = 0; while (ready.length && n < max) { const m = ready.shift(); if (!asked.has(m.ci)) continue; asked.delete(m.ci); try { stand(m); } catch (e) { fail('square', e); } n++; } return n; }
+// Snapshot on a slow trip only. No extra allocations during ordinary streaming.
+Stream.pending = () => ({ asked: [...asked.keys()], want: want.map(q => q[0]), ready: ready.map(q => q.ci) });
 export const settled = () => !want.length && !asked.size && !ready.length;
 onFrame(dt => { if (!W || !G.renderer) return; patch(); landSquares(); roomsTick(dt); shellTick(dt); leafTick(dt); const c = G.cam, e = G.eye, yaw = G.camYaw; if (instDirty || Math.abs(e.x - instAt[0]) + Math.abs(e.z - instAt[1]) > 5 || Math.abs(yaw - instAt[2]) > .09 || Math.abs(c.fov - instAt[3]) > 3) { instDirty = false; instAt = [e.x, e.z, yaw, c.fov]; fillProps(false); } }, 80);
