@@ -139,7 +139,7 @@ const out = {}, jack = {}; for (const k in AT) { const q = AT[k], id = 'bld_' + 
 fs.writeFileSync(ART + '/landmarks.js', `// art/landmarks.js (Chat 2, made by src/landdata.mjs): the landmarks of San Antonio, true to size. Plain data: no three.js, no page.
 // LM[key] = { id, name, x, z, yaw, r (how far it reaches), top, box [x0, z0, x1, z1], clear and flat [[x0, z0, x1, z1], ...]: what has to be empty and level (in its own meters, like everything below),
 //   old [[x, z, r], ...]: a small one elsewhere that goes (world), skin 1: only the walls are new and the real building with its rooms and doors stays,
-//   cols [[x, z, w, d, turn, y0, y1, kind], ...]: what stands in the way (kind 'floor' and 'step': walk on it), doors [[x, z, y, w, h, yaw, kind], ...], lamps [[x, y, z, color, r, strength], ...], props [[id, x, y, z, yaw, scale], ...] }
+//   cols [[x, z, w, d, turn, y0, y1, kind], ...]: what stands in the way (kind 'floor' and 'step': walk on it; 'hang': its lower edge is meant, one can pass under it; all others that begin below 0.6 m reach down into the ground), doors [[x, z, y, w, h, yaw, kind], ...], lamps [[x, y, z, color, r, strength], ...], props [[id, x, y, z, yaw, scale], ...] }
 export const LM = {\n${Object.keys(out).map(k => JSON.stringify(k) + ': ' + JSON.stringify(out[k])).join(',\n')}\n};
 // jackets: the city's own building stays where it is, with its rooms and doors, and gets its true size round and above it. Nothing is cleared for them, so only land.js needs to know (y: the height of the floor)
 export const JACKETS = {\n${Object.keys(jack).map(k => JSON.stringify(k) + ': ' + JSON.stringify(jack[k])).join(',\n')}\n};

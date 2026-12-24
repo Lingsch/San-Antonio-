@@ -68,7 +68,7 @@ Known and open:
   - `python3 m_land.py [names] && node pack.mjs bld [bld_name ...] && node landdata.mjs`
   - `python3 icons.py` (`--quick` without the ones traced from models)
   - `python3 m_wear.py [names]` (clothes, straight into `art/wear/`), then `python3 crowdbake.py` (the crowd's shapes)
-- Can one walk through? `python3 quick/passage.py rva` (in `art/src`) goes along both sides of the River Walk with a body of 0.6 m and prints every place that is closed, without a browser. `python3 quick/climb.py` climbs all its stairs and footbridges in both directions. `python3 quick/doors.py` looks whether anything of mine stands in a door downtown. What is solid on a landmark is in `cols` (`sol(...)` while modeling): after changing a wall or a railing, run the first two.
+- Can one walk through? `python3 quick/passage.py rva` (in `art/src`) goes along both sides of the River Walk with a body of 0.6 m and prints every place that is closed, without a browser. `python3 quick/climb.py` climbs all its stairs and footbridges in both directions. `python3 quick/doors.py` looks whether anything of mine stands in a door downtown. What is solid on a landmark is in `cols` (`sol(...)` while modeling): after changing a wall or a railing, run the first two. A solid that hangs (the parapet of a bridge one walks under) needs the kind `'hang'`, or it reaches down to the ground.
 - Far versions are made by `pack.mjs`. It keeps the outline of every model, and thins out loose leaves.
 - A thin sheet that is seen from both sides: `both(m, rings)` in `m_yard.py` and `m_work.py`. `m.mesh` without `uv` turns all faces outward by itself.
 
