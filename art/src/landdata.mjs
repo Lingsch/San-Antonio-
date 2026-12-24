@@ -18,7 +18,14 @@ const AT = {
   sanjuan: { key: 'mission_sanjuan', name: 'Mission San Juan', x: 2989.6, z: 10304.2, yaw: 81.6, clear: [[-14, -8, 14, 9]], old: [[2992.4, 10362.1, 21], [2977.3, 10303.8, 6]] },
   espada: { key: 'mission_espada', name: 'Mission Espada', x: 3526.1, z: 12013.9, yaw: 90, clear: [[-15, -15, 15, 15]] },
   lighthouse: { name: 'Woodlawn Lake Lighthouse', x: -4682, z: -3182.8, yaw: 263.7, clear: [[-6, -6, 6, 6]] },
-  taj: { name: 'The Taj Mahal', x: 19665.2, z: -12403.2, yaw: 209.5, clear: [[-23, -23, 23, 23]] }
+  taj: { name: 'The Taj Mahal', x: 19665.2, z: -12403.2, yaw: 209.5, clear: [[-23, -23, 23, 23]] },
+  arena: { name: 'The Arena', x: 4719.5, z: -114.2, yaw: 0, clear: [[-84, -62, 84, 70]] },
+  arneson: { name: 'Arneson River Theater', x: -221, z: 408, yaw: 0, clear: [[-13, -21.4, 13, -12.6], [-12.8, 14.4, 12.8, 31.5]], old: [[-214.6, 402.3, 3], [-251.9, 426.2, 3]] },
+  marketsquare: { name: 'Market Square', x: -1290.5, z: 63.6, yaw: -6.15, clear: [[-54.5, -16.5, 54.5, 16.6], [-52.5, 32.5, -6.5, 83.5]] },
+  terminal: { name: 'Airport Terminal A', x: 1305, z: -10969, yaw: 229.2, clear: [[-136, -134, 72, 43.5], [72, -134, 136, 21], [138, -34, 162, -10]] },
+  medarts: { name: 'Medical Arts Tower', x: 33.9, z: -65.05, yaw: 45, clear: [[-21, -17, 18.4, 14.6]], bare: [[-14, -22, 6, -17]] },
+  quadrangle: { name: 'The Quadrangle, Fort Sam Houston', x: 1925, z: -2010, yaw: 0, clear: [[-84, -80, 84, 82]], old: [[1930, -2551, 34]] },
+  teagarden: { name: 'Japanese Tea Garden', x: 887.7, z: -3890.6, yaw: 0, clear: [[-10.4, -10.4, 10.4, 10.4]], bare: [[9, 9, 15, 17]], old: [[935, -4016, 28]] }
 };
 const out = {}; for (const k in AT) { const q = AT[k], id = 'bld_' + k, m = M[id]; if (!m) continue; const d = D[id] || {}, B = m.box, a = rad(q.yaw), r = Math.max(...[B[0][0], B[1][0]].flatMap(x => [B[0][2], B[1][2]].map(z => Math.hypot(x, z))), ...(q.bare || []).flatMap(b => [Math.hypot(b[0], b[1]), Math.hypot(b[2], b[3]), Math.hypot(b[0], b[3]), Math.hypot(b[2], b[1])])); const { key, more, clear, old, skin, bare, ...o } = q, far = d.cols ? [...d.cols] : []; for (const p of d.props || []) { const e = D[p[0]]; if (!e?.cols) continue; const c = Math.cos(p[4]), n = Math.sin(p[4]); for (const [u, v, w, dd, t, y0, y1, kind] of e.cols) far.push([+(p[1] + u * c + v * n).toFixed(2), +(p[3] - u * n + v * c).toFixed(2), w, dd, +(t + p[4]).toFixed(4), y0 - 3, y1, kind]); } out[key || k] = { id, ...o, yaw: +a.toFixed(5), r: Math.ceil(r), top: Math.ceil(B[1][1]), box: [B[0][0], B[0][2], B[1][0], B[1][2]].map(v => +v.toFixed(1)), clear: [...(clear || []), ...(more || []), ...(bare || [])], flat: skin ? [] : [...(clear || []), ...(more || [])], ...(old ? { old } : {}), ...(skin ? { skin } : {}), cols: skin ? [] : far, doors: d.doors || [], lamps: d.lamps || [], props: d.props || [] }; }
 fs.writeFileSync(ART + '/landmarks.js', `// art/landmarks.js (Chat 2, made by src/landdata.mjs): the landmarks of San Antonio, true to size. Plain data: no three.js, no page.
