@@ -29,7 +29,7 @@ function add(t, own) { const old = Pools.get(t.id); if (old) drop(old); const q 
 function drop(p) { if (Pools.get(p.id) === p) Pools.delete(p.id); for (const [c, l] of cells) { const i = l.indexOf(p); if (i >= 0) { l.splice(i, 1); if (!l.length) cells.delete(c); } } for (const s of p.sol) Solid.remove(s); p.sol.length = 0; undraw(p); }
 export const local = (p, x, z) => { const dx = x - p.x, dz = z - p.z; return [dx * p.c - dz * p.s, dx * p.s + dz * p.c]; }, world = (p, u, v) => [p.x + u * p.c + v * p.s, p.z - u * p.s + v * p.c];
 const within = (p, x, z, e = 0) => { const [u, v] = local(p, x, z); return p.q.r ? hypot(u, v) < p.q.r + e : abs(u) < p.w + e && abs(v) < p.d + e; };
-export function poolAt(x, z, e = 0) { if (!Pools.size) return null; const l = cells.get(cellOf(x, z)); if (l) for (const p of l) if (within(p, x, z, e)) return p; return null; }
+X.poolBy = (x, z, e) => poolAt(x, z, e); export function poolAt(x, z, e = 0) { if (!Pools.size) return null; const l = cells.get(cellOf(x, z)); if (l) for (const p of l) if (within(p, x, z, e)) return p; return null; }
 // how deep the floor lies along a pool: steps, shallow, a slope, deep (as the model has it: src/m_pool.mjs)
 const bed = (p, u) => { const q = p.q, h = p.w, s = .32, a = u + h; if (a < s) return -.27; if (a < 2 * s) return -.53; if (a < 3 * s) return -.79; const x0 = 3 * s, x1 = 3 * s + q.w * .2, x2 = q.w * .8; return a < x1 ? -q.a - .05 * (a - x0) / (x1 - x0) : a < x2 ? -q.a - .05 - (q.b - q.a - .05) * (a - x1) / (x2 - x1) : -q.b; };
 export const floorOf = (p, x, z) => (p.q.sunk ? p.y + bed(p, local(p, x, z)[0]) : (p.q.hot ? p.y + .12 : p.y + .03));

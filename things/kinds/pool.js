@@ -13,4 +13,4 @@ Y('swim_ring', 'Swim ring', [.86, .24, .86], .4, 'plastic', 9, 'throw', { floats
 Y('pool_noodle', 'Pool noodle', [.07, .07, 1.5], .1, 'foam', 4, 'swing', { floats: 1, lean: 1, tints: [0x4a8a50, 0xe8702c, 0x3fa0c0, 0xe9a3b4] });
 Y('pool_net', 'Pool skimmer', [.44, .06, 2.4], 1.1, 'steel', 24, 'skim swing', { lean: 1 });
 Y('beach_ball', 'Beach ball', [.36, .36, .36], .12, 'plastic', 7, 'throw play', { ball: 1, floats: 1 });
-Y('chlorine', 'Bucket of chlorine', [.26, .3, .26], 5, 'plastic', 49, 'use', { cleans: 'pool', tints: [0xe8ecee, 0x3f7f9a] });
+Y('chlorine', 'Bucket of chlorine', [.26, .3, .26], 5, 'plastic', 49, 'intopool', { cleans: 'pool', tints: [0xe8ecee, 0x3f7f9a] });
