@@ -20,7 +20,7 @@ import { ITEM } from './items.js';
 import { bring, jobFor, pantry } from './across.js';
 import { ROLES } from './story/house.js';
 const { sin, cos, PI } = Math; let root = null, jobs = null;
-const SPOT = { x: 15, z: 40, yaw: 3.42 };
+const SPOT = { x: -40.7, z: 1.7, yaw: 1.63 };      // on the plaza, the Alamo to the right of the menu
 const SKIN = [0xf0c8a4, 0xe6b892, 0xd9a47c, 0xc88f66, 0xb67c54, 0x9a6442, 0x7a4c30, 0x5e3826], HAIR = [0x1a1310, 0x3a2418, 0x6f4a28, 0xa9793f, 0x7a2f1e, 0x8f8a80, 0xe4e0d6], TOPS = [0xe9e2d2, 0xa83a32, 0x2f5d7c, 0x3f6b46, 0xd9a441, 0x5a4a7a, 0x2b2f36, 0xb5577a, 0x4a7f86], PANTS = [0x34507a, 0x2b2f36, 0x8a7a58, 0x4a4f3a, 0x6a4a3a];
 const hex = c => '#' + c.toString(16).padStart(6, '0');
 // ready-made rules
@@ -88,4 +88,4 @@ export const Menu = {
 };
 X.menuKey = () => { if (L.on) Menu.pause(); }; Game.onDown = one => Menu.down(one); Game.onEnd = id => Menu.end(id);
 // the lens behind the title and the choosing: it drifts, and leans in on the two of you
-let vx = 0; onFrame(dt => { if (!L.title || !G.ready) return; Menu.vt += dt; const s = SPOT, pair = Menu.vk === 'pair'; vx += ((pair ? 1 : 0) - vx) * Math.min(1, dt * 2.4); const t = Menu.vt, a = s.yaw + sin(t * .06) * .05 * (1 - vx), y = X.hgt(s.x, s.z), ax = s.x - sin(a) * lerp(3.2, -.2, vx), az = s.z - cos(a) * lerp(3.2, -.2, vx); cam.scene = { mode: 'title', t: 0, from: { x: 0, y: 0, z: 0 } }; cam.x = ax; cam.y = y + lerp(2.4, 1.38, vx); cam.z = az; cam.yaw = a; cam.pitch = lerp(-.16, .04, vx); P.frozen = 1; }, 29);
+let vx = 0; onFrame(dt => { if (!L.title || !G.ready) return; Menu.vt = (Menu.vt || 0) + dt; const s = SPOT, pair = Menu.vk === 'pair'; vx += ((pair ? 1 : 0) - vx) * Math.min(1, dt * 2.4); const t = Menu.vt, a = s.yaw + sin(t * .06) * .05 * (1 - vx), y = X.hgt(s.x, s.z), ax = s.x - sin(a) * lerp(3.2, -.2, vx), az = s.z - cos(a) * lerp(3.2, -.2, vx); cam.scene = { mode: 'title', t: 0, from: { x: 0, y: 0, z: 0 } }; cam.x = ax; cam.y = y + lerp(2.4, 1.38, vx); cam.z = az; cam.yaw = a; cam.pitch = lerp(-.16, .04, vx); P.frozen = 1; }, 29);
