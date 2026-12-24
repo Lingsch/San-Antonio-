@@ -8,6 +8,7 @@ import { P } from '../../engine/walk.js';
 import { cam } from '../../engine/cam.js';
 import { K } from '../../engine/city.js';
 import { Stream } from '../../engine/stream.js';
+import { UI } from '../../engine/ui.js';
 import { War, Crowd, Combat, FX } from '../../combat/index.js';
 import { HUD } from './hud.js';
 import { Game } from './game.js';
@@ -26,8 +27,8 @@ async function ids() { let known = false; try { known = /pub\s*\(|2e8|200000000/
 if (FLAGS.rooms && OLDSHOPS) { Bus.on('square', q => { if (q.blds.some(B => HOME.test(B.kind))) q.inn = 3; }); setInterval(() => { if (Stream.rooms === -1) Stream.rooms = G.low ? 48 : 72; }, 300); }
 const early = setInterval(() => { if (X.K) { clearInterval(early); ids(); } }, 5);
 X.warByGame = 1; try { L.floors = /World\.floor/.test(await (await fetch(new URL('../../engine/worker.js', import.meta.url))).text()); } catch (e) { } const n = (k, d) => q.has(k) ? +q.get(k) : d, test = q.has('test');
-await start({ at: { x: n('x', -40.7), z: n('z', 1.7), yaw: n('yaw', 1.63) }, clock: n('h', 19.2) * 60, past: 1, stage: 0, still: test, test, tex: n('tex', test ? 512 : undefined) });
-War.start({}); X.menuKey2 = () => { if (L.on) Menu.pause(); }; HUD.make(); await Saves.open(); HUD.show(false); Object.assign(window, { War, Crowd, Combat, FX, HUD, Game, Menu, Pack, Fort, Raids, Crew, Folk, Chest, folkLive, makeFolk, happen, After, Later, Medals, Boat, River, L, Saves, P, cam, G, S, X });
+await start({ at: { x: n('x', -40.7), z: n('z', 1.7), yaw: n('yaw', 1.63) }, clock: n('h', 19.2) * 60, past: 1, stage: 0, still: test, test, keep: !test, tex: n('tex', test ? 512 : undefined) });
+War.start({}); X.menuKey2 = () => { if (L.on) Menu.pause(); }; HUD.make(); await Saves.open(); HUD.show(false); if (!test) UI.loaded(); Object.assign(window, { War, Crowd, Combat, FX, HUD, Game, Menu, Pack, Fort, Raids, Crew, Folk, Chest, folkLive, makeFolk, happen, After, Later, Medals, Boat, River, L, Saves, P, cam, G, S, X });
 window.run = (k = 30, dt = 1 / 30) => { for (let i = 0; i < k; i++) sa.frame(dt); };
 if (q.has('job')) { await Game.begin({ job: q.get('job'), g: q.get('g') || 'm', store: q.get('store') || undefined, seed: n('seed', 7) }); if (q.has('scene')) Game.work(q.get('scene'), Object.fromEntries((q.get('f') || '').split(',').filter(Boolean).map(t => { const [k, v] = t.split(':'); return [k, v === undefined ? 1 : isNaN(+v) ? v : +v]; }))); if (q.has('at')) await Game.jump(q.get('at'), Object.fromEntries((q.get('f') || '').split(',').filter(Boolean).map(t => { const [k, v] = t.split(':'); return [k, v === undefined ? 1 : isNaN(+v) ? v : +v]; }))); } else if (q.get('from') === 'twooneoh' && visitor()) { S.clock = 8 * 60; await Menu.fresh(visitor()); } else Menu.title();
 if (q.has('bot') || test) await import('./bot.js');
