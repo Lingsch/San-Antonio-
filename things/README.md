@@ -6,6 +6,9 @@
 | `src/` | The scripts that make the models. `node things/src/build.mjs` writes `models/` |
 | `models/` | One GLB per model, the same models again in packs, and `manifest.json` |
 | `plans/` | `Plan.of(bld, floor)`: walls, doors, windows, rooms, stairs, elevators, furniture |
-| `use/` | What can be done with things: `Things.near / use / put / give / inside` |
+| `view/` | Draws rooms, walls, light in rooms, store shelves, boards; makes room for them in the outside of a building |
+| `use/` | What can be done with things: `Things.near / use / put / give / inside`, stores, power, water, cooking, doors and windows, breaking and mending |
 
-What a kind holds: `n` name, `size` [width, height, depth] in metres, `kg`, `mat`, `price` in dollars, `uses` (the first one is what a quick tap does), `tags` (where it belongs), and what it needs or does: `in` (holds things), `top` (things stand on it), `seat`, `bed`, `pow` and `plug`, `pipe`, `gas`, `lamp`, `heat`, `food`, `med`, `book`, `tool`, `worn`.
+What a kind holds: `n` name, `size` [width, height, depth] in meters, `kg`, `mat`, `price` in dollars, `uses` (the first one is what a quick tap does), `tags` (where it belongs), `pcs` (how many are in the box), and what it needs or does: `in` (holds things), `top` (things stand on it), `seat`, `bed`, `pow` and `plug`, `pipe`, `gas`, `lamp`, `heat`, `food`, `med`, `book`, `tool`, `worn`.
+
+`docs/notes-3.md` explains how it all fits together, the keys, the hooks for games and how to test.
