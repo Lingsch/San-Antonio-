@@ -33,6 +33,7 @@ export const Body = { add: spec => spec.id ?? 'b' + auto++, remove() {}, push() 
 export const Cam = { mode() {}, now: () => 'third', look() {}, shake() {} };
 export const Input = { map() {}, held: () => false, hit: () => false, release: () => false };
 export const Cars = { spawn: () => null, enter: () => false, leave: () => false, near: () => [], get: () => null, remove() {} };
+try { S.opts = { ...JSON.parse(localStorage.getItem('sa.opts') || '{}'), ...(S.opts || {}) }; } catch { /* no page about */ }
 const sliders = new Map(); export const Slider = {
   add(o) { const had = S.opts?.[o.id]; sliders.set(o.id, { step: (o.max - o.min) / 20, group: 'Game', ...o, value: had ?? o.value }); return Slider.get(o.id); },
   get(id) { const o = sliders.get(id); return o ? o.value : undefined; }, set(id, v) { const o = sliders.get(id); if (!o) return; o.value = clamp(v, o.min, o.max); (S.opts ||= {})[id] = o.value; o.on?.(o.value); Bus.emit('slider', { id, value: o.value }); }, all: () => [...sliders.values()]

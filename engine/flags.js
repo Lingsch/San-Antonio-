@@ -3,10 +3,10 @@
 const q = typeof location === 'undefined' ? new URLSearchParams() : new URLSearchParams(location.search);
 export const FLAGS = {
   art: true,          // Chat 2: real models from art/ (a box of the right size where one is missing)
-  rooms: false,       // Chat 3: floor plans, upper floors and objects from things/
+  rooms: true,        // Chat 3: floor plans, upper floors and objects from things/
   combat: false,      // Chat 4: weapons, hordes and crowds from combat/
-  people: false,      // Chat 5: who lives and works where, talk, phone from people/
-  shells: false,      // Chat 1 with 2: outsides from art/shell.js on every building
+  people: true,       // Chat 5: who lives and works where, talk, phone from people/
+  shells: true,       // Chat 1 with 2: outsides from art/shell.js on every building
   hills: true,        // Chat 1: real ground heights
   traffic: true,      // Chat 1: moving cars
   far: true,          // Chat 1: the city beyond the near squares
