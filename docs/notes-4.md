@@ -36,20 +36,22 @@ Owns: `combat/ lastflight/`
 - 02:10 Storms (`storm.js`): every week or two from the third week, with roofs torn open, limbs across the street to chop up, and sometimes a hole over your own back room (four boards, ten nails). Wasps over front doors from the fourth month (`wild.js`). Stores run bare after two weeks, kitchens after months.
 - 02:10 One bag (`bag.js`): what you take off a real shelf or out of a real trunk (things/, Chat 3) lands in the pack of this game as what it is good for, trunks hold what this game wants in there, and the builder of things/ costs boards, nails and hours.
 - 02:10 146 medals. All fourteen days played from beginning to end by the helper; a man in the river, an Alamo courtyard that never got quiet, and attackers stuck behind walls are mended.
+- 03:15 A car radio (`carradio.js`, music in `band.js`, words in `story/radio.js`): four stations that fall silent one after the other, key J, and the dead hear it. People in wheelchairs keep them everywhere (`wheels.js`). The airman can leave in an army truck, the police officer in the patrol car. No more red corners on hips. Cars get dusty, then rusty, with flat tires after a year; pile-ups have burnt-out cars; ivy with real leaves on the walls (`town.js` turns the dials of `art/age.js` and the seasons).
+- 03:15 Nobody runs against a wall for minutes: people in a panic without a way out go down on their knees and try again, somebody sent somewhere who is stuck arrives when nobody looks, people with a name who wait behind a door are left alone (`crowd.js`, `stage.js`: `veil`).
 
 ## Next
 
 1. The other ways out of every day (the helper is at it), and the weekend twice.
 2. Phone: 844 by 390 and upright, memory, everything a thumb has to reach.
 3. A look at every day with the eyes: a picture every twenty seconds, sheet by sheet.
-4. Radio calls that want to trade, letters between the places, a night visit, help at a raid.
+4. Radio calls that want to trade, letters between the places, help at a raid with everybody there at once.
 
 ## Where things are in `lastflight/js/`
 
 - `game.js` a run from beginning to end, `menu.js` pages, `hud.js` everything on the glass, `state.js` the flags (`L.F`) and small helpers, `save.js` slots.
 - `stage.js` `works.js` `works2.js` `weekendstage.js` act the scripts out (one method for each word of the script), `sites.js` `places.js` say where everything is, `crowds.js` fills places, `effects.js` `effects2.js` smoke, helicopters, wrecks, `kit.js` small models from code, `dress.js` clothes.
 - `sets.js` pieces a story needs and the city doesn't have (gates that shut, fences, asphalt, animals, tents, flags) and what clears a place for them (`clearLot`, `clearGreen`), `decks.js` floors that travel (boat, bus) or climb (airstairs), `riders.js` people in cars.
-- `ruin.js` what the ground is made of (`surfaceAt`), grass, weeds, litter; `scenes.js` places with a story (add one to `KIND`); `burnt.js` fires, soot, vines; `wild.js` animals; `garage.js` cars; `storm.js` weather damage; `others.js` other people; `bag.js` the bag and the trunk; `quiet.js` buttons of the city that stay away here. `parts.js` imports them all.
+- `roomlight.js` people in lit rooms at night, `town.js` the city's own people leave, cars age, seasons. `ruin.js` what the ground is made of (`surfaceAt`), grass, weeds, litter; `scenes.js` places with a story (add one to `KIND`); `burnt.js` fires, soot, vines; `wild.js` animals; `garage.js` cars; `storm.js` weather damage; `others.js` other people; `bag.js` the bag and the trunk; `quiet.js` buttons of the city that stay away here. `parts.js` imports them all.
 - `needs.js` `items.js` `loot.js` `pack.js` body and belongings, `fort.js` building and raids, `crew.js` `people.js` those who live with you, `after.js` the days after, `later.js` going on as somebody else, `medals.js` `medals-data.js` medals, `across.js` from the other game.
 
 ## How the scripts work

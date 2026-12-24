@@ -11,7 +11,8 @@ export class Teller {
   ok(c) { return test(c, new Proxy({}, { get: (_, k) => this.see(k) })); }
   *act(verb, s, ...x) { const f = this.stage[verb]; if (!f) throw Error('the stage cannot ' + verb); const r = f.call(this.stage, s, this, ...x); return isGen(r) ? yield* r : r; }
   // runs steps until one of them leads elsewhere: { scene } or { end }
-  *run(l, sub) { for (const s of l || []) { const r = yield* this.step(s); if (r && (r.scene || r.end)) return r; } }
+  // a new day that begins somewhere else: the city is fetched once, for the place where it goes on
+  *run(l, sub) { l = l || []; for (let i = 0; i < l.length; i++) { let s = l[i]; if (s && s.do === 'day' && l[i + 1]?.do === 'place') s = { ...s, at: l[i + 1].id }; const r = yield* this.step(s); if (r && (r.scene || r.end)) return r; } }
   *step(s) {
     const F = this.F; if (s.if && !this.ok(s.if)) return; this.log.push(s.do); if (this.log.length > 60) this.log.shift();
     switch (s.do) {
