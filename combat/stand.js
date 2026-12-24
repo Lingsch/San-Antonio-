@@ -1,6 +1,6 @@
 // A stand-in for the engine: a flat field, a sun with shadows, walking, a camera behind the shoulder, keys and touch. The test pages run on it, and Last Flight Out
 // can start on it while the city is not there. It answers only what combat needs; Chat 1's engine replaces all of it.
-import * as THREE from 'three';
+import * as THREE from './three.js';
 import { CrowdView, U, toon, dmap } from './view.js'; import { Crowd, clamp, lerp, damp, wrap, turn, mulberry } from './crowd.js'; import { Combat, W } from './combat.js'; import { Field } from './field.js'; import { FX } from './fx.js'; import { FighterView } from './fighter.js'; import { person } from './looks.js'; import { Held, armInfo } from './arms.js';
 const { sin, cos, min, max, hypot, atan2, PI, abs } = Math;
 export class Stand {

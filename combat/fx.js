@@ -1,6 +1,6 @@
 // What a fight throws into the air: blood that is brief and flat, dust, sparks, shells, muzzle flash, tracers, splinters, glass, flames, smoke, and the streak behind a swing.
 // All of it is two draw calls, one for what flies and one for what lies on the ground.
-import * as THREE from 'three';
+import * as THREE from './three.js';
 import { U } from './view.js';
 const { sin, cos, random, min, max, hypot, PI, floor } = Math, rnd = (a = 1, b) => b === undefined ? random() * a : a + random() * (b - a), pick = a => a[floor(random() * a.length)];
 const N = 1800, ND = 220;

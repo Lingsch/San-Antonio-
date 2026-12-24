@@ -1,6 +1,6 @@
 // Weapons and carried things, modeled in code, until art/wpn and things/models have the real ones (Art.get wins when it has the id).
 // The grip is at 0. A blade or a club points up (+y); a barrel points ahead (+z) with its top up. mount() turns both into the right hand.
-import * as THREE from 'three';
+import * as THREE from './three.js';
 import { toon, U } from './view.js';
 const { PI, sin, cos, max } = Math, hex = h => [(h >> 16 & 255) / 255, (h >> 8 & 255) / 255, (h & 255) / 255];
 class Mk { constructor() { this.P = []; this.N = []; this.C = []; this.I = []; }

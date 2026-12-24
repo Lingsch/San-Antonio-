@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Combat: people and motions</title>
 <style>html,body{margin:0;height:100%;background:#b9c9d4;overflow:hidden;font:600 13px system-ui}canvas{display:block}</style>
-<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script></head><body><script type="module">
-import * as THREE from 'three'; import { CrowdView, U, toon } from './view.js'; import { person, kill, brute, bloater, deadSoldier, FOLK } from './looks.js'; import { BODIES } from './body.js'; import { CLIPS } from './rig.js';
+</head><body><script type="module">
+import * as THREE from './three.js'; import { CrowdView, U, toon } from './view.js'; import { person, kill, brute, bloater, deadSoldier, FOLK } from './looks.js'; import { BODIES } from './body.js'; import { CLIPS } from './rig.js';
 const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setPixelRatio(1); R.setSize(innerWidth, innerHeight); R.outputColorSpace = THREE.LinearSRGBColorSpace; document.body.append(R.domElement); const S = new THREE.Scene(); S.background = new THREE.Color(0xb9c9d4); const cam = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, .1, 300), V = new CrowdView({ cap: 512 }); S.add(V.group);
 const gg = new THREE.PlaneGeometry(200, 200).rotateX(-Math.PI / 2); gg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(gg.attributes.position.count * 3).fill(1), 3)); S.add(new THREE.Mesh(gg, toon({ tint: 0xa8a294, speck: .3 }))); U.uFogNear.value = 60;

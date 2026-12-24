@@ -1,7 +1,7 @@
 // Draws everybody a crowd holds. One shape is one draw call however many wear it; every motion sits in one texture that the graphics card reads, so
 // eight hundred of the dead cost about as much as eight people. What is on a body (face, seams, buttons, wounds) is painted by the shader from the place
 // it has on a person standing still, so it is sharp at any distance and needs no pictures.
-import * as THREE from 'three';
+import * as THREE from './three.js';
 import { BONES, BI, NB, bake, pointOf } from './rig.js';
 import { makeBody, BODIES } from './body.js';
 THREE.ColorManagement.enabled = false;               // colors are used as written, like Wayfarer
@@ -26,7 +26,7 @@ export function setLight(l, u) { light = l; uni = { ...U, ...u }; for (const m o
 const VERT = /* glsl */`
 precision highp float; precision highp int; precision highp sampler2D;
 in vec4 aBone; in vec4 aTone; in vec4 iA; in vec4 iB; in vec4 iC; in vec4 iD;
-uniform sampler2D uAnim, uLive, uPal; uniform vec3 uOrg;
+uniform sampler2D uAnim, uLive, uPal;
 out vec3 vR; out vec3 vN; out vec3 vW; out vec3 vCol; out float vSh0; out float vD; flat out int vSlot; flat out int vTag; flat out int vLimb; flat out vec4 vI; flat out int vRow;
 LIGHTVERT
 vec4 tx(int f, int k){ if (f >= ${LIVE}) return texelFetch(uLive, ivec2(k, f - ${LIVE}), 0); int i = f * 45 + k; return texelFetch(uAnim, ivec2(i % ${AW}, i / ${AW}), 0); }
@@ -37,10 +37,10 @@ void main(){
   vec4 p = vec4(position, 1.); vec3 q, m, q2, m2; int f0 = int(iB.x + .5); at(f0, p, normal, q, m);
   if (iB.z > .01) { at(int(iB.y + .5), p, normal, q2, m2); q = mix(q, q2, iB.z); m = mix(m, m2, iB.z); }
   if (iC.y > .01) { at(int(iC.x + .5), p, normal, q2, m2); q = mix(q, q2, iC.y); m = mix(m, m2, iC.y); }
-  q *= vec3(iD.x * iD.z, iD.x, iD.x * iD.z); float s = sin(iA.w), c = cos(iA.w); q = vec3(q.x * c + q.z * s, q.y, -q.x * s + q.z * c); vN = normalize(vec3(m.x * c + m.z * s, m.y, -m.x * s + m.z * c)); vW = q + iA.xyz - uOrg;
+  q *= vec3(iD.x * iD.z, iD.x, iD.x * iD.z); float s = sin(iA.w), c = cos(iA.w); q = vec3(q.x * c + q.z * s, q.y, -q.x * s + q.z * c); vN = normalize(vec3(m.x * c + m.z * s, m.y, -m.x * s + m.z * c)); vW = (modelMatrix * vec4(q + iA.xyz, 1.)).xyz;
   vR = position; vSlot = int(aTone.x + .5); vTag = int(aTone.w + .5); vLimb = limb; vSh0 = aTone.y / 255.; vRow = int(iB.w + .5); vI = vec4(iC.w, iD.y, iD.w, float(vRow)); vCol = texelFetch(uPal, ivec2(vSlot, vRow), 0).rgb;
   LIGHTVMAIN
-  vec4 mv = viewMatrix * modelMatrix * vec4(vW, 1.); vD = -mv.z; gl_Position = gone ? vec4(2., 2., 2., 1.) : projectionMatrix * mv; if (gone) vR = position;
+  vec4 mv = viewMatrix * vec4(vW, 1.); vD = -mv.z; gl_Position = gone ? vec4(2., 2., 2., 1.) : projectionMatrix * mv; if (gone) vR = position;
 }`;
 const PAINT = /* glsl */`
 float h1(vec3 p){ p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
@@ -123,19 +123,20 @@ const tex = (d, w, h, type, fmt = THREE.RGBAFormat) => { const t = new THREE.Dat
 export class CrowdView {
   constructor(o = {}) {
     this.cap = o.cap || 1024; this.liveN = o.live || 32; this.group = new THREE.Group(); this.group.name = 'crowd'; this.org = new THREE.Vector3(); this.B = bake(o.clips); this.at = this.B.at; const H = Math.ceil(this.B.frames * 45 / AW), D = new Float32Array(AW * H * 4); D.set(this.B.data); this.anim = tex(D, AW, H, THREE.FloatType); this.liveD = new Float32Array(45 * this.liveN * 4); this.live = tex(this.liveD, 45, this.liveN, THREE.FloatType); this.liveUsed = 0; this.palD = new Uint8Array(16 * this.cap * 4); this.pal = tex(this.palD, 16, this.cap, THREE.UnsignedByteType);
-    this.buckets = new Map(); this.lodAt = o.lod || [16, 46]; this.unis = { uAnim: { value: this.anim }, uLive: { value: this.live }, uPal: { value: this.pal }, uOrg: { value: this.org } }; this.mat = this.make(FRAG); this.dmat = this.make(DFRAG); this.drawn = 0;
+    this.buckets = new Map(); this.lodAt = o.lod || [16, 46]; this.unis = { uAnim: { value: this.anim }, uLive: { value: this.live }, uPal: { value: this.pal } }; this.ox = this.oz = 0; this.mat = this.make(FRAG); this.dmat = this.make(DFRAG); this.drawn = 0;
   }
   make(frag) { const m = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: {}, vertexShader: '', fragmentShader: '' }), me = this; m.rebuild = () => { m.uniforms = { ...uni, ...me.unis }; const plain = frag === DFRAG; const pre = 'uniform mat4 modelMatrix, viewMatrix, projectionMatrix; uniform vec3 cameraPosition; in vec3 position; in vec3 normal;\n'; m.vertexShader = VERT.replace('precision highp float;', 'precision highp float; ' + pre).replace('LIGHTVERT', plain ? '' : light.vert.replace(/\bvarying\b/g, 'out')).replace('LIGHTVMAIN', plain ? '' : light.vmain); m.fragmentShader = frag.replace('LIGHTFRAG', () => light.frag.replace(/\bvarying\b/g, 'in')); m.needsUpdate = true; }; m.rebuild(); m.isCrowd = true; mats.push(m); return m; }
   bucket(name, lod) { const k = name + '|' + lod; let b = this.buckets.get(k); if (b) return b; const g0 = makeBody(name, lod), g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(g0.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(g0.nor, 3)); g.setAttribute('aBone', new THREE.BufferAttribute(g0.bone, 4)); g.setAttribute('aTone', new THREE.BufferAttribute(g0.tone, 4)); g.setIndex(new THREE.BufferAttribute(g0.idx, 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6);
-    b = { g, n: 0, size: 0, tris: g0.tris, A: [] }; const mesh = b.mesh = new THREE.Mesh(g, this.mat); mesh.customDepthMaterial = this.dmat; mesh.userData.depthMat = this.dmat; mesh.frustumCulled = false; mesh.castShadow = lod < 2; mesh.name = 'crowd ' + k; this.group.add(mesh); this.grow(b, 16); this.buckets.set(k, b); return b; }
+    b = { g, n: 0, size: 0, tris: g0.tris, A: [] }; const mesh = b.mesh = new THREE.Mesh(g, this.mat); mesh.customDepthMaterial = this.dmat; mesh.userData.depthMat = this.dmat; mesh.userData.depth = this.dmat; mesh.frustumCulled = false; mesh.castShadow = lod < 2; mesh.name = 'crowd ' + k; this.group.add(mesh); this.grow(b, 16); this.buckets.set(k, b); return b; }
   grow(b, n) { const old = b.A; b.size = n; b.A = ['iA', 'iB', 'iC', 'iD'].map((k, i) => { const a = new Float32Array(n * 4); if (old[i]) a.set(old[i]); const t = new THREE.InstancedBufferAttribute(a, 4); t.setUsage(THREE.DynamicDrawUsage); b.g.setAttribute(k, t); return a; }); b.g._maxInstanceCount = undefined; }
   // colors and patterns of one person. L: { skin, dead, top, tp, top2, pants, lp, hair, beard, shoes, age, acc, hat, band, iris, lips }
   look(row, L) { const D = this.palD, o = row * 64, put = (i, c, a = 0) => { D[o + i * 4] = c >> 16 & 255; D[o + i * 4 + 1] = c >> 8 & 255; D[o + i * 4 + 2] = c & 255; D[o + i * 4 + 3] = Math.max(0, Math.min(255, Math.round(a * 255))); }, v = (x, d) => x === undefined || x === null ? d : x; put(0, v(L.skin, 0xc88f66), L.dead || 0); put(1, v(L.top, 0x4f6f9f), (L.tp || 0) / 31); put(2, v(L.top2, 0xe8e0d0), 0); put(3, v(L.pants, 0x34507a), (L.lp || 0) / 31); put(4, v(L.hair, 0x2a1c14), (L.beard || 0) / 15); put(5, v(L.shoes, 0x3a3230), L.age || 0); put(6, v(L.acc, 0xd8a83a), 0); put(7, v(L.hat, 0x2a2c34), L.band ? 1 : 0); put(8, 0xf2eee2, 0); put(9, v(L.blood, 0x4a0d10), 0); put(10, v(L.iris, 0x4a3020), L.shut || 0); put(11, v(L.lips, 0xa85a50), v(L.lipk, .5)); this.pal.needsUpdate = true; }
-  begin() { for (const b of this.buckets.values()) b.n = 0; this.liveUsed = 0; this.drawn = 0; }
+  // ox, oz: where the group hangs. everybody is written down from there, so that far from the middle of the map nothing trembles
+  begin(ox = 0, oz = 0) { this.ox = ox; this.oz = oz; this.group.position.set(ox, 0, oz); for (const b of this.buckets.values()) b.n = 0; this.liveUsed = 0; this.drawn = 0; }
   // a pose of somebody's own for this frame: the finished matrices go in, the frame number to show comes out
   ownPose(skin) { if (this.liveUsed >= this.liveN) return -1; this.liveD.set(skin, this.liveUsed * 180); this.live.needsUpdate = true; return LIVE + this.liveUsed++; }
   // body, how far off, where, which frames, and what is missing
-  put(body, lod, x, y, z, yaw, f0, f1, t, row, fp, wp, mask, blood, scale, flash, wide, fade) { const b = this.bucket(body, lod); if (b.n >= b.size) this.grow(b, b.size * 2); const o = b.n++ * 4, A = b.A; let q = A[0]; q[o] = x; q[o + 1] = y; q[o + 2] = z; q[o + 3] = yaw; q = A[1]; q[o] = f0; q[o + 1] = f1; q[o + 2] = t; q[o + 3] = row; q = A[2]; q[o] = fp; q[o + 1] = wp; q[o + 2] = mask; q[o + 3] = blood; q = A[3]; q[o] = scale; q[o + 1] = flash; q[o + 2] = wide; q[o + 3] = fade; this.drawn++; }
+  put(body, lod, x, y, z, yaw, f0, f1, t, row, fp, wp, mask, blood, scale, flash, wide, fade) { const b = this.bucket(body, lod); if (b.n >= b.size) this.grow(b, b.size * 2); const o = b.n++ * 4, A = b.A; let q = A[0]; q[o] = x - this.ox; q[o + 1] = y; q[o + 2] = z - this.oz; q[o + 3] = yaw; q = A[1]; q[o] = f0; q[o + 1] = f1; q[o + 2] = t; q[o + 3] = row; q = A[2]; q[o] = fp; q[o + 1] = wp; q[o + 2] = mask; q[o + 3] = blood; q = A[3]; q[o] = scale; q[o + 1] = flash; q[o + 2] = wide; q[o + 3] = fade; this.drawn++; }
   end() { let tris = 0, calls = 0; for (const b of this.buckets.values()) { b.mesh.visible = b.n > 0; b.g.instanceCount = b.n; if (!b.n) continue; calls++; tris += b.n * b.tris; for (const k of ['iA', 'iB', 'iC', 'iD']) { const a = b.g.attributes[k]; a.clearUpdateRanges ? (a.clearUpdateRanges(), a.addUpdateRange(0, b.n * 4)) : (a.updateRange.offset = 0, a.updateRange.count = b.n * 4); a.needsUpdate = true; } } this.tris = tris; this.calls = calls; }
   // where a bone is in the world at a frame: for what a hand holds, for a muzzle, for a wound. out: 12 numbers, three rows
   boneAt(f, bone, x, y, z, yaw, scale, out) { const D = f >= LIVE ? this.liveD : this.B.data, o = (f >= LIVE ? (f - LIVE) : f) * 180 + bone * 12, s = Math.sin(yaw), c = Math.cos(yaw), g = this.restG[bone]; for (let j = 0; j < 4; j++) { const add = j === 3; let a = D[o + j], b = D[o + 4 + j], d = D[o + 8 + j]; if (add) { a += D[o] * g[0] + D[o + 1] * g[1] + D[o + 2] * g[2]; b += D[o + 4] * g[0] + D[o + 5] * g[1] + D[o + 6] * g[2]; d += D[o + 8] * g[0] + D[o + 9] * g[1] + D[o + 10] * g[2]; a *= scale; b *= scale; d *= scale; } out[j] = a * c + d * s + (add ? x : 0); out[4 + j] = b + (add ? y : 0); out[8 + j] = -a * s + d * c + (add ? z : 0); } return out; }

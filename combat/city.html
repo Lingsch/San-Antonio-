@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Combat in the city</title><link rel="icon" href="data:,"></head><body><canvas id="c" tabindex="0"></canvas>
+<script type="module">
+import { start } from '../engine/boot.js'; import { War, Crowd, Combat, FX, W } from './index.js'; import { person } from './looks.js'; import { P } from '../engine/walk.js'; import { cam } from '../engine/cam.js';
+const q = new URLSearchParams(location.search), n = (k, d) => q.has(k) ? +q.get(k) : d, rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+await start({ at: { x: n('x', -34), z: n('z', 40), yaw: n('yaw', 2.4) }, clock: n('h', 15) * 60, past: n('past', 0), stage: n('stage', 1), still: q.has('test'), test: q.has('test'), tex: n('tex', q.has('test') ? 512 : undefined) });
+const { Folk } = await import('../engine/folk.js'); await Folk.load(); War.start(); War.body(P, person(rng(12), { body: 'm_shirt' }), !q.has('plain')); P.hand = { id: q.get('w') || 'bat' }; if (W[P.hand.id].mag) P.hand.mag = W[P.hand.id].mag;
+Object.assign(window, { War, Crowd, Combat, FX, W, P, cam, give: id => { P.hand = { id, mag: W[id].mag }; }, far: (k, n, dx = 0, dz = -30, r = 12, o) => Crowd.spawn(k, n, P.x + dx, P.z + dz, r, o), run: (n = 30) => { for (let i = 0; i < n; i++) sa.frame(1 / 30); } }); window.ready = 1;
+addEventListener('keydown', e => { if (e.code === 'KeyZ') far('dead', 40, 0, -40, 14); if (/^Digit/.test(e.code)) give(['bat', 'machete', 'axe', 'pistol', 'shotgun', 'carbine', 'rifle', 'molotov', 'grenade'][+e.code.slice(5) - 1] || 'fists'); });
+</script></body></html>
