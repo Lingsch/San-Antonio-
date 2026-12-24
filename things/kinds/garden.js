@@ -13,5 +13,5 @@ const G = (id, s) => K('green_' + id, 'Young plant', s, .3, 'plant', 0, 'look', 
 K('garden_row', 'Vegetable patch', [2.4, .1, 1.2], 200, 'stone', 0, 'harvest plant water', 'soil', { fix: 'floor', flat: 1, in: { l: 400, n: 1, door: 'open', soil: 1 } });
 export const CROPS = Object.values(KIND).filter(d => d.crop).map(d => ({ k: d.id, ...d.crop }));
 // where plants stand in a bed: [[x, z], ...] at height y
-export const SOIL = { garden_row: { y: .085, at: grid(4, 2, .58, .56) }, planter_box: { y: .3, at: grid(3, 2, .56, .4) }, flower_pot: { y: .235, at: [[0, 0]], small: .8 }, plant_pot: { y: .2, at: [[0, 0]], small: .8 } };
+export const SOIL = { garden_row: { y: .085, at: grid(4, 2, .58, .56) }, planter_box: { y: .3, at: grid(3, 2, .56, .4) }, flower_pot: { y: .235, at: [[0, 0]], small: .8 }, tire_planter: { y: .176, at: [[-.1, -.06], [.1, -.05], [0, .12]], small: .8 }, street_planter: { y: .462, at: [[-.14, -.08], [.14, -.08], [0, .15]] }, plant_pot: { y: .2, at: [[0, 0]], small: .8 } };
 function grid(nx, nz, dx, dz) { const o = []; for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) o.push([(i - (nx - 1) / 2) * dx, (j - (nz - 1) / 2) * dz]); return o; }

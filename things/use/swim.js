@@ -1,6 +1,6 @@
 // In and out of a pool, and looking after it.
 //   Act.do(who, 'use', { id: pool, verb: 'swim' | 'lamp' | 'skim' | 'clear' })      X.inPool(who)  the pool somebody is in
-import { G, S, X, Bus, onStep } from '../../engine/core.js';
+import { G, S, X, Bus, onStep, onFrame } from '../../engine/core.js';
 import { addIcons } from '../../engine/icons.js';
 import { P as You } from '../../engine/walk.js';
 import { KIND } from '../kinds/index.js';
@@ -9,6 +9,8 @@ import { VERB, the, done, gain, getUp } from './verbs.js';
 import { bodyOf, whereIs } from './aim.js';
 import { holding, move as motion } from './hands.js';
 import { feeds } from './grid.js';
+import { Yard } from './live.js';
+import { puff } from '../view/steam.js';
 import { mark, count, give, ownerOf } from './state.js';
 const { min, max, abs, hypot, cos, sin, atan2 } = Math, clamp = (v, a, b) => (v < a ? a : v > b ? b : v), D = (id, o) => { VERB[id] = { id, icon: 'use', ...o }; }, tell = (who, s) => { if (who === 'you') X.tell?.(s); };
 addIcons({ swim: 'M2 17.200c1.700 0 1.700 1.200 3.400 1.200s1.700-1.200 3.300-1.200 1.700 1.200 3.300 1.200 1.700-1.200 3.400-1.200 1.700 1.200 3.300 1.200 1.700-1.200 3.300-1.200v2.300c-1.700 0-1.700 1.200-3.300 1.200s-1.700-1.200-3.300-1.200-1.700 1.200-3.400 1.200-1.600-1.200-3.300-1.200-1.700 1.200-3.300 1.200S3.700 19.500 2 19.500zM17.500 6.500a2.300 2.300 0 1 1 0 4.600 2.300 2.300 0 0 1 0-4.600zM3.500 15l5-4.200-2-2.600 5.600-3.700 1.200 1.700-3.400 2.400 5.100 6.600c-1.300.3-1.700 1-3 1-1.700 0-1.700-1.200-3.300-1.200S6.700 16.200 5 16.200z', ladder2: 'M7 2h2.200v3h5.600V2H17v20h-2.200v-3H9.200v3H7zm2.200 5v3h5.600V7zm0 5v3h5.600v-3zM9.200 17h5.600z', net: 'M14.500 2h7v7l-2.600 1.200L4 22l-2-2L13.300 5.100zm1.700 1.800v3.100l2.700 1.200.9-.4V3.800z' });
@@ -33,4 +35,10 @@ for (const k of ['pool_big', 'pool_small', 'pool_round']) for (const u of ['skim
 X.offers.push(() => { if (You.car || G.menu || You.sits || You.act || !Pools.size) return null; const p = inIt(You); if (!p || !low(p, You)) return null; const [u, v] = local(p, You.x, You.z), e = p.q.r ? p.q.r - hypot(u, v) : min(p.w - abs(u), p.d - abs(v)); return e < .95 ? { label: 'Climb out', icon: 'swim', key: 'E', top: 1.2, act: () => climbOut('you', p) } : null; });
 // swimming is fun, makes clean and tires; warm water with bubbles is rest
 let st = 0; onStep(dt => { if ((st += dt) < 2) return; const s = st; st = 0; for (const w of S.players?.length ? S.players.map(p => p.id || 'you') : ['you']) { const b = bodyOf(w), t = b?.sits?.t; if (t && KIND[t.k]?.basin?.hot) { gain(w, { clean: s * .5, fun: s * (t.st?.on ? .5 : .2) }); continue; } const p = inIt(b); if (!p || !low(p, b) || p.t.st?.dry) continue; const v = clamp((b.speed || 0) / 1.5, 0, 1); gain(w, { clean: s * (p.green > .4 ? -.6 : .45), fun: s * (.12 + .3 * v), ...(b.swim ? { skill: { swimming: s * .02 * v } } : {}) }); } }, 25.3);
-void Bus; void the; void whereIs; void floorOf;
+// ---------- fire hydrants: a wrench opens one, a car breaks one off. The water stands in the air until the city shuts it off, or until there is no more pressure ----------
+const JET = new Map(), press = () => { const f = X.waterOff?.(); return f === undefined ? 1 : f ? 0 : 1; };
+export function openHydrant(who, t) { const on = !t.st?.open; if (on) { const h = holding(who), w = /wrench|pliers|lug/.test(h?.k || '') || ['pipe_wrench', 'adjustable_wrench', 'wrench'].some(k => count(who, k) > 0); if (!w) { tell(who, 'The nut on top wants a big wrench'); return false; } } motion(who, 'use', { d: 1.3, end() { mark(t, { open: on ? 1 : null, till: on ? (S.clock || 0) + 240 : null }); if (on) Bus.emit('noise', { x: t.x, z: t.z, radius: 26, by: who, type: 'water', snd: 'water' }); } }); return done(who, t, on ? 'openhydrant' : 'shuthydrant', on ? { gives: { fun: 4 } } : {}); }
+D('hydrant', { icon: 'swim', label: t => (t.st?.open ? 'Shut the hydrant' : 'Open the hydrant'), run: openHydrant });
+X.burst = o => { const t = o.things?.[0]; if (t?.k === 'hydrant') { mark(t, { open: 1, broken: 1, till: (S.clock || 0) + 360 }); X.splash?.(t.x, t.y, t.z, 1.5); } };
+let ht = 0; onFrame(dt => { if ((ht -= dt) < 0) { ht = .7; JET.clear(); const e = G.eye; for (const L of Yard.values()) { const t = L.t; if (t.k !== 'hydrant' || !t.st?.open) continue; if ((t.st.till || 0) < (S.clock || 0) || !press()) { mark(t, { open: null, till: null }); continue; } if (hypot(t.x - e.x, t.z - e.z) < 60) JET.set(t.id, t); } } for (const t of JET.values()) { const n = Math.random() < dt * 60 ? 2 : 1, up = t.st.broken; for (let i = 0; i < n; i++) { const a = t.yaw || 0, r = up ? .1 : .3; if (up) puff(t.x + (Math.random() - .5) * r, t.y + .2 + Math.random() * 2.6, t.z + (Math.random() - .5) * r, { kind: 'water', size: .34, up: 5.5 }); else { const k = Math.random() * 2.8, y = t.y + .4 - k * k * .05; puff(t.x + sin(a) * (.2 + k), max(t.y + .06, y), t.z + cos(a) * (.2 + k), { kind: 'water', size: .2 + k * .07, up: .5 }); } } } }, 75.7);
+void the; void whereIs; void floorOf;
