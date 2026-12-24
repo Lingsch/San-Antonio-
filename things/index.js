@@ -12,6 +12,7 @@ import { putIn, LIVE } from './use/live.js';
 import { useInfo } from './plans/fill.js';
 import { manifest } from './models/load.js';
 import './use/act.js';
+import './use/shop.js';
 import { lookIn } from './use/panel.js';
 import { KIND } from './kinds/index.js';
 import { useShapes } from './view/icon.js';
