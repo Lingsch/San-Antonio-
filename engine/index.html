@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<title>San Antonio in 3D</title><link rel="icon" href="data:,"></head><body><canvas id="c" tabindex="0"></canvas>
+<script type="module">
+import { start } from './boot.js';
+const q = new URLSearchParams(location.search), n = k => q.has(k) ? +q.get(k) : undefined;
+start({ at: q.has('x') ? { x: n('x'), z: n('z'), yaw: n('yaw') || 0 } : undefined, clock: q.has('h') ? n('h') * 60 : undefined, still: q.has('test'), test: q.has('test'), tex: n('tex') }).catch(e => { console.error(e); document.querySelector('#uload span').textContent = 'It did not start: ' + e.message; });
+</script></body></html>

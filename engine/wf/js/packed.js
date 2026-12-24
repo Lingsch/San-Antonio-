@@ -1,0 +1,7 @@
+// The squeezed model files (art/armor and art/gear/g): gzip round a line of JSON, then each column of numbers as differences
+// from the one before it, low bytes apart from high ones. About a third of the size of the plain ones.
+export const unzip = b => typeof DecompressionStream === 'undefined' ? import('./inflate.js').then(m => m.gunzip(new Uint8Array(b))) : new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer().then(x => new Uint8Array(x));
+export function openPacked(b, joints) { const n = b[0] | b[1] << 8 | b[2] << 16 | b[3] << 24, h = JSON.parse(new TextDecoder().decode(b.subarray(4, 4 + n))), { nv, ni } = h; let o = 4 + n;
+  const wide = (len, cols) => { const m = len * cols, out = new Uint16Array(m); for (let c = 0; c < cols; c++) { let v = 0; for (let i = 0; i < len; i++) { v = v + b[o + c * len + i] + (b[o + m + c * len + i] << 8) & 65535; out[i * cols + c] = v; } } o += m * 2; return out; };
+  const thin = (T, len, cols) => { const out = new T(len * cols); for (let c = 0; c < cols; c++) { let v = 0; for (let i = 0; i < len; i++) { v = v + b[o + c * len + i] & 255; out[i * cols + c] = v; } } o += len * cols; return out; };
+  const s = { ...h, q: wide(nv, 3), ix: wide(ni, 1) }; s.n = thin(Int8Array, nv, 3); s.c = thin(Uint8Array, nv, 3); s.z = b.slice(o, o + nv); o += nv; if (h.m) { s.k = b.slice(o, o + nv); o += nv; s.w = b.slice(o, o + nv); o += nv; } if (joints) s.g = thin(Uint8Array, nv, 5); return s; }

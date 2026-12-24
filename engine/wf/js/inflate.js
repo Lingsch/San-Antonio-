@@ -1,0 +1,14 @@
+// Wayfarer: a small gzip reader, for browsers without DecompressionStream (Safari before 16.4). Loaded only if it is needed.
+const LB = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258], LX = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0];
+const DB = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577], DX = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13], ORD = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
+function tree(len) { const n = new Uint16Array(16), at = new Uint16Array(16), sym = new Uint16Array(len.length); for (const l of len) n[l]++; n[0] = 0; for (let i = 1; i < 16; i++) at[i] = at[i - 1] + n[i - 1]; for (let i = 0; i < len.length; i++) if (len[i]) sym[at[len[i]]++] = i; return { n, sym }; }
+export function gunzip(b) { let p = 10; const fl = b[3]; if (fl & 4) p += 2 + b[p] + (b[p + 1] << 8); if (fl & 8) while (b[p++]); if (fl & 16) while (b[p++]); if (fl & 2) p += 2;
+  const e = b.length, size = b[e - 4] | b[e - 3] << 8 | b[e - 2] << 16 | b[e - 1] << 24, out = new Uint8Array(size); let o = 0, bit = 0, hold = 0;
+  const bits = k => { while (bit < k) { hold |= b[p++] << bit; bit += 8; } const v = hold & (1 << k) - 1; hold >>>= k; bit -= k; return v; };
+  const read = t => { let code = 0, first = 0, at = 0; for (let l = 1; l < 16; l++) { code |= bits(1); const c = t.n[l]; if (code - c < first) return t.sym[at + (code - first)]; at += c; first = first + c << 1; code <<= 1; } throw Error('bad code'); };
+  let last = 0; while (!last) { last = bits(1); const kind = bits(2);
+    if (!kind) { hold = bit = 0; const n = b[p] | b[p + 1] << 8; p += 4; out.set(b.subarray(p, p + n), o); p += n; o += n; continue; }
+    let L, D; if (kind === 1) { const l = new Uint8Array(288); l.fill(8, 0, 144); l.fill(9, 144, 256); l.fill(7, 256, 280); l.fill(8, 280); L = tree(l); D = tree(new Uint8Array(30).fill(5)); }
+    else { const nl = bits(5) + 257, nd = bits(5) + 1, nc = bits(4) + 4, c = new Uint8Array(19); for (let i = 0; i < nc; i++) c[ORD[i]] = bits(3); const C = tree(c), l = new Uint8Array(nl + nd); for (let i = 0; i < nl + nd;) { const s = read(C); if (s < 16) l[i++] = s; else { let v = 0, r; if (s === 16) { v = l[i - 1]; r = 3 + bits(2); } else r = s === 17 ? 3 + bits(3) : 11 + bits(7); while (r--) l[i++] = v; } } L = tree(l.subarray(0, nl)); D = tree(l.subarray(nl)); }
+    for (;;) { const s = read(L); if (s < 256) out[o++] = s; else if (s === 256) break; else { const n = LB[s - 257] + bits(LX[s - 257]), d = read(D), far = DB[d] + bits(DX[d]); for (let i = 0; i < n; i++, o++) out[o] = out[o - far]; } } }
+  return out; }
