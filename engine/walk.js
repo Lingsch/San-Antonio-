@@ -9,7 +9,7 @@ import { cam } from './cam.js';
 export const WALK = { stroll: 1.6, walk: 3.3, run: 6.1, duck: 1.35, swim: 1.5, jump: 5.7, fall: 17, step: .46 };
 // the player as the world sees it: P.x, P.y, P.z, P.yaw. S.players[0] holds what is saved
 export const P = G.player = { id: 'you', kind: 'person', x: 0, y: 0, z: 0, yaw: 0, r: .3, h: 1.75, vx: 0, vy: 0, vz: 0, ground: true, duck: 0, wet: 0, hp: 100, px: 0, py: 0, pz: 0, pyaw: 0, act: null, car: null, frozen: 0, breath: 1 };
-export const floorAt = (x, z, y, r = .2, up = WALK.step) => Math.max(X.hgt(x, z), Solid.top(x, z, y, r, up));
+export const floorAt = (x, z, y, r = .2, up = WALK.step) => Math.max(X.hgt(x, z), Solid.top(x, z, y, r, up), X.deckAt(x, z, y + Math.max(up, .5)));
 X.pushOut = (e, r = .3) => Solid.push(e, r, e.h || 1.7, WALK.step);
 let body = null; export const setBody = async (look, wear) => { await Folk.load(); if (body) { body.root.removeFromParent(); body.dispose(); } body = P.body = Folk.make(look?.seed ?? 'rod', look || {}, wear || {}); G.moving.add(body.root); P.model = body.m; };
 export function teleport(x, z, yaw = P.yaw, y) { P.x = P.px = x; P.z = P.pz = z; P.yaw = P.pyaw = yaw; P.vx = P.vz = P.vy = 0; P.y = P.py = y ?? floorAt(x, z, X.hgt(x, z) + .5); if (S.players) Object.assign(Player('you'), { x, z, yaw }); cam.yaw = yaw; X.moved?.(); }

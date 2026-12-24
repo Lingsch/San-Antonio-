@@ -11,9 +11,9 @@ export const CU = {
 };
 const VERT = /* glsl */`
 uniform mat4 uShM0, uShM1, uShMD; uniform float uShOff, uTime; uniform vec4 uBlow; uniform vec3 uOrg;
-attribute vec4 aCol, aNrm; attribute vec2 aIdf;
+attribute vec4 aCol, aNrm; attribute vec2 aIdf; attribute float aBase; flat varying float vB;
 #ifdef FARV
-attribute vec2 aCell; uniform sampler2D uNearM, uTileM; float aLift;
+attribute vec2 aCell; attribute float aLay; uniform sampler2D uNearM, uTileM; float aLift;
 #endif
 varying vec3 vW, vN, vC; varying vec2 vUv; varying float vAO, vD, vE; flat varying float vL; flat varying vec2 vI; varying vec3 vS0, vS1, vSD;
 void main(){
@@ -27,7 +27,7 @@ void main(){
   #endif
   vec4 wp = vec4(position, 1.); vec3 n = aNrm.xyz; vC = aCol.rgb; vE = 1.;
   #ifdef FARV
-    aLift = mod(aNrm.w * 127. + .5, 128.) > 200. ? 0. : position.y * 83.;
+    aLift = aLay;
   #endif
   #ifdef USE_INSTANCING
     wp = instanceMatrix * wp; n = mat3(instanceMatrix) * n;
@@ -42,7 +42,7 @@ void main(){
       vC = aCol.rgb * instanceColor;
     #endif
   #endif
-  vW = wp.xyz; vN = n; vUv = uv; vAO = aNrm.w; vL = floor(aCol.a * 255. + .5); vI = aIdf;
+  vW = wp.xyz; vN = n; vUv = uv; vAO = aNrm.w; vL = floor(aCol.a * 255. + .5); vI = aIdf; vB = aBase;
   { vec4 so = vec4(vW + vN * uShOff, 1.); vS0 = (uShM0 * so).xyz; vSD = (uShMD * so).xyz; vS1 = (uShM1 * vec4(vW + vN * uShOff * 5., 1.)).xyz; }
   vec4 mv = viewMatrix * wp; vD = -mv.z; gl_Position = projectionMatrix * mv;
   #ifdef FARV
@@ -56,7 +56,7 @@ const HEAD = /* glsl */`
 precision highp float; precision highp int; precision highp sampler2DArray;
 uniform vec3 uSunDir, uSunCol, uShade, uFogCol, uCamPos, uOrg, uSkyT; uniform float uFogNear, uFogFar, uFogMax, uTime, uNight, uLitW, uWetC; uniform vec4 uMist, uSeeC; uniform sampler2D uNz;
 uniform sampler2DArray uAlb, uNrm; uniform sampler2D uNoise, uSign, uName;
-varying vec3 vW, vN, vC; varying vec2 vUv; varying float vAO, vD, vE; flat varying float vL; flat varying vec2 vI;
+varying vec3 vW, vN, vC; varying vec2 vUv; varying float vAO, vD, vE; flat varying float vL; flat varying float vB; flat varying vec2 vI;
 ${LUME}
 vec3 hazed(vec3 c){ vec3 vd = vW - uCamPos; float vl = max(length(vd), .001), hz = (1. - exp(-pow(max(vl - uFogNear, 0.) / uFogFar, 1.15) * 2.3)) * uFogMax; if (uMist.x > 0.) hz = max(hz, uMist.x * (1. - exp(-vl * uMist.w)) * smoothstep(uMist.y + uMist.z, uMist.y, vW.y)); return mix(c, mix(uFogCol, uSunCol, uShP.x * .34 * pow(max(dot(vd / vl, uSunDir), 0.), 5.)), hz); }
 vec3 settle(vec3 c){ return min(c, .82) + .18 * (1. - exp(-max(c - .82, 0.) * 4.2)); }
@@ -65,7 +65,7 @@ float dit(){ return fract(dot(floor(gl_FragCoord.xy), vec2(.5, .25))) + .125; }
 void see(){ if (uSeeC.w <= 0.) return; vec3 sd = uSeeC.xyz - uCamPos; float sl = length(sd); sd /= max(sl, .01); vec3 sr = vW - uCamPos; float st = dot(sr, sd); if (st > 0. && st < sl - .7) { float so = length(sr - sd * st) / (uSeeC.w * (.3 + .7 * st / sl)); if (so < .74 + .5 * dit()) discard; } float cd = length(sr); if (cd < 1.1 && cd < .35 + .9 * dit()) discard; }
 float h12(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 // a room painted behind a pane: g the way the wall faces, y0 its floor. Lit rooms glow after dark
-vec3 roomBehind(vec3 g, float wide, float tall, float seed, float shut){ vec3 t = normalize(vec3(g.z, 0., -g.x)), d = normalize(vW - uCamPos), P = vW + uOrg; float s = dot(P, t) / wide, y = vW.y / tall; vec2 id = vec2(floor(s), floor(y)); vec2 f = vec2(fract(s), fract(y)); vec3 r = vec3(dot(d, t) / wide, d.y / tall, max(-dot(d, g), .06) / 4.2);
+vec3 roomBehind(vec3 g, float wide, float tall, float seed, float shut){ vec3 t = normalize(vec3(g.z, 0., -g.x)), d = normalize(vW - uCamPos), P = vW + uOrg; float s = dot(P, t) / wide, y = (vW.y - vB) / tall; vec2 id = vec2(floor(s), floor(y)); vec2 f = vec2(fract(s), fract(y)); vec3 r = vec3(dot(d, t) / wide, d.y / tall, max(-dot(d, g), .06) / 4.2);
   vec3 k = vec3(((r.x > 0. ? 1. : 0.) - f.x) / (abs(r.x) < 1e-4 ? 1e-4 : r.x), ((r.y > 0. ? 1. : 0.) - f.y) / (abs(r.y) < 1e-4 ? 1e-4 : r.y), 1. / r.z); float m = min(k.x, min(k.y, k.z)); vec3 q = vec3(f, 0.) + r * m; float a = h12(id + seed), b = h12(id * 1.7 + seed + 9.); vec3 wall = mix(mix(vec3(.86, .80, .68), vec3(.62, .72, .74), a), vec3(.82, .66, .56), step(.8, b)), c;
   if (k.y <= m + 1e-4) c = r.y > 0. ? vec3(.90, .88, .82) : mix(vec3(.50, .36, .24), vec3(.52, .50, .48), step(.5, a)); else { c = wall * (k.z <= m + 1e-4 ? 1. : .84); if (k.z <= m + 1e-4) { vec2 u = q.xy - vec2(.3 + .4 * b, .56); c = mix(c, vec3(.32, .26, .22), step(max(abs(u.x) - .11, abs(u.y) - .1), 0.)); c = mix(c, mix(vec3(.3, .5, .56), vec3(.76, .44, .28), a), step(max(abs(u.x) - .09, abs(u.y) - .08), 0.)); float lo = .22 + .2 * a; c = mix(c, vec3(.36, .27, .22) * (.8 + .5 * b), step(q.y, lo) * step(abs(q.x - .5 - .2 * (b - .5)), .3)); } }
   c *= 1. - .35 * q.z; float cur = step(f.x, .09 + .16 * a) + step(1. - .09 - .16 * a, f.x); float on = step(1. - uLitW, h12(id + seed * 3.1 + 5.)) * smoothstep(.25, .6, uNight); vec3 day = c * mix(vec3(.30, .33, .38), vec3(.07, .08, .13), uNight), lit = c * vec3(1.25, 1.0, .66) * (1.05 - .25 * q.z); c = mix(day, lit, on); vec3 cu = mix(vec3(.80, .76, .68), vec3(.60, .42, .36), step(.6, b)); c = mix(c, cu * mix(mix(.55, .13, uNight), .95, on), min(1., cur) * shut); return c; }
@@ -115,7 +115,7 @@ const uni = () => ({ ...U, ...CU });
 const base = (o = {}) => new THREE.ShaderMaterial({ uniforms: uni(), vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, ...o });
 export const cityMat = base(), leafMat = base({ fragmentShader: LEAFF, defines: { LEAF: 1 } });
 // the ground is drawn first, in its own order: every layer is pulled a hair towards the lens, so that paint lies on asphalt and asphalt on dirt
-export const groundMat = base({ vertexShader: VERT.replace('attribute vec2 aIdf;', 'attribute vec2 aIdf; attribute float aLay;').replace('(1.5e-5 + vAO0)', '(aLay * 2.2e-6)'), defines: { GROUNDS: 1 } }); groundMat.vertexShader = groundMat.vertexShader; cityMat.vertexShader = VERT.replace('(1.5e-5 + vAO0)', '0.'); leafMat.vertexShader = cityMat.vertexShader;
+export const groundMat = base({ vertexShader: VERT.replace('attribute vec2 aIdf;', 'attribute vec2 aIdf; attribute float aLay;').replace('(1.5e-5 + vAO0)', '(aLay * (1.2e-6 + 2.4e-5 / max(gl_Position.w * gl_Position.w, .05)))'), defines: { GROUNDS: 1 } }); groundMat.vertexShader = groundMat.vertexShader; cityMat.vertexShader = VERT.replace('(1.5e-5 + vAO0)', '0.'); leafMat.vertexShader = cityMat.vertexShader;
 CU.uNearM = { value: dark }; CU.uTileM = { value: dark };
 const farOf = (m, d) => { const f = new THREE.ShaderMaterial({ uniforms: uni(), vertexShader: cityMat.vertexShader, fragmentShader: m.fragmentShader, side: THREE.DoubleSide, defines: { ...m.defines, FARV: 1, ...d } }); return f; };
 export const farMat = farOf(cityMat, {}), farLeafMat = farOf(leafMat, {}), horizonMat = farOf(cityMat, { HORIZON: 1 });

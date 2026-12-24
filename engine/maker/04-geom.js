@@ -18,7 +18,7 @@ class Geo {
     F[f] = this.tx + (x * c + z * s) * k; F[f + 1] = this.ty + y * k; F[f + 2] = this.tz + (-x * s + z * c) * k; F[f + 3] = u; F[f + 4] = w;
     const U = this.U8, I = this.I8; U[b + 20] = this.r; U[b + 21] = this.g; U[b + 22] = this.b; U[b + 23] = this.layer;
     I[b + 24] = clamp((nx * c + nz * s) * 127, -127, 127); I[b + 25] = clamp(ny * 127, -127, 127); I[b + 26] = clamp((-nx * s + nz * c) * 127, -127, 127); I[b + 27] = clamp(ao * this.ao * 127, 0, 127);
-    this.U16[i * 16 + 14] = this.id; this.U16[i * 16 + 15] = this.fl; return i;
+    this.U16[i * 16 + 14] = this.id; this.U16[i * 16 + 15] = this.fl; if (TG || this.T) { if (!this.T || this.T.length <= i) { const o = this.T; this.T = new Uint16Array(Math.max(i * 2, 2048)); if (o) this.T.set(o); } this.T[i] = TG; } return i;
   }
   tri(a, b, c) { if (this.ni + 3 > this.ix.length) { const n = new Uint32Array(this.ix.length * 2); n.set(this.ix); this.ix = n; } this.ix[this.ni++] = a; this.ix[this.ni++] = b; this.ix[this.ni++] = c; }
   // quad p0..p3 counter-clockwise seen from its front; uv in metres from p0
@@ -129,6 +129,6 @@ function earcut(P) {      // small ear clipper, enough for our simple footprints
 function uploadGeo(g) {
   if (!g || !g.ni) return null; const n = g.n, F = g.F, U = g.U8, I = g.I8, W = g.U16, pos = new Float32Array(n * 3), uv = new Float32Array(n * 2), col = new Uint8Array(n * 4), nrm = new Int8Array(n * 4), idf = new Uint16Array(n * 2);
   for (let i = 0; i < n; i++) { const f = i * 8, b = i * 32, w = i * 16; pos[i * 3] = F[f]; pos[i * 3 + 1] = F[f + 1]; pos[i * 3 + 2] = F[f + 2]; uv[i * 2] = F[f + 3]; uv[i * 2 + 1] = F[f + 4]; for (let k = 0; k < 4; k++) { col[i * 4 + k] = U[b + 20 + k]; nrm[i * 4 + k] = I[b + 24 + k]; } idf[i * 2] = W[w + 14]; idf[i * 2 + 1] = W[w + 15]; }
-  return { n, ni: g.ni, pos, uv, col, nrm, idf, ix: n < 65536 ? Uint16Array.from(g.ix.subarray(0, g.ni)) : g.ix.slice(0, g.ni) };
+  return { n, ni: g.ni, tag: g.T ? g.T.slice(0, n) : null, pos, uv, col, nrm, idf, ix: n < 65536 ? Uint16Array.from(g.ix.subarray(0, g.ni)) : g.ix.slice(0, g.ni) };
 }
 const freeMesh = () => {};

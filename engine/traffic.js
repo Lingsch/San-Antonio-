@@ -1,9 +1,10 @@
 // Traffic: cars that keep their lane, stop at lights and signs, yield, turn, wait for you and honk. A car that is hit becomes a full car of engine/cars.js.
-import { G, S, X, Bus, onStep, onFrame, clamp, lerp, damp, wrapA, hyp, fail } from './core.js';
+import { G, S, X, Bus, cellOf, onStep, onFrame, clamp, lerp, damp, wrapA, hyp, fail } from './core.js';
 import { Slider, Ents, Cars, City } from './contracts.js';
 import { FLAGS } from './flags.js';
 import { Solid } from './solid.js';
 import { P } from './walk.js';
+import { Squares } from './stream.js';
 import { SPEC, PAINT, Car } from './cars.js';
 import { Lights } from './light.js';
 import { Glow } from './glow.js';
@@ -45,10 +46,11 @@ const MIX = [['sedan', 27], ['suv', 24], ['pickup', 27], ['hatch', 9], ['van', 6
 function make(e, dir, lane, d, v) {
   const m = e.k === 0 && !e.ramp && Math.random() < .09 ? pickOf(BIG) : e.k > 0 && e.k <= 2 && Math.random() < .014 ? 'bus' : pickOf(e.k > 3 ? MIX.slice(0, 5) : MIX), s = SPEC[m], o = lanes(e, dir)[lane], q = spot(e, dir, d, o, [0, 0, 0, 0]);
   const t = { id: 't' + no++, tr: 1, model: m, s, paint: m === 'police' ? [.05, .05, .06] : m === 'bus' ? [.86, .88, .9] : m === 'semi' || m === 'truck' ? PAINT[[1, 1, 3, 4, 7][Math.random() * 5 | 0]] : PAINT[Math.random() * PAINT.length | 0], e, dir, lane, off: o, d, v, a: 0, mood: .82 + Math.random() * .36, gapT: .9 + Math.random() * .7, F: [q[0], q[1]], x: q[0] - q[2] * s.wb, z: q[1] - q[3] * s.wb, yaw: Math.atan2(q[2], q[3]), y: 0, pitch: 0, roll: 0, steer: 0, spin: Math.random() * 6, brake: 0, on: true, wait: 0, shift: 0, shiftAt: 0, rx: q[0] - q[2] * s.wb * 2, rz: q[1] - q[3] * s.wb * 2, seed: Math.random() };
-  height(t); t.px = t.x; t.py = t.y; t.pz = t.z; t.pyaw = t.yaw; t.ppitch = t.pitch; t.proll = t.roll; plan(t); list.push(t); return t;
+  if (X.K.Land) t.y = roadH(t); height(t); t.px = t.x; t.py = t.y; t.pz = t.z; t.pyaw = t.yaw; t.ppitch = t.pitch; t.proll = t.roll; plan(t); list.push(t); return t;
 }
-const yOf = (t, x, z) => X.roadY ? X.roadY(t.td !== undefined ? null : t.e, x, z, t.y) : X.hgt(x, z);
-function height(t) { const s = t.s, sn = Math.sin(t.yaw), cs = Math.cos(t.yaw), f = yOf(t, t.x + sn * s.wb, t.z + cs * s.wb), b = yOf(t, t.x - sn * s.wb, t.z - cs * s.wb); t.y = (f + b) / 2; t.pitch = Math.atan2(b - f, s.wb * 2) - clamp(t.a, -6, 6) * .004; }
+// near you on the ground as it is drawn, further off by the heights of the map
+const yOf = (t, x, z, back) => { const q = Squares.get(cellOf(x, z)); if (q) { const g = t.y; return Math.max(X.hgt(x, z), X.deckAt(x, z, g + 1.6)); } return X.K.Land ? roadH(t, back) : 0; }, roadH = (t, back = 0) => { if (t.td !== undefined) return t.y; const d = t.d - back, L = len(t.e); return X.K.Land.road(t.e, clamp(t.dir > 0 ? d : L - d, 0, L)); };
+function height(t) { const s = t.s, sn = Math.sin(t.yaw), cs = Math.cos(t.yaw), f = yOf(t, t.x + sn * s.wb, t.z + cs * s.wb, 0), b = yOf(t, t.x - sn * s.wb, t.z - cs * s.wb, s.wb * 2); t.y = (f + b) / 2; t.pitch = Math.atan2(b - f, s.wb * 2) - clamp(t.a, -6, 6) * .004; }
 function lose(t) { const i = list.indexOf(t); if (i >= 0) { list[i] = list[list.length - 1]; list.pop(); } if (t.solid) { Solid.remove(t.solid); t.solid = null; } t.gone = true; if (t.node) t.node.in.delete(t); }
 T.clear = () => { while (list.length) lose(list[0]); }; T.lose = lose; T.make = make;
 // streets about you with how many cars belong on them
@@ -129,7 +131,7 @@ X.trafficCars = a => { for (const t of list) { t.dx = lerp(t.px, t.x, a); t.dy =
 // the lamps of the crossings about you, and what glows on the cars
 let sigs = [], sigT = 0; onFrame(dt => {
   if (!X.K || !G.ready) return; const e = G.eye, m = M(), nt = G.env.night, dead = S.dark; if ((sigT -= dt) <= 0) { sigT = .8; sigs = []; const ci = m.ci(e.x, e.z), n = 7; if (ci >= 0) { const i0 = ci % m.NC, j0 = Math.floor(ci / m.NC); for (let j = -n; j <= n; j++) for (let i = -n; i <= n; i++) if (i0 + i >= 0 && j0 + j >= 0 && i0 + i < m.NC && j0 + j < m.NC) for (const k of m.nodesIn((j0 + j) * m.NC + i0 + i)) if (Sg().raw(k)) { const p = Sg().of(k); for (const g of Sg().gear(k)) sigs.push([p, g]); } } }
-  if (!dead) for (const [p, g] of sigs) { const s = Sg().at(p, now()), mine = s.grp === g.a.grp, k = mine ? s.k : 'r', y = X.hgt(g.x, g.z) + 5.75, yaw = Math.atan2(-g.dx, -g.dz), rx = Math.cos(yaw), rz = -Math.sin(yaw); for (let i = 0; i < g.heads.length; i++) { const [hx, hz] = g.heads[i], c = k === 'g' ? 1 : k === 'y' ? 0 : k === 'l' ? (i === 0 ? 1 : -1) : -1, o = c * .36, fx = -g.dx * .22, fz = -g.dz * .22; const fc = (e.x - hx) * -g.dx + (e.z - hz) * -g.dz; if (fc < 0) continue; Glow.add(hx + rx * o + fx, y, hz + rz * o + fz, .125, ...(c > 0 ? [.1, 1, .45] : c < 0 ? [1, .1, .06] : [1, .72, .1]), .25 + nt * .9); if (nt > .4 && i === 0 && (e.x - hx) ** 2 + (e.z - hz) ** 2 < 3600) Lights.add(hx - g.dx * 5, hz - g.dz * 5, 9, c > 0 ? [.1, 1, .4] : c < 0 ? [1, .1, .05] : [1, .7, .1], 3, .32 * nt); } }
+  if (!dead) for (const [p, g] of sigs) { const s = Sg().at(p, now()), mine = s.grp === g.a.grp, k = mine ? s.k : 'r', yaw = Math.atan2(-g.dx, -g.dz), rx = Math.cos(yaw), rz = -Math.sin(yaw); for (let i = 0; i < g.heads.length; i++) { const [hx, hz] = g.heads[i], y = X.hgt(hx, hz) + 5.75, c = k === 'g' ? 1 : k === 'y' ? 0 : k === 'l' ? (i === 0 ? 1 : -1) : -1, o = c * .36, fx = -g.dx * .22, fz = -g.dz * .22; const fc = (e.x - hx) * -g.dx + (e.z - hz) * -g.dz; if (fc < 0) continue; Glow.add(hx + rx * o + fx, y, hz + rz * o + fz, .125, ...(c > 0 ? [.1, 1, .45] : c < 0 ? [1, .1, .06] : [1, .72, .1]), .25 + nt * .9); if (nt > .4 && i === 0 && (e.x - hx) ** 2 + (e.z - hz) ** 2 < 3600) Lights.add(hx - g.dx * 5, hz - g.dz * 5, 9, c > 0 ? [.1, 1, .4] : c < 0 ? [1, .1, .05] : [1, .7, .1], 3, .32 * nt); } }
 }, 76);
 City.light = (x, z) => { const m = M(); let b = null, bd = 30; for (const k of m.nodesIn(m.ci(x, z))) { const V = m.V(k), d = hyp(V.x - x, V.z - z); if (d < bd && Sg().raw(k)) { bd = d; b = k; } } return b === null ? null : { node: b, ...lightAt(b) }; };
 // for tests: how it is going. bump: cars that stand in each other
