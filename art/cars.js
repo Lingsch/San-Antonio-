@@ -33,9 +33,31 @@ humvee Humvee 2900 190 .96 33 4 95 4
 motorcycle Motorcycle 320 85 1 54 2 19 20
 sportbike Sport motorcycle 205 170 1.12 80 2 17 17
 scooter Scooter 118 12 .92 25 2 6 38
-bike Bicycle 14 .4 .9 9 1 0 0`;
+bike Bicycle 14 .4 .9 9 1 0 0
+wagon Station wagon 1620 180 .98 54 5 60 11
+convertible Convertible 1380 240 1.08 66 2 50 11
+sheriff Sheriff car 2000 370 1.06 64 5 70 8
+limo Stretch limousine 4100 350 .8 40 12 98 5
+hearse Hearse 2700 280 .86 44 2 80 7
+tractor Tractor 4800 110 .92 11 1 190 3
+backhoe Backhoe 7600 95 .88 11 1 160 3
+excavator Excavator 21000 160 .9 1.6 1 340 1
+dozer Bulldozer 17500 180 .95 3 1 340 1
+forklift Forklift 4300 60 .9 6 1 45 5
+crane Mobile crane 38000 420 .8 22 3 400 1.6
+dumptruck Dump truck 12500 400 .82 31 2 300 2.6
+mixer Concrete mixer 15500 400 .78 28 2 300 2.4
+garbage Garbage truck 14800 340 .82 27 3 280 2
+sweeper Street sweeper 9800 230 .84 22 2 190 3
+golfcart Golf cart 480 14 .85 7 2 20 25
+mower Riding mower 240 18 .82 3 1 10 12
+atv Four-wheeler 330 45 .94 27 1 18 12
+dirtbike Dirt bike 112 45 .96 36 1 9 22
+escooter Electric scooter 18 .8 .9 8 1 0 0
+armytruck Army truck 9400 300 .88 25 2 220 3
+mrap Armored truck 13500 370 .88 28 8 260 2.4`;
 export const CARS = {}; for (const l of T.split('\n')) { const w = l.split(' '), q = w.slice(-7).map(Number); CARS[w[0]] = { n: w.slice(1, -7).join(' '), m: q[0], p: q[1], g: q[2], top: q[3], seats: q[4], tank: q[5], eco: q[6] }; }
 // how many of each hundred, by where they are
-export const MIX = { street: { sedan: 17, sedan2: 6, hatch: 7, coupe: 2, muscle: 2.4, ev: 5, suv: 15, suvbig: 6, offroad: 3, minivan: 5, pickup: 20, pickup2: 3.4, van: 1.6, cargo: 2.6, stepvan: 1.1, truck: .8, taxi: .6, lowrider: .3, motorcycle: 1, police: .7 }, highway: { sedan: 16, sedan2: 4, hatch: 5, coupe: 2, muscle: 2.4, ev: 5, suv: 15, suvbig: 7, offroad: 3, minivan: 5, pickup: 21, pickup2: 2, van: 1.6, cargo: 3, semi: 6, truck: 1.6, rv: .5, motorcycle: .9, police: .6 }, westside: { sedan: 16, sedan2: 12, hatch: 6, muscle: 2, suv: 12, suvbig: 4, minivan: 7, pickup: 19, pickup2: 8, van: 2, cargo: 3, lowrider: 2, stepvan: 1, tacotruck: .3, motorcycle: .8, police: .7 }, northside: { sedan: 16, sedan2: 2, hatch: 6, coupe: 4, muscle: 2, ev: 11, suv: 20, suvbig: 12, offroad: 4, minivan: 5, pickup: 15, cargo: 2, motorcycle: .7, police: .5 }, country: { sedan: 12, sedan2: 7, suv: 12, suvbig: 7, offroad: 5, minivan: 3, pickup: 34, pickup2: 12, cargo: 2, truck: 1.4, motorcycle: 1.2 } };
+export const MIX = { street: { sedan: 17, sedan2: 6, hatch: 7, coupe: 2, muscle: 2.4, ev: 5, suv: 15, suvbig: 6, offroad: 3, minivan: 5, pickup: 20, pickup2: 3.4, van: 1.6, cargo: 2.6, stepvan: 1.1, truck: .8, taxi: .6, lowrider: .3, wagon: 1.6, convertible: .8, sheriff: .25, garbage: .25, dumptruck: .3, motorcycle: 1, police: .7 }, highway: { sedan: 16, sedan2: 4, hatch: 5, coupe: 2, muscle: 2.4, ev: 5, suv: 15, suvbig: 7, offroad: 3, minivan: 5, pickup: 21, pickup2: 2, van: 1.6, cargo: 3, semi: 6, truck: 1.6, rv: .5, wagon: 1.6, convertible: .6, dumptruck: 1, mixer: .4, sheriff: .4, motorcycle: .9, police: .6 }, westside: { sedan: 16, sedan2: 12, hatch: 6, muscle: 2, suv: 12, suvbig: 4, minivan: 7, pickup: 19, pickup2: 8, van: 2, cargo: 3, lowrider: 2, stepvan: 1, tacotruck: .3, wagon: 2, dumptruck: .3, garbage: .3, motorcycle: .8, police: .7 }, northside: { sedan: 16, sedan2: 2, hatch: 6, coupe: 4, muscle: 2, ev: 11, suv: 20, suvbig: 12, offroad: 4, minivan: 5, pickup: 15, cargo: 2, convertible: 1.4, wagon: 2, motorcycle: .7, police: .5 }, country: { sedan: 12, sedan2: 7, suv: 12, suvbig: 7, offroad: 5, minivan: 3, pickup: 34, pickup2: 12, cargo: 2, truck: 1.4, tractor: .5, sheriff: .8, dumptruck: .6, motorcycle: 1.2 } };
 export function pick(mix, u) { let s = 0; for (const k in mix) s += mix[k]; u *= s; for (const k in mix) if ((u -= mix[k]) <= 0) return k; return 'sedan'; }
 export function specs(M) { const o = {}; for (const k in CARS) { const e = M['veh_' + k]; if (!e || !e.axles) continue; const [f, r] = [Math.max(...e.axles), Math.min(...e.axles)], tr = e.track || .5; o[k] = { ...CARS[k], L: Math.round((e.box[1][2] - e.box[0][2]) * 100) / 100, W: tr > .3 ? Math.round((tr + .1) * 200) / 100 : .8, H: Math.min(e.size[1], e.box[1][1]), wb: Math.round((f - r) * 500) / 1000, r: e.wr, dz: Math.round((f + r) * 500) / 1000, sit: e.sit, fits: e.size }; } for (const k of ['police', 'humvee', 'lowrider']) if (o[k]) o[k].H = { police: 1.86, humvee: 1.86, lowrider: 1.36 }[k]; return o; }

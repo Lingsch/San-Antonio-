@@ -343,7 +343,7 @@ class Police(Suv):
         from type import say
         A,B=s.sz(s.Z(s.bpil)),s.sz(s.gB[5*16,1]+.02); C=s.sz(max(s.gB[3*16,1]-.02,s.ra-.12))
         for sd in(1,-1):
-            zc=float(s.zs((A+C)/2))+.62; x=float(s.ring(np.array([(A+B)/2]),np.array([s.gc+.44]))[0,0]); m.col(0x1b2a4e); m.push((sd*(x+.010),s.gc+.36,zc),(0,sd*math.pi/2,0)); say(m,'POLICE',(0,0,0),.21,'block',max=1.5); m.pop()
+            zc=float(s.zs((A+C)/2))+.62; x=float(s.ring(np.array([(A+B)/2]),np.array([s.gc+.44]))[0,0]); m.col(0x1b2a4e); m.push((sd*(x+.010),s.gc+.36,zc),(0,sd*math.pi/2,0)); say(m,getattr(s,'word','POLICE'),(0,0,0),.21,'block',max=1.5); m.pop()
 class Taxi(Car):
     D=dict(Car.D,rim='cap')
     def more(s):
@@ -360,6 +360,22 @@ car('suv',Suv,title='SUV',paint=0x39424c)
 car('police',Police,title='Police car',paint=0x16181d,two=0xeceae4)
 car('taxi',Taxi,title='Taxi',paint=0xe0b020)
 car('lowrider',Low,title='Lowrider',paint=0x5a1f86,two=0xd8b25a)
+class Conv(Two):      # the top is down: a windshield, and the cloth folded behind the seats
+    D=dict(Two.D,L=4.42,W=1.80,H=1.24,wb=2.52,fo=.86,wr=.325,tw=.225,gc=.15,rf=.58,nf=2.8,rr=.44,nr=3.2,line=[(0,.86),(.10,.89),(.26,.88),(.42,.84),(.56,.815),(.68,.81),(.80,.80),(.90,.73),(1,.62)],zc=(.640,.180),zt=(.540,.330),wt=.55,sf=(.36,.22),sr=(.34,.20),cr=.016,scoop=.02,crease=.64,bpil=.36,rim='wire',seat=0xb08a5c,dash=0x8a6a44,mir=1)
+    def gl(s,poly,holes=(),**k):
+        if min(u for u,_ in poly)<4.9: return
+        super().gl(poly,holes,**k)
+    def roof(s,x,z): zC=s.gB[3*16,1]; t=(z-(s.ztm-s.ztl))/(2*s.ztl); w=np.clip(np.abs(x)/(s.tw_+.02),0,1); return np.stack([x*(s.bw-.02)/s.tw_,float(s.top(zC))+.03+.13*np.sin(np.clip(t,0,1)*math.pi)**.7*(1-.25*w**3),zC-.36+t*.46],1)
+    def more(s):
+        m=s.m; P=[s.G(np.array([u]),np.array([.975]))[0] for u in np.linspace(5.02,8,9)]; P=P+[p*(-1,1,1) for p in P[::-1][1:]]; m.col(chrome,CH); m.tube([tuple(p) for p in P],.018,n=6)
+class Wagon(Hatch):      # a long roof over the load, rails on it
+    D=dict(Hatch.D,L=4.88,W=1.82,H=1.50,wb=2.80,fo=.92,wr=.330,tw=.215,gc=.19,rf=.46,nf=3.4,rr=.30,nr=4.2,line=[(0,1.0),(.10,1.02),(.35,.99),(.58,.95),(.68,.93),(.80,.88),(.93,.80),(1,.72)],zc=(.672,.032),zt=(.565,.085),wt=.61,sf=(.32,.19),sr=(.22,.13),rdrop=.06,rim='six')
+    def more(s): 
+        m=s.m; m.col(0x2b2c30); [m.tube([(sd*(s.wt-.045),s.roofe(np.array([z]))[0]+.05*(1 if 0<i<5 else 0)+.004,z) for i,z in enumerate(np.linspace(s.ztm-s.ztl*.80,s.ztm+s.ztl*.60,6))],.013,n=6) for sd in(1,-1)]
+class Sheriff(Police): word='SHERIFF'
+car('convertible',Conv,title='Convertible',paint=0xb8261e)
+car('wagon',Wagon,title='Station wagon',paint=0x6a4a30)
+car('sheriff',Sheriff,title='Sheriff car',paint=0xe9e6da,two=0xb89a5a)
 if __name__=='__main__':
     want=[a for a in sys.argv[1:] if a in CARS] or list(CARS)
     for n,lv in [(n,l) for n in want for l in(0,1)]:

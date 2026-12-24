@@ -54,7 +54,7 @@ if (FLAGS.art && !X.noArms && (FLAGS.combat || FLAGS.people)) Promise.all([impor
 // the landmarks (land.js, landmarks.js): in before the first square of the city is
 if (FLAGS.art && FLAGS.landmarks !== false && !X.noLand) import('./land.js').then(L => L.start({ Mine, Mats })).catch(e => console.warn('art: the small landmarks stay,', e.message));
 // weather, fire and smoke (live.js, weather.js, fire.js): X.air, X.fire
-if (FLAGS.art && FLAGS.effects && !X.noEffects) import('./live.js').catch(e => console.warn('art: no weather of its own,', e.message));
+if (FLAGS.art && FLAGS.effects !== false && !X.noEffects) import('./live.js').catch(e => console.warn('art: no weather of its own,', e.message));
 // close somebody's hands round something: X.fists(m, right, left), m: Folk.make(...).m
 import('./people.js').then(q => { X.fists = q.fists; }).catch(() => {});
 export { Mine as ArtDoor };
