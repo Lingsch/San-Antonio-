@@ -1,0 +1,10 @@
+// What the person beside you says on the way up, at the top, and after. Straight, short, and in their own voice.
+export const UP = [
+  ['Why is it made out of wood?', 'So that it creaks. That\'s the ride. The rest is just falling.'], ['Hold my glasses.', 'I\'m already holding my own.'], ['I\'ve been on this eleven times.', 'Then why are your eyes closed?'], ['You can see the tower from here.', 'I can see my house. I left the garage open.'], ['Is that supposed to rattle?', 'Everything out here is supposed to rattle.'],
+  ['My father brought me when it opened. He threw up in that trash can. That one, right there.'], ['If I scream, that\'s private.'], ['I read that the first hill is the only one with an engine. After that it\'s all you.', 'That\'s the saddest thing I\'ve ever heard.'], ['Tell my sister that she can have the truck.'], ['It\'s so quiet up here.', 'Don\'t get used to it.']
+];
+export const WHEEL = [
+  ['You can see all the way to the Hill Country.', 'And all the way to the parking lot. Two for one.'], ['We came here the week that we got married. We were so broke. We rode this four times, because it was the longest one.'], ['That\'s the quarry. They made half of the city out of that hole.'], ['When it stops at the top, don\'t rock it.', 'I\'m not rocking it.', 'I\'m telling you ahead of time.'], ['Look how small all the cars are.', 'Mine\'s small from the ground.'], ['The sun goes down right there, every day. And nobody charges for it.']
+];
+export const DROP = [['They count to three. They don\'t wait for three.'], ['It\'s slower going up than you\'d think.', 'I don\'t want to think.'], ['Somebody proposed to me on this one. I said "What?" the whole way down.'], ['Don\'t look at your feet.']];
+export const AFTER = ['Again.', 'I need to sit down for a minute. I\'m fine. I need to sit down.', 'My hair! Is it all still there?', 'That was the best thing that I\'ve done since March.', 'I lost an earring at the top. It lives there now.', 'I wasn\'t scared. I was making sure that you weren\'t.'];

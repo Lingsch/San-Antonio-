@@ -21,7 +21,7 @@ Owns: `people/ twooneoh/`
 - Phone (`phone.js`, `citymap.js`): map, messages, people, bank, jobs, homes, cars, news, lists, camera, weather, rides.
 - Homes to see, rent, buy (`homeview.js`), paint and furniture (`decor.js`), clothes and closets (`clothes.js`), cars to buy, fix and sell (`cars.js`), radio in the car (`radio.js`), what comes to your door (`doorstep.js`).
 - **Ties**: plans, dates, gifts, favors, friends who come along (`ties.js`), love, moving in, a wedding, children, divorce (`family.js`), weddings and funerals as scenes (`moments.js`), a will, retiring, going on as somebody else (`heirs.js`), roommates (`mates.js`), pets (`pets.js`).
-- **Twelve storylines in two acts**, 183 steps (`acts1..8.js` are data, `story.js` plays them). Act two starts four to eight days after act one ends. What crosses: the shed by the tracks (the Yard has the base's pumps, the hospital's boxes and the pistol) and the orange map (Voss Land).
+- **Twelve storylines in three acts**, 257 steps (`acts1..10.js` are data, `story.js` plays them). The next act starts four to eight days after the last one ends; a step may carry `first: fx`, which happens when it opens. What crosses: the shed by the tracks (the Yard has the base's pumps, the hospital's boxes and the pistol) and the orange map (Voss Land).
 - **Politics**: volunteer and neighborhood president (`politics.js`), council and mayor (`council.js`), the state house and Congress with two invented parties (`capitol.js`). What is voted on changes `S.two.city` (patrols, streets, rents, water, parks, buses, tax), and that changes police, prices, events and buses.
 - **Factions**: standing with all 28, three favors each (`favors.js`).
 - **Crime and law**: `crime.js`, `police.js`, `law.js`, `nerve.js`; six crews with work, ranks, running one, testifying (`crews.js`); planned jobs (`heist.js`); cards (`cards.js`).
@@ -43,6 +43,12 @@ Owns: `people/ twooneoh/`
 - **Films** (`people/data/films.js`, `twooneoh/js/films.js`): nine short films on small stages with the city's own people, each with looks (black and white, night, dusk, cold), music made here, close-ups and end cards. In the cinema and on the television. `X.film(id)` shows one, `X.filmHold` stops it at a shot (tests).
 - **Games by hand** (`games.js`, `poolhall.js`, `lanes.js`, `loteria.js`; rules and physics without a picture in `gamemath.js`): pool, bowling, darts, dominoes, ship-captain-crew, lotería on Sundays in the church hall. For nothing or for money, against somebody who is there, alone too. Bars and the bowling alley offer them, and so do a pool table, dartboard, dominoes, dice or lotería of your own. `X.playGame(kind, { foe, bet })`, `X.gameAuto` plays by itself (tests).
 - **Money that works** (`people/data/market.js`, `twooneoh/js/invest.js`): fourteen invented shares and a savings account in the phone's Market app, prices worked out from the city's seed and the day, headlines that move them, what they pay out, tips from people; gas, beef, limes and other goods cost more or less by the week; taxes once a year (do them, have them done, leave something out, an audit).
+- **Races** (`race.js`): Friday and Saturday nights after ten, on a straight road by the ice house, for money or for the car; by day for Redline.
+- **Being driven** (`along.js`, `people/data/overheard.js`): the bus and the car that picks you up are really on the street, you look out of the window and hear what people say, and you can close your eyes and be there (setting "On the bus, or in a car that picks you up").
+- **Chess** (`chess.js`; `chessmath.js` knows every rule and plays as well as whoever sits across): the table in the library, on Saturdays with the boy who's ten; any chess set of your own.
+- **Registers and stores after hours** (`holdup.js`): what it does to the one behind the counter stays done; alarms, drawers, safes, and how it's found in the morning. Windows and locks worked by hand (Bus `crime`, `breakin`) are heard and seen. Never with a child in the room, never at a school, a church, a hospital or a bank.
+- **The amusement park** (`park.js`): a wristband, lines with people in them, and you really sit in the wooden coaster, the wheel and the tower of Chat 2's landmark.
+- **Fishing** (`fishing.js`, `people/data/fish.js`): ten kinds of fish by water, hour, weather and bait, from the bank or out of a boat; cast, wait, pull, reel; a license and a man in a green shirt.
 - **While a stage is up** (`sets.js`, `alone`), nothing else is drawn: trials, halls and films run four times as fast.
 
 ## How it fits together
@@ -59,7 +65,7 @@ Owns: `people/ twooneoh/`
 
 ## Next
 
-See the end of this file for what the last test runs showed. Then: more small stories and written people, trials as juror, lawyer and judge, cons and smuggling, prison as a place, sports and a home team, your own faction, walls and rooms at home (with Chat 3).
+Left from "A day off": basketball by hand, dancing and karaoke, tubing, camping, mudding, the trails. Then a long play like a player's, on a computer and on a phone, and whatever it shows.
 
 ## How to test
 
