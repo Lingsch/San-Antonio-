@@ -1,6 +1,6 @@
 # Chat 3: Rooms and objects
 
-Owns: `things/`. Last written: Thu 24 Dec, 07:35.
+Owns: `things/`. Last written: Thu 24 Dec, 08:12.
 
 ## Done
 - **The object list**: 1,430 kinds with size, weight, material, price, uses and food values (`things/kinds/`). Work list 1.
@@ -31,6 +31,7 @@ Check everything with fresh eyes, both games, phone and PC; from 07:00 on only r
 - In 698 homes checked, 24 of 6,730 rooms on the ground floors can't be walked into past the furniture (small bedrooms with a big bed, a powder room with the toilet behind the door); five of them are rooms whose only door goes to the garage. One front door (214348897) is blocked. In small baths the tub begins half a meter behind the door.
 - Narrow two-story homes (three in a hundred) keep a garage door that is only drawn.
 - An elevator's panel has no numbers on it, the floors are chosen from a list. The original windows of a house cannot be walled up by hand, only boarded up.
+- After the build for eight two repairs went in, tested by me alone: nothing is put down through a wall any more (`spotFor` in `use/place.js`: a ray from the chest at two heights, then other sides of the body), and holding E lifts a thing even when somebody else's button has the E (`UI.offer` in `use/act.js`: a tap is theirs). Both were in every version before.
 - Five main doors downtown lie in a wall between two houses, so one leaves one house into the lobby of the next (300000086 and 087, 173 into 172, 211 into 204, 349 into 348; found by Chat 2, `st` in `art/src/outlines.json` tells which edges look at a street). In 300000142 a few rooms reach across the gap between two wings.
 - Where a passage meets a crooked front, a corner of its floor lies up to 40 cm out on the pavement, flat.
 - 73 mapped pools lie inside buildings and are left out, about twenty lie on ground too steep for one and stay painted.
