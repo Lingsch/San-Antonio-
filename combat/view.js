@@ -103,7 +103,7 @@ vec3 paint(float far){
   return b;
 }`;
 const FRAG = /* glsl */`
-precision highp float; precision highp int; precision highp sampler2DShadow;
+precision highp float; precision highp int; precision highp sampler2DShadow; precision highp sampler2D;
 uniform sampler2D uPal; uniform vec3 uSunDir, uSunCol, uShade, uFogCol, uCamPos, uCharDir, uCharShade; uniform float uFogNear, uFogFar, uFogMax, uTime;
 in vec3 vR; in vec3 vN; in vec3 vW; in vec3 vCol; in float vSh0; in float vD; flat in int vSlot; flat in int vTag; flat in int vLimb; flat in vec4 vI; flat in int vRow; out vec4 oC;
 LIGHTFRAG
