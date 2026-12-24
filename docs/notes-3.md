@@ -1,6 +1,6 @@
 # Chat 3: Rooms and objects
 
-Owns: `things/`. Last written: Wed 23 Dec, 23:50.
+Owns: `things/`. Last written: Wed 23 Dec, 23:41.
 
 ## Done
 - **The object list**: 1,319 kinds with size, weight, material, price, uses and food values (`things/kinds/`). Work list 1.

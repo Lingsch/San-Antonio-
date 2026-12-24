@@ -1,7 +1,9 @@
 // Pieces a story needs and the city doesn't have: gates that shut, a tent, a flag that goes up, animals that walk.
 import * as THREE from '../../engine/three.js';
 import { G, X, Bus, onStep, onFrame, hyp, lerp, clamp, wrapA } from '../../engine/core.js';
-import { Art } from '../../engine/contracts.js';
+import { Art, Cars } from '../../engine/contracts.js';
+import { wakeParked } from '../../engine/cars.js';
+import { Squares } from '../../engine/stream.js';
 import { Solid } from '../../engine/solid.js';
 import { P } from '../../engine/walk.js';
 import { War, FX } from '../../combat/index.js';
@@ -10,7 +12,9 @@ import { mesh, box, bar, tube, ball } from './kit.js';
 import { Snd } from './snd.js';
 const { sin, cos, PI, max, min, abs, atan2, random } = Math, H = PI / 2, rnd = (a, b) => a + random() * (b - a);
 export const things = new Set(), add = o => { (G.moving || G.root).add(o); return o; };
-const keep = t => { things.add(t); return t; };
+const keep = t => { things.add(t); return t; }; export { keep };
+// parked cars that would stand in the way of a story
+export const clearLot = (x, z, r) => { let n = 0; for (const q of Squares.values()) for (const k of (q.park || []).slice()) if (hyp(k.x - x, k.z - z) < r) { const c = wakeParked(k); Cars.remove?.(c.id); n++; } return n; };
 Bus.on('strike', () => { for (const t of [...things]) t.end?.(); things.clear(); });
 // ---------- a model of the art folder at a place ----------
 export function put(id, x, z, yaw = 0, o = {}) { const m = Art.get(id, o), y = o.y ?? X.hgt(x, z); m.position.set(x, y + (o.up || 0), z); m.rotation.y = yaw; if (o.scale) m.scale.setScalar(o.scale); add(m); let solid = null; const s = o.size || Art.size?.(id); if (o.solid && s) solid = Solid.add({ x, z, hw: s[0] / 2 * (o.scale || 1), hd: s[2] / 2 * (o.scale || 1), c: cos(yaw), s: sin(yaw), y0: y - .1, y1: y + s[1] * (o.scale || 1), f: 1 }); return keep({ m, x, z, end() { m.removeFromParent(); if (solid) Solid.remove(solid); } }); }
@@ -19,12 +23,12 @@ export function own(list, x, z, yaw = 0, o = {}) { const m = mesh(list), y = o.y
 export class Leaves {
   constructor(x, z, yaw, w, o = {}) {
     Object.assign(this, { x, z, yaw, w, h: 2.6, kind: 'plank', hp: 900, k: 0, swing: 1.75, y: o.y ?? X.hgt(x, z) }, o); const n = o.one ? 1 : 2, W = w / n, rx = cos(yaw), rz = -sin(yaw), A = { plank: [0x5d4730, 0x6f573b, 0x33363a], steel: [0x5c666c, 0x6a757b, 0x2d3235], iron: [0x25282a, 0x25282a, 0x25282a], green: [0x2f5a44, 0x37684f, 0x22282a] }[this.kind] || [0x5d4730, 0x6f573b, 0x33363a];
-    this.leaf = []; for (const s of n === 1 ? [-1] : [-1, 1]) { const l = [], HH = this.h; if (this.kind === 'iron') { for (let i = 0; i <= 8; i++) l.push(bar(A[0], [-s * i * W / 8, .08, 0], [-s * i * W / 8, HH - (i % 2 ? .08 : 0), 0], .018)); for (const y of [.22, HH * .62, HH - .2]) l.push(box(A[0], W, .05, .04, -s * W / 2, y, 0)); } else { const N = max(4, Math.round(W / .24)); for (let i = 0; i < N; i++) l.push(box(i % 2 ? A[0] : A[1], W / N - .012, HH, .07, -s * (i + .5) * W / N, HH / 2 + .03, 0)); for (const y of [.42, HH / 2, HH - .36]) l.push(box(A[2], W - .06, .1, .1, -s * W / 2, y, .03)); l.push(bar(A[1], [-s * .12, .44, .06], [-s * (W - .12), HH - .4, .06], .045)); } const g = new THREE.Group(); g.add(mesh(l)); g.position.set(x + rx * s * w / 2, this.y, z + rz * s * w / 2); add(g); this.leaf.push([g, s]); }
+    this.leaf = []; if (this.kind === 'roll') { const l = [], N = Math.round(this.h / .2); for (let i = 0; i < N; i++) l.push(box(i % 2 ? 0xd9d6cc : 0xcfccc1, w, this.h / N - .008, .05, 0, -(i + .5) * this.h / N, 0)); l.push(box(0x6a6e70, w, .07, .08, 0, -this.h + .035, 0)); for (const u of [-w / 4, w / 4]) l.push(box(0x8fb0bc, w * .3, .18, .056, u, -this.h * .36, 0)); const g = new THREE.Group(); g.add(mesh(l)); g.position.set(x, this.y + this.h, z); add(g); this.leaf.push([g, 1]); } else for (const s of n === 1 ? [-1] : [-1, 1]) { const l = [], HH = this.h; if (this.kind === 'iron') { for (let i = 0; i <= 8; i++) l.push(bar(A[0], [-s * i * W / 8, .08, 0], [-s * i * W / 8, HH - (i % 2 ? .08 : 0), 0], .018)); for (const y of [.22, HH * .62, HH - .2]) l.push(box(A[0], W, .05, .04, -s * W / 2, y, 0)); } else { const N = max(4, Math.round(W / .24)); for (let i = 0; i < N; i++) l.push(box(i % 2 ? A[0] : A[1], W / N - .012, HH, .07, -s * (i + .5) * W / N, HH / 2 + .03, 0)); for (const y of [.42, HH / 2, HH - .36]) l.push(box(A[2], W - .06, .1, .1, -s * W / 2, y, .03)); l.push(bar(A[1], [-s * .12, .44, .06], [-s * (W - .12), HH - .4, .06], .045)); } const g = new THREE.Group(); g.add(mesh(l)); g.position.set(x + rx * s * w / 2, this.y, z + rz * s * w / 2); add(g); this.leaf.push([g, s]); }
     this.gate = new Gate({ id: 'L' + Math.round(x * 10) + '.' + Math.round(z * 10), type: 'door', x, z, y: this.y, yaw, w, h: this.h, max: this.hp, hp: this.hp, open: true }); this.gate.nodraw = 1; this.gate.keep = () => { }; this.gate.told = () => this.look(); keep(this); this.set(this.k, 1);
   }
-  look() { for (const [g, s] of this.leaf) g.rotation.y = this.yaw + (1 - this.k) * this.swing * s * (this.out ? -1 : 1); }
+  look() { if (this.kind === 'roll') { const g = this.leaf[0][0]; g.rotation.y = this.yaw; g.scale.y = max(.07, this.k); return; } for (const [g, s] of this.leaf) g.rotation.y = this.yaw + (1 - this.k) * this.swing * s * (this.out ? -1 : 1); }
   set(k, quiet) { const was = this.k; this.k = clamp(k, 0, 1); this.look(); const shut = this.k > .97; if (shut !== this.on) { this.on = shut; const E = War.field?.extra; if (shut) { if (!quiet) Snd.play(this.kind === 'plank' ? 'thud' : 'gatefall', { x: this.x, z: this.z, v: .8 }); this.gate.open = false; this.gate.hp = max(this.gate.hp, this.hp * .4); if (E && !E.includes(this.gate)) E.push(this.gate); this.solid ||= Solid.add({ x: this.x, z: this.z, hw: this.w / 2, hd: .09, c: cos(this.yaw), s: sin(this.yaw), y0: this.y - .1, y1: this.y + this.h, f: 1, gate: this.gate }); } else { this.gate.open = true; if (this.solid) { Solid.remove(this.solid); this.solid = null; } } War.stale = .05; } void was; }
-  step(dt) { if (this.on && this.gate.hp <= 0 && !this.down) { this.down = 1; if (this.solid) { Solid.remove(this.solid); this.solid = null; } Snd.play('crash', { x: this.x, z: this.z, v: .9 }); War.stale = .05; } if (this.down && this.down < 2) { this.down = min(2, this.down + dt * 2.2); const a = (this.down - 1) * 1.45; for (const [g] of this.leaf) { g.rotation.order = 'YXZ'; g.rotation.x = -a; } } if (this.gate.rattle > 0) { this.gate.rattle -= dt; for (const [g, s] of this.leaf) g.rotation.y = this.yaw + (1 - this.k) * this.swing * s + sin(G.time * 60) * .012; } }
+  step(dt) { if (this.on && this.gate.hp <= 0 && !this.down) { this.down = 1; if (this.solid) { Solid.remove(this.solid); this.solid = null; } Snd.play('crash', { x: this.x, z: this.z, v: .9 }); War.stale = .05; } if (this.down && this.down < 2) { this.down = min(2, this.down + dt * 2.2); const a = (this.down - 1) * 1.45; for (const [g] of this.leaf) { g.rotation.order = 'YXZ'; g.rotation.x = -a; } } if (this.gate.rattle > 0) { this.gate.rattle -= dt; if (this.kind !== 'roll') for (const [g, s] of this.leaf) g.rotation.y = this.yaw + (1 - this.k) * this.swing * s + sin(G.time * 60) * .012; } }
   end() { for (const [g] of this.leaf) g.removeFromParent(); if (this.solid) Solid.remove(this.solid); const E = War.field?.extra, i = E ? E.indexOf(this.gate) : -1; if (i >= 0) E.splice(i, 1); things.delete(this); }
 }
 // ---------- a canvas tent with an open front, yaw is the front ----------

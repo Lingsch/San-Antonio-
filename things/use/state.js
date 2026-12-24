@@ -9,6 +9,7 @@ import { floorsOf, onPlan } from '../plans/index.js';
 import { contentsOf } from '../plans/fill.js';
 import { household } from '../plans/homes.js';
 import { hashOf } from '../plans/rand.js';
+import { editAll } from '../plans/edit.js';
 export const fresh = () => ({ v: 1, next: 1, ch: {} });
 export const db = () => (S.things && S.things.ch ? S.things : (S.things = Object.assign(fresh(), S.things)));
 // ---------- what is where, worked out again from the save when it is loaded ----------
@@ -22,7 +23,7 @@ const bldOf = id => { const i = id.indexOf(':'); return i > 0 ? +id.slice(0, i) 
 // ---------- plans, with the changes put in ----------
 export const recOf = id => City.building(id);
 export function floors(b) { const r = typeof b === 'object' ? b : recOf(b); return r ? floorsOf(r, X.folkOf?.(r.id)) : []; }
-onPlan((F, rec) => { index(); const put = (P, f) => { const D = db().ch; P.byId = new Map(); for (const t of P.things) { t.bld = rec.id; t.f = f; const c = D[t.id]; if (c) { if (c.at) t.gone = 1; if (c.st) t.st = c.st; } P.byId.set(t.id, t); } const ids = byBld.get(rec.id); if (ids) for (const id of ids) { const c = D[id]; if (c.at.f !== f) continue; const t = wake(id, c); lay(t, P, c.at); } }; if (F.lazy) F.woke = put; else F.forEach(put); });
+onPlan((F, rec) => { index(); const put = (P, f) => { const D = db().ch; P.byId = new Map(); for (const t of P.things) { t.bld = rec.id; t.f = f; const c = D[t.id]; if (c) { if (c.at) t.gone = 1; if (c.st) t.st = c.st; } P.byId.set(t.id, t); } const ids = byBld.get(rec.id); if (ids) for (const id of ids) { const c = D[id]; if (c.at.f !== f) continue; const t = wake(id, c); lay(t, P, c.at); } }; const B = db().build?.[rec.id]; if (F.lazy) F.woke = put; else { if (B?.length) editAll(F, B); F.forEach(put); } });
 const roomFor = (P, x, z) => { const l = P.rooms.filter(q => x > q.x0 - .1 && x < q.x1 + .1 && z > q.z0 - .1 && z < q.z1 + .1), r = l.find(q => q.inner !== undefined) || l[0]; return r ? r.id : 0; };
 function lay(t, P, at) { t.x = at.x; t.y = at.y; t.z = at.z; t.q = at.q || null; t.yaw = at.yaw || 0; t.bld = at.bld; t.f = at.f; t.gone = 0; t.room = roomFor(P, at.x, at.z); delete t.on; P.byId.set(t.id, t); if (!P.things.includes(t)) P.things.push(t); }
 const hid = (t, o) => { for (const k in o) Object.defineProperty(t, k, { value: o[k], enumerable: false, writable: true, configurable: true }); return t; };
@@ -44,6 +45,8 @@ const hooks = { off: [], on: [] }; export const onMove = (off, on) => { hooks.of
 function leave(t) { for (const f of hooks.off) f(t); const c = rec(t); place(t.id, c.at, cut); if (t.box) { const L = t.box.inner, i = L ? L.indexOf(t) : -1; if (i >= 0) L.splice(i, 1); hid(t, { box: null }); } else if (t.bld !== undefined && t.bld !== null) { const P = floorsOf.peek?.(t.bld)?.[t.f]; if (P) { const i = P.things.indexOf(t); if (i >= 0) P.things.splice(i, 1); P.byId?.delete(t.id); } } delete t.in; delete t.on; return c; }
 // puts it somewhere. at as above. What stood on it comes along when it is lifted (see act.js)
 export function move(t, at) { index(); made.set(t.id, t); if (ownerOf(t) !== null && t.own === undefined && t.id[0] !== 'n') { const b = bldOf(t.id); t.own = b; } const c = leave(t); if (t.own !== undefined) c.own = t.own; c.at = at; if (t.st) c.st = t.st; place(t.id, at, put); t.gone = at.gone ? 1 : 0; t.bld = null; t.f = 0; if (at.bld !== undefined) { const P = floors(at.bld)[at.f]; if (P) lay(t, P, at); } else if (at.in) { const p = get(at.in); if (p) { const L = inside(p); Object.assign(t, { x: at.x || 0, y: at.y || 0, z: at.z || 0, q: at.q || null, yaw: 0, slot: at.slot || 0, part: typeof at.slot === 'string' ? at.slot : null, in: p.id, bld: p.bld, f: p.f }); hid(t, { box: p }); if (!L.includes(t)) L.push(t); } } else if (at.x !== undefined) Object.assign(t, { x: at.x, y: at.y, z: at.z, q: at.q || null, yaw: at.yaw || 0 }); if (at.gone && t.id[0] === 'n' && !byIn.has(t.id)) { delete db().ch[t.id]; made.delete(t.id); } for (const f of hooks.on) f(t); return t; }
+// back to where the seed has it; the plan is made again after this
+export function asSeed(id) { index(); const c = db().ch[id]; if (!c) return; if (c.at) place(id, c.at, cut); made.delete(id); delete c.at; if (!c.st) delete db().ch[id]; }
 export const destroy = (t, how) => { for (const e of t.inner ? t.inner.slice() : []) if (e.keepsafe) destroy(e, how); move(t, { gone: 1 }); Bus.emit('gonething', { thing: t, how }); };
 // something new in the world
 export function make(k, at, o = {}) { if (!KIND[k]) throw Error('no kind called ' + k); index(); const D = db(), id = 'n' + D.next++, t = { id, k, x: 0, y: 0, z: 0, yaw: 0, seed: hashOf(id, S.seed || 1) }; if (KIND[k].tints && KIND[k].tints.length > 1 && o.t1 === undefined && o.plain === undefined) t.t1 = KIND[k].tints[hashOf(id, 5) % KIND[k].tints.length]; for (const q of ['t1', 't2', 'st', 'own', 'full', 'goods']) if (o[q] !== undefined) t[q] = o[q]; made.set(id, t); D.ch[id] = { k, ...(t.t1 !== undefined ? { t1: t.t1 } : {}), ...(t.t2 !== undefined ? { t2: t.t2 } : {}), ...(t.st ? { st: t.st } : {}), ...(t.own !== undefined ? { own: t.own } : {}) }; return move(t, at); }
