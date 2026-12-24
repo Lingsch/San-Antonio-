@@ -24,6 +24,7 @@ function* round() {
     if (n >= cap) break; if (++w % 12 === 0) yield; }
   if (!mesh) build(); geo.instanceCount = n; if (n) { for (const [k, a] of [['iA', A], ['iB', B], ['iC', C]]) { const g = geo.attributes[k]; g.array.set(a.subarray(0, n * 4)); g.clearUpdateRanges(); g.addUpdateRange(0, n * 4); g.needsUpdate = true; } } mesh.material.uniforms.uT0.value = c0; mesh.visible = n > 0; X.farCars.userData.n = n;
 }
+(X.prepare ||= []).push(() => { if (!mesh) { build(); geo.instanceCount = 0; } });
 function build() {
   // a body and a cabin, two lamps in front and two behind
   const P = [], N = [], K = [], I = [], box = (x0, y0, z0, x1, y1, z1, k, top) => { for (const [ax, s] of [[0, 1], [0, -1], [1, 1], [2, 1], [2, -1]]) { const v = P.length / 3, nn = [0, 0, 0]; nn[ax] = s; const c = [[x0, x1], [y0, y1], [z0, z1]], u = (ax + 1) % 3, w = (ax + 2) % 3; for (const [a, b] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { const p = [0, 0, 0]; p[ax] = c[ax][s > 0 ? 1 : 0]; p[u] = c[u][a]; p[w] = c[w][b]; P.push(...p); N.push(...nn); K.push(ax === 1 && top !== undefined ? top : k); } s > 0 ? I.push(v, v + 1, v + 2, v, v + 2, v + 3) : I.push(v, v + 2, v + 1, v, v + 3, v + 2); } }, lamp = (x, z, k) => { const v = P.length / 3; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { P.push(x, .78, z); N.push(a, b, 0); K.push(k); } I.push(v, v + 1, v + 2, v, v + 2, v + 3); };

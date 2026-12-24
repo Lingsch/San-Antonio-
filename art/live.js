@@ -20,5 +20,5 @@ export function lend(FX) {
   FX.boom = function (x, y, z, r) { if (!ok()) return boom.call(this, x, y, z, r); Fire.boom(x, y, z, r); this.debris(x, y + .3, z, 22, [.34, .30, .26], 7, .07); this.mark(x, y, z, r * .32, { c: [.10, .09, .08], a: .75, k: 1, life: 200 }); this.light(x, y + 1, z, r * 4, [3.4, 2.2, 1], .28); };
   FX.smoke = function (x, y, z, c, s = .4, a = .5) { if (!ok()) return smoke.call(this, x, y, z, c, s, a); Fire.puff(x, y, z, { n: 1, size: s * 1.2, color: c || [.3, .3, .3], life: 3.6, rise: 3.4, grow: 3.2, spread: s * .5, thick: a }); };
 }
-if (FLAGS.art) { Bus.once('ready', start); if (G.ready) start(); if (FLAGS.combat || FLAGS.people) import('../combat/fx.js').then(m => lend(m.FX)).catch(() => {}); }
+if (FLAGS.art) { (X.prepare ||= []).push(start); Bus.once('ready', start); if (G.ready) start(); if (FLAGS.combat || FLAGS.people) import('../combat/fx.js').then(m => lend(m.FX)).catch(() => {}); }
 export { Fire, Weather, weatherMade };

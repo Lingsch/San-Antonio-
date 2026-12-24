@@ -2,3 +2,4 @@
 import { ColorManagement } from '../../vendor/three.module.min.js';
 ColorManagement.enabled = false;
 export * from '../../vendor/three.module.min.js';
+import './warmlist.js';

@@ -30,6 +30,7 @@ import { Traffic } from './traffic.js';
 import './faraway.js';
 import './speed.js';
 import './home.js';
+import { warm } from './warm.js';
 import { Cars } from './contracts.js';
 import './mats.js';
 import { loadParts, Parts } from './parts.js';
@@ -42,7 +43,7 @@ export async function start(o = {}) {
   const parts = loadParts(); UI.load('Mixing asphalt', .06); await tick(); const T = SM.CU, ts = o.tex || (low ? 512 : 1024), b = bakeMaterials(R, ts, Math.min(512, ts), o.paint ?? 1); T.uAlb.value = b.alb; T.uNrm.value = b.nrm; T.uNoise.value = b.noise; T.uLeaf.value = X.slim(paintLeaves(low ? 1024 : 2048));
   UI.load('Fetching the map of San Antonio', .12); const [sa, ba, la] = await loadCity(n => UI.load('Fetching the map of San Antonio', .12 + .4 * Math.min(1, n / 16.4e6))); UI.load('Unfolding the map', .55); await tick(); const w = openStream(sa.slice(0), ba.slice(0), { signs: o.signs, shells: FLAGS.art && FLAGS.shells, rooms: FLAGS.rooms, past: o.past ?? 1, stage: o.stage || 0, sign: low ? 1024 : 2048 }, la && la.slice(0)); if (o.oneWorker === undefined) o.oneWorker = low; const fa = o.oneWorker ? null : sa.slice(0), fb = o.oneWorker ? null : ba.slice(0), fc = o.oneWorker ? null : la && la.slice(0); await openCity(sa, ba, la, o.signs); await w;
   if (!S.players) { setState({ v: 1, seed: o.seed ?? 210, clock: o.clock ?? 9 * 60 + 20, players: [{ id: 'you', name: 'You', hp: 100, inv: {} }], opts: { ...(S.opts || {}) } }); Bus.emit('fresh', S); }
-  await parts; startInput(cv); UI.start(); const at = o.at || { x: S.players[0].x ?? -34, z: S.players[0].z ?? 40, yaw: S.players[0].yaw ?? 2.4 }; UI.load('Walking the streets', .66); await arrive(at.x, at.z, at.yaw, n => UI.load('Walking the streets', .66 + .3 * n)); openFar(fa, fb, o, fc); setBody(o.look, o.wear); wake(); UI.load('Here we are', 1); UI.loaded(); G.ready = true; startNoise(); window.READY = 1; Bus.emit('ready', G); if (!o.still) loop(); return { G, S, X, City, P, cam };
+  await parts; startInput(cv); UI.start(); const at = o.at || { x: S.players[0].x ?? -34, z: S.players[0].z ?? 40, yaw: S.players[0].yaw ?? 2.4 }; UI.load('Walking the streets', .66); await arrive(at.x, at.z, at.yaw, n => UI.load('Walking the streets', .66 + .3 * n)); openFar(fa, fb, o, fc); setBody(o.look, o.wear); wake(); await warm(n => UI.load('Mixing the last colors', .96 + .03 * n)); UI.load('Here we are', 1); UI.loaded(); G.ready = true; startNoise(); window.READY = 1; Bus.emit('ready', G); if (!o.still) loop(); return { G, S, X, City, P, cam };
 }
 const tick = () => new Promise(r => setTimeout(r, 0));
 // go somewhere and wait until the ground is there
