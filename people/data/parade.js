@@ -2,7 +2,7 @@
 export const PARADE = {
   flowers: { n: 'THE PARADE OF FLOWERS', a: [2185, -4796], b: [1979, -4072], hour: [11, 14.5], list: ['police', 'banner', 'band', 'queen', 'charros', 'dancers', 'guitar', 'king', 'pinata', 'band2', 'lowriders', 'boots', 'vets', 'taco', 'fire', 'broom'] },
   nightparade: { n: 'THE NIGHT PARADE', a: [-30, -58], b: [-741, -55], hour: [19, 23], night: 1, list: ['police', 'banner', 'band', 'moon', 'dancers', 'guitar', 'charros', 'pinata', 'lowriders', 'queen', 'band2', 'boots', 'king', 'fire', 'broom'] },
-  march: { n: 'WALK WITH US', a: [3281, 1397], b: [1890, 1404], hour: [9.5, 13.5], walk: 1, list: ['police', 'banner', 'walkers', 'walkers', 'vets', 'walkers', 'band', 'walkers', 'walkers', 'walkers', 'band2', 'walkers', 'walkers', 'walkers'] },
+  march: { n: 'WALK WITH US', a: [3281, 1397], b: [1890, 1404], hour: [9.5, 13.5], walk: 1, list: ['police', 'banner', 'walkers', 'sea', 'sea', 'walkers', 'vets', 'sea', 'sea', 'band', 'walkers', 'sea', 'sea', 'sea', 'walkers', 'sea', 'band2', 'sea', 'sea', 'walkers', 'sea', 'sea', 'sea', 'walkers'] },
   veterans: { n: 'THANK YOU', a: [-30, -58], b: [-741, -55], hour: [10, 13], list: ['police', 'banner', 'band', 'vets', 'king', 'vets', 'charros', 'band2', 'fire', 'broom'] }
 };
 // on the River Walk, on the boats that go round there anyway
