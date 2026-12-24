@@ -7,7 +7,7 @@ export const NAMES = ['winter', 'spring', 'summer', 'fall']; const LONG = 28 * 1
 const year = () => { if (typeof X.artSeason === 'string') return Math.max(0, NAMES.indexOf(X.artSeason)) + .5; const c = S?.clock; return Number.isFinite(c) && (S.lf || S.two) ? (((c + (S.lf ? FIESTA : 0)) / LONG) % 4 + 4) % 4 : 1.5; };
 export const season = X.season = () => NAMES[Math.floor(year()) % 4];
 // the average color of what grows on the ground (the city's own layers)
-const LAWN = [{ grass: [.57, .515, .35], drygrass: [.60, .53, .38], brush: [.45, .40, .29], crops: [.49, .40, .29] }, { grass: [.35, .455, .20], drygrass: [.54, .54, .32], brush: [.42, .41, .22], crops: [.39, .45, .20] }, { grass: [.42, .465, .21], drygrass: [.61, .55, .34], brush: [.44, .40, .23], crops: [.47, .46, .22] }, { grass: [.43, .43, .22], drygrass: [.58, .51, .33], brush: [.43, .37, .22], crops: [.56, .47, .28] }];
+const LAWN = [{ grass: [.62, .565, .49], drygrass: [.64, .575, .50], brush: [.47, .425, .345], crops: [.52, .44, .35] }, { grass: [.35, .455, .20], drygrass: [.54, .54, .32], brush: [.42, .41, .22], crops: [.39, .45, .20] }, { grass: [.42, .465, .21], drygrass: [.61, .55, .34], brush: [.44, .40, .23], crops: [.47, .46, .22] }, { grass: [.43, .43, .22], drygrass: [.58, .51, .33], brush: [.43, .37, .22], crops: [.56, .47, .28] }];
 // what the cards of leaves do: x how dry the grass is, y bluebonnets gone, z how many flowers are gone, w how dry the corn is (above 1.5: harvested)
 const GROWS = [[.80, 1, 1, 2], [0, 0, 0, 0], [.30, 1, 0, .25], [.42, 1, .3, 1]]; export const GROW = { value: [0, 0, 0, 0] };
 // and those of the trees in the distance: x how far their leaves have turned, y how bare they are, z crape myrtles in bloom

@@ -70,8 +70,8 @@ def build(J,eyes,far=None):      # eyes: things further than 30 m from all of th
             if mo: a=g(mo['a']); P,N,C,U,L,D=city(a,(0,0,0),'leaf' if n.endswith('L') and len(n)>4 and n[-2].isdigit() else 'city',(r,gg,b)); P,N,C,U,L,D=place((P,N,C,U,L,D),x,y,z,yaw,s); B.add(P,N,C,U,L,D)
     for t,x,z,a,ti,w in J['cars']:
         id='veh_'+t; id=id if os.path.exists(RAW+id+'.glb') else 'veh_sedan'; mine(id,x,ground(J,x,z)+.02,z,a,1,ti,45)
-    for key,id,x,z,yaw,pr,skin,fl in J['lands']:
-        y=ground(J,x,z)
+    for key,id,x,z,yaw,pr,skin,fl,*y0 in J['lands']:
+        y=y0[0] if y0 and y0[0] is not None else ground(J,x,z)
         if not mine(id,x,y,z,yaw,1,None,400): continue
         c,s=math.cos(yaw),math.sin(yaw)
         for p in pr: mine(p[0],x+p[1]*c+p[3]*s,y+p[2],z-p[1]*s+p[3]*c,yaw+p[4],p[5],None,60)

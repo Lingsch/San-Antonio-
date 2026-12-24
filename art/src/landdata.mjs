@@ -25,6 +25,14 @@ const AT = {
   waxworks: { name: 'The old opera house', x: -96.8, z: 69.25, yaw: 83.55, skin: 1, bid: 3e8 + 264 },
   oddities: { name: 'House of Oddities', x: -94.95, z: 54.95, yaw: 81.1, skin: 1, bid: 3e8 + 265 },
   menger: { name: 'The grand old hotel', x: -35.35, z: 133.85, yaw: -107.66, skin: 1, bid: 3e8 + 283 },
+  // the smaller sights (m_land5.py)
+  lookout: { name: 'Comanche Lookout', x: 11506.07, z: -17653.27, yaw: 219.37, skin: 1, bid: 210251232 },
+  confluence: { name: 'Confluence Park', x: -1080.47, z: 3710.12, yaw: 209.53, clear: [[-19, -13, 19, 13]] },
+  denman: { name: 'The pavilion at Denman Estate Park', x: -7110, z: -9280, yaw: -50, clear: [[-10, -7, 10, 8]] },
+  bluehole: { name: 'The Blue Hole', x: 1817, z: -4752, yaw: 60, clear: [[-7, -7, 7, 7]] },
+  bandstand: { name: 'San Pedro Springs', x: -1487, z: -2284, yaw: 250, clear: [[-6, -6, 6, 8]] },
+  kiddie: { name: 'Kiddie Park', x: 1277, z: -3996, yaw: 200, clear: [[-14, -10, 14, 12]] },
+  haysbridge: { name: 'Hays Street Bridge', x: 865, z: -480, yaw: 0, y: 6.6, bare: [[-64, -4.6, 89, 4.6]] },
   library: { name: 'Central Library', x: -650, z: -716, yaw: 270, skin: 1, bid: 3e8 + 110, old: [[-592.1, -768.3, 16]] },
   pearl: { name: 'The Pearl', x: 460.2, z: -1858.8, yaw: 351.6, clear: [[-20.6, -25, 20.6, 25]], old: [[595.8, -1832.5, 17]] },
   concepcion: { key: 'mission_concepcion', name: 'Mission Concepción', x: -487, z: 3873, yaw: 270, clear: [[-19, -20, 32, 24]], old: [[-549.2, 3910, 22]] },
@@ -47,14 +55,23 @@ const AT = {
   rivercenter: { name: 'Rivercenter Tower', x: 211, z: 381, yaw: -14.35, on: 3e8 + 331 },
   rivertower: { name: 'Riverwalk Tower', x: 156, z: 366, yaw: -14.35, on: 3e8 + 325 },
   palacio: { name: 'Palacio Tower', x: -157, z: 389, yaw: 68.5, on: 3e8 + 330 },
-  hemisfair: { name: 'Hemisfair Tower', x: 160, z: 604, yaw: -14.35, clear: [[-49, -30, 49, 31]] }
+  hemisfair: { name: 'Hemisfair Tower', x: 160, z: 604, yaw: -14.35, clear: [[-49, -30, 49, 31]] },
+  // jackets (m_land4.py): the city's own building stays inside, rooms and doors and all; y is the height of its floor
+  stoneoak: { name: 'Hospital in Stone Oak', x: 891.9, z: -21055, yaw: 59.47, jacket: 1, y: 98.77 },
+  medcenter: { name: 'Medical Center', x: -8622, z: -9094, yaw: 101.3, jacket: 1, y: 108.74 },
+  usaa: { name: 'The insurance bank', x: -8469.6, z: -11944.1, yaw: 279.6, jacket: 1, y: 112.08 },
+  nvc: { name: 'Mountain Laurel Hall', x: -21411.4, z: -5025.9, yaw: 344, jacket: 1, y: 81.94 },
+  bigstore: { name: 'The big store on Alamo Plaza', x: -73, z: 211.4, yaw: 257.316, jacket: 1, y: -2.39 },
+  rolling: { name: 'The mall on the northeast side', x: 13138.2, z: -18964.7, yaw: 304.8, jacket: 1, y: 60.58 }
 };
-const out = {}; for (const k in AT) { const q = AT[k], id = 'bld_' + k, m = M[id]; if (!m) continue; const d = D[id] || {}, B = m.box, a = rad(q.yaw), r = Math.max(...[B[0][0], B[1][0]].flatMap(x => [B[0][2], B[1][2]].map(z => Math.hypot(x, z))), ...(q.bare || []).flatMap(b => [Math.hypot(b[0], b[1]), Math.hypot(b[2], b[3]), Math.hypot(b[0], b[3]), Math.hypot(b[2], b[1])])); const { key, more, clear, old, skin, bare, ...o } = q, far = d.cols ? [...d.cols] : []; for (const p of d.props || []) { const e = D[p[0]]; if (!e?.cols) continue; const c = Math.cos(p[4]), n = Math.sin(p[4]); for (const [u, v, w, dd, t, y0, y1, kind] of e.cols) far.push([+(p[1] + u * c + v * n).toFixed(2), +(p[3] - u * n + v * c).toFixed(2), w, dd, +(t + p[4]).toFixed(4), y0 - 3, y1, kind]); } out[key || k] = { id, ...o, yaw: +a.toFixed(5), r: Math.ceil(r), top: Math.ceil(B[1][1]), box: [B[0][0], B[0][2], B[1][0], B[1][2]].map(v => +v.toFixed(1)), clear: [...(clear || []), ...(more || []), ...(bare || [])], flat: skin ? [] : [...(clear || []), ...(more || [])], ...(old ? { old } : {}), ...(skin ? { skin } : {}), cols: skin ? [] : far, doors: d.doors || [], lamps: d.lamps || [], props: d.props || [], ...(d.ride ? { ride: d.ride } : {}) }; }
+const out = {}, jack = {}; for (const k in AT) { const q = AT[k], id = 'bld_' + k, m = M[id]; if (!m) continue; const d = D[id] || {}, B = m.box, a = rad(q.yaw), r = Math.max(...[B[0][0], B[1][0]].flatMap(x => [B[0][2], B[1][2]].map(z => Math.hypot(x, z))), ...(q.bare || []).flatMap(b => [Math.hypot(b[0], b[1]), Math.hypot(b[2], b[3]), Math.hypot(b[0], b[3]), Math.hypot(b[2], b[1])])); const { key, more, clear, old, skin, bare, ...o } = q, far = d.cols ? [...d.cols] : []; for (const p of d.props || []) { const e = D[p[0]]; if (!e?.cols) continue; const c = Math.cos(p[4]), n = Math.sin(p[4]); for (const [u, v, w, dd, t, y0, y1, kind] of e.cols) far.push([+(p[1] + u * c + v * n).toFixed(2), +(p[3] - u * n + v * c).toFixed(2), w, dd, +(t + p[4]).toFixed(4), y0 - 3, y1, kind]); } (q.jacket ? jack : out)[key || k] = { id, ...o, yaw: +a.toFixed(5), r: Math.ceil(r), top: Math.ceil(B[1][1]), box: [B[0][0], B[0][2], B[1][0], B[1][2]].map(v => +v.toFixed(1)), clear: [...(clear || []), ...(more || []), ...(bare || [])], flat: skin ? [] : [...(clear || []), ...(more || [])], ...(old ? { old } : {}), ...(skin ? { skin } : {}), cols: skin ? [] : far, doors: d.doors || [], lamps: d.lamps || [], props: d.props || [], ...(d.ride ? { ride: d.ride } : {}) }; }
 fs.writeFileSync(ART + '/landmarks.js', `// art/landmarks.js (Chat 2, made by src/landdata.mjs): the landmarks of San Antonio, true to size. Plain data: no three.js, no page.
 // LM[key] = { id, name, x, z, yaw, r (how far it reaches), top, box [x0, z0, x1, z1], clear and flat [[x0, z0, x1, z1], ...]: what has to be empty and level (in its own meters, like everything below),
 //   old [[x, z, r], ...]: a small one elsewhere that goes (world), skin 1: only the walls are new and the real building with its rooms and doors stays,
 //   cols [[x, z, w, d, turn, y0, y1, kind], ...]: what stands in the way (kind 'floor' and 'step': walk on it), doors [[x, z, y, w, h, yaw, kind], ...], lamps [[x, y, z, color, r, strength], ...], props [[id, x, y, z, yaw, scale], ...] }
 export const LM = {\n${Object.keys(out).map(k => JSON.stringify(k) + ': ' + JSON.stringify(out[k])).join(',\n')}\n};
+// jackets: the city's own building stays where it is, with its rooms and doors, and gets its true size round and above it. Nothing is cleared for them, so only land.js needs to know (y: the height of the floor)
+export const JACKETS = {\n${Object.keys(jack).map(k => JSON.stringify(k) + ': ' + JSON.stringify(jack[k])).join(',\n')}\n};
 // from the world into a landmark's own meters, and back
 export const into = (L, x, z) => { const c = Math.cos(L.yaw), s = Math.sin(L.yaw), dx = x - L.x, dz = z - L.z; return [dx * c - dz * s, dx * s + dz * c]; };
 export const outof = (L, u, v) => { const c = Math.cos(L.yaw), s = Math.sin(L.yaw); return [L.x + u * c + v * s, L.z - u * s + v * c]; };
@@ -63,4 +80,4 @@ const inR = (l, u, v, m) => { for (const r of l) if (u > r[0] - m && u < r[2] + 
 export const taken = (x, z, m = 0) => { for (const k in LM) { const L = LM[k]; if (Math.abs(x - L.x) > L.r + m || Math.abs(z - L.z) > L.r + m) { if (L.old) for (const o of L.old) if (Math.hypot(x - o[0], z - o[1]) < o[2]) return k; continue; } const [u, v] = into(L, x, z); if (inR(L.clear, u, v, m)) return k; if (L.old) for (const o of L.old) if (Math.hypot(x - o[0], z - o[1]) < o[2]) return k; } return null; };
 // how far a point is outside the level ground of a landmark (0 inside)
 export const levelOut = (L, x, z) => { const [u, v] = into(L, x, z); let b = 1e9; for (const r of L.flat) b = Math.min(b, Math.hypot(Math.max(r[0] - u, 0, u - r[2]), Math.max(r[1] - v, 0, v - r[3]))); return b; };\n`);
-console.log('landmarks.js', Object.keys(out).join(' '), (fs.statSync(ART + '/landmarks.js').size / 1024).toFixed(0) + ' KB');
+console.log('landmarks.js', Object.keys(out).join(' '), '| jackets', Object.keys(jack).join(' '), (fs.statSync(ART + '/landmarks.js').size / 1024).toFixed(0) + ' KB');

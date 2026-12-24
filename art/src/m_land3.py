@@ -626,7 +626,7 @@ def plazawest():
     m.pop(); m.surf('stucco',0xe8c890); 
     if not lt: trim(m,arch(0,.05,6.0,5.4,2.4),.45,.2,0,True); [trim(m,arch(q*2.7,7.0,1.5,3.6,.75),.24,.12) for q in(-1,0,1)]; trim(m,ring(0,13.2,.9,16),.3,.16); [column(m,q*4.35,.3,.0,6.2,.24,'solomonic',10) for q in(-1,1)]; m.slab(-pw/2,pw/2,6.2,6.5,0,.5,.03)
     m.col(0x24606c); m.slab(-3.6,3.6,5.6,6.6,.3,2.6,.04) if not lt else None; m.col(0xf8f0d8,SIGN); m.slab(-3.4,3.4,5.75,6.45,2.6,2.64) if not lt else None; m.col(0x2a2420,SIGN); say(m,'FIESTA TONIGHT',(0,6.1,2.65),.40,'block',max=6.4) if not lt else None
-    m.push((-pw/2+.7,0,0)); m.col(0x8a2f3a); m.slab(-.18,.18,7.2,15.4,.3,1.8,.04); [ (m.push((q*.19,0,1.05),(0,q*math.pi/2,0)),[(m.col((0xffd97a,0xf6e6c0)[j%2],SIGN),say(m,ch,(0,14.4-j*1.28,.02),.98,'neon')) for j,ch in enumerate('PALACE')],m.pop()) for q in(-1,1)] if not lt else None; m.pop(); lamp(m,0,4.6,1.6,0xffd890,11,1.2); lamp(m,0,10,4,0xffd8a8,11,.7); m.pop()
+    m.push((-pw/2+.7,0,0)); m.col(0x8a2f3a); m.slab(-.18,.18,7.2,15.4,.3,1.8,.04); [ (m.push((q*.19,0,1.05),(0,q*math.pi/2,0)),[(m.col((0xffe08a,0xfff2cc)[j%2],SIGN),say(m,ch,(0,14.4-j*1.28,.02),1.06,'block')) for j,ch in enumerate('PALACE')],m.pop()) for q in(-1,1)] if not lt else None; m.pop(); lamp(m,0,4.6,1.6,0xffd890,11,1.2); lamp(m,0,10,4,0xffd8a8,11,.7); m.pop()
     dw=L_-pw; m.push((a0+pw+dw/2,0,0)); HD=14.2
     def dime(w,nb,u):
         rowwall(m,w,4.75,HD-1.0,nb,[(5.6,3.0,2.5,0,OFFICE),(9.4,3.0,2.5,0,OFFICE)],'brick',BB,0x2f4a40,0xc09a68,0x3f7a62,u,trims=2)

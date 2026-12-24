@@ -4,9 +4,9 @@
 // X.land.at(key) -> { x, y, z, yaw, L }; X.land.near(x, z) -> the nearest one; X.noLand = 1 leaves the small old ones (set it before the city loads)
 import * as THREE from '../engine/three.js';
 import { G, X, Bus, onFrame } from '../engine/core.js';
-import { LM, into, outof, levelOut } from './landmarks.js';
+import { LM, JACKETS, into, outof, levelOut } from './landmarks.js';
 export { LM };
-const all = Object.entries(LM).map(([key, L]) => ({ key, L, y: null, near: null, far: null, solids: null, state: '' })), byKey = Object.fromEntries(all.map(q => [q.key, q])), ss = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+const all = Object.entries({ ...LM, ...JACKETS }).map(([key, L]) => ({ key, L, y: null, near: null, far: null, solids: null, state: '' })), byKey = Object.fromEntries(all.map(q => [q.key, q])), ss = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const inside = (L, x, z, m = 0) => { if (Math.abs(x - L.x) < L.r + 2 && Math.abs(z - L.z) < L.r + 2) { const [u, v] = into(L, x, z); for (const r of L.clear) if (u > r[0] - m && u < r[2] + m && v > r[1] - m && v < r[3] + m) return true; } if (L.old) for (const o of L.old) if ((x - o[0]) ** 2 + (z - o[1]) ** 2 < o[2] * o[2]) return true; return false; };
 // a real building that keeps its rooms: only what is within its outline, a little out, belongs to its old walls
 const onSkin = (L, x, z) => { if (!L.skin) return false; const [u, v] = into(L, x, z), b = L.box; return u > b[0] - 1.6 && u < b[2] + 1.6 && v > b[1] - 1.6 && v < b[3] + 1.6; };
@@ -16,7 +16,7 @@ function cut(geo, X0, Z0, l, how) { const ix = geo.index?.array, p = geo.attribu
 const either = (L, x, z) => inside(L, x, z) || onSkin(L, x, z);
 // the city maker leaves room for them by itself (engine/maker/23-own.js); then there is nothing to cut here, and it knows how high they stand
 const made = () => X.K?.Own?.list.length > 0, madeY = q => { const l = made() && X.K.Own.list.find(k => k.key === q.key); return l && l.flats.length ? X.K.Own.y(l) : undefined; };
-export const base = q => q.y ??= (q.L.on ? City?.building?.(q.L.on)?.y ?? X.hill(q.L.x, q.L.z) : madeY(q)) ?? (() => { const { L } = q, H = (u, v) => { const p = outof(L, u, v); return X.hill(p[0], p[1]); }, b = L.flat[0] || L.box, a = []; for (const u of [b[0], (b[0] + b[2]) / 2, b[2]]) for (const v of [(b[1] + b[3]) / 2, b[3]]) a.push(H(u, v)); a.sort((m, n) => m - n); return L.skin ? null : a[3]; })();
+export const base = q => q.y ??= q.L.y ?? (q.L.on ? City?.building?.(q.L.on)?.y ?? X.hill(q.L.x, q.L.z) : madeY(q)) ?? (() => { const { L } = q, H = (u, v) => { const p = outof(L, u, v); return X.hill(p[0], p[1]); }, b = L.flat[0] || L.box, a = []; for (const u of [b[0], (b[0] + b[2]) / 2, b[2]]) for (const v of [(b[1] + b[3]) / 2, b[3]]) a.push(H(u, v)); a.sort((m, n) => m - n); return L.skin ? null : a[3]; })();
 function fit(q) {      // one square of the city, the moment it stands and before it is drawn
   if (made()) return; const l = touches(q.x, q.z, 48); if (!l.length) return; const S = solids, arr = o => o?.geometry;
   const flat = l.filter(k => k.L.flat.length); if (flat.length && q.ground) { const lev = (x, z, y) => { for (const k of flat) { const d = levelOut(k.L, x, z); if (d < 9) { const b = base(k) - .05; y += (b - y) * (1 - ss(.5, 9, d)); } } return y; }; const P = arr(q.ground).attributes.position; if (P.array) for (let i = 0; i < P.array.length; i += 3) P.array[i + 1] = lev(P.array[i] + q.x, P.array[i + 2] + q.z, P.array[i + 1]); if (q.hgt) { const st = q.hgt.length === 225 ? 4 : 2, n = 48 / st + 3; for (let v = 0; v < n; v++) for (let u = 0; u < n; u++) q.hgt[v * n + u] = lev(q.x + (u - 1) * st, q.z + (v - 1) * st, q.hgt[v * n + u]); } }
@@ -51,6 +51,7 @@ const upTo = (T, t) => { let a = 0, b = T.length - 1; while (b - a > 1) { const 
 function rides(q) {
   const P = q.near?.children[0]?.userData.parts, R = q.L.ride; if (!P || !Object.keys(P).length) return; const now = X.ridesOff ? 0 : G.time, put = o => o.updateMatrixWorld(true), T = R.track; q.rest ??= Object.fromEntries(Object.entries(P).map(([k, o]) => [k, o.position.clone()]));
   if (R.cars) { const c = now % (R.time + R.wait), t = Math.max(0, c - R.wait), n = T.length, at = upTo(T, t), v = [0, 0, 0], w = [0, 0, 0], pt = (i, o) => { i = ((i % n) + n) % n; const a = Math.floor(i), f = i - a, A = T[a], B = T[(a + 1) % n]; for (let k = 0; k < 3; k++) o[k] = A[k] + (B[k] - A[k]) * f; }; R.cars.forEach((id, k) => { const o = P[id]; if (!o) return; const i = at - k * R.gap / 2; pt(i, v); pt(i + .6, w); const dx = w[0] - v[0], dy = w[1] - v[1], dz = w[2] - v[2]; o.position.set(v[0], v[1], v[2]); o.rotation.order = 'YZX'; o.rotation.set(0, Math.atan2(-dz, dx), Math.atan2(dy, Math.hypot(dx, dz))); put(o); }); }
+  for (const q of R.spin || []) if (P[q.part]) { P[q.part].rotation.y = now * q.turn; put(P[q.part]); }
   if (R.wheel && P[R.wheel.part]) { const o = P[R.wheel.part]; o.rotation.z = -now * R.wheel.turn; put(o); }
   if (R.drop && P[R.drop.part]) { const o = P[R.drop.part], D = R.drop, c = now % D.time, up = ss(4, 21, c), f = c - 23.5, y = f < 0 ? up : Math.max(0, 1 - .5 * 9.4 * f * f / D.y1), soft = f < 0 ? 1 : 1; o.position.y = q.rest[D.part].y + D.y0 + D.y1 * (y < .09 && f > 0 ? .09 * Math.exp(-(f - 2.8) * 1.1) : y) * soft; put(o); }
 }

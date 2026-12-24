@@ -1,5 +1,5 @@
 // art/age.js (Chat 2): cars nobody washes, and cars that burned.
-//   X.carAge = 0 .. 1         every car in the city and yours: dust on hood, roof and glass first, then rust, bare spots at 1. 0 is clean (0 until week two, .4 after two months, 1 after a year)
+//   X.carAge = 0 .. 1         every car in the city and yours: dust on hood, roof and glass first, then rust, bare spots and flat tires at 1. 0 is clean (0 until week two, .4 after two months, 1 after a year)
 //   Art.get('veh_sedan', { burnt: 1 })   any vehicle burnt out: black and ash gray, rust, no glass, no tires, down on its rims. burn(object) does it to one that stands there already
 // Cars the city itself has marked as burnt (nearly black) turn to ash and rust with it.
 import * as THREE from '../engine/three.js';
@@ -17,7 +17,13 @@ vec3 aged(vec3 q, vec3 li, vec3 p, vec3 n, float gl, float sh){ float a = ag(p *
 vec3 ashes(vec3 p, vec3 n){ float a = ag(p * 2.1) * .5 + ag(p * 7.) * .3 + ag(p * 19.) * .2, r = ag(p * 3.1 + 9.) * .6 + ag(p * 12.) * .4; return mix(mix(vec3(.085, .078, .072), vec3(.40, .39, .37), smoothstep(.40, .62, a) * smoothstep(-.9, .7, n.y)), mix(vec3(.27, .13, .07), vec3(.46, .25, .13), a), smoothstep(.58, .70, r)); }`;
 const cut = '  c += base * lamps(n);', into = (m, head, code) => { if (!m.fragmentShader.includes(cut) || !m.fragmentShader.includes('void main(){')) { console.warn('art: this material has changed, cars stay clean'); return false; } m.fragmentShader = m.fragmentShader.replace('void main(){', head + '\nvoid main(){').replace(cut, code + cut); m.uniforms.uAge = AGE; m.needsUpdate = true; return true; };
 // the city's material: whatever carries the flag CAR (tocity.js, { fl: CAR }) is part of a vehicle
-export const ageCity = m => into(m, NOISE, `  if ((fl & ${CAR}) != 0) { vec3 pw = vW + uOrg, li = mix(shd, uSunCol * mix(.86, 1., sky), lit); if ((fl & 1) != 0 && vC.r < .25 && vC.r > vC.b * 1.05 && vC.r < vC.b * 1.17) c = ashes(pw, G) * li; else if (uAge > .001) c = aged(c, li, pw, G, pane ? 1. : 0., (fl & 12) != 0 ? 1. : 0.); }\n`);
+// after a long time a parked car stands on flat tires: it sinks at each wheel that has lost its air, and leans
+const FLAT = `
+  #ifdef USE_INSTANCING
+    if (uAge > .7 && mod(floor(aIdf.y / ${CAR}.), 2.) > .5) { vec3 o_ = instanceMatrix[3].xyz + modelMatrix[3].xyz + uOrg; vec4 r_ = fract(sin(vec4(17.3, 34.6, 51.9, 69.3) + dot(floor(o_.xz * 2.), vec2(12.9898, 78.233))) * 43758.5453), s_ = .066 * step(r_, vec4(smoothstep(.7, 1., uAge) * .85));
+      if (wp.y > -.01) wp.y = max(wp.y - mix(mix(s_.x, s_.y, clamp(wp.x / 1.5 + .5, 0., 1.)), mix(s_.z, s_.w, clamp(wp.x / 1.5 + .5, 0., 1.)), clamp(wp.z / 2.7 + .5, 0., 1.)), .004); }
+  #endif`, sink = m => { const a = 'vec4 wp = vec4(position, 1.);'; if (m.vertexShader.includes(a)) m.vertexShader = m.vertexShader.replace('void main(){', 'uniform float uAge;\nvoid main(){').replace(a, a + FLAT); return m; };
+export const ageCity = m => into(sink(m), NOISE, `  if ((fl & ${CAR}) != 0) { vec3 pw = vW + uOrg, li = mix(shd, uSunCol * mix(.86, 1., sky), lit); if ((fl & 1) != 0 && vC.r < .25 && vC.r > vC.b * 1.05 && vC.r < vC.b * 1.17) c = ashes(pw, G) * li; else if (uAge > .001) c = aged(c, li, pw, G, pane ? 1. : 0., (fl & 12) != 0 ? 1. : 0.); }\n`);
 // the paint of the full models (gloss.js): by their own corners, so that rust stays where it is while the car drives
 export function ageGloss(m) { if (!into(m, NOISE + '\nvarying vec3 vObj;', `  #ifdef USE_FX\n    if (vFx.x < -1.5 && uAge > .001) { float so_ = sunlit(1.) * smoothstep(.09, .15, dot(n, uSunDir)); c = aged(c, mix(uShade * mix(.62, 1., sky), uSunCol, so_), vObj * 1.3, n, 0., 1.); }\n  #endif\n`)) return m; m.vertexShader = m.vertexShader.replace('void main(){', 'varying vec3 vObj;\nvoid main(){ vObj = position;'); return m; }
 // ---- burnt out

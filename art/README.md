@@ -17,6 +17,7 @@ import '../art/index.js';      // fills in the Art contract and lays the painted
 | `Art.clip(name)` | a motion |
 | `Folk.make(...)` then `f.wear = outfit`, `f.play('cook.stir', { speed, fade, done })`, `f.stop()`, `X.fists(f.m, right, left)` | a person in clothes of today, 202 motions, hands that close |
 | `X.land.at('alamo')`, `X.land.near(x, z)` | the landmarks: `{ x, y, z, yaw, L }`, in `L`: `doors`, `lamps`, `top`, `r`. Plain data for a worker: `art/landmarks.js` (`LM`, `taken(x, z, m)`, `levelOut(L, x, z)`) |
+| `JACKETS` in `art/landmarks.js` | landmarks that go round a building of the city and leave it as it is (rooms, doors, spots of the story): only `land.js` reads them, nothing is cleared. New ones: `art/src/m_land4.py`; `node art/src/quick/lot.mjs x z` measures any real building (doors, height, signs) |
 | `X.fire.at(id, { kind, x, y, z, w, d, h, power })`, `X.fire.out(id)` | something burns until you put it out. Kinds: `candle torch stove camp barrel pool grass car house block smoke steam` |
 | `X.fire.boom(x, y, z, r)`, `.sparks(...)`, `.puff(...)`, `.work(x, y, z, 'ball', color)`, `.rocket(x, y, z)` | a blast, sparks, a cloud, fireworks |
 | `X.air.set({ fog, hail, snow, leaves, dust, pollen, fireflies })`, `X.air.let('fog')`, `X.air.temp()` | what hangs and flies in the air, 0 to 1; without it the calendar decides. Degrees Fahrenheit |
