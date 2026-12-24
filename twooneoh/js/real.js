@@ -9,7 +9,7 @@ import { People } from '../../people/index.js';
 import { host, T } from '../../people/host.js';
 import { NEEDS, mine, tell, inv, now } from './state.js';
 import { eat, shift as needShift } from './needs.js';
-import { learn } from './skills.js';
+import { learn, level } from './skills.js';
 import { cutOff, pay, can } from './money.js';
 import { homeOf, isMine } from './homes.js';
 import { skip } from './time.js';
@@ -24,7 +24,9 @@ const live = who => S.two?.p?.[who]?.bg;
 X.hasKey = (d, who) => { const b = d?.bid; if (b == null || !live(who)) return false; const m = mine(who); if (isMine(who, b) || m.firms?.some(f => f.bld === b) || m.jobs.some(j => j.bld === b && (j.rank || 0) > 0) || m.keys?.[b]) return true; const L = S.people?.love?.[who] || {}; for (const id in L) if (['together', 'engaged', 'married'].includes(L[id].k) && +String(People.get(id)?.home ?? '').split('.')[0] === b) return true; return false; };
 // something was off about it: raw, spoiled, or from a tap that ran brown
 const poor = (who, n) => { const m = mine(who), had = m.hurts.find(h => h.k === 'stomach' && h.till > now()), k = clamp(n, 0, 30); if (k < 4) return; if (had) { had.till = Math.min(had.till + k * 30, now() + 2880); return; } m.hurts.push({ k: 'stomach', n: 'Something you ate', slow: clamp(k / 90, .05, .28), t: now(), till: now() + 60 * clamp(k * 1.4, 4, 40) }); needShift(who, 'bathroom', -k * 1.6); needShift(who, 'comfort', -k * 1.2); needShift(who, 'calm', -k * .4); if (who === 'you') tell(k > 15 ? 'Your stomach turns all the way over.' : 'That wasn\'t right. You can feel it.'); };
-X.gain = (who, g) => { if (!live(who)) return; if (g.ill) poor(who, g.ill); if (g.food || g.water) eat(who, { fill: g.food || 0, water: g.water || 0, joy: g.fun || 1.5 }); for (const k in g) if (NEEDS.includes(k) && k !== 'food' && k !== 'water' && !(k === 'fun' && (g.food || g.water)) && typeof g[k] === 'number') needShift(who, k, g[k]); };
+X.gain = (who, g) => { if (!live(who)) return; if (g.ill) poor(who, g.ill); if (g.food || g.water) eat(who, { fill: g.food || 0, water: g.water || 0, joy: g.fun || 1.5 }); for (const k in g) if (NEEDS.includes(k) && k !== 'food' && k !== 'water' && !(k === 'fun' && (g.food || g.water)) && typeof g[k] === 'number') needShift(who, k, g[k]); for (const k in g.skill || {}) learn(who, HANDS[k] || k, clamp(g.skill[k] * 5, 2, 40), 60); };
+// what the objects ask about your hands, and what they tell you that you've learned
+const HANDS = { repair: 'appliance', wood: 'woodwork', lock: 'locks' }; X.skillOf = (who, k) => (live(who) ? level(who, HANDS[k] || k) : 0);
 X.sleep = (who, hours, t) => { if (t && t.bld != null && !guest(who, t.bld)) { tell('That\'s somebody\'s bed.'); return false; } const m = isMine(who, t?.bld) ? homeOf(who)?.bedq || .85 : /cot|sofa|floor|bench/.test(t?.k || '') ? .55 : .72; sleep(who, { quality: m }); return true; };
 const cut = (t, k) => { const h = t?.bld != null && isMine('you', t.bld); return !(h && !h.allIn && cutOff('you', k, h.id)); }; X.powered = t => cut(t, 'power') && !X.dark?.(t); X.water = t => cut(t, 'water');
 // every use takes the time it takes
