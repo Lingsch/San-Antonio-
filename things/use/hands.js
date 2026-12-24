@@ -1,7 +1,7 @@
 // Hands: they reach for what they take, hold it the way it is held, and do what you do with it. Works on any of the engine's bodies (bones armR, foreR, handR ...).
 // hold(who, thing) and move(who, name, { at, to, d, end }) are all the rest of use/ needs; what is held is drawn here.
 import * as THREE from '../three.js';
-import { G, onFrame, damp, lerp, clamp, wrapA } from '../../engine/core.js';
+import { G, X, onFrame, damp, lerp, clamp, wrapA } from '../../engine/core.js';
 import { P as You } from '../../engine/walk.js';
 import { cam } from '../../engine/cam.js';
 import { KIND, hands } from '../kinds/index.js';
@@ -33,6 +33,8 @@ const modelOf = who => who === 'you' ? You.model : bodyOf(who)?.model; let clock
 function pose(h, dt) {
   const b = bodyOf(h.who), m = modelOf(h.who); if (!b) { all.delete(h.who); return; } const at = b.at || b, yaw = at.yaw ?? b.yaw, fx = Math.sin(yaw), fz = Math.cos(yaw), rx = -fz, rz = fx, eye = h.who === 'you' && cam.first && !cam.scene, duck = (b.duck || 0) * .28, S = m ? m.root.scale.y / .835 : 1, spd = b.speed || 0;
   const put = (r, u, f) => [at.x + rx * r + fx * f, at.y + u, at.z + rz * r + fz * f]; let hand = null, left = null, kr = 0, kl = 0, sit = b.pose?.sit ? .16 : 0;
+  // fingers close round a handle, stay open under a box or a plate
+  if (m && X.fists) { const g = !h.hold ? 0 : h.way === 'big' || /plate|tray|book|paper|phone|letter|magazine|box|bowl/.test(h.t?.k || '') ? 0 : h.way === 'two' ? 2 : 1; if (g !== (h.grip || 0) || g && h.gripM !== m) { h.grip = g; h.gripM = m; X.fists(m, g > 0, g > 1); } }
   // where the held thing rests
   if (h.hold) { const d = KIND[h.t.k], [w, y, z] = d.size, bob = Math.sin((b.stepT || 0) * 7.6 + clock * .4) * .012 * Math.min(1, spd), way = h.way; let p, q = null, tw = yaw + h.turn; kr = 1;
     if (eye) { const cp = Math.cos(cam.pitch * .85), sp = Math.sin(cam.pitch * .85), far = way === 'big' || way === 'two' ? .42 + z / 2 : .52, r = way === 'big' || way === 'two' ? 0 : .24, dn = way === 'big' ? .5 + y * .3 : way === 'two' ? .34 + y * .4 : way === 'tool' ? .26 : .2 + y * .5, cx = Math.sin(cam.yaw), cz = Math.cos(cam.yaw), ox = -cz, oz = cx; p = [cam.x + cx * cp * far + ox * r - cx * sp * dn * -1 * -.0, cam.y - sp * far - dn + bob, cam.z + cz * cp * far + oz * r]; tw = cam.yaw + h.turn; }

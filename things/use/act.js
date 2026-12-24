@@ -20,6 +20,9 @@ import { holding, handsOf, unhold, move as motion, stopMove, hold } from './hand
 import { usesOf, use, VERB, lift, grab, drop, draw, pocket, canLift, fitsBag, the, low, nameOf, getUp, sleep, spotOf, taken, takeOff, turnInto } from './verbs.js';
 import { letGo, homeOf, hang, flying } from './fall.js';
 import { spotFor, roomFor, riders } from './place.js';
+import { setArea, areaOff, feeds, why } from './grid.js';
+import { spent } from './fresh.js';
+import { judge } from './cook.js';
 import { get, move, make, inside, mark, give, count, ownerOf, load, weigh } from './state.js';
 import { Live, LIVE } from './live.js';
 addIcons({
@@ -89,6 +92,8 @@ let ghost = null, gt = 0; onFrame(dt => { if (!halo.parent && G.moving) G.moving
 // ---------- for everybody else ----------
 const view = t => { if (!t) return null; const w = whereIs(t), c = S.things?.ch?.[t.id]?.at; return { id: t.id, k: t.k, st: t.st || {}, own: ownerOf(t), at: c || (t.box ? { in: t.box.id, x: t.x, y: t.y, z: t.z } : { bld: t.bld, f: t.f, x: t.x, y: t.y, z: t.z }), x: w.x, y: w.y, z: w.z, yaw: w.yaw, kind: KIND[t.k], thing: t }; };
 own(Things, {
+  // power and water by neighborhood, how far gone food is (above 1 it is spoiled), what a pan holds would become
+  grid: { power: (area, on) => setArea('power', area, on), water: (area, on) => setArea('water', area, on), on: (what, area) => !areaOff(area, what), feeds: bld => feeds(bld), why: id => why(get(id)) }, spent: id => { const t = get(id); return t ? spent(t) : 0; }, judge: id => { const t = get(id); return t ? judge(t) : null; },
   near: (x, y, z, r) => around(x, y, z, r).map(view).filter(v => (v.x - x) ** 2 + (v.y - y) ** 2 + (v.z - z) ** 2 < r * r), get: id => view(get(id)), use: (who, id, verb, hold) => use(who, id, verb, { hold }), inside: id => inside(id).map(view), kind: k => KIND[k] || { id: k, n: k, size: [.3, .3, .3], kg: 1, price: 1, uses: [], tags: [] }, give: (who, k, n = 1) => give(who, k, n),
   // where: { x, y, z, yaw } on the map | { in: id } | { held: who } | { bag: who } | { gone: 1 }. id may be the name of a kind: then there is a new one
   put(id, where = {}) { let t = typeof id === 'string' && KIND[id] ? null : get(id); let at = where; if (where.x !== undefined && where.in === undefined && where.bld === undefined) { const y = where.y ?? X.hgt(where.x, where.z); at = homeOf(where.x, y, where.z, where.yaw || 0, where.q || null); } else if (where.in !== undefined && where.x === undefined) { const b = get(where.in); at = b ? roomFor(b, t || { k: id }) : null; if (!at) return null; } if (t) move(t, at); else t = make(id, at, where.o || {}); if (at.held) hold(at.held, t, null); return view(t); },
