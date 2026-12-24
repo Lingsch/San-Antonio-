@@ -32,7 +32,7 @@ def rrect(w,h,r,n=3):      # an oblong with round corners, anticlockwise, about 
     return o
 class Part: pass
 class Model:
-    def __init__(s,name): s.name=name; s.parts=[]; s.C=rgb(0xcccccc); s.zone=PAINT; s.layer=None; s.M=Matrix.Identity(4); s.stack=[]; s.nodes={'':(None,Matrix.Identity(4))}; s.node=''; s.uvs=1.; s.ao=1.; s.smooth=38; s.hold=None; s.meta={}
+    def __init__(s,name): s.name=name; s.parts=[]; s.C=rgb(0xcccccc); s.zone=PAINT; s.layer=None; s.M=Matrix.Identity(4); s.stack=[]; s.nodes={'':(None,Matrix.Identity(4))}; s.node=''; s.uvs=1.; s.ao=1.; s.smooth=38; s.hold=None; s.meta={}; s.segs=2
     # ---- what the next parts are made of, and where they stand
     def col(s,c,zone=PAINT,layer=None,uvs=1.,ao=None): s.C=c if callable(c) else rgb(c); s.zone=zone; s.layer=layer; s.uvs=uvs; s.ao=1. if ao is None else ao; return s
     def tint(s,z=0,k=1.,layer=None,uvs=1.): s.C=rgb((k/2,)*3); s.zone=z; s.layer=layer; s.uvs=uvs; s.ao=1.; return s
@@ -42,7 +42,7 @@ class Model:
     def part(s,name,at=(0,0,0),parent=''): s.nodes[name]=(parent,Matrix.Translation(s.M@Vector(at))); s.node=name; return s      # what follows moves by itself about `at` (in the model's own metres)
     def body(s): s.node=''; return s
     # ---- shapes
-    def mesh(s,V,F,bevel=0,segs=2,uv=None,angle=None,bang=30,sub=0,flip=False,col=None):
+    def mesh(s,V,F,bevel=0,segs=None,uv=None,angle=None,bang=30,sub=0,flip=False,col=None):
         me=bpy.data.meshes.new('m'); me.from_pydata([tuple(map(float,v)) for v in V],[],[tuple(f) for f in F]); bm=bmesh.new(); bm.from_mesh(me); UV=None
         if uv is not None:
             UV=bm.loops.layers.uv.new('u')
@@ -52,7 +52,7 @@ class Model:
         if flip: bmesh.ops.reverse_faces(bm,faces=bm.faces)
         if bevel:
             E=[e for e in bm.edges if e.is_manifold and e.calc_face_angle(0)>math.radians(bang)]
-            if E: bmesh.ops.bevel(bm,geom=E,offset=bevel,segments=segs,profile=.62,affect='EDGES',clamp_overlap=True)
+            if E: bmesh.ops.bevel(bm,geom=E,offset=bevel,segments=segs or s.segs,profile=.62,affect='EDGES',clamp_overlap=True)
         if sub: bmesh.ops.subdivide_edges(bm,edges=bm.edges,cuts=sub,use_grid_fill=True)
         return s.bm(bm,UV,angle,col)
     def bm(s,bm,UV=None,angle=None,col=None):
@@ -65,7 +65,7 @@ class Model:
         if uvn: q=np.empty(n*2,np.float32); me.uv_layers[uvn].data.foreach_get('uv',q); p.U=q.reshape(-1,2)
         else: p.U=None
         bpy.data.meshes.remove(me); p.C=col if col is not None else s.C; p.zone=s.zone; p.layer=s.layer; p.uvs=s.uvs; p.node=s.node; p.ao=s.ao; p.cast=True; s.parts.append(p); return p
-    def box(s,size,at=(0,0,0),bevel=0,segs=2,r=(0,0,0),taper=None,**k):
+    def box(s,size,at=(0,0,0),bevel=0,segs=None,r=(0,0,0),taper=None,**k):
         x,y,z=[q/2 for q in size]; tx,tz=taper or (1,1); V=[(a*(tx if b>0 else 1),b,c*(tz if b>0 else 1)) for a in(-x,x) for b in(-y,y) for c in(-z,z)]; F=[(0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)]
         s.push(at,r); p=s.mesh(V,F,bevel=bevel,segs=segs,**k); s.pop(); return p
     def slab(s,x0,x1,y0,y1,z0,z1,bevel=0,**k): return s.box((x1-x0,y1-y0,z1-z0),((x0+x1)/2,(y0+y1)/2,(z0+z1)/2),bevel,**k)

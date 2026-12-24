@@ -85,5 +85,6 @@
 "kit_win_shop": {"file":"kit/kit.glb#kit_win_shop","size":[1.5,2.7,0.1],"tris":204,"lods":[],"box":[[-0.75,0,-0.1],[0.75,2.7,0]],"st":{"x":[1.5,0.65],"y":[2.7,0.3,0.75]}},
 "kit_win_six": {"file":"kit/kit.glb#kit_win_six","size":[0.9,1.4,0.1],"tris":348,"lods":[],"box":[[-0.45,0,-0.1],[0.45,1.4,0]],"st":{"x":[0.9,0.33],"y":[1.4,0.12,0.12]}},
 "kit_win_slide": {"file":"kit/kit.glb#kit_win_slide","size":[1.2,1,0.075],"tris":276,"lods":[],"box":[[-0.6,0,-0.075],[0.6,1,0]],"st":{"x":[1.2,0.5],"y":[1,0.1,0.1]}},
-"kit_win_tall": {"file":"kit/kit.glb#kit_win_tall","size":[0.85,1.95,0.1],"tris":300,"lods":[],"box":[[-0.425,0,-0.1],[0.425,1.95,0]],"st":{"x":[0.85,0.305],"y":[1.95,0.12,0.12]}}
+"kit_win_tall": {"file":"kit/kit.glb#kit_win_tall","size":[0.85,1.95,0.1],"tris":300,"lods":[],"box":[[-0.425,0,-0.1],[0.425,1.95,0]],"st":{"x":[0.85,0.305],"y":[1.95,0.12,0.12]}},
+"veh_sedan": {"file":"veh/veh_sedan.glb","size":[2.054,1.443,4.844],"tris":10887,"lods":[{"file":"veh/far.glb#veh_sedan~1","tris":800,"at":60}],"box":[[-1.027,0.005,-2.413],[1.027,1.449,2.431]],"paint":[{"n":"paint","c":"#8c2f2a"}],"title":"Four-door sedan","tone":"#8c2f2a","parts":["hood","trunk","door_fl","door_fr","door_rl","door_rr","head","turn","fog","tail","rev","steer","wheel_fl","wheel_fr","wheel_rl","wheel_rr"]}
 }

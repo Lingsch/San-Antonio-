@@ -1,6 +1,6 @@
 // art/lib/light.js (Chat 2): sun shadows, open sky and noise for the painted shader, cut down from Wayfarer's lume.js to what a page of models needs. The game has its own (engine/).
-import * as THREE from './three.js';
-import { U, SKY, dmap, DEPTH } from './toon.js';
+import * as THREE from '../../engine/three.js';
+import { U, SKY, dmap, DEPTH } from '../../engine/wf/js/toon.js';
 const Y = new THREE.Vector3(0, 1, 0), _v = new THREE.Vector3(), _w = new THREE.Vector3(), _m = new THREE.Matrix4(), BIAS = new THREE.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1);
 const pen = new THREE.Scene(); pen.matrixAutoUpdate = pen.matrixWorldAutoUpdate = false; let depth = null;
 class Shade { constructor(half, size, uT, uM) { this.half = half; this.size = size; this.rt = new THREE.WebGLRenderTarget(size, size, { depthBuffer: true, stencilBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); this.rt.depthTexture = dmap(size); this.cam = new THREE.OrthographicCamera(-half, half, half, -half, 1, 900); this.uT = uT; this.uM = uM; }
