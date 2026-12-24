@@ -19,6 +19,7 @@ import './presets.js';
 import { Doors } from './doors.js';
 import './cars.js';
 import './glow.js';
+import './craft.js';
 import './map.js';
 import { putCars } from './save.js';
 import { startNoise } from './noise.js';
