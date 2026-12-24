@@ -23,7 +23,7 @@ const { sin, cos, abs, min, max, PI, atan2 } = Math, rnd = (a = 1, b) => b === u
 export class Stage {
   constructor() { this.tasks = []; this.who = new Map(); this.offers = new Map(); this.opts = new Map(); this.effects = []; this.busy = 0; this.checks = 0; this.skip = 0; this.loops = {}; this.groups = []; this.lead_ = new Set(); Crowd.mercy = 0; }
   get site() { return this.site_ || L.site; } set site(s) { this.site_ = s; }
-  get hot() { return L.hot; } set hot(v) { L.hot = v; }
+  get hot() { return L.hot; } set hot(v) { if (v && !L.hot) P.inv0 = max(P.inv0 || 0, 5); /* the first seconds of it are for looking and for what somebody shouts at you */ L.hot = v; }
 
   // ---------- time ----------
   run(gen, o = {}) { const t = { g: typeof gen === 'function' ? gen() : gen, n: 0, w: null, done: false, ...o }; this.tasks.push(t); return t; }
