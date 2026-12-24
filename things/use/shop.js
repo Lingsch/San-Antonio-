@@ -13,7 +13,7 @@ const db = () => (S.things ||= {}).tab ||= {}, r2 = v => Math.round(v * 100) / 1
 // nobody asks for money any more: Last Flight Out after the first days
 const open = () => X.lawless ? !X.lawless() : !((S.stage || 0) >= 2);
 const tills = new Map(); export const isStore = bld => { if (bld === null || bld === undefined || typeof bld === 'string' || !open()) return false; let v = tills.get(bld); if (v === undefined) { const F = floors(bld); if (!F.length) return false; v = (F.lazy ? F.slice(0, 1) : F).some(f => !f.home && f.things.some(t => KIND[t.k].till || KIND[t.k].uses.includes('pay') && !canLift(t))); tills.set(bld, v); } return v; };
-export const priceOf = (k, bld) => X.priceOf?.(k, bld) ?? KIND[k].price ?? 0; const TAXED = /soda|cola|candy|beer|wine|tequila|whisk|vodka|rum|cigar|chocolate|gum/; const taxOf = k => KIND[k].food && !TAXED.test(k) ? 0 : .0825;
+export const priceOf = (k, bld) => X.priceOf?.(k, bld) ?? KIND[k].price ?? 0; const TAXED = /soda|cola|energy|candy|beer|wine|tequila|whisk|vodka|rum|cigar|chocolate|gum/; const taxOf = k => KIND[k].food && !TAXED.test(k) ? 0 : .0825;
 const holds = t => !!KIND[t.k].in && (KIND[t.k].wheels || /basket/.test(t.k)); const free = t => holds(t) && KIND[t.k].tags.includes('store');      // the store lends its carts and baskets
 export const tabOf = (who, bld) => (db()[who] ||= {})[bld] ||= {}; const add = (who, bld, k, n) => { const T = tabOf(who, bld); T[k] = (T[k] || 0) + n; if (T[k] <= 0) delete T[k]; if (!Object.keys(T).length) delete db()[who][bld]; };
 Bus.on('take', e => { const t = e.thing; if (!t?.id || e.verb === 'drag' || !isStore(e.owner) || free(t)) return; add(e.who, e.owner, t.k, 1); for (const q of t.inner || []) void q; });

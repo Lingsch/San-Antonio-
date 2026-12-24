@@ -19,7 +19,7 @@ export const bad = t => perishes(t.k) && spent(t) > 1.05, word = t => { if (!per
 onMove(t => { if (!perishes(t.k) || t.gone) return; const v = spent(t); (t.st ||= {}).sp = Math.round(v * 1000) / 1000; t.st.d0 = Math.floor(now()); }, () => {});
 // the pocketful: one age for all of a kind. It is as old as the mean of what went in
 export const plainFood = st => Object.keys(st).every(k => k === 'sp' || k === 'd0');
-export function intoBag(who, t, had) { if (!perishes(t.k)) return; const p = Player(who), A = p.age ||= {}, z = now(), a = A[t.k], old = a ? a.sp + used(t.k, 0, null, a.t, z) : 0, v = t.st?.sp ?? spent(t); A[t.k] = { sp: Math.round((old * had + v) / (had + 1) * 1000) / 1000, t: Math.floor(z) }; }
-export function fromBag(who, k) { const p = Player(who), a = p.age?.[k]; if (!a || !perishes(k)) return null; return { sp: Math.round((a.sp + used(k, 0, null, a.t, now())) * 1000) / 1000, d0: Math.floor(now()) }; }
+export function intoBag(who, t, had) { if (!perishes(t.k)) return; const p = Player(who), A = p.foodAge ||= {}, z = now(), a = A[t.k], old = a ? a.sp + used(t.k, 0, null, a.t, z) : 0, v = t.st?.sp ?? spent(t); A[t.k] = { sp: Math.round((old * had + v) / (had + 1) * 1000) / 1000, t: Math.floor(z) }; }
+export function fromBag(who, k) { const p = Player(who), a = p.foodAge?.[k]; if (!a || !perishes(k)) return null; return { sp: Math.round((a.sp + used(k, 0, null, a.t, now())) * 1000) / 1000, d0: Math.floor(now()) }; }
 export const bagSpent = (who, k) => { const s = fromBag(who, k); return s ? s.sp : 0; };
 void db; void recOf;
