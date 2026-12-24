@@ -22,7 +22,8 @@ const FLAT = `
   #ifdef USE_INSTANCING
     if (uAge > .7 && mod(floor(aIdf.y / ${CAR}.), 2.) > .5) { vec3 o_ = instanceMatrix[3].xyz + modelMatrix[3].xyz + uOrg; vec4 r_ = fract(sin(vec4(17.3, 34.6, 51.9, 69.3) + dot(floor(o_.xz * 2.), vec2(12.9898, 78.233))) * 43758.5453), s_ = .066 * step(r_, vec4(smoothstep(.7, 1., uAge) * .85));
       if (wp.y > -.01) wp.y = max(wp.y - mix(mix(s_.x, s_.y, clamp(wp.x / 1.5 + .5, 0., 1.)), mix(s_.z, s_.w, clamp(wp.x / 1.5 + .5, 0., 1.)), clamp(wp.z / 2.7 + .5, 0., 1.)), .004); }
-  #endif`, sink = m => { const a = 'vec4 wp = vec4(position, 1.);'; if (m.vertexShader.includes(a)) m.vertexShader = m.vertexShader.replace('void main(){', 'uniform float uAge;\nvoid main(){').replace(a, a + FLAT); return m; };
+  #endif
+  `, sink = m => { const a = 'vec4 wp = vec4(position, 1.);'; if (m.vertexShader.includes(a)) m.vertexShader = m.vertexShader.replace('void main(){', 'uniform float uAge;\nvoid main(){').replace(a, a + FLAT); return m; };
 export const ageCity = m => into(sink(m), NOISE, `  if ((fl & ${CAR}) != 0) { vec3 pw = vW + uOrg, li = mix(shd, uSunCol * mix(.86, 1., sky), lit); if ((fl & 1) != 0 && vC.r < .25 && vC.r > vC.b * 1.05 && vC.r < vC.b * 1.17) c = ashes(pw, G) * li; else if (uAge > .001) c = aged(c, li, pw, G, pane ? 1. : 0., (fl & 12) != 0 ? 1. : 0.); }\n`);
 // the paint of the full models (gloss.js): by their own corners, so that rust stays where it is while the car drives
 export function ageGloss(m) { if (!into(m, NOISE + '\nvarying vec3 vObj;', `  #ifdef USE_FX\n    if (vFx.x < -1.5 && uAge > .001) { float so_ = sunlit(1.) * smoothstep(.09, .15, dot(n, uSunDir)); c = aged(c, mix(uShade * mix(.62, 1., sky), uSunCol, so_), vObj * 1.3, n, 0., 1.); }\n  #endif\n`)) return m; m.vertexShader = m.vertexShader.replace('void main(){', 'varying vec3 vObj;\nvoid main(){ vObj = position;'); return m; }
