@@ -25,7 +25,7 @@ def high(m,L_,y0,y1,nb,rows,layer,wc,FR,REV,tc,u,d=.3,tr=True):      # rows of w
 def tower(name,O,H,base,shaft,rich,street,fh=3.45,bay=3.5,seed=1,FR=0x3a3632,awc=None,sign=None,door=(.01,-.12),top=None,win=(1.35,1.95),shops=None,court=None,parapet=1.1):
     bh,bl,bc,btc=base; sl,sc,stc=shaft; rn,rl,rc,rt=rich
     def f():
-        m=Land('bld_'+name); lt=LITE[0]; Q=ccw(O); ed,ud=outside(O,door); m.surf(bl,bc); walls(m,O,-4.,.5); R=random.Random(seed); BC=stains(bc,.07,.35,seed+3,.08); SC=stains(sc,.06,.3,seed+5,.0); y2=H-rn*fh
+        m=Land('bld_'+name); lt=LITE[0]; Q=ccw(O); ed,ud=outside(O,door); m.surf(bl,bc); walls(m,O,-4.,.04); R=random.Random(seed); BC=stains(bc,.07,.35,seed+3,.08); SC=stains(sc,.06,.3,seed+5,.0); y2=H-rn*fh
         for i in range(len(Q)):
             L_=edge(m,O,i); a,b=np.array(Q[i]),np.array(Q[(i+1)%len(Q)]); md=(a+b)/2; st=street(md,L_) or i==ed; nb=max(1,round(L_/bay)); nb+=(nb+1)%2 if i==ed and nb>2 else 0; nr=max(1,round((y2-bh)/fh)); f_=(y2-bh)/nr; ww,wh=win
             n0=min(nr,1) if st else 0; ym=bh+n0*f_
@@ -94,7 +94,7 @@ def iron(m,x,y,w,d=.95,c=0x24211e):      # a balcony
 def tiles(m,L_,y,out=1.0,h=.62,c=0xb0583a): m.surf('tileroof',c); m.quad((-L_/2-out*.7,y,out),(L_/2+out*.7,y,out),(L_/2,y+h,-.35),(-L_/2,y+h,-.35),uv=((0,0),(L_/1.8,0),(L_/1.8,.8),(0,.8))); m.surf('planks',0x5a4030); m.quad((-L_/2-out*.7,y-.02,out),(-L_/2,y-.02,0),(L_/2,y-.02,0),(L_/2+out*.7,y-.02,out)); m.quad((-L_/2-out*.7,y-.1,out),(L_/2+out*.7,y-.1,out),(L_/2+out*.7,y+.02,out),(-L_/2-out*.7,y+.02,out))
 @land
 def lamansion():
-    O=[(-50.59,-28.79),(-75.03,-30.57),(-76.62,-9.13),(-22.4,0.),(22.4,0.),(24.13,-23.64),(10.57,-24.72),(11.65,-39.78),(25.22,-38.9),(26.99,-63.04),(-.83,-65.14),(-4.47,-16.87),(-20.83,-18.04),(-21.87,-42.15),(-35.13,-43.21),(-34.64,-50.7),(-48.8,-51.72)]; m=Land('bld_lamansion'); lt=LITE[0]; Q=ccw(O); ed,ud=outside(O,(.01,-.11)); WH=0xf2ead8; BR=0x4a3324; H=22.4; m.surf('stucco',0xd8ccb2); walls(m,O,-4.,.5); R=random.Random(5); fh=3.45
+    O=[(-50.59,-28.79),(-75.03,-30.57),(-76.62,-9.13),(-22.4,0.),(22.4,0.),(24.13,-23.64),(10.57,-24.72),(11.65,-39.78),(25.22,-38.9),(26.99,-63.04),(-.83,-65.14),(-4.47,-16.87),(-20.83,-18.04),(-21.87,-42.15),(-35.13,-43.21),(-34.64,-50.7),(-48.8,-51.72)]; m=Land('bld_lamansion'); lt=LITE[0]; Q=ccw(O); ed,ud=outside(O,(.01,-.11)); WH=0xf2ead8; BR=0x4a3324; H=22.4; m.surf('stucco',0xd8ccb2); walls(m,O,-4.,.04); R=random.Random(5); fh=3.45
     for i in range(len(Q)):
         L_=edge(m,O,i); a,b=np.array(Q[i]),np.array(Q[(i+1)%len(Q)]); md=(a+b)/2; st=md[1]>-5.5 or i==ed; nb=max(1,round(L_/3.7)); nb+=(nb+1)%2 if i==ed and nb>2 else 0; w=L_/nb; X=[-L_/2+(k+.5)*w for k in range(nb)]; big(m,'stucco',stains(WH,.05,.3,61+i,.10))
         if st:
@@ -118,7 +118,7 @@ def lamansion():
 # ============================================================ THE MUSEUM OF THE WEST: the public library of 1930, limestone with carved bands, tall windows between flat pillars, bronze at the door
 @land
 def briscoe():
-    O=[(-15.5,0.),(15.5,0.),(15.3,-35.99),(-15.6,-36.02)]; m=Land('bld_briscoe'); lt=LITE[0]; Q=ccw(O); ed,ud=outside(O,(-.01,-.08)); LS=0xe0d2b0; LC=0xeee2c6; BZ=0x6a4a2c; H=17.2; m.surf('ashlar',0xc8b894); walls(m,O,-4.,.6)
+    O=[(-15.5,0.),(15.5,0.),(15.3,-35.99),(-15.6,-36.02)]; m=Land('bld_briscoe'); lt=LITE[0]; Q=ccw(O); ed,ud=outside(O,(-.01,-.08)); LS=0xe0d2b0; LC=0xeee2c6; BZ=0x6a4a2c; H=17.2; m.surf('ashlar',0xc8b894); walls(m,O,-4.,.04)
     for i in range(4):
         L_=edge(m,O,i); fr=i==ed; nb=7 if L_<33 else 8; w=L_/nb; X=[-L_/2+(k+.5)*w for k in range(nb)]; big(m,'ashlar',stains(LS,.06,.3,81+i,.08)); hs=[dict(p=arch(x,5.2,1.7,7.2,0),d=.55,fill='glass',room=(HALL,4.3),frame=BZ,bars=(3,6),rev=LC) for x in X if not(fr and abs(x-ud)<2.6)]+[dict(p=arch(x,1.2,1.5,2.0,0),d=.35,fill='glass',room=(OFFICE,0.),frame=BZ,bars=(2,2),rev=LC) for x in X if not(fr and abs(x-ud)<4.)]
         if fr: hs+=[dict(p=arch(ud,0,2.7,3.0,0),d=.16,fill=None,rev=LC,open=1),dict(p=arch(ud,6.4,3.4,6.0,0),d=.6,fill='glass',room=(HALL,4.3),frame=BZ,bars=(4,6),rev=LC)]
@@ -144,7 +144,7 @@ def star5(r): V=[(math.sin(TAU*k/10)*(r if k%2==0 else r*.42),math.cos(TAU*k/10)
 # ============================================================ THE THEATER WITH THE EAGLE: 1914, a front of pale stone with three tall arches between brick, an eagle on top
 @land
 def empire():
-    O=[(-24.55,0.),(24.55,0.),(24.51,-22.7),(-24.49,-22.6)]; m=Land('bld_empire'); lt=LITE[0]; Q=ccw(O); ed,ud=outside(O,(0.,-.12)); BK=0xa8694a; LC=0xeee0c2; GN=0x2f4a40; H=18.6; m.surf('ashlar',0xc8b894); walls(m,O,-4.,.6)
+    O=[(-24.55,0.),(24.55,0.),(24.51,-22.7),(-24.49,-22.6)]; m=Land('bld_empire'); lt=LITE[0]; Q=ccw(O); ed,ud=outside(O,(0.,-.12)); BK=0xa8694a; LC=0xeee0c2; GN=0x2f4a40; H=18.6; m.surf('ashlar',0xc8b894); walls(m,O,-4.,.04)
     for i in range(4):
         L_=edge(m,O,i); fr=i==ed; nb=max(3,round(L_/4.9)); nb+=(nb+1)%2; w=L_/nb; X=[-L_/2+(k+.5)*w for k in range(nb)]
         if fr:
@@ -164,7 +164,7 @@ def empire():
 # ============================================================ THE SALOON WITH THE HORNS on Houston Street: two storeys of old brick, a long false front, horns as wide as a car over the door
 @land
 def buckhorn():
-    O=[(17.,0.),(17.91,-43.99),(-16.22,-37.99),(-17.,0.)]; m=Land('bld_buckhorn'); lt=LITE[0]; Q=ccw(O); ed,ud=outside(O,(-.05,-.12)); BK=0xb5694a; WD=0x6a4428; CRM=0xf2e4c4; H=11.4; m.surf('ashlar',0xc0b090); walls(m,O,-4.,.5)
+    O=[(17.,0.),(17.91,-43.99),(-16.22,-37.99),(-17.,0.)]; m=Land('bld_buckhorn'); lt=LITE[0]; Q=ccw(O); ed,ud=outside(O,(-.05,-.12)); BK=0xb5694a; WD=0x6a4428; CRM=0xf2e4c4; H=11.4; m.surf('ashlar',0xc0b090); walls(m,O,-4.,.04)
     for i in range(4):
         L_=edge(m,O,i); fr=i==ed; nb=9 if fr else max(3,round(L_/4.6)); w=L_/nb; X=[-L_/2+(k+.5)*w for k in range(nb)]
         if fr:
@@ -183,7 +183,7 @@ def buckhorn():
 # ============================================================ THE HOTEL THAT MOVED: red brick of 1906, white stone arches, a porch on two floors. In 1985 it rolled six blocks down the street in one piece
 @land
 def fairmount():
-    O=[(8.11,-29.69),(-10.68,-28.9),(-10.71,-15.05),(-19.49,-15.3),(-20.18,-28.27),(-34.92,-27.69),(-34.87,-22.98),(-31.85,-22.75),(-31.26,-6.67),(-13.54,-6.3),(-9.23,0.),(9.23,0.)]; m=Land('bld_fairmount'); lt=LITE[0]; Q=ccw(O); ed,ud=outside(O,(.01,-.06)); BK=0xa85640; LC=0xf0e4c8; GN=0x2f5044; H=13.0; m.surf('ashlar',0xc8b894); walls(m,O,-4.,.6)
+    O=[(8.11,-29.69),(-10.68,-28.9),(-10.71,-15.05),(-19.49,-15.3),(-20.18,-28.27),(-34.92,-27.69),(-34.87,-22.98),(-31.85,-22.75),(-31.26,-6.67),(-13.54,-6.3),(-9.23,0.),(9.23,0.)]; m=Land('bld_fairmount'); lt=LITE[0]; Q=ccw(O); ed,ud=outside(O,(.01,-.06)); BK=0xa85640; LC=0xf0e4c8; GN=0x2f5044; H=13.0; m.surf('ashlar',0xc8b894); walls(m,O,-4.,.04)
     for i in range(len(Q)):
         L_=edge(m,O,i); fr=i==ed; nb=max(1,round(L_/3.1)); nb+=(nb+1)%2 if fr else 0; w=L_/nb; dd=lambda x,y: fr and y<4 and abs(x-ud)<w*.6
         X,bw,hs=rowwall(m,L_,0,H-1.,nb,[(.95,1.25,2.5,.62,HALL),(5.0,1.2,2.4,.25,HOME),(8.9,1.2,2.2,.6,HOME)],'brick',stains(BK,.07,.3,111+i,.08),GN,0xe0d0b0,LC,i*9,trims=2,bars=(2,3),skip=dd) if not fr else (None,0,0)
@@ -206,7 +206,7 @@ def fairmount():
 # ============================================================ THE ROUND HALL IN THE OLD VILLAGE: 1959, twelve sides of limestone and glass under a roof hung on cables
 @land
 def villitahall():
-    O=[(-12.5,-3.21),(-6.55,0.),(6.55,0.),(17.34,-7.67),(20.34,-13.61),(20.54,-26.82),(12.88,-37.6),(6.93,-40.61),(-6.17,-40.81),(-12.13,-37.82),(-19.97,-27.2),(-20.17,-13.99)]; m=Land('bld_villitahall'); lt=LITE[0]; Q=ccw(O); ed,ud=outside(O,(-.01,-.13)); LS=0xd8c8a4; CN=0xe8e0cc; H=9.6; m.surf('ashlar',0xc0b090); walls(m,O,-4.,.6)
+    O=[(-12.5,-3.21),(-6.55,0.),(6.55,0.),(17.34,-7.67),(20.34,-13.61),(20.54,-26.82),(12.88,-37.6),(6.93,-40.61),(-6.17,-40.81),(-12.13,-37.82),(-19.97,-27.2),(-20.17,-13.99)]; m=Land('bld_villitahall'); lt=LITE[0]; Q=ccw(O); ed,ud=outside(O,(-.01,-.13)); LS=0xd8c8a4; CN=0xe8e0cc; H=9.6; m.surf('ashlar',0xc0b090); walls(m,O,-4.,.04)
     for i in range(len(Q)):
         L_=edge(m,O,i); fr=i==ed; nb=max(2,round(L_/2.2)); w=L_/nb; X=[-L_/2+(k+.5)*w for k in range(nb)]; big(m,'rubble',stains(LS,.08,.35,121+i,.08)); hs=[dict(p=arch(ud,0,2.7,3.0,0),d=.16,fill=None,rev=CN,open=1)]+[dict(p=arch(x,.4,1.5,3.6,0),d=.3,fill='glass',room=(HALL,0.),frame=0x3a3630,bars=(1,3),rev=CN) for x in X if abs(x-ud)>2.4] if fr else []
         wall(m,[(-L_/2,0),(L_/2,0),(L_/2,5.0),(-L_/2,5.0)],hs); m.col(0x3a3630); m.slab(-L_/2,L_/2,5.0,5.12,-.2,.06); pane(m,-L_/2+.1,L_/2-.1,5.12,7.9,0.,HALL,0.) if not lt else (m.col(0x6a7a80,layer='glass'),m.quad((-L_/2,5.1,0),(L_/2,5.1,0),(L_/2,7.9,0),(-L_/2,7.9,0)))

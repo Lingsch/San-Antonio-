@@ -29,7 +29,7 @@ def ball_rail(m,P,y,step=.46,h=.72,r=.07,ped=None):      # a balustrade round an
 @land
 def cityhall():
     m=new('cityhall'); lt=LITE[0]; W,D=26.4,40.2; ST=stains(0xe6d8b8,.08,.35,121,.06,0,.06); BS=stains(0xcfbf9c,.08,.4,122,.14); TR=stains(0xf0e7d2,.05,.4,123,.03); FR=0x3b3a36; P=rect(W,D); Q=ccw(P); h1,h2,h3=4.9,14.,18.6; DOOR=0x5a3820; REV=0xc9b896
-    m.surf('ashlar',BS); molding(m,P,0,[(.30,-4.),(.30,.55),(.10,.75),(0,.75)])
+    m.surf('ashlar',BS); molding(m,P,0,[(.30,-4.),(.30,.02),(0,.02)])
     for i in range(4):
         L_=edge(m,P,i); a,b=Q[i],Q[(i+1)%4]; mz=(a[1]+b[1])/2; mx=(a[0]+b[0])/2; face='s' if mz>D/2-1 else 'n' if mz<1-D/2 else 'e' if mx>0 else 'w'; nb=7 if L_<30 else 11; bw=L_/nb; port=face in 'se'; mid=(nb-1)//2; X=[-L_/2+(k+.5)*bw for k in range(nb)]; mids=X[mid-1:mid+2]; wp=3*bw+1.1; dp=2.9
         if lt:
@@ -40,7 +40,10 @@ def cityhall():
                 if port and abs(k-mid)<2: hs.append(dict(p=arch(x,0,2.5,4.0,1.25),d=.16 if face=='s' and k==mid else .34,fill=None if face=='s' and k==mid else DOOR,rev=REV,**(dict(open=1) if face=='s' and k==mid else {})))
                 elif k==mid: hs.append(dict(p=arch(x,0,2.3,3.7,1.15),d=.40,fill=DOOR,rev=REV))
                 else: hs.append(dict(p=arch(x,1.25,1.7,2.85,.85),d=.45,fill='glass',room=(OFFICE,.3),frame=FR,bars=(2,3),rev=REV))
-            big(m,'ashlar',BS); wall(m,[(-L_/2,0),(L_/2,0),(L_/2,h1),(-L_/2,h1)],hs); m.surf('ashlar',TR)
+            big(m,'ashlar',BS); wall(m,[(-L_/2,0),(L_/2,0),(L_/2,h1),(-L_/2,h1)],hs); m.surf('ashlar',BS); dr=sorted((h['p'][0][0]-.3,h['p'][1][0]+.3) for h in hs if h['p'][0][1]<.1); xs=[-L_/2-.3]+[v for q in dr for v in q]+[L_/2+.3]      # the foot of the wall stops at every door
+            for a_,b_ in zip(xs[::2],xs[1::2]):
+                if b_-a_>.1: m.slab(a_,b_,0,.55,0,.30); m.slab(a_,b_,.55,.75,0,.10)
+            m.surf('ashlar',TR)
             for k,x in enumerate(X): p=hs[k]['p']; y=max(q[1] for q in p); trim(m,p,.28,.09,0,p[0][1]<.1); m.slab(x-.17,x+.17,y-.12,y+.42,0,.20,0)
             for k,x in enumerate(X):
                 if (port and abs(k-mid)<2 and not(face=='s' and k==mid)) or (not port and k==mid): p=hs[k]['p']; w_=(p[1][0]-p[0][0])/2; plank_door(m,x-w_,x+w_,.02,3.6,-.33 if port else -.39,DOOR,p)
@@ -169,7 +172,7 @@ def tobin():
     sol(m,-wp,wp,-13,zp-2.4,0,hp); [sol(m,x-1.5,x+1.5,zp-2.4,zp+.9,0,10) for x in(-4.05,4.05)]; [sol(m,s*12.2-1.5,s*12.2+1.5,zp-2.4,zp+.9,0,10) for s in(-1,1)]; sol(m,-W,W,-13,zf,0,hw)
     # the hall behind: a base of stone and glass, folded metal above it, the stage house over all
     O=[(-28.2,-13),(-28.2,-16.6),(-35.9,-30),(-35.6,-47.2),(-44.6,-47.6),(-38.5,-58.2),(-14.5,-56.3),(-7.7,-85.6),(27.9,-85.3),(54.4,-77.6),(54.0,-52.3),(34.5,-46.9),(36.1,-30.4),(28.2,-13)]; Au=[(-28.2,-13),(-28.2,-16.6),(-35.9,-30),(-35.6,-47.2),(34.5,-46.9),(36.1,-30.4),(28.2,-13)]; DS=stains(0xb8a888,.08,.3,133,.1); hb=5.0; Q=ccw(O); dr=(-35.75,-38.44)
-    m.surf('ashlar',DS); walls(m,O,-4.,.35)
+    m.surf('ashlar',DS); walls(m,O,-4.,.04)
     for i in range(len(O)):
         L_=edge(m,O,i); a,b=np.array(Q[i]),np.array(Q[(i+1)%len(O)]); md=(a+b)/2; ud=float(np.dot(np.array(dr)-md,(b-a)/L_)); on=abs(np.cross(np.append(np.array(dr)-md,0),np.append((b-a)/L_,0))[2])<1 and abs(ud)<L_/2
         if abs(md[1]+13)<.2: m.pop(); continue      # behind the old front
@@ -277,7 +280,7 @@ def alameda():
 def artmuseum():
     m=new('artmuseum'); lt=LITE[0]; BB=stains(0xd9b87e,.09,.35,151,.10,0,.05); BT=stains(0xe6cc98,.07,.4,152,.05); DB=stains(0xb98f5c,.08,.4,153,.1); FR=0x2f3a36; REV=0xb8935c; GN=0x2f5a4c
     O=[(96,0),(-96,0),(-96,-7.1),(-85.1,-7.2),(-84.8,-20.3),(-64.3,-20.1),(-64.3,-14.3),(-37.4,-14.8),(-36.9,-44.2),(11.7,-43.6),(11.7,-29.8),(-27.8,-29.),(-28.3,-16.1),(15.7,-12.5),(16.2,-23.7),(46.6,-22.7),(46.9,-12.8),(53.7,-12.8),(53.9,-44.1),(68.3,-44.4),(69.1,-12.1),(95.,-11.5)]
-    m.surf('ashlar',0xb8a888); walls(m,O,-4.,.5)
+    m.surf('ashlar',0xb8a888); walls(m,O,-4.,.04)
     def front(L_,y0,y1,nb,rows,u=0,wc=BB,small=0,skip=()):      # a wall of brick between flat piers: rows [(foot, width, height, arch), ...]
         bw=L_/nb; X=[-L_/2+(k+.5)*bw for k in range(nb)]
         if lt: nf=max(1,len(rows)); m.col(wc,layer='windows'); m.quad((-L_/2,y0,0),(L_/2,y0,0),(L_/2,y1,0),(-L_/2,y1,0),uv=((u,0),(u+nb,0),(u+nb,nf),(u,nf))); return X,bw
@@ -351,7 +354,7 @@ def artmuseum():
 def weston():
     m=new('weston'); lt=LITE[0]; GR=0xd8b8a4; ST=stains(0xe2c6b2,.06,.3,161,.08); TR=0xeedccb; DK=0x3a3436; GL=0x9fb8c4
     O=[(32.1,-19.9),(23.4,-19.5),(23.1,-24.),(-33.,-21.6),(-32.3,-2.8),(-27.5,-2.9),(-27.4,2.2),(-22.8,2.),(-2.9,23.9),(11.,23.2),(28.,-.6),(32.9,-.9)]; Q=ccw(O); dr=(4.06,23.47); hb=9.6
-    m.surf('ashlar',ST); walls(m,O,-5.,.4)
+    m.surf('ashlar',ST); walls(m,O,-5.,.04)
     for i in range(len(O)):      # the foot: tall openings between piers of granite, the lobby lit all evening
         L_=edge(m,O,i); a,b=np.array(Q[i]),np.array(Q[(i+1)%len(Q)]); md=(a+b)/2; u=(b-a)/L_; ud=float(np.dot(np.array(dr)-md,u)); on=np.hypot(*(np.array(dr)-md-u*ud))<1 and abs(ud)<L_/2
         nb=max(1,round(L_/5.2)); bw=L_/nb; X=[-L_/2+(k+.5)*bw for k in range(nb)]; hs=[]
@@ -383,7 +386,7 @@ def outside(P,p):      # which edge of the outline a point (a door) lies on: num
 def stjoseph():
     m=new('stjoseph'); lt=LITE[0]; ST=stains(0xd8cbaa,.09,.10,171,.10,0,.06); TR=0xeee4cc; RF=0x565e66; CU=0x5f8f7e; REV=0xddd0b2; DK=0x3a2c22
     O=[(-14.28,-30.28),(-13.84,-26.09),(-8.19,-26.89),(-8.63,0),(8.63,0),(9.37,-30.39),(11.82,-30.31),(11.75,-32.43),(9.39,-32.53),(9.46,-35.58),(5.31,-35.56),(2.48,-38.31),(-.97,-38.31),(-3.08,-35.91),(-12.22,-37.04),(-12.3,-31.75),(-8.12,-31.67)]; Q=ccw(O)
-    m.surf('ashlar',ST); walls(m,O,-4.,.05); HN=9.6
+    m.surf('ashlar',ST); walls(m,O,-4.,.04); HN=9.6
     for i in range(len(O)):
         L_=edge(m,O,i); a,b=np.array(Q[i]),np.array(Q[(i+1)%len(Q)]); md=(a+b)/2; nave=L_>20; front=abs(md[1])<.1 and L_>15; H=HN if nave or front else 7.2
         if front: m.pop(); continue
@@ -402,7 +405,7 @@ def stjoseph():
     # the front: a gable, a tower in the middle of it with a deep pointed porch, a spire of green copper
     m.push((0,0,0)); big(m,'ashlar',ST,1.1); wall(m,[(-8.75,0),(8.75,0),(8.75,HN),(0,rg+.5),(-8.75,HN)],[dict(p=arch(0,0,2.7,3.0,0),d=.16,fill=None,rev=REV,open=1)]+([dict(p=arch(s_*6.0,2.2,1.5,5.2,1.35,point=1),d=.42,fill='stained',seed=31+s_,rev=REV) for s_ in(-1,1)]))
     if not lt:
-        real_door(m,0,0.,top=3.0,c=0x5a3422,lit=0xffd890); m.surf('ashlar',TR); [trim(m,arch(s_*6.0,2.2,1.5,5.2,1.35,point=1),.22,.10) for s_ in(-1,1)]; m.slab(-8.75,8.75,0,.8,0,.16)
+        real_door(m,0,0.,top=3.0,c=0x5a3422,lit=0xffd890); m.surf('ashlar',TR); [trim(m,arch(s_*6.0,2.2,1.5,5.2,1.35,point=1),.22,.10) for s_ in(-1,1)]; [m.slab(min(q*3.4,q*8.75),max(q*3.4,q*8.75),0,.8,0,.16) for q in(-1,1)]
         al=math.atan2(rg+.5-HN,8.75); ln=math.hypot(rg+.5-HN,8.75)
         for s_ in(-1,1): within(m,(s_*4.375,(rg+.5+HN)/2,0),(0,0,-s_*al),lambda: m.slab(-ln/2,ln/2,-.12,.26,-.4,.26))
     m.pop(); tw=6.8; dp=1.5; zt=dp-tw/2; HT=25.; m.push((0,0,zt)); P=rect(tw,tw)
@@ -429,7 +432,7 @@ def stjoseph():
 @land
 def drury():
     m=new('drury'); lt=LITE[0]; ST=stains(0xe6d9be,.06,.25,181,.08); TR=0xf1e8d4; DK=0x2e2a28; REV=0xd2c4a6; C=0xe0d2b4
-    O=[(-21.45,-21.55),(-15.15,21.6),(18.5,21.6),(18.1,-21.7)]; Q=ccw(O); m.surf('ashlar',ST); walls(m,O,-4.,.4); hb=13.4; ed,ud=outside(O,(1.72,21.43))
+    O=[(-21.45,-21.55),(-15.15,21.6),(18.5,21.6),(18.1,-21.7)]; Q=ccw(O); m.surf('ashlar',ST); walls(m,O,-4.,.04); hb=13.4; ed,ud=outside(O,(1.72,21.43))
     for i in range(4):
         L_=edge(m,O,i); nb=max(3,round(L_/6.7)); nb+=(nb+1)%2; bw=L_/nb; X=[-L_/2+(k+.5)*bw for k in range(nb)]; on=i==ed; hs=[]
         for x in X:
@@ -454,7 +457,7 @@ def drury():
 @land
 def aztec():
     m=new('aztec'); lt=LITE[0]; BR=stains(0xc79a68,.08,.35,191,.10); ST=stains(0xe8d4a8,.07,.3,192,.06); TQ=0x2f8f8c; RD=0xb8442c; OC=0xe0a838; BK=0x2c2624; GN=0x4a8a4e; REV=0xb88a58; H=20.6; u0=-2.72
-    O=[(26.29,22.49),(33.31,-12.05),(-24.78,-24.45),(-33.33,16.35),(-30.41,16.73),(-31.66,22.49)]; Q=ccw(O); m.surf('ashlar',ST); walls(m,O,-4.,.3); ed,ud=outside(O,(u0,22.4))
+    O=[(26.29,22.49),(33.31,-12.05),(-24.78,-24.45),(-33.33,16.35),(-30.41,16.73),(-31.66,22.49)]; Q=ccw(O); m.surf('ashlar',ST); walls(m,O,-4.,.04); ed,ud=outside(O,(u0,22.4))
     def fret(x0,x1,y,h,z,c1,c2,back):      # the stepped fret, over and over
         m.col(back); m.slab(x0,x1,y,y+h,0,z); n=max(1,round((x1-x0)/(h*1.55))); w=(x1-x0)/n; q=h/7
         if lt: return
@@ -649,7 +652,7 @@ def plazawest():
 # ============================================================ THE OLD OPERA HOUSE at the corner of Crockett Street: red brick and brownstone, a round tower with a copper hat. Wax figures live in it now
 @land
 def waxworks():
-    m=new('waxworks'); lt=LITE[0]; RB=stains(0xb0563e,.09,.35,221,.09,0,.05); BS=stains(0xc89a74,.08,.4,222,.08); FR=0x2c2622; O=[(-12.58,-3.11),(-8.91,0),(8.91,0),(-2.72,-66.31),(-22.96,-62.92)]; Q=ccw(O); m.surf('ashlar',BS); walls(m,O,-4.,.05); H=16.8; ed,ud=outside(O,(-17.62,-33.03))
+    m=new('waxworks'); lt=LITE[0]; RB=stains(0xb0563e,.09,.35,221,.09,0,.05); BS=stains(0xc89a74,.08,.4,222,.08); FR=0x2c2622; O=[(-12.58,-3.11),(-8.91,0),(8.91,0),(-2.72,-66.31),(-22.96,-62.92)]; Q=ccw(O); m.surf('ashlar',BS); walls(m,O,-4.,.04); H=16.8; ed,ud=outside(O,(-17.62,-33.03))
     for i in range(5):
         L_=edge(m,O,i); a,b=np.array(Q[i]),np.array(Q[(i+1)%5]); md=(a+b)/2
         if L_<6: big(m,'brick',RB); m.quad((-L_/2,0,0),(L_/2,0,0),(L_/2,H,0),(-L_/2,H,0),uv=((0,0),(L_/2,0),(L_/2,8),(0,8))); m.pop(); continue
@@ -677,7 +680,7 @@ def waxworks():
 # ============================================================ THE HOUSE OF ODDITIES: eleven meters wide, every meter painted
 @land
 def oddities():
-    m=new('oddities'); lt=LITE[0]; TQ=stains(0x2f8f8c,.06,.3,231,.08); BR=stains(0xb8886a,.09,.4,232,.10); O=[(5.13,-27.68),(-10.7,-24.08),(-5.52,0),(5.52,0)]; Q=ccw(O); H=17.2; m.surf('ashlar',0xb0a488); walls(m,O,-4.,.05); ed,ud=outside(O,(.03,-.1))
+    m=new('oddities'); lt=LITE[0]; TQ=stains(0x2f8f8c,.06,.3,231,.08); BR=stains(0xb8886a,.09,.4,232,.10); O=[(5.13,-27.68),(-10.7,-24.08),(-5.52,0),(5.52,0)]; Q=ccw(O); H=17.2; m.surf('ashlar',0xb0a488); walls(m,O,-4.,.04); ed,ud=outside(O,(.03,-.1))
     for i in range(4):
         L_=edge(m,O,i)
         if i!=ed: rowwall(m,L_,0,H-1.6,max(2,round(L_/5.)),[(1.4,1.2,2.0,.25,EMPTY),(5.6,1.2,2.0,.25,OFFICE),(9.8,1.2,2.0,.25,OFFICE)],'brick',BR,0x3a342c,0x8a6a50,0xc8b090,i*5,trims=1); m.pop(); continue
@@ -693,7 +696,7 @@ def oddities():
 # ============================================================ THE GRAND OLD HOTEL beside the Alamo: cream plaster, green shutters, galleries of white iron over the plaza
 @land
 def menger():
-    m=new('menger'); lt=LITE[0]; CR=stains(0xf0e2c0,.05,.3,241,.07,0,.05); WH=0xf6f1e4; GR=0x3f6a54; FR=0x4a3a2c; REV=0xe0d0ac; O=[(32.8,0),(30.68,-105.53),(-47.52,-92.39),(-32.8,0)]; Q=ccw(O); H=17.4; m.surf('ashlar',0xc8b894); walls(m,O,-4.,.5); ed,ud=outside(O,(.01,-.15))
+    m=new('menger'); lt=LITE[0]; CR=stains(0xf0e2c0,.05,.3,241,.07,0,.05); WH=0xf6f1e4; GR=0x3f6a54; FR=0x4a3a2c; REV=0xe0d0ac; O=[(32.8,0),(30.68,-105.53),(-47.52,-92.39),(-32.8,0)]; Q=ccw(O); H=17.4; m.surf('ashlar',0xc8b894); walls(m,O,-4.,.04); ed,ud=outside(O,(.01,-.15))
     def gallery(x0,x1,y,dep=2.4,roof=False):      # an iron gallery: thin posts, lace, a rail
         w=x1-x0; n=max(2,round(w/3.05)); m.col(WH); m.slab(x0,x1,y-.2,y,0,dep); 
         if lt: return
@@ -720,7 +723,7 @@ def menger():
         if front:
             gallery(-13.6,13.6,5.0); gallery(-13.6,13.6,8.9); m.col(0x6a8a7a); m.quad((-13.9,12.6,2.75),(13.9,12.6,2.75),(13.9,13.25,0),(-13.9,13.25,0)); m.col(WH); m.slab(-13.7,13.7,12.45,12.62,2.2,2.55)
             if not lt:
-                m.col(WH); [m.cyl(.13,4.8,(x,0,2.3),n=10) for x in np.linspace(-13.4,13.4,9)]; [sol(m,x-.15,x+.15,2.15,2.45,0,5) for x in np.linspace(-13.4,13.4,9)]; real_door(m,ud,0.,top=3.5,c=0x5a3a22); lamp(m,ud,3.6,1.3,0xffd890,11,1.2); lamp(m,-9,3.8,1.3,0xffd890,9,.8); lamp(m,9,3.8,1.3,0xffd890,9,.8); door_at(m,ud,.1,2.,2.3,0,'open'); m.col(0xffe2ac,NIGHT); [m.ball(.13,(x,4.0,1.3),6,4) for x in(-9,-4.5,0,4.5,9)]
+                m.col(WH); [m.cyl(.13,4.8,(x,0,2.3),n=10) for x in np.linspace(-13.4,13.4,10)]; [sol(m,x-.15,x+.15,2.15,2.45,0,5) for x in np.linspace(-13.4,13.4,10)]; real_door(m,ud,0.,top=3.5,c=0x5a3a22); lamp(m,ud,3.6,1.3,0xffd890,11,1.2); lamp(m,-9,3.8,1.3,0xffd890,9,.8); lamp(m,9,3.8,1.3,0xffd890,9,.8); door_at(m,ud,.1,2.,2.3,0,'open'); m.col(0xffe2ac,NIGHT); [m.ball(.13,(x,4.0,1.3),6,4) for x in(-9,-4.5,0,4.5,9)]
                 m.col(WH); wedge(m,0,H+.1,11.,2.6,.6); m.col(0x4a3a28); say(m,'GRAND HOTEL',(0,H+.72,.62),.72,'slab',max=7.6); say(m,'1859',(0,H+1.55,.62),.42,'slab')
         elif plaza: gallery(-8.,8.,5.0); gallery(-8.,8.,8.9); m.col(0x6a8a7a); m.quad((-8.3,12.6,2.75),(8.3,12.6,2.75),(8.3,13.25,0),(-8.3,13.25,0)); [m.cyl(.13,4.8,(x,0,2.3),n=8) for x in np.linspace(-7.8,7.8,5)] if not lt else None
         m.pop()

@@ -19,7 +19,7 @@ const AT = {
   weston: { name: 'Weston Centre', x: -602, z: -268, yaw: 0, skin: 1, bid: 3e8 + 174 },
   stjoseph: { name: 'Saint Joseph Catholic Church', x: -30, z: 267.9, yaw: -10, skin: 1, bid: 3e8 + 295 },
   drury: { name: 'Drury Plaza Hotel', x: -557.58, z: 182.15, yaw: -15.2, skin: 1, bid: 3e8 + 279 },
-  aztec: { name: 'Aztec Theatre', x: -478, z: 141, yaw: 177.53, skin: 1, bid: 3e8 + 271 },
+  aztec: { name: 'Aztec Theatre', x: -478, z: 141, yaw: 177.53, skin: 1, bid: 3e8 + 271, old: [[-475.8, 116.6, 1.5]] },
   convention: { name: 'Convention Center', x: 217.1, z: 443.45, yaw: 164.78, clear: [[-73, -81, 4, .5], [4, -47, 73, .5], [-7.5, -86.5, 4.4, -80]], old: [[188.2, 517.7, 34]] },
   plazawest: { name: 'The old row on Alamo Plaza', x: -87.1, z: 1.6, yaw: 83.15, skin: 1, bid: 3e8 + 234 },
   waxworks: { name: 'The old opera house', x: -96.8, z: 69.25, yaw: 83.55, skin: 1, bid: 3e8 + 264 },

@@ -139,6 +139,7 @@ def find_air(names):
                 d=np.hypot(PR[:,0]-p[0],PR[:,1]-p[2]); i=int(d.argmin())
                 if d[i]<HWR+4.6 and p[1]-G(p[0],p[2])>.7: o.append([p[0],p[2]]); print('in the air:',k,p[:3])
     json.dump(o,open(WK+'river_air.json','w')); print(len(o))
+PLACES=[]      # --places FILE: where the stairs and footbridges are, for tests
 L={}
 ST=0xcdbb98; CAP=0xdccfb0; IR=0x23262a
 def strip(m,A,B,uvs=2.4,flip=False,u0=0.):      # quads between two lines of points
@@ -260,7 +261,7 @@ def riverpiece(name,k0,k1,bridges=(),seed=1,cafe=()):
                             pal=R.choice((0xe2607e,0xf0d8d8,0xd84868)); cn=R.choice((0xe0452c,0xf0a02c,0xe0452c)); sow(.15,.55,1.1,lambda: calad(R,pal) if R.random()<.5 else fern(R)); sow(1.0,2.1,1.5,lambda: ears(R) if R.random()<.62 else canna(R,cn),.9,1.25); sow(2.4,3.8,4.2,lambda: banana(R) if R.random()<.5 else bush_(R,R.choice((0xe04a6a,0xf0c040,None,0xf4f0ea)),R.uniform(1.,1.5)),.95,1.25)
                 # ---- the stairs: along the wall, up to a gap in the railing
                 if St:
-                    s0,s1=St; q_=[g for g in segs if g[0]<=s1-.4<=g[1]][0]; top=max(G(*spot(s1-.4,s,min(q_[3]-.3,DW(s1,s)+e))) for e in(2.4,3.4,4.4)); w=walkY(s0); H_=top+.03-w; off=min(DW(v,s) for v in np.linspace(s0,s1,7))-.95; A=np.array(W3(s0,s,off,0)); B=np.array(W3(s1,s,off,0)); L_=math.hypot(*(B-A)[[0,2]]); yaw=math.atan2(B[0]-A[0],B[2]-A[2]); hw=.92; land_=1.7; run=L_-land_; n=max(8,round(H_/.17)) if not lt else 5; m.push((A[0],w,A[2]),(0,yaw,0)); side=1 if s<0 else -1      # +x is to the river when s<0? (checked below)
+                    PLACES.append(dict(kind='stairs',piece=name,foot=[round(float(v),1) for v in spot(St[0]-1.,s,DW(St[0],s)-.95)],top=[round(float(v),1) for v in spot(St[1]-.4,s,DW(St[1],s)+1.6)])) if not lt else None; s0,s1=St; q_=[g for g in segs if g[0]<=s1-.4<=g[1]][0]; top=max(G(*spot(s1-.4,s,min(q_[3]-.3,DW(s1,s)+e))) for e in(2.4,3.4,4.4)); w=walkY(s0); H_=top+.03-w; off=min(DW(v,s) for v in np.linspace(s0,s1,7))-.95; A=np.array(W3(s0,s,off,0)); B=np.array(W3(s1,s,off,0)); L_=math.hypot(*(B-A)[[0,2]]); yaw=math.atan2(B[0]-A[0],B[2]-A[2]); hw=.92; land_=1.7; run=L_-land_; n=max(8,round(H_/.17)) if not lt else 5; m.push((A[0],w,A[2]),(0,yaw,0)); side=1 if s<0 else -1      # +x is to the river when s<0? (checked below)
                     r_=np.array(W3((s0+s1)/2,s,0.,0))-np.array(W3((s0+s1)/2,s,off,0)); side=1 if (r_[0]*math.cos(yaw)-r_[2]*math.sin(yaw))>0 else -1; m.surf('limestone',0xd2c3a2,1.1)
                     for i in range(n): z0,z1=run*i/n,run*(i+1)/n; y0,y1=H_*i/n,H_*(i+1)/n; m.quad((-hw,y0,z0),(-hw,y1,z0),(hw,y1,z0),(hw,y0,z0),uv=((0,0),(0,.1),(.8,.1),(.8,0))) if 0 else m.quad((hw,y0,z0),(-hw,y0,z0),(-hw,y1,z0),(hw,y1,z0),uv=((0,0),(.8,0),(.8,.1),(0,.1))); m.quad((hw,y1,z0),(-hw,y1,z0),(-hw,y1,z1),(hw,y1,z1),uv=((0,0),(.8,0),(.8,.14),(0,.14)))
                     m.quad((hw,H_,run),(-hw,H_,run),(-hw,H_,L_),(hw,H_,L_),uv=((0,0),(.8,0),(.8,.7),(0,.7))); x0,x1=sorted((side*(hw-.02),side*(hw+.30))); m.surf('ashlar',stains(ST,.10,.45,seed*3+5,.10)); xo=side*(hw+.30); xi=side*(hw-.02); O=[(0,-.5),(L_,-.5),(L_,H_+.95),(run,H_+.95),(0,.95)]
@@ -276,7 +277,7 @@ def riverpiece(name,k0,k1,bridges=(),seed=1,cafe=()):
         for kb_ in bridges:
             ends=[]
             for s in(-1,1): d=min(7.2,behind(kb_,s)-.9,DW(kb_,s)+2.9); q_=behind(kb_,s); ends.append((spot(kb_,s,d),max(G(*spot(kb_,s,min(q_-.3,DW(kb_,s)+e))) for e in(2.4,3.4,4.4))+.03))
-            (A,ya),(B,yb)=ends; w=walkY(kb_); footbridge(m,(A[0]-ox,ya,A[1]-oz),(B[0]-ox,yb,B[1]-oz),1.55,1.05,w-ya-.4,stains(ST,.12,.45,seed*11+int(kb_),.12),.84,0xb8a888)
+            (A,ya),(B,yb)=ends; w=walkY(kb_); PLACES.append(dict(kind='footbridge',piece=name,one_end=[round(float(v),1) for v in A],other_end=[round(float(v),1) for v in B])) if not lt else None; footbridge(m,(A[0]-ox,ya,A[1]-oz),(B[0]-ox,yb,B[1]-oz),1.55,1.05,w-ya-.4,stains(ST,.12,.45,seed*11+int(kb_),.12),.84,0xb8a888)
             if not lt:
                 for (p,y),(q,_) in((ends[0],ends[1]),(ends[1],ends[0])):
                     a=math.atan2(q[0]-p[0],q[1]-p[1]); 
@@ -310,6 +311,7 @@ ORG={n:MID(p[0],p[1]) for n,p in PIECES.items()}
 for n,(a,b,br,sd,cf) in PIECES.items(): riverpiece(n,a,b,br,sd,cf)
 if __name__=='__main__' and '--air' in sys.argv: find_air(sys.argv[2:]); sys.exit()
 if __name__=='__main__':
+    if '--places' in sys.argv: i=sys.argv.index('--places'); LITE[0]=0; [L[n]() for n in L]; json.dump(PLACES,open(sys.argv[i+1],'w'),indent=1); sys.exit()
     for n in sys.argv[1:] or list(L):
         for LITE[0] in(0,1): L[n]()
     print({n:(ORG[n],PIECES[n][2]) for n in (sys.argv[1:] or list(L))})
