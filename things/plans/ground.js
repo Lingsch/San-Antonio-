@@ -5,8 +5,10 @@ import { openings } from './lay.js';
 import { rng, hashOf, clamp } from './rand.js';
 const HALF = 29952, SQ = 48, NSQ = 1248, cellOf = (x, z) => Math.floor((z + HALF) / SQ) * NSQ + Math.floor((x + HALF) / SQ), cells = new Map(); let K = null, ready = false;
 export const useMaker = k => { K = k; };
+// the maker keeps 100 and 26000 in front of its lots and outlines; everybody else has them without (engine/worker.js)
+const pub = id => id >= 2e8 && id < 3e8 ? id - 100 : id >= 26000 && id < 40000 ? 3e8 + id - 26000 : id;
 function cell(ci) { let c = cells.get(ci); if (c) { cells.delete(ci); cells.set(ci, c); return c; } if (!ready) { K.initSigns(64); K.initNames(64); ready = true; } const W = K.World, had = W.ch.get(ci), it = K.buildChunk(ci); let s; do { s = it.next(); } while (!s.done); const q = W.ch.get(ci); for (const k of q.cols) W.remCol(k); for (const d of q.doors) if (d.c) W.remCol(d.c); had ? W.ch.set(ci, had) : W.ch.delete(ci);
-  c = new Map(); for (const B of q.blds) { B.lamps = null; c.set(B.id, B); } cells.set(ci, c); if (cells.size > 60) cells.delete(cells.keys().next().value); return c; }
+  c = new Map(); for (const B of q.blds) { B.lamps = null; c.set(pub(B.id), B); } cells.set(ci, c); if (cells.size > 60) cells.delete(cells.keys().next().value); return c; }
 export const raw = b => { if (!K) return null; const c = cell(cellOf(b.x, b.z)); return c.get(b.id) || null; };
 // ---------- the outside walls ----------
 const OP = { win: 'window', shop: 'window', door: 'door', dbl: 'door', garage: 'garage', gap: 'gap' };

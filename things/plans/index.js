@@ -8,8 +8,10 @@ import { raw, convert, outside, upstairs, useMaker, missing } from './ground.js'
 import { rng, hashOf } from './rand.js';
 export { useMaker, missing, raw };
 const kept = new Map(); export const seedOf = id => hashOf(id, 3);
+let after = null; export const onPlan = f => { after = f; };      // use/state.js puts in what players have changed
 // rec: the building record of the contract { id, kind, x, z, w, d, floors, area, rich }. folk: who lives there, when Chat 5 has said so
-export function floorsOf(rec, folk) { let F = kept.get(rec.id); if (F) { kept.delete(rec.id); kept.set(rec.id, F); return F; } const B = raw(rec); try { F = make(rec, B, folk); } catch (e) { console.error('plan', rec.id, rec.kind, e); F = []; } for (const P of F) { P.bld = rec.id; if (!P.box) P.box = inside(P.walls.filter(w => w.out)); } kept.set(rec.id, F); if (kept.size > 90) kept.delete(kept.keys().next().value); return F; }
+export function floorsOf(rec, folk) { let F = kept.get(rec.id); if (F) { kept.delete(rec.id); kept.set(rec.id, F); return F; } const B = raw(rec); try { F = make(rec, B, folk); } catch (e) { console.error('plan', rec.id, rec.kind, e); F = []; } for (const P of F) { P.bld = rec.id; if (!P.box) P.box = inside(P.walls.filter(w => w.out)); } kept.set(rec.id, F); if (after) after(F, rec); if (kept.size > 90) for (const [id, G] of kept) { if (!floorsOf.busy?.(id)) { kept.delete(id); break; } } return F; }
+floorsOf.peek = id => kept.get(id); floorsOf.forget = () => kept.clear();
 function make(rec, B, folk) {
   if (!B || !B.enter || !B.units.length) return []; const id = rec.id, rich = rec.rich ?? .5;
   if (B.kind === 'house') { const W0 = outside(B), up = W0.length > 1 ? W0.slice(1) : upstairs(B) ? [upstairs(B)] : [], walls = [W0[0], ...up], hs = [2.7, 2.55, 2.55]; const F = houseFloors({ walls, hs, r: rng(11, id), rich }); let y = 0; F.forEach((P, i) => { P.y = y; y += i ? 2.63 : 2.78; P.floor = i; P.lid = i < F.length - 1; P.h -= i ? .06 : .1; }); for (const P of F) for (const l of P.links) if (l.type === 'stairs' && !l.from) l.rise = 2.78; skinHome(F.flatMap(P => P.rooms), { id, rich }); furnishHouse(F, { id, rich, area: rec.area, folk }); for (const P of F) P.home = 1; return F; }
