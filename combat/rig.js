@@ -126,6 +126,8 @@ clip('push', 1.1, 1, u => { legs(u, 21, 34); b('spine', 9); b('head', -5); two('
 clip('pushidle', 3, 1, u => { breathe(u); b('spine', 7); b('head', -2, 8 * sin(u * T2), 0); two('arm', -48, 0, 2); two('fore', -36); two('leg', -1, 0, 2); two('shin', 3); });
 clip('hold', 3, 1, u => { breathe(u); two('arm', -26, 0, 4); two('fore', -72); b('spine', -3); two('leg', -1, 0, 2); two('shin', 3); });
 clip('carry', 1.12, 1, u => { legs(u, 21, 36); two('arm', -26, 0, 4); two('fore', -72); b('spine', -4); });
+// small steps behind a candle, both hands before the chest
+clip('candle', 1.36, 1, u => { legs(u, 11, 19); two('arm', -26, 0, 4); two('fore', -72); b('spine', -2, 1.5 * sin(u * T2), 0); b('head', 7); });
 clip('scan', 1.5, 1, u => { const p = u * T2, k = max(0, sin(p)); b('spine', 9, 16 * cos(p), 0); b('head', 14, 8 * cos(p), 0); b('armR', -44 - 14 * k, 0, -4 + 22 * cos(p)); b('foreR', -48 + 14 * k); b('armL', -40 - 12 * (1 - k), 0, 6 + 16 * cos(p)); b('foreL', -52); two('leg', -1, 0, 3); two('shin', 3); });
 clip('shelf', 2.8, 1, u => { const k = sm(sin(u * T2) * .5 + .5); b('spine', 2 + 5 * k, 6 * k, 0); b('head', -8 * k, 6, 0); b('armR', -30 - 82 * k, 0, -6); b('foreR', -46 + 30 * k); b('armL', -14, 0, 6); b('foreL', -48); two('leg', -1, 0, 2); two('shin', 3); });
 clip('cough', 1.9, 1, u => { const k = max(0, sin(u * T2 * 3)) * (u < .7 ? 1 : 0); b('spine', 19 + 13 * k); b('head', 12 + 8 * k, 0, 0); b('armR', -48, 0, 8); b('foreR', -116, 0, 24); b('armL', -20, 0, 2); b('foreL', -78, 0, -44); two('leg', -9, 0, 2); two('shin', 14); two('foot', -5); });
@@ -192,7 +194,7 @@ clip('s0.left', .34, 0, blow({ 0: { spine: [11, -16, 0], head: [-7, 15, 0], armR
 // a limb on its own: turning over around its own middle. u .25 is flat on the ground
 for (const [i, x, y] of [[1, 0, 1.64], [2, .185, 1.17], [3, .185, 1.03], [4, -.185, 1.17], [5, -.185, 1.03], [6, .093, .50], [7, .093, .28], [8, -.093, .50], [9, -.093, .28]]) clip('pc.' + i, 1, 1, u => { const a = u * T2, d = y - .95; W.q[0] = u * 360; W.p[0] = -x; W.p[1] = -.95 - d * cos(a); W.p[2] = -d * sin(a); W.g = 0; });
 // how fast each way of walking moves over the ground at its own pace
-export const PACE = { 'z.walk1': .72, 'z.walk2': 1.08, 'z.walk3': .68, 'z.walk4': .60, 'z.run': 3.5, 'z.crawl': .60, 'z.burn': 2.2, 'b.walk': 1.45, 'b.charge': 4.7, 'b.waddle': .70, walk: 1.38, stroll: .88, run: 3.4, panic: 3.8, hurry: 2.05, sneak: .92, limp: .74, push: 1.1, carry: 1.1 };
+export const PACE = { 'z.walk1': .72, 'z.walk2': 1.08, 'z.walk3': .68, 'z.walk4': .60, 'z.run': 3.5, 'z.crawl': .60, 'z.burn': 2.2, 'b.walk': 1.45, 'b.charge': 4.7, 'b.waddle': .70, walk: 1.38, stroll: .88, run: 3.4, panic: 3.8, hurry: 2.05, sneak: .92, limp: .74, push: 1.1, carry: 1.1, candle: .66 };
 export const CLIPS = C;
 // ---------- reading a motion ----------
 export function pose(name, u, P = newPose()) { const c = C[name] || C.idle, was = W; W = clearPose(P); c.f(c.loop ? u - Math.floor(u) : clamp(u, 0, 1)); W = was; return P; }

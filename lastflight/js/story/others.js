@@ -85,7 +85,7 @@ export const TOW = {
 };
 // somebody who preaches the end. they walk at dusk, with candles, and they would like company
 export const VIGIL = {
-  n: 'The Vigil', from: 12, boss: { n: 'Brother Amos Leland', first: 'Brother Amos', g: 'm', body: 'm_robe', L: { top: 0xe6e0d0, hair: 0xd8d2c6, beard: 0xd8d2c6, skin: 0xd9a47c, age: .8 } },
+  n: 'The Vigil', from: 12, boss: { n: 'Brother Amos Leland', first: 'Brother Amos', g: 'm', body: 'm_robe', L: { pants: 0xd8cfba, shoes: 0x8a7a64, top: 0xe6e0d0, hair: 0xd8d2c6, beard: 0xd8d2c6, skin: 0xd9a47c, age: .8 } },
   first: 'Good evening. We\'re walking to the river. We walk every night it doesn\'t rain. You don\'t have to believe anything. You only have to walk.', again: ['You again. The road\'s the same. Come along or don\'t, it\'s good to see a face.', 'We lost one on Tuesday. He sat down on a curb and wouldn\'t get up. We sat with him until he would.'],
   why: 'Because it ended. I know everybody\'s busy pretending it\'s paused. It ended, and we\'re still here, and I find that very interesting. So we walk around in it.', walked: 'That\'s the river. Listen to it. It has no idea.', no: 'Then sleep well. Leave a light in a window if you think of it. We count them.', offer: 'My knees are going. I\'d like to be somewhere with a wall, if somebody asked me.'
 };
