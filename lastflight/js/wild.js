@@ -1,7 +1,7 @@
 // Animals after the people. Dogs in packs from the second week, deer and hogs in the streets from the fifth month, big black birds over whatever lies in the sun.
 // Nothing here can be hurt: dogs run from noise and make friends for food, deer and hogs are only passing through. And one dog can be yours.
 import * as THREE from '../../engine/three.js';
-import { G, S, X, Bus, onStep, onFrame, clamp, hyp } from '../../engine/core.js';
+import { G, S, X, Bus, onStep, onFrame, clamp, hyp, lerp } from '../../engine/core.js';
 import { City, Slider } from '../../engine/contracts.js';
 import { P } from '../../engine/walk.js';
 import { cam } from '../../engine/cam.js';
@@ -12,7 +12,11 @@ import { L, day } from './state.js';
 import { HUD } from './hud.js';
 import { Snd } from './snd.js';
 import { snap } from './sites.js';
-import { Beast as Heavy } from './sets.js';
+import { Squares } from '../../engine/stream.js';
+import { wallsOf } from './burnt.js';
+import { h2 } from './ruin.js';
+import { ball, tube } from './kit.js';
+import { Beast as Heavy, own as ownThing } from './sets.js';
 import { wound } from './needs.js';
 import { count, take, ITEM } from './items.js';
 const { sin, cos, atan2, PI, random, max, min, floor, abs } = Math, rnd = (a, b) => a + random() * (b - a), pick = l => l[floor(random() * l.length)], wrap = a => atan2(sin(a), cos(a));
@@ -77,5 +81,21 @@ let sky = null; const BN = 9; onFrame(() => {
   const on = free() && age() > 0 && age() < 240 && (G.env.night || 0) < .35 && (Slider.get('lfwild') ?? 1) > 0; if (!sky) { if (!on) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, 0, .55, 0, 0, -.5, 1.25, .16, -.12, 0, 0, .55, -1.25, .16, -.12, 0, 0, -.5, .16, 0, -.4, -.16, 0, -.4, 0, 0, -.85]), 3)); sky = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: 0x1b1a1c, side: THREE.DoubleSide }), BN); sky.frustumCulled = false; sky.userData.noShade = true; (G.moving || G.root).add(sky); sky.c = { x: P.x + 60, z: P.z + 40 }; } sky.visible = on && !G.indoors; if (!sky.visible) return;
   const c = sky.c; if (hyp(c.x - cam.x, c.z - cam.z) > 260) { const a = random() * 6.28; c.x = cam.x + sin(a) * 120; c.z = cam.z + cos(a) * 120; } sky.position.set(Math.round(c.x), 0, Math.round(c.z)); const M = sky.instanceMatrix.array, n = min(BN, 3 + floor(Crowd.L.length / 14)), y0 = X.hgt(c.x, c.z) || 0; sky.count = n; for (let i = 0; i < n; i++) { const r = 14 + i * 5.5 % 23, w = (.19 + (i % 3) * .03) * (i % 2 ? 1 : -1), a = G.time * w + i * 2.4, x = sin(a) * r, z = cos(a) * r, y = y0 + 44 + (i * 7 % 19) + sin(G.time * .2 + i) * 3, yaw = a + (w > 0 ? PI / 2 : -PI / 2), b = (w > 0 ? -1 : 1) * .34, s = 1.15, cy = cos(yaw), sy = sin(yaw), cb = cos(b), sb = sin(b), o = i * 16; M[o] = cy * cb * s; M[o + 1] = sb * s; M[o + 2] = -sy * cb * s; M[o + 3] = 0; M[o + 4] = -cy * sb * s; M[o + 5] = cb * s; M[o + 6] = sy * sb * s; M[o + 7] = 0; M[o + 8] = sy * s; M[o + 9] = 0; M[o + 10] = cy * s; M[o + 11] = 0; M[o + 12] = x; M[o + 13] = y; M[o + 14] = z; M[o + 15] = 1; } sky.instanceMatrix.needsUpdate = true;
 }, 91);
+// ---------- wasps ----------
+// from the fourth month there is a paper nest under every ninth eave, right over the front door. Stand there and they come for you; knock it down and run, or burn it
+const nests = new Map(); let wt = 0, wm = null; const nestOf = B => (age() > 108 && /house|home|duplex|bungalow/.test(String(B.kind)) && h2(+B.id | 0, 9, 95) < .11 * min(2, Slider.get('lfwild') ?? 1) && !(S.lf.nests ||= {})[B.id]);
+function hang(B) { const w = wallsOf(B); if (!w) return null; for (const W of w.l) if (W.i === 0) for (const o of W.open) { if (o.type !== 'door') continue; const s = o.at + (o.w || 1) * .32, y = min(W.y + (o.y1 || 2.1) + .34, W.y + W.h - .12), uu = W.u0 + W.dx * s + W.nu * .16, vv = W.v0 + W.dz * s + W.nv * .16, [x, z] = w.wx(uu, vv), l = [ball(0xa79a84, .13, .085, .12, 0, 0, 0), ball(0x8d8170, .10, .045, .095, 0, -.055, 0), tube(0x7a6e5e, .012, .012, .1, 0, .11, 0)]; for (let i = 0; i < 14; i++) { const a = i * 2.4, r = .02 + .068 * Math.sqrt(i / 14); l.push(ball(0x39322a, .011, .012, .011, sin(a) * r, -.094, cos(a) * r)); } return { B, x, y, z, m: ownThing(l, x, z, W_yaw(w, W), { y }), hot: 0, t: 0 }; } return null; }
+const W_yaw = (w, W) => w.a + atan2(W.nu, W.nv);
+onStep(dt => {
+  if (!free() || age() < 108) { if (nests.size) { for (const n of nests.values()) n?.m?.end(); nests.clear(); } return; }
+  if ((wt -= dt) < 0) { wt = .6; for (const q of Squares.values()) { if (abs(q.x + 24 - P.x) > 60 || abs(q.z + 24 - P.z) > 60) continue; for (const B of q.blds || []) if (!nests.has(B.id) && hyp(B.x - P.x, B.z - P.z) < 48 && nestOf(B)) nests.set(B.id, hang(B)); } for (const [id, n] of nests) if (hyp((n?.B || { x: 1e9 }).x - P.x, (n?.B || { z: 0 }).z - P.z) > 70) { n?.m?.end(); nests.delete(id); } }
+  for (const [id, n] of nests) { if (!n) { nests.delete(id); (S.lf.nests ||= {})[id] = 1; continue; } const d = hyp(n.x - P.x, n.z - P.z), dy = abs(n.y - P.y); n.t -= dt; if (n.down) { n.y = max(X.hgt(n.x, n.z) + .08, n.y - dt * 4); n.m.m.position.y = n.y; if ((n.down += dt) > 14) { n.m.end(); nests.delete(id); (S.lf.nests ||= {})[id] = 1; continue; } } if (d > 9) { n.hot = max(0, n.hot - dt); continue; } if (n.t < 0) { n.t = 1.25; Snd.play('wasps', { v: n.hot > 1.4 ? .55 : .22, x: n.x, z: n.z, y: n.y, r: 9 }); }
+    if (n.down) n.hot = 3; else if (d < 1.5 && dy < 3.4) n.hot = min(3, n.hot + dt * (P.running ? 1.6 : 1)); else n.hot = max(0, n.hot - dt * .5); if (n.hot > 1.8 && d < (n.down ? 6 : 2.6) && !P.car && !G.indoors && (n.sting = (n.sting || 0) - dt) < 0) { n.sting = n.down ? 1.1 : 1.7; Combat.hurt({ to: P, dmg: 2.5, type: 'sting', dir: [0, 1] }); if (!S.lf.stung) { S.lf.stung = 1; HUD.card('Wasps', 'There is a nest over the door. Knock it down with something long and run, or use the back door.', 'bio'); } }
+    if (!n.down && (Combat.areas || []).some(a => a.k === 'fire' && hyp(a.x - n.x, a.z - n.z) < a.r + .6)) { n.m.end(); nests.delete(id); (S.lf.nests ||= {})[id] = 1; }
+  }
+}, 66.4);
+Bus.on('combat', d => { if (d.n !== 'swing' || d.who !== 'you' && d.who !== P) return; for (const n of nests.values()) if (n && !n.down && hyp(n.x - P.x, n.z - P.z) < 1.9) { n.down = .01; n.hot = 3; Snd.play('rustle', { v: .6 }); } });
+// the wasps themselves: a few dots that never hold still
+onFrame(() => { let k = 0; if (nests.size && !wm) { const g = new THREE.SphereGeometry(1, 6, 4).scale(.007, .006, .017); wm = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: 0x4a2f12 }), 40); wm.frustumCulled = false; wm.userData.noShade = true; (G.moving || G.root).add(wm); } if (!wm) return; const ox = Math.round(P.x), oz = Math.round(P.z), M = wm.instanceMatrix.array, T = G.time; wm.position.set(ox, 0, oz); for (const n of nests.values()) { if (!n || hyp(n.x - cam.x, n.z - cam.z) > 22) continue; const c = n.hot > 1.4 ? 12 : 5; for (let i = 0; i < c && k < 40; i++) { const near = n.hot > 1.8 && !G.indoors, cx = near ? lerp(n.x, P.x, .5 + .5 * sin(T * 1.7 + i)) : n.x, cz = near ? lerp(n.z, P.z, .5 + .5 * sin(T * 1.7 + i)) : n.z, cy = near ? lerp(n.y, P.y + 1.45, .5 + .5 * sin(T * 1.7 + i)) : n.y, r = .16 + (i % 4) * .07 + (near ? .25 : 0), a = T * (4.3 + i % 3) + i * 1.9, x = cx + sin(a) * r, z = cz + cos(a * 1.13) * r, y = cy + sin(a * 1.7 + i) * .12 - .04, o = k * 16, s = sin(a), q = cos(a); M[o] = q; M[o + 1] = 0; M[o + 2] = -s; M[o + 3] = 0; M[o + 4] = 0; M[o + 5] = 1; M[o + 6] = 0; M[o + 7] = 0; M[o + 8] = s; M[o + 9] = 0; M[o + 10] = q; M[o + 11] = 0; M[o + 12] = x - ox; M[o + 13] = y; M[o + 14] = z - oz; M[o + 15] = 1; k++; } } wm.count = k; wm.visible = k > 0; wm.instanceMatrix.needsUpdate = true; }, 91.2);
 Bus.on('strike', () => { if (pack) { pack.end(); pack = null; } for (const b of herd) (b.drop || b.end).call(b); herd = []; if (mine) { mine.drop(); mine = null; } });
 export const Wild = { Pack, get pack() { return pack; }, set pack(p) { pack = p; }, get herd() { return herd; }, get mine() { return mine; }, own, hurry() { pt = 0; ht = 0; } };
