@@ -31,6 +31,7 @@ function frame(g, w, p, dx, dz, y, col, s, both) {
   const T = w.t / 2 + (both ? .004 : .016), a = p.at - p.w / 2, b = p.at + p.w / 2, nx = dz, nz = -dx, E = .016, C = .068, X = (t, n) => w.x0 + dx * t + nx * n, Z = (t, n) => w.z0 + dz * t + nz * n;
   const box = (t0, t1, y0, y1, n0, n1) => { const xa = X(t0, n0), xb = X(t1, n1), za = Z(t0, n0), zb = Z(t1, n1); g.box6(min(xa, xb), y + y0, min(za, zb), max(xa, xb), y + y1, max(za, zb), col, 0, s, 'b', .97); };
   if (both) { const q = (P0, P1, P2, P3, n, k) => g.quad(P0, P1, P2, P3, ...n, col, 0, s, [k, k, 1, 1]); const pt = (t, h, n) => [X(t, n), y + h, Z(t, n)]; q(pt(a, p.y0, -T), pt(a, p.y0, T), pt(a, p.y1, T), pt(a, p.y1, -T), [dx, 0, dz], .8); q(pt(b, p.y0, T), pt(b, p.y0, -T), pt(b, p.y1, -T), pt(b, p.y1, T), [-dx, 0, -dz], .8); g.quad(pt(a, p.y1, -T), pt(a, p.y1, T), pt(b, p.y1, T), pt(b, p.y1, -T), 0, -1, 0, col, 0, s, [.8, .8, .8, .8]); }
+  if (w.out && p.type === 'door' && p.y1 > 2.12 && p.y1 < 2.5) box(a, b, 2.09, p.y1, -T + .02, -T + .075);      // the leaves are 2.1 m high, the openings a little more
   for (const e of both ? [1, -1] : [1]) { const n0 = e * T, n1 = e * (T + E); box(a - C, a, p.type === 'window' ? p.y0 - C : 0, p.y1 + C, n0, n1); box(b, b + C, p.type === 'window' ? p.y0 - C : 0, p.y1 + C, n0, n1); box(a - C - .012, b + C + .012, p.y1, p.y1 + C, n0, n1 + e * .006); if (p.type === 'window' && p.y0 > .2) box(a - C - .02, b + C + .02, p.y0 - .035, p.y0, n0, n1 + e * .05); }
 }
 const WOODT = 0x9a6a40, WHITE = 0xf2eee4;

@@ -7,8 +7,8 @@ import { loadManifest, want } from './models/load.js';
 import { startRooms, plan, build, Houses, houseAt, stats, lamps } from './view/rooms.js';
 import { burns } from './use/power.js';
 import { inner } from './view/rooms.js';
-import { inside } from './use/state.js';
-import { putIn } from './use/live.js';
+import { inside, forgetAll } from './use/state.js';
+import { putIn, LIVE } from './use/live.js';
 import { useInfo } from './plans/fill.js';
 import { manifest } from './models/load.js';
 import './use/act.js';
@@ -24,3 +24,6 @@ Bus.on('ready', begin); if (G.ready) begin();
 onFrame(dt => { if (!on) return; if ((t -= dt) <= 0) { t = .3; plan(); } if ((lt -= dt) <= 0) { lt = 1.1; for (const h of Houses.values()) h.shine(); } const t0 = performance.now(), n = build(G.test ? 60 : 5); if (n) { stats.ms = performance.now() - t0; stats.list++; } }, 72);
 export { Houses, houseAt, stats, begin, plan, build, lookIn, KIND };
 export { aim } from './use/act.js';
+// another save, or a new game: everything is read again from the seed and what has changed
+export function reset() { for (const L of [...LIVE.values()]) L.drop(); for (const h of [...Houses.values()]) { h.drop(); h.B.took = 1; } floorsOf.forget(); forgetAll(); if (on) plan(); }
+Bus.on('fresh', reset);

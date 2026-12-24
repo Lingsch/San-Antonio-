@@ -16,6 +16,7 @@ const byBld = new Map(), byIn = new Map(), byCell = new Map(), byWho = new Map()
 const put = (m, k, id) => { let s = m.get(k); if (!s) m.set(k, s = new Set()); s.add(id); }, cut = (m, k, id) => { const s = m.get(k); if (s) { s.delete(id); if (!s.size) m.delete(k); } };
 const place = (id, at, f) => { if (!at || at.gone) return; if (at.bld !== undefined) f(byBld, at.bld, id); else if (at.in) f(byIn, at.in, id); else if (at.held) f(byWho, at.held, id); else if (at.bag) f(byWho, at.bag, id); else if (at.x !== undefined) f(byCell, cellOf(at.x, at.z), id); };
 export function index() { const D = db(); if (from === D.ch) return; from = D.ch; for (const m of [byBld, byIn, byCell, byWho, made]) m.clear(); for (const id in D.ch) place(id, D.ch[id].at, put); }
+export const forgetAll = () => { from = null; ctx.clear(); };
 export const loose = cell => { index(); return byCell.get(cell); }, carried = who => { index(); return byWho.get(who); }, cells = () => byCell;
 const bldOf = id => { const i = id.indexOf(':'); return i > 0 ? +id.slice(0, i) : null; };
 // ---------- plans, with the changes put in ----------
