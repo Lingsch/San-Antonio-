@@ -8,6 +8,7 @@ import { Squares } from '../../engine/stream.js';
 import { K } from '../../engine/city.js';
 import { floorAt, P } from '../../engine/walk.js';
 import { War } from '../../combat/index.js';
+import { PLACES } from './places.js';
 const PI = Math.PI, H = PI / 2;
 export class Site {
   constructor({ w = 20, d = 14, ...o }) { Object.assign(this, { key: '', name: '', x: 0, z: 0, a: 0, W: w, D: d }, o); this.spots = {}; this.got = {}; }
@@ -86,7 +87,7 @@ const landmark = key => { const l = K.Map_.lm.find(q => q.key === key); return l
 // which place belongs to a job. o: { store: name of the store }
 export function siteOf(job, o = {}) {
   if (job.site.set === 'store') { const L = stores(), q = L.find(s => s.name === o.store) || L.find(s => /Olmos Park/.test(s.name)) || L[0], s = new Site({ key: q.key, name: q.name, x: q.l.x, z: q.l.z, a: q.l.a, w: q.l.w, d: q.l.d, set: 'store' }); s.id = idNear(q.l.x, q.l.z, /market|bigbox/); return store(s, q.l); }
-  const lm = { college: 'nvc', office: 'usaa', hospital: 'stoneoak', park: 'seaworld', mall: 'rolling', alamo: 'alamo', airport: 'sat', zoo: 'zoo' }[job.site.set]; const q = lm && landmark(lm); if (q) return new Site({ ...q, set: job.site.set, name: job.site.find[0], id: idNear(q.x, q.z) });
+  const lm = { college: 'nvc', office: 'usaa', hospital: 'stoneoak', park: 'seaworld', mall: 'rolling', alamo: 'alamo', airport: 'sat', zoo: 'zoo' }[job.site.set]; const q = lm && landmark(lm); if (q) { const s = new Site({ ...q, set: job.site.set, name: job.site.find[0], id: idNear(q.x, q.z), floor: job.site.floor }); PLACES[s.set]?.(s); return s; }
   for (const t of job.site.find) { const f = City.find(t)[0]; if (f) { const b = City.near(f.x, f.z, 90)[0]; return new Site({ key: job.site.set, set: job.site.set, name: f.name || t, x: b?.x ?? f.x, z: b?.z ?? f.z, a: b?.yaw || 0, w: b?.w || 20, d: b?.d || 14, id: b?.id }); } } return new Site({ set: job.site.set, name: job.place });
 }
 const idNear = (x, z, kind) => { const l = City.near(x, z, 60).filter(b => !kind || kind.test(b.kind)); l.sort((a, b) => hyp(a.x - x, a.z - z) - hyp(b.x - x, b.z - z)); return l[0]?.id; };

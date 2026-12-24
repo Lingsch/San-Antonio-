@@ -52,4 +52,4 @@ export const take = (p, id, n = 1) => { const it = itemOf(id); if (!it) return 0
 // a weapon in the belt. a second one of the same kind only brings its rounds
 export function arm(p, id, o = {}) { const w = W[id]; if (!w) return null; const A = p.arms ||= []; let h = A.find(q => q.id === id); if (w.c === 'throw') { p.inv ||= {}; p.inv[id] = (p.inv[id] || 0) + 1; if (!h) A.push(h = { id }); return h; } if (h) { if (w.c === 'gun' && w.am) give(p, w.am, Math.floor((w.mag || 1) * .5)); h.cond = Math.min(1, (h.cond ?? 1) + .5); return h; } h = { id, cond: 1, ...(w.c === 'gun' ? { mag: o.mag ?? w.mag } : {}), ...o }; A.push(h); return h; }
 export const load = p => { let kg = 0; for (const k in p.inv || {}) kg += (ITEM[k]?.kg || 0) * p.inv[k]; for (const a of p.arms || []) if (W[a.id].c !== 'throw') kg += ITEM[a.id]?.kg || 1; return kg; };
-export const roomOf = p => (30 + (ITEM[p.wear?.back]?.room || 0)) * (p.perk === 'hauler' ? 1.45 : 1);
+export const roomOf = p => (30 + (ITEM[p.wear?.back]?.room || 0)) * (p.perk === 'hauler' ? 1.45 : 1) + (globalThis.LFroom?.() || 0);

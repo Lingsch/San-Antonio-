@@ -30,3 +30,46 @@ export const TASK_LIST = [
 ];
 export const TASKS = Object.fromEntries(TASK_LIST.map(t => [t.id, t]));
 export const TASK_GROUPS = { things: 'With things', food: 'With food', tools: 'With tools', people: 'With people', paper: 'With paper', out: 'Out and about' };
+// What a job teaches where the kind of task alone doesn't say it: a baker's cooking is baking, a welder's building is welding. These stand in the place of the
+// task's own skills, for how well it goes, for what it teaches and for what a boss asks when you apply. any: for every task of that job that isn't named.
+export const TEACH = {
+  baker: { cook: ['baking'], prep: ['masa', 'baking'] }, kitchen: { cook: ['stove', 'grill'], prep: ['knife', 'butchery'], serve: ['plating', 'tasting'] },
+  fastfood: { cook: ['grill', 'stove'] }, barista: { serve: ['coffee', 'talking'], prep: ['coffee'] }, bartender: { serve: ['tasting', 'talking'] }, server: { serve: ['talking', 'plating'] },
+  florist: { prep: ['design'], sort: ['design', 'gardening'], sell: ['selling', 'design'] }, mechanic: { fix: ['engines', 'electronics'] },
+  bodyshop: { fix: ['bodywork', 'welding'], paint: ['bodywork', 'painting'] }, tow: { drive: ['trucks', 'towing'], carry: ['towing', 'strength'] },
+  trucker: { drive: ['trucks'], carry: ['heavy', 'strength'] }, busdriver: { drive: ['trucks'] }, rideshare: { drive: ['cars'] }, delivery: { drive: ['cars', 'cycling'] },
+  mail: { drive: ['cars'] }, builder: { build: ['framing', 'woodwork'], carry: ['masonry', 'roofing'] }, plumber: { wire: ['plumbing'], fix: ['plumbing', 'appliance'] },
+  electrician: { wire: ['wiring'], fix: ['wiring', 'electronics'] }, hvac: { fix: ['appliance', 'electronics'], wire: ['wiring', 'appliance'], carry: ['roofing', 'strength'] },
+  welder: { build: ['welding'], carry: ['heavy', 'strength'], plan: ['welding', 'managing'] }, landscaper: { dig: ['landscaping', 'gardening'], carry: ['strength', 'heavy'] },
+  citycrew: { dig: ['masonry', 'heavy'], carry: ['heavy', 'strength'] }, lineman: { wire: ['wiring', 'climbing'], rescue: ['climbing', 'rescue'], drive: ['trucks'] },
+  factory: { build: ['heavy', 'welding'], fix: ['welding', 'electronics'], sort: ['logistics', 'heavy'] }, warehouse: { carry: ['heavy', 'strength'] },
+  ranchhand: { drive: ['riding', 'offroad'], carry: ['ranching', 'strength'], fix: ['ranching', 'welding'], dig: ['ranching', 'gardening'], treat: ['animals', 'ranching'], any: ['ranching'] },
+  zookeeper: { any: ['animals'] }, vet: { treat: ['animals', 'surgery'], any: ['animals'] }, nurse: { treat: ['nursing', 'medicine'] },
+  doctor: { treat: ['medicine', 'surgery'], question: ['medicine', 'counseling'] }, medoffice: { file: ['bookkeeping', 'medicine'] }, dentist: { treat: ['surgery', 'medicine'] },
+  pharmacy: { any: ['pharmacy'], file: ['pharmacy', 'bookkeeping'] }, homeaide: { treat: ['nursing', 'counseling'], question: ['counseling'] },
+  childcare: { teach: ['storytelling', 'teaching'] }, police: { patrol: ['reading_people', 'dodging'], drive: ['cars', 'racing'] },
+  deputy: { patrol: ['reading_people', 'riding'], drive: ['cars', 'offroad'] }, fire: { rescue: ['firefighting', 'rescue'], drive: ['trucks'], clean: ['firefighting'] },
+  security: { patrol: ['reading_people', 'dodging'] }, airman: { fix: ['engines', 'planes'], patrol: ['stamina', 'handguns'] },
+  soldier: { patrol: ['longguns', 'climbing'], plan: ['leading', 'planning'], carry: ['strength', 'heavy'] }, office: { plan: ['managing', 'planning'] },
+  callcenter: { question: ['talking', 'languages'], sell: ['selling', 'languages'] },
+  bank: { file: ['bookkeeping', 'investing'], sell: ['investing', 'selling'], question: ['investing', 'reading_people'] },
+  tech: { fix: ['computers', 'hacking'], write: ['computers'], plan: ['managing', 'computers'] },
+  lawyer: { write: ['law', 'writing'], question: ['law', 'debate'], file: ['law', 'research'], sell: ['negotiating', 'debate'] }, court: { file: ['law', 'bookkeeping'] },
+  cityhall: { plan: ['policy', 'managing'], question: ['policy', 'listening'] }, realtor: { sell: ['realestate', 'negotiating'], drive: ['cars'], plan: ['marketing', 'managing'] },
+  press: { question: ['interviewing', 'press'], write: ['writing', 'press'], plan: ['photography', 'managing'] }, radio: { perform: ['storytelling', 'talking'], plan: ['managing', 'press'] },
+  politicalstaff: { sell: ['fundraising', 'campaigning'], write: ['policy', 'writing'], plan: ['coalitions', 'campaigning'], question: ['campaigning', 'listening'], any: ['campaigning'] },
+  college: { teach: ['teaching', 'languages'], write: ['research', 'writing'] }, teacher: { teach: ['teaching', 'storytelling'] },
+  library: { teach: ['languages', 'teaching'], file: ['research', 'computers'] },
+  museum: { teach: ['history', 'storytelling'], file: ['painting_art', 'research'], write: ['writing', 'history'] }, tourguide: { teach: ['storytelling', 'history'] },
+  priest: { question: ['counseling', 'listening'], perform: ['speaking', 'singing'], write: ['writing', 'speaking'] },
+  funeral: { question: ['counseling', 'listening'], plan: ['planning', 'managing'], drive: ['cars'] }, hotel: { question: ['planning', 'talking'] },
+  barber: { treat: ['design', 'listening'], sell: ['selling', 'talking'] }, gym: { teach: ['teaching', 'wrestling'] }, fun: { fix: ['electronics', 'games'], serve: ['games', 'talking'] },
+  golf: { dig: ['landscaping', 'gardening'] }, cinema: { fix: ['electronics'] }, laundry: { sort: ['sewing', 'logistics'] }, barge: { drive: ['boats'], perform: ['storytelling', 'singing'] },
+  rides: { fix: ['engines', 'climbing'], patrol: ['climbing', 'reading_people'] }, ramp: { carry: ['heavy', 'strength'], drive: ['heavy'] },
+  pilot: { drive: ['planes', 'helicopters'], plan: ['weather', 'planning'] }, musician: { perform: ['guitar', 'singing'], write: ['songwriting'] },
+  artist: { paint: ['painting_art', 'design'], plan: ['design', 'marketing'], sell: ['marketing', 'selling'] },
+  photographer: { perform: ['photography'], question: ['photography', 'listening'], write: ['photography', 'computers'], sell: ['marketing', 'selling'], any: ['photography'] },
+  seamstress: { build: ['sewing', 'design'], sell: ['selling', 'sewing'], sort: ['sewing'], any: ['sewing'], treat: ['sewing', 'talking'] },
+  locksmith: { fix: ['locks', 'lockpicking'], drive: ['cars'], sell: ['selling', 'locks'] }, pawnclerk: { question: ['haggling', 'reading_people'], sell: ['haggling', 'selling'] }
+};
+export const skillsOf = (job, task) => { const J = TEACH[job]; return J?.[task] || (J?.any ? [J.any[0], TASKS[task].skills[0]] : TASKS[task].skills); };

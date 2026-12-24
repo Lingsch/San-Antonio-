@@ -6,6 +6,7 @@ import { host, T } from './host.js';
 import { People, placeOf } from './maker.js';
 import { TRADES, firmsOf } from './trades.js';
 import { HOUSEROOM } from './rooms.js';
+import { isOff, offWork } from './data/calendar.js';
 const DAY = 1440, plans = new Map();
 const pos = bld => { const C = People.C(), k = C?.k(bld) ?? -1; return k < 0 ? [0, 0] : [C.x(k), C.z(k)]; };
 // minutes on the road between two buildings: streets are a third longer than a straight line, about 30 miles an hour and more on a long way, plus parking
@@ -15,7 +16,7 @@ const TRIPS = { groceries: ['grocery', 35, 'shop'], eat: ['restaurant', 60, 'eat
 const HOB = { fishing: 'fish', garden: 'yard', grilling: 'yard', cooking: 'cook', music: 'porch', conjunto: 'bar', football: 'tv', basketball: 'park', dominoes: 'bar', chess: 'library', cars: 'yard', lowriders: 'yard', reading: 'read', sewing: 'sew', birds: 'park', running: 'run', gym: 'gym', boxing: 'gym', church: 'church', photos: 'park', painting: 'read', games: 'play', dogs: 'walkdog', hunting: 'yard', soaps: 'tv', fiesta: 'sew', trains: 'yard', ranch: 'park', writing: 'read', bingo: 'church', volunteer: 'church', tv: 'tv', hiking: 'park' };
 const ROOM = { sleep: 'bedroom', wash: 'bathroom', cook: 'kitchen', eat: 'dining', tv: 'living', read: 'living', sew: 'living', play: 'bedroom', chores: 'living', homework: 'dining', yard: 'yard', porch: 'porch', work: 'office', baby: 'living' };
 // does this shift start on this day (day 1 is a Monday)
-export const worksOn = (w, day) => { if (!w?.shift) return false; const s = w.shift; return s.every ? (day + (s.off || 0)) % s.every === 0 : s.days.includes((day - 1) % 7); };
+export const worksOn = (w, day) => { if (!w?.shift || offWork(w.job, day)) return false; const s = w.shift; return s.every ? (day + (s.off || 0)) % s.every === 0 : s.days.includes((day - 1) % 7); };
 const nearest = (p, trade, i = 0) => { const [x, z] = pos(p.home), k = placeOf(trade, x, z, hash(p.id, trade) % 3 + i); return k < 0 ? null : People.C().id(k); };
 const nearSchool = p => { const C = People.C(), [x, z] = pos(p.home); if (p.school !== undefined) return p.school; const k = placeOf('school', x, z, 0); return p.school = k < 0 ? null : C.id(k); };
 
@@ -28,7 +29,7 @@ function plan(p, day) {
   if (w && !kid) { if (worksOn(w, day)) { [st, en] = shift(day); const at = w.bld ?? null; if (go) put(st - go, st, 'way', null, 'way', { from: home, to: at, for: 'work' }); put(st, Math.min(en, DAY), 'work', at, w.inside ? 'home' : 'work', { firm: w.firm }); if (en < DAY && go) put(en, en + go, 'way', null, 'way', { from: at, to: home }); } if (day > 1 && worksOn(w, day - 1)) { const [, e0] = shift(day - 1); if (e0 > DAY) { put(0, e0 - DAY, 'work', w.bld ?? null, w.inside ? 'home' : 'work', { firm: w.firm }); if (go) put(e0 - DAY, e0 - DAY + go, 'way', null, 'way', { from: w.bld ?? null, to: home }); } } }
   const nightly = w && (w.shift.e > 25.5 || w.shift.s >= 18), off = !busy.some(s => s.doing === 'work');
   // ---- school
-  if (kid && !weekend && p.age >= 5) { const b = nearSchool(p), g = travel(home, b); put(455 - g, 455, 'way', null, 'way', { from: home, to: b, for: 'school' }); put(455, 930, 'school', b, 'school'); put(930, 930 + g, 'way', null, 'way', { from: b, to: home }); if (p.age > 11 && r() < .4) { busy.pop(); put(930, 1040, 'practice', b, 'school'); put(1040, 1040 + g, 'way', null, 'way', { from: b, to: home }); } }
+  if (kid && !weekend && p.age >= 5 && !isOff(day)) { const b = nearSchool(p), g = travel(home, b); put(455 - g, 455, 'way', null, 'way', { from: home, to: b, for: 'school' }); put(455, 930, 'school', b, 'school'); put(930, 930 + g, 'way', null, 'way', { from: b, to: home }); if (p.age > 11 && r() < .4) { busy.pop(); put(930, 1040, 'practice', b, 'school'); put(1040, 1040 + g, 'way', null, 'way', { from: b, to: home }); } }
   if (p.does === 2 && !weekend && !w) { const b = nearest(p, 'college'); if (b != null) { const s = 540 + r.int(4) * 60, g = travel(home, b); put(s - g, s, 'way', null, 'way', { from: home, to: b, for: 'class' }); put(s, s + 200 + r.int(3) * 60, 'class', b, 'work'); const e = busy[busy.length - 1].b; put(e, e + g, 'way', null, 'way', { from: b, to: home }); } }
   // ---- sleep
   const wake0 = kid ? (weekend ? 500 : 390) : old ? 345 + r.int(60) : off ? 420 + r.int(80) + (weekend ? 30 : 0) : 390, bed0 = kid ? (p.age < 11 ? 1240 : 1320) : old ? 1290 : 1350 + r.int(60) + (weekend && p.age < 45 ? 40 : 0); let wake = wake0, bed = bed0; const up = 45 + r.int(25), early = busy.filter(s => s.a > 100).reduce((m, s) => Math.min(m, s.a), DAY * 2), lastNight = busy.find(s => s.a === 0);

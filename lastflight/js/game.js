@@ -9,7 +9,7 @@ import { Traffic } from '../../engine/traffic.js';
 import { War, Crowd, Combat, W as ARMS } from '../../combat/index.js';
 import { L, words, day, hourNow, BASE } from './state.js';
 import { Stage } from './stage.js';
-import './works.js'; import './weekendstage.js'; import './crowds.js';
+import './works.js'; import './works2.js'; import './weekendstage.js'; import './crowds.js';
 import { Teller } from './story/run.js';
 import { job, allJobs } from './story/jobs/index.js';
 import weekend from './story/weekend.js';
@@ -21,19 +21,20 @@ import { Saves } from './save.js';
 import { give, take, count, ITEM, itemOf, load, roomOf } from './items.js';
 import { FXS } from './effects.js';
 import { Fort } from './fort.js';
+import { PLACES } from './places.js';
 export const Game = {
   // ---------- a new run ----------
   // o: { job, g, first, last, look, store, home: a building record, base, lives: 'load' | 'one' }
   async begin(o) {
     await this.setup(o); const J = L.job, at = L.site.at(this.first()) || { x: L.site.x, z: L.site.z, yaw: 0 }; S.clock = J.hour * 60; S.lf = { v: 1, kind: 'story', run: Date.now().toString(36) + L.seed, seed: L.seed, job: J.id, hero: L.hero, kin: L.kin, base: L.base, store: o.store, home: this.homeRec, lives: o.lives || 'load', part: 'job', scene: null, checks: 0, F: L.F, stats: { killed: 0, time: 0 }, medals: [] };
-    Object.assign(P, { hp: 100, sta: 100, inv: {}, arms: [], hand: { id: 'fists' }, wear: {}, needs: { food: 82, water: 78, sleep: 92, joy: 74 }, wounds: [], torchOn: false }); await this.world({ past: 1, stage: J.stage || 0 }, at.x, at.z, at.yaw); L.site.got = {}; const a = L.site.at(this.first()); if (a) teleport(a.x, a.z, a.yaw, a.y); War.field.fill(P.x, P.z); L.site.anchor = { x: P.x, z: P.z }; this.tell('job'); this.on();
+    Object.assign(P, { hp: 100, sta: 100, inv: {}, arms: [], hand: { id: 'fists' }, wear: {}, needs: { food: 82, water: 78, sleep: 92, joy: 74 }, wounds: [], torchOn: false }); if (J.site.floor && !L.floors) { L.site.floor = null; PLACES[L.site.set]?.(L.site, null); } await this.world({ past: 1, stage: J.stage || 0, floor: L.floors ? J.site.floor || null : null }, at.x, at.z, at.yaw); L.site.got = {}; const a = L.site.at(this.first()); if (a) teleport(a.x, a.z, a.yaw, a.y); War.field.fill(P.x, P.z); L.site.anchor = { x: P.x, z: P.z }; this.tell('job'); this.on();
   },
   // straight to a scene of the weekend, for trying things out: jump('dome', { kinout: 1, sat: 'dome' })
   async jump(scene, F = {}) { const D = { leave: [1, 16, 1], home: [1, 18, 1], davila: [1, 21, 1], raid: [1, 21.5, 1], friday: [2, 6, 1], line: [2, 9, 1, 'heb'], store: [2, 10, 1, 'heb'], blackout: [2, 19, 1], parade: [2, 22, 2], saturday: [3, 7, 2], hold: [3, 9, 2], dome: [3, 11, 2], dark: [3, 20, 3, 'dome'], church: [3, 22, 3, 'dome'], sunday: [4, 7, 4, 'church'], pad: [4, 17, 4, 'pad'] }[scene] || [1, 16, 1, 'home']; const st = L.stage; st.clear(); st.strike(); Object.assign(L.F, { way: 'front', kit: 1, out: 1, jobend: 'front', kinout: D[3] ? 1 : 0, power: D[2] > 1 ? 0 : undefined }, F); for (const [k, n] of [['beans', 6], ['water', 8], ['wood', 14], ['bandage', 3], ['a9', 40]]) give(P, k, n); if (!P.arms.length) { const b = (await import('./items.js')).arm; P.hand = b(P, 'bat'); b(P, 'pistol'); } S.clock = (D[0] - 1) * 1440 + D[1] * 60; const pl = D[3] || 'home', q = placeOf(pl, L), a = pl === 'home' ? q.guess('front') : q; await this.world({ past: 0, stage: D[2] }, a.x, a.z, 0); L.place = pl; const n = this.tell('weekend', scene); n.site = q; q.got = {}; q.anchor = { x: P.x, z: P.z }; if (D[2] > 1) S.dark = 1; if (D[3]) { const e = n.cast({ id: 'kin', at: 'you' }); if (e) n.fol(e); } },
   first() { return { store: 'reg' }[L.job.site.set] || L.job.site.spots[0]; },
   async setup(o) { this.stop(); L.seed = o.seed || Math.floor(Math.random() * 1e6) + 1; L.job = await job(o.job); L.weekend = weekend; L.others = await allJobs(); const J = L.job, g = o.g || 'm', k = J.kin; L.hero = { g, first: o.first || J.hero[g], last: o.last || J.hero.last, look: o.look || {}, ...(o.rec ? { rec: o.rec, trade: o.trade } : {}) }; const kg = k.f === -1 ? (g === 'm' ? 'f' : 'm') : k.f ? 'f' : 'm'; L.kin = o.kin || { g: kg, first: k.names ? k.names[kg] : k.n.replace(/[{}]/g, '') }; L.F = o.F || {}; L.shop = L.dome = L.church = L.pad = null; L.site = siteOf(J, { store: o.store }); this.homeRec = o.home || homes(L.site.x, L.site.z)[1] || homes(L.site.x, L.site.z, 3, 100, 2500)[0]; L.home = homeSite(this.homeRec); L.base = o.base || (hyp(L.site.x - 19338, L.site.z + 11020) > hyp(L.site.x + 9144, L.site.z - 4421) ? 'randolph' : 'lackland'); P.perk = o.perk || J.perk?.id; P.female = g === 'f'; War.body(P, o.rec ? Game.recLook(o.rec) : heroDress(J, g, L.hero.look)); P.hidden = true; },
   // the city as it is now: before, or so many days after
-  async world(w, x, z, yaw) { const n = w.past !== L.world.past || w.stage !== L.world.stage; L.world = { ...w }; if (n) setWorld(w); Traffic.mode = w.past ? 'calm' : 'dead'; teleport(x, z, yaw || 0); await arrive(x, z, yaw || 0); War.field.fill(P.x, P.z); },
+  async world(w, x, z, yaw) { const n = w.past !== L.world.past || w.stage !== L.world.stage || (w.floor || null) !== (L.world.floor || null); L.world = { ...w }; if (n) setWorld({ ...w, floor: w.floor || null }); Traffic.mode = w.past ? 'calm' : 'dead'; teleport(x, z, yaw || 0); await arrive(x, z, yaw || 0); War.field.fill(P.x, P.z); },
   on() { Fort.stand(); L.on = true; L.title = false; G.menu = null; HUD.show(true); Cam.mode('third'); cam.want = Slider.get('camdist') ?? 4.1; HUD.fade(0); X.touchButtons?.(); },
   // ---------- telling it ----------
   tell(part, from) { const st = L.stage = new Stage(), T = L.teller = new Teller({ job: L.job, weekend, others: L.others, F: L.F, stage: st, seed: L.seed }), me = this; st.run(function* () { let p = part, f = from; if (p === 'job') { yield* T.tell('job', f); f = null; yield* me.after(); p = 'weekend'; } const e = yield* T.tell('weekend', f); yield* me.last(e); }(), { main: 1 }); return st; },
@@ -57,7 +58,7 @@ export const Game = {
   async down() { if (this.falling) return; this.falling = 1; const one = S.lf?.lives === 'one'; if (one && !(S.lf.endless && S.lf.folk?.some(r => r.st === 'home' || r.st === 'with' || r.st === 'wait'))) Saves.bit('over.' + S.lf.run, 1); Time.scale = .25; Snd.play('breath', { v: .8 }); await new Promise(r => setTimeout(r, 1500)); Time.scale = 1; this.onDown?.(one); },
   async back() { this.falling = 0; if (!this.point) return; S.lf = JSON.parse(this.point); HUD.fade(1, 'Back to ' + (S.lf.name || 'the last quiet moment'), ''); await this.resume(); HUD.fade(0); }
 };
-L.save = (why) => { if (!L.stage?.skip) Game.save(why); };
+L.game = Game; L.save = (why) => { if (!L.stage?.skip) Game.save(why); };
 Bus.on('scene', () => { if (L.on && !L.stage?.skip) setTimeout(() => L.save('scene'), 30); });
 // what your hands and pockets have to do with each other
 War.has = (who, k) => who === P || who === 'you' ? count(P, k) : 999; War.spend = (who, k, n) => who === P || who === 'you' ? take(P, k, n) : n; War.threw = (p, id) => { if (p !== P) return; if (!(take(P, id, 1) && count(P, id))) { P.arms = P.arms.filter(a => a.id !== id); P.hand = P.arms.find(a => ARMS[a.id].c !== 'throw') || { id: 'fists' }; } };

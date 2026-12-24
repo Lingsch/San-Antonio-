@@ -1,6 +1,7 @@
 // What goes on in a building: which businesses are in it, how many people each one needs, in which jobs and ranks, and what it is called.
 // In Last Flight Out a business keeps the name on the map. In Two-One-Oh stores and companies are invented (Fixed rules), so the same place gets a
 // name from here: a chain's branches all get the same one, and everything else gets one of its own.
+import { closed } from './data/calendar.js';
 import { mix2, dice, hash } from './rng.js';
 import { JOBS, HOURS } from './data/jobs.js';
 import { LAST, FIRST } from './names.js';
@@ -87,4 +88,4 @@ function chains(C) { if (often) return often; learn(C); const c = new Map(); for
 const names = new Map();
 // style 'map' keeps the name on the map if there is one; 'made' never does
 export function firmName(C, f, style = 'made') { if (f.name) return f.name; if (style === 'map' && f.real) return f.real; const key = f.k * 64 + f.i; let n = names.get(key); if (n) return n; const h = hash(f.k, f.i, f.trade, 'firm'); if (f.real && CHAIN[f.trade] && chains(C).has(f.real)) n = CHAIN[f.trade][hash(f.real) % CHAIN[f.trade].length]; else { if (!taken) learn(C); const r = dice(h), mk = NAME[f.trade]; for (let q = 0; q < 8; q++) { n = mk ? mk(r, h >>> 3) : TRADES[f.trade].n; if (!taken.has(n.toLowerCase())) break; } } if (names.size > 20000) names.clear(); names.set(key, n); return n; }
-export const isOpen = (trade, clock) => { const [a, b] = TRADES[trade].open, h = (clock % 1440) / 60; return b > 24 ? h >= a || h < b - 24 : h >= a && h < b; };
+export const isOpen = (trade, clock) => { if (closed(trade, Math.floor(clock / 1440) + 1)) return false; const [a, b] = TRADES[trade].open, h = (clock % 1440) / 60; return b > 24 ? h >= a || h < b - 24 : h >= a && h < b; };

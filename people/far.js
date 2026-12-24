@@ -32,3 +32,5 @@ export function begin() { if (!V) return; V.begin(); nd = 0; V.org.set(G.org.x, 
 // clip: a motion; rate 1 is its own speed
 export function put(f, x, y, z, yaw, clip, rate, dt, d2, fade = 0) { const q = V.at[clip] || V.at.idle; if (f.clip !== clip) { f.clip = clip; } f.u = (f.u + dt * rate / q.dur) % 1; const lod = d2 > 2500 ? 2 : 1, k = f.u * q.n, b = Math.floor(k); V.put(lod === 2 ? f.plain : f.body, lod, x, y, z, yaw, q.at + Math.min(q.n - 1, b), q.at + (b + 1) % q.n, lod < 2 ? k - b : 0, f.row, 0, 0, 0, 0, f.tall, 0, f.wide, fade); if (d2 < 6400 && nd < discs.instanceMatrix.count) { m4.makeScale(.85, 1, .85).setPosition(x - G.org.x, y + .035, z - G.org.z); discs.setMatrixAt(nd++, m4); } }
 export function end() { if (!V) return; V.end(); Far.drawn = V.drawn; discs.count = nd; discs.instanceMatrix.needsUpdate = true; discs.material.uniforms.k.value = .12 + .30 * (G.env?.sunny ?? 1); for (const o of V.group.children) o.userData.noShade = 1; }
+// is there such a motion for people drawn from afar?
+export const has = n => !!V?.at?.[n];

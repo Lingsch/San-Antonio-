@@ -1,9 +1,10 @@
 // Jobs: what is open, asking for one, shifts and lateness, how well you do, pay, rises, and getting fired. No screen in here.
+import { offWork } from '../../people/data/calendar.js';
 import { host, T } from '../../people/host.js';
 import { People } from '../../people/maker.js';
 import { rng, hash } from '../../people/rng.js';
 import { JOBS, HOURS } from '../../people/data/jobs.js';
-import { TASKS } from '../../people/data/tasks.js';
+import { TASKS, skillsOf } from '../../people/data/tasks.js';
 import { SKILLS } from '../../people/data/skills.js';
 import { PAPERS } from '../../people/data/papers.js';
 import { shiftOf, TRADES } from '../../people/trades.js';
@@ -14,7 +15,7 @@ import { money, earn } from './money.js';
 import { DAYS_AT_WORK } from './shiftdays.js';
 export const NEEDSK = [0, 14, 28, 44, 58, 70, 80];
 // the two skills a job leans on most
-export function jobSkills(job) { const J = JOBS[job], w = {}; for (const t in J.tasks) TASKS[t].skills.forEach((s, i) => { w[s] = (w[s] || 0) + J.tasks[t] * (i ? .4 : 1); }); return Object.entries(w).sort((a, b) => b[1] - a[1]).map(q => q[0]).slice(0, 3); }
+export function jobSkills(job) { const J = JOBS[job], w = {}; for (const t in J.tasks) skillsOf(job, t).forEach((s, i) => { w[s] = (w[s] || 0) + J.tasks[t] * (i ? .4 : 1); }); return Object.entries(w).sort((a, b) => b[1] - a[1]).map(q => q[0]).slice(0, 3); }
 export const fit = (who, job) => { const l = jobSkills(job), v = l.map(s => level(who, s)).sort((a, b) => b - a); return v.length > 1 ? v[0] * .6 + v[1] * .4 : v[0] || 0; };
 export const papersFor = (job, rank) => { const P = JOBS[job].papers || {}; let l = []; for (const r in P) if (+r <= rank) l = P[r]; return [].concat(l || []); };
 export const payOf = (job, rank) => Math.round(JOBS[job].ranks[rank].pay * (opt('pay', 100) / 100) * 100) / 100;
@@ -30,15 +31,15 @@ export function judge(who, q, answers = 0) { const m = mine(who), why = [], miss
 export function hire(who, q) { const m = mine(who); (People.state().taken ||= {})[q.id] = who; const S0 = q.shift, wk = (S0.every ? 7 / S0.every : S0.days.length) * (S0.e - S0.s), j = { id: 'j' + Math.floor(now()) + m.jobs.length, oid: q.id, bld: q.bld, firm: q.firm, slot: q.slot, job: q.job, rank: q.rank, title: q.title, name: q.name, trade: q.trade, pay: q.pay, shift: S0, week: Math.round(wk * 10) / 10, since: today(), perf: 55, warn: 0, owed: 0, hours: 0, days: 0, last: null, boss: People.staff(q.bld, q.firm).filter(x => x.id).sort((a, b) => b.rank - a.rank)[0]?.id || null }; m.jobs.push(j); const t = nextStart(j); j.first = t; host.emit('hired', { who, job: j }); finish(who, 'findwork'); tell(`You've got the job. You start ${T.day(t) === today() ? 'today' : T.day(t) === today() + 1 ? 'tomorrow' : T.date(t).split(',')[0]} at ${T.clock(t)}.`); return j; }
 export function quit(who, id, why = 'quit') { const m = mine(who), i = m.jobs.findIndex(j => j.id === id); if (i < 0) return; const [j] = m.jobs.splice(i, 1); delete (People.state().taken || {})[j.oid]; m.past.unshift({ ...j, end: today(), why }); if (m.past.length > 12) m.past.length = 12; if (why === 'fired') m.fired = (m.fired || 0) + 1; if (m.shift?.j === id) m.shift = null; if (j.boss) People.feel(j.boss, { like: why === 'fired' ? -10 : -4 }, why === 'fired' ? 'fired you' : 'you quit', who); host.emit(why === 'fired' ? 'fired' : 'quit', { who, job: j }); return j; }
 // ---------- the clock ----------
-const on = (j, d) => { const s = j.shift; return d >= T.day(j.first ?? 0) && (s.every ? (d + (s.off || 0)) % s.every === 0 : s.days.includes((d - 1) % 7)); };
+const on = (j, d) => { const s = j.shift; return !offWork(j.job, d) && d >= T.day(j.first ?? 0) && (s.every ? (d + (s.off || 0)) % s.every === 0 : s.days.includes((d - 1) % 7)); };
 export const startOn = (j, d) => (d - 1) * 1440 + j.shift.s * 60, lengthOf = j => (j.shift.e - j.shift.s) * 60;
 export function nextStart(j, from = now()) { for (let d = T.day(from) - 1; d < T.day(from) + 12; d++) { if (j.first === undefined && d <= T.day(from)) continue; if (j.first !== undefined ? !on(j, d) : !(j.shift.every ? (d + (j.shift.off || 0)) % j.shift.every === 0 : j.shift.days.includes((d - 1) % 7))) continue; const t = startOn(j, d); if (j.done === d) continue; if (t + lengthOf(j) - 30 > from && (j.first === undefined ? t > from + 180 : true)) return t; } return null; }
 // is it time to work here? { j, start, end, late } from half an hour before until half an hour before the end
 export function dueNow(who, bld) { const m = mine(who); if (m.shift) return null; for (const j of m.jobs) { if (bld !== undefined && j.bld !== bld) continue; const t = nextStart(j); if (t !== null && now() > t - 32 && now() < t + lengthOf(j) - 30) return { j, start: t, end: t + lengthOf(j), late: Math.max(0, now() - t) }; } return null; }
 export function clockIn(who, j, start) { const m = mine(who), late = Math.max(0, now() - start), end = start + lengthOf(j); j.done = T.day(start); m.shift = { j: j.id, start, t0: Math.max(now(), start - 5), end, q: [], n: 0, late: Math.round(late), notes: [] }; if (late > 6) { j.perf = Math.max(0, j.perf - Math.min(14, 2 + late / 9)); if (late > 20) { m.shift.notes.push(`You were ${Math.round(late)} minutes late.`); if (j.boss) People.feel(j.boss, { like: -2, trust: -2 }, 'late for work', who); } } host.emit('clockin', { who, job: j, late }); return m.shift; }
 // how well one piece of work goes: q 0 to 100. hand: what you did with your own hands counts for most of it
-export function doTask(who, j, t, q, min) { const m = mine(who), K = TASKS[t], hard = 18 + (NEEDSK[j.rank] || 0) * .9; K.skills.forEach((s, i) => learn(who, s, min * (i ? .45 : 1), hard, .7 + q / 160)); m.shift?.q.push(q); if (m.shift) m.shift.n++; needShift(who, 'purpose', q > 74 ? 1.6 : q < 34 ? -1 : .4); host.emit('worked', { who, job: j, task: t, q, min }); return q; }
-export function quickQ(who, j, t) { const e = effects(who), K = TASKS[t], lv = Math.max(...K.skills.map(s => level(who, s) * (s === K.skills[0] ? 1 : .8))), over = lv - (NEEDSK[j.rank] || 0); return Math.max(8, Math.min(97, (52 + over * .7 + (Math.random() - .5) * 26) * (.55 + .45 * e.work) + perk(who, 'good', K.skills) * 24 + perk(who, 'speed', K.skills) * 8)); }
+export function doTask(who, j, t, q, min) { const m = mine(who), K = skillsOf(j.job, t), hard = 18 + (NEEDSK[j.rank] || 0) * .9; K.forEach((s, i) => learn(who, s, min * (i ? .45 : 1), hard, .7 + q / 160)); m.shift?.q.push(q); if (m.shift) m.shift.n++; needShift(who, 'purpose', q > 74 ? 1.6 : q < 34 ? -1 : .4); host.emit('worked', { who, job: j, task: t, q, min }); return q; }
+export function quickQ(who, j, t) { const e = effects(who), K = skillsOf(j.job, t), lv = Math.max(...K.map(s => level(who, s) * (s === K[0] ? 1 : .8))), over = lv - (NEEDSK[j.rank] || 0); return Math.max(8, Math.min(97, (52 + over * .7 + (Math.random() - .5) * 26) * (.55 + .45 * e.work) + perk(who, 'good', K) * 24 + perk(who, 'speed', K) * 8)); }
 export const pickTask = (j, r = Math.random) => { const T0 = JOBS[j.job].tasks, l = Object.keys(T0); let s = l.reduce((a, k) => a + T0[k], 0) * r(); for (const k of l) if ((s -= T0[k]) <= 0) return k; return l[0]; };
 export const dayEvent = (j, r) => { const l = DAYS_AT_WORK.filter(e => !e.where || e.where.includes(j.trade)); return l[r.int(l.length)]; };
 // one of the choices on a day that goes wrong
