@@ -1,7 +1,7 @@
 // What comes to you: a knock on the door, a letter, a message, a pipe under the sink, a broken car window. About one thing in a day and a half; the slider
 // "Things that come up" sets how many. What happened stays: money, repairs, people who remember what you did.
 import { G, S, X, Bus, onStep, clamp, hyp, esc } from '../../engine/core.js';
-import { City, Cars, Slider } from '../../engine/contracts.js';
+import { City, Cars } from '../../engine/contracts.js';
 import { P } from '../../engine/walk.js';
 import { KIND } from '../../things/kinds/index.js';
 import { People, Street } from '../../people/index.js';
@@ -19,7 +19,6 @@ import { text, onMsg } from './phone.js';
 import { skip, hourWeather } from './time.js';
 import { valueOf, nameOf } from './cars.js';
 const who1 = 'you', pick = l => l[Math.floor(Math.random() * l.length)], chance = p => Math.random() < p, live = () => X.live && S.two?.p?.you?.bg;
-Slider.add({ id: 'comesup', group: 'Life', name: 'Things that come up', min: 0, max: 200, step: 10, value: 100, unit: '%' });
 const season = () => T.season(now()), hour = () => T.hour(now()), like = (id, n, why, x = {}) => People.feel(id, { like: n, ...x }, why || null, who1), first = id => People.get(id)?.first || 'Somebody', full = id => People.get(id)?.name || 'Somebody';
 // who could be at the door
 const nb = () => { const h = homeOf(who1); if (h?.bld == null) return null; const L = People.neighbors(h.bld, 14).filter(id => { const p = People.get(id); return p && !p.dead && p.age > 24 && p.home !== h.bld && !['sleep', 'work'].includes(People.at(id, now())?.doing); }); return L.length ? L[(today() * 7 + L.length) % L.length] : null; };
