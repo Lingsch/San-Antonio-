@@ -26,7 +26,7 @@ export function fk(P, M) {
   return M;
 }
 // the places on a body that can rest on the ground: bone, point in its own frame, radius
-const TOUCH = [[0, 0, -.02, -.02, .11], [0, 0, 0, .02, .10], [1, 0, .22, .02, .11], [1, 0, .30, -.03, .10], [2, 0, .13, .02, .10], [4, 0, 0, 0, .045], [7, 0, 0, 0, .045], [5, 0, -.08, 0, .03], [8, 0, -.08, 0, .03], [10, 0, 0, .02, .06], [13, 0, 0, .02, .06], [11, 0, -.045, -.06, .025], [11, 0, -.045, .15, .025], [14, 0, -.045, -.06, .025], [14, 0, -.045, .15, .025]];
+const TOUCH = [[0, 0, -.02, -.02, .11], [0, 0, 0, .02, .10], [1, 0, .22, .02, .11], [1, 0, .30, -.03, .10], [2, 0, .21, 0, .16], [4, 0, 0, 0, .045], [7, 0, 0, 0, .045], [5, 0, -.08, 0, .03], [8, 0, -.08, 0, .03], [10, 0, 0, .02, .06], [13, 0, 0, .02, .06], [11, 0, -.045, -.06, .025], [11, 0, -.045, .15, .025], [14, 0, -.045, -.06, .025], [14, 0, -.045, .15, .025]];
 export function pointOf(M, i, x, y, z, out = [0, 0, 0]) { const o = i * 12; out[0] = M[o] * x + M[o + 1] * y + M[o + 2] * z + M[o + 3]; out[1] = M[o + 4] * x + M[o + 5] * y + M[o + 6] * z + M[o + 7]; out[2] = M[o + 8] * x + M[o + 9] * y + M[o + 10] * z + M[o + 11]; return out; }
 // times the inverse of the rest: what the drawing needs
 export function toSkin(M, out, at = 0) { for (let i = 0; i < NB; i++) { const o = i * 12, g = RESTG[i]; for (let k = 0; k < 3; k++) { const j = o + k * 4; out[at + j] = M[j]; out[at + j + 1] = M[j + 1]; out[at + j + 2] = M[j + 2]; out[at + j + 3] = M[j + 3] - (M[j] * g[0] + M[j + 1] * g[1] + M[j + 2] * g[2]); } } }
