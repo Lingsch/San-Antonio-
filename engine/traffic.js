@@ -2,6 +2,7 @@
 import { G, S, X, Bus, cellOf, onStep, onFrame, clamp, lerp, damp, wrapA, hyp, fail } from './core.js';
 import { Slider, Ents, Cars, City } from './contracts.js';
 import { FLAGS } from './flags.js';
+import { work } from './work.js';
 import { Solid } from './solid.js';
 import { P } from './walk.js';
 import { Squares } from './stream.js';
@@ -59,13 +60,18 @@ function lose(t) { const i = list.indexOf(t); if (i >= 0) { list[i] = list[list.
 T.clear = () => { while (list.length) lose(list[0]); }; T.lose = lose; T.make = make;
 // streets about you with how many cars belong on them
 let ring = [], ringAt = [1e9, 0], ringT = 0, want = 0, R = 300; const rho = (load, k) => [10, 4, 3, 1.6, .7][k] + 62 * Math.pow(load, 1.7) * [1, 1, .9, .6, .25][k];
-function survey() {
-  const m = M(), e = G.eye, cap = (Slider.get('cars') ?? 90), seen = new Set(); ringAt = [e.x, e.z]; ringT = 1.6; const sweep = r => { ring = []; seen.clear(); want = 0; const n = Math.ceil(r / 48), ci = m.ci(e.x, e.z); if (ci < 0) return; const i0 = ci % m.NC, j0 = Math.floor(ci / m.NC); for (let j = -n; j <= n; j++) for (let i = -n; i <= n; i++) { if (i * i + j * j > n * n || i0 + i < 0 || j0 + j < 0 || i0 + i >= m.NC || j0 + j >= m.NC) continue; for (const k of m.edgesIn((j0 + j) * m.NC + i0 + i)) { if (seen.has(k)) continue; seen.add(k); const q = E(k); if (q.turn || q.L < 14) continue; const load = clamp(busyOf(q.name, S.clock || 0, q.ramp ? 1 : q.k) * T.dense, 0, 1.2); q.load = load; const nl = lanes(q, 1).length + lanes(q, -1).length, w = Math.min(q.L, r * 1.4) * nl * rho(load, q.k) / 1000 * (q.k > 3 && !q.dt ? .8 : 1); want += w; ring.push([w, q]); } } };
-  for (const r of (G.farCarsOn ? [320, 230, 170, 125] : [320, 230, 170])) { R = G.realCars = r; sweep(r); if (want <= cap * 1.2) break; } T.stats.want = want; want = Math.min(want, cap); if (T.mode === 'none' || !FLAGS.traffic) want = 0;
+// the squares about you, nearest first
+const ABOUT = []; for (let j = -7; j <= 7; j++) for (let i = -7; i <= 7; i++) if (i * i + j * j <= 49) ABOUT.push([Math.sqrt(i * i + j * j), i, j]); ABOUT.sort((a, b) => a[0] - b[0]);
+function* look() {
+  const m = M(), e = G.eye, cap = (Slider.get('cars') ?? 90), seen = new Set(), all = [], ci = m.ci(e.x, e.z); ringAt = [e.x, e.z]; ringT = 1.6; if (ci < 0) { ring = []; want = 0; return; } const i0 = ci % m.NC, j0 = Math.floor(ci / m.NC); let c = 0;
+  for (const [d, i, j] of ABOUT) { if (i0 + i < 0 || j0 + j < 0 || i0 + i >= m.NC || j0 + j >= m.NC) continue; for (const k of m.edgesIn((j0 + j) * m.NC + i0 + i)) { if (seen.has(k)) continue; seen.add(k); const q = E(k); if (q.turn || q.L < 14) continue; q.load = clamp(busyOf(q.name, S.clock || 0, q.ramp ? 1 : q.k) * T.dense, 0, 1.2); all.push([d, q, (lanes(q, 1).length + lanes(q, -1).length) * rho(q.load, q.k) / 1000 * (q.k > 3 && !q.dt ? .8 : 1)]); if (++c % 60 === 0) yield; } }
+  let r1 = 320, ring1 = [], w1 = 0; for (const r of (G.farCarsOn ? [320, 230, 170, 125] : [320, 230, 170])) { r1 = r; ring1 = []; w1 = 0; const n = Math.ceil(r / 48) + .01; for (const [d, q, w0] of all) { if (d > n) break; const w = Math.min(q.L, r * 1.4) * w0; w1 += w; ring1.push([w, q]); } if (w1 <= cap * 1.2) break; }
+  R = G.realCars = r1; ring = ring1; T.stats.want = w1; want = Math.min(w1, cap); if (T.mode === 'none' || !FLAGS.traffic) want = 0;
 }
+function survey(now) { if (now) { for (const q of look()) void q; } else { ringAt = [G.eye.x, G.eye.z]; ringT = 1.6; work(look, { order: 2, key: 'traffic' }); } }
 const inView = (x, z, d) => { const e = G.eye, dx = x - e.x, dz = z - e.z, f = dx * Math.sin(G.camYaw || 0) + dz * Math.cos(G.camYaw || 0); return f > -12 && f > d * .52; };
 function add(first) { if (!ring.length) return; let sum = 0; for (const q of ring) sum += q[0]; let u = Math.random() * sum, e = null; for (const q of ring) if ((u -= q[0]) <= 0) { e = q[1]; break; } if (!e) return; const nf = lanes(e, 1).length, nr = lanes(e, -1).length, k = Math.random() * (nf + nr) | 0, dir = k < nf ? 1 : -1, lane = k < nf ? k : k - nf, L = len(e), c0 = cutStart(e, dir) + 4, c1 = cutEnd(e, dir) + 9; if (L < c0 + c1 + 3) return; const d = lerp(c0, L - c1, Math.random()), q = spot(e, dir, d, lanes(e, dir)[lane], [0, 0, 0, 0]), x = q[0], z = q[1], r = hyp(x - G.eye.x, z - G.eye.z); if (r > R || r < (first ? 16 : inView(x, z, r) ? Math.max(Math.min(150, R * .8), R * .72) : Math.min(75, R * .5))) return; for (const t of list) if (Math.abs(t.x - x) < 14 && Math.abs(t.z - z) < 14 && (t.x - x) ** 2 + (t.z - z) ** 2 < (e.load > .8 ? 72 : 130) + t.s.L * t.s.L * .3) return; if (P.car && hyp(P.car.x - x, P.car.z - z) < 24) return; const V = limit(e) * (1 - .72 * Math.pow(Math.min(1, e.load || 0), 3)); make(e, dir, lane, d, first && L - d < 30 ? V * .5 : V * .9); }
-T.fill = () => { survey(); let n = 0; while (list.length < want * .96 && n++ < want * 14) add(true); }; T.survey = () => ({ want, R, ring: ring.length });
+T.fill = () => { survey(1); let n = 0; while (list.length < want * .96 && n++ < want * 14) add(true); }; T.survey = () => ({ want, R, ring: ring.length });
 Bus.on('ready', () => { setTimeout(() => T.fill(), 0); }); X.trafficHere = () => { T.clear(); T.fill(); };
 // ---------- crossings ----------
 const Nodes = new Map(), node = n => { let q = Nodes.get(n); if (!q) Nodes.set(n, q = { n, in: new Set(), app: [], t: 0 }); return q; };
@@ -88,7 +94,7 @@ let By = new Map(); const lk = (e, dir, l) => e.i * 16 + (dir > 0 ? 8 : 0) + l, 
 // ---------- one step ----------
 let obs = []; const buf = [0, 0, 0, 0];
 onStep(dt => {
-  if (!X.K || !G.ready || !FLAGS.traffic) return; const e0 = G.eye; if ((ringT -= dt) <= 0 || hyp(e0.x - ringAt[0], e0.z - ringAt[1]) > 60) { const far = hyp(e0.x - ringAt[0], e0.z - ringAt[1]) > 400; survey(); if (far) { T.clear(); let n = 0; while (list.length < want * .9 && n++ < want * 12) add(true); } }
+  if (!X.K || !G.ready || !FLAGS.traffic) return; const e0 = G.eye; if ((ringT -= dt) <= 0 || hyp(e0.x - ringAt[0], e0.z - ringAt[1]) > 60) { const far = hyp(e0.x - ringAt[0], e0.z - ringAt[1]) > 400; survey(far); if (far) { T.clear(); let n = 0; while (list.length < want * .9 && n++ < want * 12) add(true); } }
   if (list.length < want) for (let k = 0; k < 5; k++) add(false); for (let i = list.length - 1; i >= 0; i--) { const t = list[i], r = hyp(t.x - e0.x, t.z - e0.z); if (r > R + 70 || r > 170 && list.length > want * 1.15 && !inView(t.x, t.z, r)) lose(t); }
   // who drives where, in order
   By = new Map(); for (const N of Nodes.values()) { N.app.length = 0; if (!N.in.size && (N.t -= dt) < -20) Nodes.delete(N.n); } for (const t of list) { if (t.td !== undefined) continue; const put = l => { const k = lk(t.e, t.dir, l), a = By.get(k); a ? a.push(t) : By.set(k, [t]); }; put(t.lane); if (t.was !== undefined && t.was !== t.lane) put(t.was); t.left = len(t.e) - t.d; if (t.next && t.left < 80) { const N = node(t.next.n); N.app.push(t); N.t = 0; } } for (const a of By.values()) if (a.length > 1) a.sort((p, q) => p.d - q.d);
