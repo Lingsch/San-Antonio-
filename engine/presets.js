@@ -14,5 +14,16 @@ export function usePreset(n) { const p = PRESETS[n]; for (const k in p) Slider.s
 X.presetNow = () => { const n = S.opts?.preset || (G.low ? 'phone' : 'balanced'); for (const k in PRESETS[n]) { const v = S.opts?.[k] ?? PRESETS[n][k]; const s = Slider.all().find(q => q.id === k); if (s) { s.value = v; s.on?.(v); } } };
 // if the picture stutters for a while, lower one thing at a time: sharpness first, then shadows, trees, and last the city itself
 Slider.add({ id: 'auto', group: 'Power', name: 'Lower by itself when it stutters', min: 0, max: 1, step: 1, value: 1 });
-let bad = 0, calm = 0; const ORDER = [['scale', 60, 10], ['shadow', 1, 1], ['props', 100, 40], ['far', 500, 500], ['near', 3, 1]];
-onFrame(dt => { if (!G.ready || G.menu || document.hidden || G.test || !Slider.get('auto')) return; const f = G.stat.fps, goal = G.capFps || 50; if (G.time < 8) return; if (f < goal * .72) bad += dt; else bad = Math.max(0, bad - dt * .5); if (bad > 4) { bad = 0; for (const [k, min, by] of ORDER) { const v = Slider.get(k); if (v > min) { Slider.set(k, Math.max(min, v - by)); Bus.emit('lowered', { id: k }); break; } } } }, 95);
+let bad = 0, good = 0, f0 = 0, cuts = []; const ORDER = [['scale', 60, 10], ['shadow', 1, 1], ['props', 100, 40], ['far', 500, 500], ['near', 3, 1]], once = new Set();
+function lower(f) {
+  if (!cuts.length) f0 = f;
+  // three things less and not a bit faster, always close to 30: then it isn't the city. A phone that saves power draws 30 pictures and no more. Everything comes back
+  if (cuts.length >= 3 && f < f0 * 1.12 && f > 26 && f < 33) { while (cuts.length) { const c = cuts.pop(); Slider.set(c.k, c.v); } G.only30 = 1; return; }
+  for (const [k, min, by] of ORDER) { const v = Slider.get(k); if (v > min) { cuts.push({ k, v }); Slider.set(k, Math.max(min, v - by)); Bus.emit('lowered', { id: k }); return; } }
+}
+X.autoTick = dt => {
+  if (!G.ready || G.menu || document.hidden || G.test || !Slider.get('auto') || G.time < 14) return; const f = G.stat.fps, goal = G.capFps || (G.only30 ? 30 : 50); if (f < goal * .72) bad += dt; else bad = Math.max(0, bad - dt * .5); if (bad > 4) { bad = 0; good = 0; lower(f); return; }
+  // it runs well again (what stuttered was only the loading): one thing comes back, each of them once
+  good = cuts.length && f > goal * 1.1 ? good + dt : 0; if (good > 25) { good = 0; const c = cuts.pop(), key = c.k + c.v; if (!once.has(key)) { once.add(key); Slider.set(c.k, c.v); } }
+};
+onFrame(dt => X.autoTick(dt), 95);
