@@ -1,10 +1,10 @@
 # Plants of San Antonio. python3 m_tree.py [names]; node pack.mjs tree
 # A canopy is a handful of soft clumps, each with leaves standing out of it, lit as one round thing. No see-through pictures: every leaf is a shape.
 # Tint 0 (zones 0 and 8): leaves. Tint 1 (zone 9): flowers. The colours of each season go into the manifest.
-import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))+'/lib')
+import sys,os,re; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))+'/lib')
 from kit import *
 from panel import raw
-LEAF=8; BLOOM=9; ALL={}
+LEAF=8; BLOOM=9; ALL={}; LV=0; CUTN=(1,.30,.075); CUTS=(1,1.62,2.9)      # for further off: fewer leaves, and larger
 def nrmz(v): v=np.asarray(v,float); return v/np.maximum(np.linalg.norm(v,axis=-1,keepdims=True),1e-9)
 _ico=None
 def ico(n=1):
@@ -14,16 +14,17 @@ def ico(n=1):
         bm=bmesh.new(); bmesh.ops.create_icosphere(bm,subdivisions=n,radius=1); bm.verts.ensure_lookup_table(); _ico[n]=(np.array([v.co[:] for v in bm.verts]),np.array([[v.index for v in f.verts] for f in bm.faces])); bm.free()
     return _ico[n]
 class Tree:
-    def __init__(s,name,seed=0): s.m=Model(name); s.m.smooth=60; s.m.segs=1; s.r=np.random.RandomState(abs(hash_(name,seed))%2**31); s.C=[]; s.name=name
+    def __init__(s,name,seed=0): s.m=Model(name+(f'~{LV}' if LV else '')); s.m.smooth=60; s.m.segs=1; s.r=np.random.RandomState(abs(hash_(name,seed))%2**31); s.C=[]; s.name=name
     def u(s,a,b): return s.r.uniform(a,b)
     # a limb from p, bending on its way to q
     def limb(s,p,q,r0,r1,n=4,bend=.12,seg=7,sag=0):
         p,q=np.array(p,float),np.array(q,float); L=np.linalg.norm(q-p); P=[p]
         for i in range(1,n): t=i/n; P.append(p+(q-p)*t+s.r.uniform(-1,1,3)*bend*L*(1-abs(2*t-1))*.8+np.array([0,sag*L*math.sin(t*math.pi),0]))
-        P.append(q); s.m.tube(spline(P,2),lambda t:r0+(r1-r0)*t**.8,n=seg,caps=False); return P
+        P.append(q); s.m.tube(spline(P,2 if LV==0 else 1),lambda t:r0+(r1-r0)*t**.8,n=max(3,seg-(0,2,4)[LV]),caps=False); return P
     def clump(s,c,rad,leaf=1.): s.C.append((np.array(c,float),np.array(rad if hasattr(rad,'__len__') else (rad,rad*.72,rad),float),leaf))
     # all the clumps made into foliage. n: leaves to a square metre of outside, size: of a leaf
     def foliage(s,n=9,size=.30,shape='oak',zone=LEAF,k=(.72,1.12),core=.86,droop=0,mid=None,blobs=True,sub=1,flat=.45,layer='leaf',narrow=.5,jit=.5,dark=.80,top=-.72):
+        n*=CUTN[LV]; size*=CUTS[LV]; shape=shape if LV==0 or shape=='spray' and LV==1 else 'kite'; narrow=narrow if shape!='kite' else max(narrow,.55); sub=1 if LV<2 else 0; sub=max(1,sub)
         m=s.m; Cc=np.array([c for c,_,_ in s.C]); mid=np.array(mid if mid is not None else Cc.mean(0)); lo=min(c[1]-r[1] for c,r,_ in s.C); hi=max(c[1]+r[1] for c,r,_ in s.C); R=max(np.linalg.norm((c-mid)[[0,2]])+r[0] for c,r,_ in s.C); Rv=np.array([R,(hi-lo)*.6,R])
         big=lambda P: nrmz((P-mid)/Rv**1.0+np.array([0,.12,0]))
         bright=lambda P,N: k[0]+(k[1]-k[0])*np.clip(.55*(P[:,1]-lo)/(hi-lo)+.45*(.5+.5*N[:,1]),0,1)
@@ -65,6 +66,7 @@ def reg(*names):
 BARK=dict(oak=0x7a6c5c,mesq=0x5c4a3e,elm=0x8a7f72,jun=0x8a6a56,pecan=0x8f8474,myrtle=0xb89a80,cypress=0x9a7a64,palm=0x9a8a72)
 def bark(t,c,uv=1.4): t.m.surf('bark',c,uv)
 def roots(t,r,n=5,h=.35):
+    if LV: return
     for i in range(n): a=TAU*i/n+t.u(-.3,.3); t.m.tube([(math.cos(a)*r*.5,h,math.sin(a)*r*.5),(math.cos(a)*r*1.05,h*.35,math.sin(a)*r*1.05),(math.cos(a)*r*1.7,-.04,math.sin(a)*r*1.7)],lambda q:r*.42*(1-q*.62),n=5,caps=False)
 SE=dict(oak=dict(spring=['#7c9440'],summer=['#55753a'],fall=['#52703a'],winter=['#4d6a3a']))
 # ---- live oak: low, wide, dark, limbs as thick as trunks
@@ -153,6 +155,7 @@ def palm(name,v):
     t.done(dict(spring=['#6f9450'],summer=['#668a4a'],fall=['#668448'],winter=['#6e8048']),('Sabal palm','Fan palm')[v],['#668a4a'])
 # ==== low things ====
 def blades(t,P,h,w,n,lean=.35,k=(.7,1.15),zone=LEAF,bend=.5):      # grass and the like: narrow strips from a point
+    if LV: n=max(1,round(n*(.5,.25)[LV-1])); w=w*(1.7,3.)[LV-1]
     m=t.m; V=[];N=[];F=[];B=[]
     for i in range(n): a=t.u(0,6.3); l=h*t.u(.7,1.15); d=np.array([math.cos(a),0,math.sin(a)]); s_=np.array([-math.sin(a),0,math.cos(a)])*w/2; b=np.array(P,float)+d*t.u(0,.06); q=t.u(.3,1)*lean; m1=b+d*l*q*.35+np.array([0,l*.6,0]); tip=b+d*l*q*(1+bend*.3)+np.array([0,l*(1-q*q*.35),0]); z=len(V); V+=[b-s_,b+s_,m1+s_*.8,m1-s_*.8,tip]; nn=nrmz(np.array([0,1,0])+d*.4); N+=[nn]*5; F+=[(z,z+1,z+2),(z,z+2,z+3),(z+3,z+2,z+4)]; c=t.u(k[0],k[1]); B+=[c*.66,c*.66,c,c,c*1.12]
     F=np.array(F); V=np.array(V); N=np.array(N); B=np.array(B); m.tint(zone)
@@ -290,8 +293,13 @@ def bare(src,fn,v):
         finally: Tree.foliage=T; Tree.done=D
     ALL[src+'_bare']=(f,0)
 for n in('tree_mesquite1','tree_mesquite2','tree_elm1','tree_elm2','tree_pecan1','tree_pecan2','tree_cypress1','tree_cypress2','tree_myrtle1','tree_myrtle2','tree_redbud'): bare(n,*ALL[n])
+# which kinds are grown again for further off; the others are thinned by pack.mjs
+FAR=[n for n in ALL if re.match(r'tree_(liveoak|mesquite|elm|juniper|pecan|cypress|myrtle|redbud|magnolia|shrub|hedge|sage|lantana|rose|esperanza|bougain|brush)',n) and not n.endswith('_bare')]
 if __name__=='__main__':
     want=[a for a in sys.argv[1:]] or list(ALL)
     for n in want:
-        try: fn,i=ALL[n]; fn(n,i)
-        except Exception as e: import traceback; print('FAIL',n,e); traceback.print_exc(limit=4)
+        for lv in ((0,1,2) if n in FAR else (0,)):
+            LV=lv
+            try: fn,i=ALL[n]; fn(n,i)
+            except Exception as e: import traceback; print('FAIL',n,e); traceback.print_exc(limit=4)
+        LV=0
