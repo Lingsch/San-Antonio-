@@ -88,13 +88,13 @@ export function tear(s, holes = [], o = {}) { const K = FK.folkData(), B = FK.ba
 const colors = (s, tints, toRGB) => { const c = [0, 1, 2, 3].map(i => tints?.[i] != null ? toRGB(tints[i]) : null); c[0] ||= s.dt?.[0] != null ? toRGB(s.dt[0]) : [1, 1, 1]; for (let i = 1; i < 4; i++) c[i] ||= s.dt?.[i] != null ? toRGB(s.dt[i]) : c[0].map(v => v * .70 + (v < .15 ? .10 : 0)); return c; };
 // the clothes, joined into one: { P, N, C, SI, SW, IX } for armorart.js
 export function buildWear(D, list, few, toRGB) { const len = s => few ? s.nl ?? s.ni : s.ni, hide = over(list); let nv = 0, ni = 0; for (const { s } of list) { nv += s.nv; ni += len(s); }
-  const P = new Float32Array(nv * 3), N = new Int8Array(nv * 3), C = new Uint8ClampedArray(nv * 3), SI = new Uint8Array(nv * 4), SW = new Uint8Array(nv * 4), IX = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni); let v0 = 0, i0 = 0;
-  for (const l of list) { const { s, tints } = l, q = lay(s, D, 0), col = colors(s, tints, toRGB); P.set(q.P, v0 * 3); N.set(q.N, v0 * 3);
+  const P = new Float32Array(nv * 3), N = new Int8Array(nv * 3), C = new Uint8ClampedArray(nv * 3), SI = new Uint8Array(nv * 4), SW = new Uint8Array(nv * 4), PIX = new Uint8Array(nv * 2), IX = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni); let v0 = 0, i0 = 0;
+  for (const l of list) { PIX.set(Uint8Array.from({ length: l.s.nv * 2 }, (_, i) => i & 1 ? l.s.z[i >> 1] : list.indexOf(l)), v0 * 2); const { s, tints } = l, q = lay(s, D, 0), col = colors(s, tints, toRGB); P.set(q.P, v0 * 3); N.set(q.N, v0 * 3);
     for (let i = 0; i < s.nv; i++) { const a = i * 3, k = i * 5, o = v0 + i, t = s.z[i] < 255 ? col[s.z[i]] : null; for (let c = 0; c < 3; c++) C[o * 3 + c] = t ? t[c] * s.c[a + c] * 2 : s.c[a + c]; SI[o * 4] = s.g[k + 1]; SI[o * 4 + 1] = s.g[k + 2]; SW[o * 4] = 255; SW[o * 4 + 1] = s.g[k + 4]; SW[o * 4 + 2] = s.g[k + 3]; }
     const cov = hide.filter(h => h[0] === l && !h[2]).map(h => h[1].s.cb), soft = hide.filter(h => h[0] === l && h[2]).map(h => h[1].s.cb), n = len(s); let hid = null; if (soft.length) for (let i = 0; i < s.nv; i++) if (s.g[i * 5] === 0) { const a = s.I[i * 4]; if (soft.some(c => c[a])) { const o = (v0 + i) * 3; tied(D.BF, D.BN, s, i, TP); const d = Math.hypot(P[o] - TP[0], P[o + 1] - TP[1], P[o + 2] - TP[2]); if (d > .007 && d < .07) for (let c = 0; c < 3; c++) P[o + c] = TP[c] + (P[o + c] - TP[c]) * (.007 + (d - .007) * .12) / d; } } if (cov.length) { hid = new Uint8Array(s.nv); for (let i = 0; i < s.nv; i++) if (s.g[i * 5] === 0) { const a = s.I[i * 4], b = s.W[i * 4 + 1] ? s.I[i * 4 + 1] : a; for (const c of cov) { if (c[a] && c[b]) { hid[i] = 1; break; } if (c[a] || c[b]) hid[i] = 2; } }
       for (let i = 0; i < s.nv; i++) if (hid[i]) { const o = (v0 + i) * 3; for (let c = 0; c < 3; c++) P[o + c] -= N[o + c] / 127 * .012; } }
     for (let t = 0; t + 2 < n; t += 3) { const a = s.ix[t], b = s.ix[t + 1], c = s.ix[t + 2]; if (hid && hid[a] === 1 && hid[b] === 1 && hid[c] === 1) continue; IX[i0++] = v0 + a; IX[i0++] = v0 + b; IX[i0++] = v0 + c; } v0 += s.nv; }
-  return { P, N, C: new Uint8Array(C.buffer), SI, SW, IX: IX.slice(0, i0) }; }
+  return { P, N, C: new Uint8Array(C.buffer), SI, SW, IX: IX.slice(0, i0), PIX }; }
 
 // ---------- the body beneath ----------
 // { index, position, color } to put in place of the body's own (null: as it was)
