@@ -17,7 +17,8 @@ let near = 0; X.rideNear = () => near;
 // which buttons there ought to be just now
 function wanted() {
   const more = (X.moreButtons?.() || []).filter(Boolean).map(one), car = P.car, main = more.some(q => /^(tFire|tBlow)$/.test(q.k)), l = [];
-  if (car) l.push(...(car.craft ? X.craftButtons(car) : X.wheelButtons || []).map(one).filter(q => q.k !== 'tView'));
+  if (car && P.seatNo) l.push({ k: 'tRide', ic: 'leave', r: 24, b: 26, s: 62, label: 'Get out' }); /* riding along: nothing to press but this */
+  else if (car) { const kind = car.craft ? '' : X.rideKind?.(car.model); l.push(...(car.craft ? X.craftButtons(car) : X.wheelButtons || []).map(one).filter(q => q.k !== 'tView' && !(kind === 'pedal' && /^(tHand|tHorn)$/.test(q.k))).map(q => q.k === 'tRide' ? { ...q, label: kind && kind !== 'car' ? 'Get off' : 'Get out' } : q.k === 'tGas' && kind === 'pedal' ? { ...q, ic: 'run', label: 'Pedal' } : q)); }
   else { l.push(main ? { k: 'tJump', ic: 'jump', r: 112, b: 16, s: 54 } : { k: 'tJump', ic: 'jump', r: 20, b: 22, s: 64 }, main ? { k: 'tDuck', ic: 'duck', r: 176, b: 14, s: 46 } : { k: 'tDuck', ic: 'duck', r: 96, b: 16, s: 50 }); if (near && !more.some(q => q.k === 'tRide')) l.push(main ? { k: 'tRide', ic: 'car', r: 174, b: 70, s: 50 } : { k: 'tRide', ic: 'car', r: 24, b: 98, s: 56 }); }
   l.push({ k: 'tMenu', ic: 'menu', top: 1, keep: 1, label: 'Menu' }, { k: 'tView', ic: 'eye', top: 1, label: cam.first ? 'Look over your shoulder' : 'Your own eyes' }, ...more); let n = 0; for (const q of l) if (q.top) q.i = n++; return l;
 }
