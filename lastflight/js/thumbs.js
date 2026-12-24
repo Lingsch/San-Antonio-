@@ -17,7 +17,7 @@ X.moreButtons = () => {
   }
   l.push({ k: 'tPack', ic: 'pack', top: 1, label: 'What you carry' }); if (open) l.push({ k: 'tFolk', ic: 'people', top: 1, label: 'Your people' }, { k: 'tBuild', ic: 'hammer', top: 1, label: 'Build' }); return l; };
 // what is said stands between the thumbs; only answers need their room
-X.muteThumbs = () => !!HUD.asking; void G;
+X.muteThumbs = () => !!HUD.asking || Fort.on || P.hp <= 0 || !!L.game?.falling; void G;
 // where the shot goes: a dot with a ring while you aim, through your own eyes and for a moment after every shot. The ring closes as you aim
 let dot = null, was = '', lt = 0; onFrame(dt => { if ((lt -= dt) < 0 && HUD.line) { lt = .2; HUD.lift(); } }, 61.1);      // the offers stay above what is said, however long it gets
  document.head.append(Object.assign(document.createElement('style'), { textContent: '#hDot::after{content:"";position:absolute;left:50%;top:50%;width:var(--r,30px);height:var(--r,30px);transform:translate(-50%,-50%);border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0008,inset 0 0 0 1px #0008;opacity:.75;transition:width .18s,height .18s}' }));
