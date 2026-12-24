@@ -180,7 +180,7 @@ def bays(m,w,y0,y1,nb,nf,pier=.6,sp=1.1,d=.35,wallc=None,layer=None,spc=None,spl
 def glassface(m,A,B,C,D,nu,nv,kind=OFFICE,mull=0xb8bec0,mw=.07,band=None,bh=.26,out=.0,seed=0,mz=.05):      # a flat glazed face A B (foot, left to right) C D (top, right to left): nu panes by nv storeys, a band between storeys
     A,B,C,D=[np.array(p,float) for p in (A,B,C,D)]; at=lambda u,v:(A*(1-u)+B*u)*(1-v)+(D*(1-u)+C*u)*v; n=np.cross(B-A,D-A); n/=np.linalg.norm(n); hh=np.linalg.norm((D+C)/2-(A+B)/2)/nv
     if LITE[0]:
-        m.col(0xffffff,layer='glass'); m.quad(A,B,C,D,uv=((seed,seed),(seed+nu/2,seed),(seed+nu/2,seed+nv),(seed,seed+nv))); return
+        m.col(0x8fa9b6,layer='glass'); m.quad(A,B,C,D,uv=((seed,seed),(seed+nu/2,seed),(seed+nu/2,seed+nv),(seed,seed+nv))); return
     for j in range(nv):
         v0,v1=j/nv,(j+1)/nv; vb=v0+(v1-v0)*bh
         if bh>0: m.col(band if band is not None else 0x48606c); m.quad(at(0,v0),at(1,v0),at(1,vb),at(0,vb))

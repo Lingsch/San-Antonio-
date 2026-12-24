@@ -2,6 +2,7 @@
 import fs from 'fs'; import path from 'path';
 const ART = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..'), D = JSON.parse(fs.readFileSync(ART + '/bld/data.json', 'utf8')), M = JSON.parse(fs.readFileSync(ART + '/manifest.json', 'utf8')), rad = d => d * Math.PI / 180;
 // name, place, which way its front faces (0 south, 90 east), what is cleared for it (oblongs in its own meters), old: the maker's small one it replaces, skin: 1 only new walls on a real building
+// on: it stands on a building of the map, which keeps its walls, doors and rooms below (nothing is cleared)
 const AT = {
   alamo: { name: 'The Alamo', x: 1.55, z: 5.76, yaw: -103.6, clear: [[-48.5, -27, 26, 27]], more: [[-14, 47, 1, 55]] },
   tower_americas: { name: 'Tower of the Americas', x: 250.3, z: 768.3, yaw: 0, clear: [[-24, -24, 24, 24], [-20, -32, 6, -20]] },
@@ -25,9 +26,17 @@ const AT = {
   terminal: { name: 'Airport Terminal A', x: 1305, z: -10969, yaw: 229.2, clear: [[-136, -134, 72, 43.5], [72, -134, 136, 21], [138, -34, 162, -10]] },
   medarts: { name: 'Medical Arts Tower', x: 33.9, z: -65.05, yaw: 45, clear: [[-21, -17, 18.4, 14.6]], bare: [[-14, -22, 6, -17]] },
   quadrangle: { name: 'The Quadrangle, Fort Sam Houston', x: 1925, z: -2010, yaw: 0, clear: [[-84, -80, 84, 82]], old: [[1930, -2551, 34]] },
-  teagarden: { name: 'Japanese Tea Garden', x: 887.7, z: -3890.6, yaw: 0, clear: [[-10.4, -10.4, 10.4, 10.4]], bare: [[9, 9, 15, 17]], old: [[935, -4016, 28]] }
+  teagarden: { name: 'Japanese Tea Garden', x: 887.7, z: -3890.6, yaw: 0, clear: [[-10.4, -10.4, 10.4, 10.4]], bare: [[8, 8, 26, 21]], old: [[935, -4016, 28]] },
+  mill: { name: 'Flour Mill', x: -1052, z: 1597, yaw: 73.9, clear: [[-28, -16, 34, 17]] },
+  sacredheart: { name: 'Sacred Heart Chapel', x: -5599, z: 37, yaw: 83, clear: [[-16, -23, 16, 23]] },
+  fiesta: { name: 'Fiesta Park', x: -11800, z: -19290, yaw: 0, clear: [[-44, 60, 16, 84], [-127, 41, -106, 60], [-108, 1, -94, 15]], bare: [[-92, -92, 80, 84], [-128, -14, -80, 84]] },
+  botanical: { name: 'Botanical Garden', x: 2817.8, z: -3650.6, yaw: 78.2, clear: [[-25, -20, 25, 21]] },
+  rivercenter: { name: 'Rivercenter Tower', x: 211, z: 381, yaw: -14.35, on: 3e8 + 331 },
+  rivertower: { name: 'Riverwalk Tower', x: 156, z: 366, yaw: -14.35, on: 3e8 + 325 },
+  palacio: { name: 'Palacio Tower', x: -157, z: 389, yaw: 68.5, on: 3e8 + 330 },
+  hemisfair: { name: 'Hemisfair Tower', x: 160, z: 604, yaw: -14.35, clear: [[-49, -30, 49, 31]] }
 };
-const out = {}; for (const k in AT) { const q = AT[k], id = 'bld_' + k, m = M[id]; if (!m) continue; const d = D[id] || {}, B = m.box, a = rad(q.yaw), r = Math.max(...[B[0][0], B[1][0]].flatMap(x => [B[0][2], B[1][2]].map(z => Math.hypot(x, z))), ...(q.bare || []).flatMap(b => [Math.hypot(b[0], b[1]), Math.hypot(b[2], b[3]), Math.hypot(b[0], b[3]), Math.hypot(b[2], b[1])])); const { key, more, clear, old, skin, bare, ...o } = q, far = d.cols ? [...d.cols] : []; for (const p of d.props || []) { const e = D[p[0]]; if (!e?.cols) continue; const c = Math.cos(p[4]), n = Math.sin(p[4]); for (const [u, v, w, dd, t, y0, y1, kind] of e.cols) far.push([+(p[1] + u * c + v * n).toFixed(2), +(p[3] - u * n + v * c).toFixed(2), w, dd, +(t + p[4]).toFixed(4), y0 - 3, y1, kind]); } out[key || k] = { id, ...o, yaw: +a.toFixed(5), r: Math.ceil(r), top: Math.ceil(B[1][1]), box: [B[0][0], B[0][2], B[1][0], B[1][2]].map(v => +v.toFixed(1)), clear: [...(clear || []), ...(more || []), ...(bare || [])], flat: skin ? [] : [...(clear || []), ...(more || [])], ...(old ? { old } : {}), ...(skin ? { skin } : {}), cols: skin ? [] : far, doors: d.doors || [], lamps: d.lamps || [], props: d.props || [] }; }
+const out = {}; for (const k in AT) { const q = AT[k], id = 'bld_' + k, m = M[id]; if (!m) continue; const d = D[id] || {}, B = m.box, a = rad(q.yaw), r = Math.max(...[B[0][0], B[1][0]].flatMap(x => [B[0][2], B[1][2]].map(z => Math.hypot(x, z))), ...(q.bare || []).flatMap(b => [Math.hypot(b[0], b[1]), Math.hypot(b[2], b[3]), Math.hypot(b[0], b[3]), Math.hypot(b[2], b[1])])); const { key, more, clear, old, skin, bare, ...o } = q, far = d.cols ? [...d.cols] : []; for (const p of d.props || []) { const e = D[p[0]]; if (!e?.cols) continue; const c = Math.cos(p[4]), n = Math.sin(p[4]); for (const [u, v, w, dd, t, y0, y1, kind] of e.cols) far.push([+(p[1] + u * c + v * n).toFixed(2), +(p[3] - u * n + v * c).toFixed(2), w, dd, +(t + p[4]).toFixed(4), y0 - 3, y1, kind]); } out[key || k] = { id, ...o, yaw: +a.toFixed(5), r: Math.ceil(r), top: Math.ceil(B[1][1]), box: [B[0][0], B[0][2], B[1][0], B[1][2]].map(v => +v.toFixed(1)), clear: [...(clear || []), ...(more || []), ...(bare || [])], flat: skin ? [] : [...(clear || []), ...(more || [])], ...(old ? { old } : {}), ...(skin ? { skin } : {}), cols: skin ? [] : far, doors: d.doors || [], lamps: d.lamps || [], props: d.props || [], ...(d.ride ? { ride: d.ride } : {}) }; }
 fs.writeFileSync(ART + '/landmarks.js', `// art/landmarks.js (Chat 2, made by src/landdata.mjs): the landmarks of San Antonio, true to size. Plain data: no three.js, no page.
 // LM[key] = { id, name, x, z, yaw, r (how far it reaches), top, box [x0, z0, x1, z1], clear and flat [[x0, z0, x1, z1], ...]: what has to be empty and level (in its own meters, like everything below),
 //   old [[x, z, r], ...]: a small one elsewhere that goes (world), skin 1: only the walls are new and the real building with its rooms and doors stays,
