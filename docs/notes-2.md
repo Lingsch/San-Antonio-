@@ -46,14 +46,14 @@ Owns: `art/`. Everything is made here with Blender scripts (`art/src`) and code.
 - Glass of a landmark can be a hall that is lit all evening: `room=(HALL, floor)` in `arch.py`.
 - Cars: `X.carAge = 0..1` (dust, then rust; `age.js` puts it into the city's material by the flag `CAR` and into `Mats.car`), `Art.get(id, { burnt: 1 })`. In the viewer: "Condition" on every vehicle.
 - Vines: `tree_ivy1` to `tree_ivy4`, flat against a wall at z = 0.
+- Memory, measured 24 December at 07:43 with the phone's preset, a new life in Two-One-Oh standing on the River Walk: 176 MB of textures (108 of them the surfaces of the whole city), 62 MB of buffers, 303 MB of heap.
 - A test in Safari's engine: `apt-get install webkit2gtk-driver xvfb`, then drive `/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/MiniBrowser --automation` through `WebKitWebDriver`. The style page runs there without a warning.
 
 ## Next
 In this order, if somebody goes on from here:
 1. Rear doors on hatchbacks and vans that open (the front doors do).
 2. The heavy ones on a diet: 22 models have more than 30,000 triangles close by (the budget). In thousands: `marketsquare` 49, `artmuseum` 48, `fiesta` 45, `cityhall` 41, house 338 40, `contessa`, `quadrangle` and `truckplant` 39, house 248 and `stanthony` 38, house 201 37, house 310 and `gunter` 36, house 123, `pearl`, `lamansion` and `menger` 35, house 280 33, house 156 32, `alamo` 31, house 53 and `medarts` 30. Only their near versions; from 150 m on all are light.
-3. A look at dusty and rusted cars (`X.carAge`) and at the winter lawn in the running city: both were only looked at in the viewer.
-4. Whatever Rod says about the questions below.
+3. Whatever Rod says about the questions below.
 
 Known and open:
 - Six places along the River Walk where a house of the map stands on the water and nobody gets past on that side: (-436, 83), (-276, 50), (-304, 71), (-278, 63), (-202, 202), (-322, 358). `quick/passage.py` finds them. Three restaurants stand partly on the walk (224979745, 224979776, 225099619): five meters back would open it.
