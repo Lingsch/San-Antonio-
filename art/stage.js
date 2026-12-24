@@ -25,6 +25,8 @@ export class Stage {
   model(id, o = {}) { const g = Art.get(id, o); g.position.set(o.x || 0, o.y || 0, o.z || 0); g.rotation.y = o.yaw || 0; if (o.s) g.scale.setScalar(o.s); this.scene.add(g); return g; }
   // a person: look and wear as in engine/folk.js. walk: metres a second
   async person(seed, o = {}) { if (!Folk.ready) await Folk.load(); const f = Folk.make(seed, o.look, o.wear); f.root.position.set(o.x || 0, o.y || 0, o.z || 0); f.root.rotation.y = o.yaw || 0; this.scene.add(f.root); for (let i = 0; i < (o.frames ?? 50); i++) f.tick(1 / 60, { speed: o.walk || 0, ...(o.st || {}) }); return f; }
+  // somebody in our own clothes (people.js): { seed, look, wear, x, z, yaw, walk, st }
+  async dressed(o = {}) { const { person } = await import('./people.js'), f = await person(o); f.root.position.set(o.x || 0, o.y || 0, o.z || 0); f.root.rotation.y = o.yaw || 0; this.scene.add(f.root); for (let i = 0; i < (o.frames ?? 50); i++) f.tick(1 / 60, { speed: o.walk || 0, ...(o.st || {}) }); return f; }
   look(p, t, fov) { this.cam.position.set(...p); this.cam.up.set(0, 1, 0); this.cam.lookAt(...t); if (fov) this.cam.fov = fov; this.cam.aspect = this.w / this.h; this.cam.updateProjectionMatrix(); this.at.set(...t); return this; }
   size(w, h) { this.w = w; this.h = h; this.R.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); }
   shade(p) { this.light.update(this.scene, p || this.at); this._sh = true; }
