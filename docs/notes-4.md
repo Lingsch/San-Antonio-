@@ -51,10 +51,12 @@ Owns: `combat/ lastflight/`
 
 ## Next
 
-1. The mall day once more by eye, and the weekend picture by picture (`Bot.on(1)`, one picture every twenty seconds).
+0. **The doctor's seventh floor shows the rooms of the ground floor** (since the landmarks have rooms from `things/`): what to do stands in `docs/requests.md`, 24 Dec 07:57. In `game.js`, `world()`: `if (X.K?.World) X.K.World.floor = w.floor || null;` before `setWorld`, together with Chat 3's change; then look at `?job=doc` and at the way down (`level` in the script).
+1. The days after the weekend (weeks two to twenty) picture by picture, as it was done for the fourteen workdays and the weekend (`Bot.on(1)`, one picture every twenty seconds). The insides of the Dome and San Fernando on a real phone.
 2. Seen from the air the runway of both bases has dark tears where the near squares end (Chat 1, `docs/requests.md` 05:30), and coming to the pad gives one "far worker" error from `mall()` in `engine/maker.js`, without harm.
-3. Radio calls that want to trade, letters between the places.
-4. After a load right beside a wall the camera stands very close for a moment; it could look for the side with the most room, as Two-One-Oh does (`twooneoh/js/openview.js`).
+3. What you hold is still drawn while you are hidden for a scene (`P.unseen`; found by Chat 2): in `combat/index.js`, `drawMore`, after `fv.draw(...)`: `fv.grp.visible = !fv.hidden`, and the same for `fv.fig`'s arm. Left alone because it was found after the last push of the night.
+4. Radio calls that want to trade, letters between the places.
+5. The dead who are left when a scene asks you to clear a room take up to a minute to come (the stock room of the shoe store): a mark on the last two would help.
 
 ## Where things are in `lastflight/js/`
 
