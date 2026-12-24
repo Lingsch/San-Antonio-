@@ -1,6 +1,6 @@
 // All kinds of object in both games. import { KIND } from '.../things/kinds/index.js'
 import { KIND, MAT, hands, litres, toughness, blow } from './core.js';
-import './kitchen.js'; import './food.js'; import './home.js'; import './care.js'; import './work.js'; import './tools.js'; import './town.js'; import './yard.js'; import './play.js'; import './gear.js'; import './pan.js'; import './garden.js';
+import './kitchen.js'; import './food.js'; import './home.js'; import './care.js'; import './work.js'; import './tools.js'; import './town.js'; import './yard.js'; import './play.js'; import './gear.js'; import './pan.js'; import './garden.js'; import './pool.js';
 export { KIND, MAT, hands, litres, toughness, blow };
 // what holds water can be filled and poured out; what is said here comes after what the kind itself says it is for
 const also = (ids, ...uses) => { for (const id of ids.split(' ')) for (const u of uses) if (KIND[id] && !KIND[id].uses.includes(u)) KIND[id].uses.push(u); };
