@@ -1,12 +1,12 @@
 # Chat 3: Rooms and objects
 
-Owns: `things/`. Last written: Thu 24 Dec, 05:20.
+Owns: `things/`. Last written: Thu 24 Dec, 06:50.
 
 ## Done
-- **The object list**: 1,429 kinds with size, weight, material, price, uses and food values (`things/kinds/`). Work list 1.
-- **Models**: every kind has one (1,429 of 1,429), made by short scripts in `things/src/m_*.mjs`, baked with shade, 11.7 MB in 12 packs. Work list 2.
-- **Plans**: every ground floor of the city maker, homes with stairs and upper floors, and every floor of apartments, offices, hotels, hospitals and towers with corridors, stairwells and elevators that run. Buildings downtown keep to their real outline (`plans/outline.js`). Rooms that would be too big are divided (`share` in `plans/house.js`) and every room has a door (`reachable`). Work list 3.
-- **Furnishing** by room, neighborhood, wealth and who lives there. Every drawer, cabinet, refrigerator and shelf holds something. Work list 4.
+- **The object list**: 1,430 kinds with size, weight, material, price, uses and food values (`things/kinds/`). Work list 1.
+- **Models**: every kind has one (1,430 of 1,430), made by short scripts in `things/src/m_*.mjs`, baked with shade, 11.7 MB in 12 packs. Work list 2.
+- **Plans**: every ground floor of the city maker, homes with stairs and upper floors, and every floor of apartments, offices, hotels, hospitals and towers with corridors, stairwells and elevators that run. Buildings downtown keep to their real outline (`plans/outline.js`). Rooms that would be too big are divided (`share` in `plans/house.js`) and every room has a door (`reachable`). Every tall house has a lobby behind its front door, wherever that is; big hotels a breakfast room and a hall for a hundred beside it; doors in crooked outlines get a passage of their own. Work list 3.
+- **Furnishing** by room, neighborhood, wealth and who lives there. The ways between the doors of a room stay free (`plans/ways.js`): what stands in one moves along its wall, turns to another one, or goes; a sofa steps aside. Every drawer, cabinet, refrigerator and shelf holds something. Work list 4.
 - **Using and carrying**: about 100 verbs, tapped or held to do it by hand. Lifting, footprints, stacking, throwing, breaking, pushing, storing in anything that holds things. Work list 5 and 6. 
 - **Stores**: single goods on every shelf in four levels of detail, carts, registers, self-checkout, machines, the warehouse store, shoplifting as an event. Work list 7.
 - **Power and water** by neighborhood, building and room: breakers, outlets, cords, generators, batteries, water heaters as a last tank, brown water. Work list 8.
@@ -20,22 +20,25 @@ Owns: `things/`. Last written: Thu 24 Dec, 05:20.
 - **Churches**: eleven downtown have a nave with a high ceiling, pews, an altar, candles and stained light instead of offices (`makeNave` in `plans/tower.js`, `nave` in `plans/culture.js`), by the word church in their name.
 - **Street objects**: benches, bins, dumpsters, swings, mailboxes, carts, barrels, barriers, planters of the city maker are things as soon as you touch them or a car hits them.
 - **Cinemas, theaters, museums**: halls with a program (eight invented films, painted live on the screen), tickets from a machine, dark while the film runs, "Watch it to the end"; stages with curtains that close, scenery, lights and a play, a band or a recital set up; museums cut into galleries by subject, 16 painted pictures, labels and panels to read, a bell to ring, a wall of gears. Televisions show programs by the hour, six channels. Arcade machines have screens with games on them.
+- **Hanging things up**: a picture, clock, mirror or shelf in the hands goes on the wall one looks at ("Hang it up"), when no window, door or other picture is in the way (`wallSpot` in `use/place.js`).
 - **Small things that make rooms feel right**: drawn curtains and blinds keep the daylight out; swings, rocking chairs and porch swings move with whoever sits in them (`use/sway.js`).
 
 ## Next
 Check everything with fresh eyes, both games, phone and PC; from 07:00 on only repairs.
 
 ## Known and open
-- Three doors downtown (300000023, 300000144, 300000332) lead nowhere: no room of mine reaches them.
+- In four of 362 houses downtown a wall stands less than a meter behind one leaf of a double door (300000021, 300000127, 300000137, 300000208).
+- In one room of 150 somebody has to squeeze past the furniture (mostly small bedrooms with a big bed, kitchens with a door behind the counter).
 - Narrow two-story homes (three in a hundred) keep a garage door that is only drawn.
 - An elevator's panel has no numbers on it, the floors are chosen from a list. The original windows of a house cannot be walled up by hand, only boarded up.
+- Two pay buttons stand at a register in Two-One-Oh, mine with tax and the game's own (asked of Chat 5).
 - 73 mapped pools lie inside buildings and are left out, about twenty lie on ground too steep for one and stay painted.
 - Engines of trucks and minivans look small under their hoods.
 
 ## How it fits together
 - `kinds/index.js`: `KIND.skillet` and so on. No three.js in there, any chat can import it. Extras are explained at the top of `kinds/core.js`. `n` is the name, `pcs` how many are in a box.
 - `models/load.js`: `await loadManifest(); await want(['kit_skillet'])` or `want('all')`; `model('kit_skillet')`.
-- `plans/`: `floorsOf(building record)` gives the floors (walls, rooms, stairs, things). `house.js` homes, `ground.js` the maker's shops, `tower.js` upper floors, `outline.js` real outlines, `furnish.js` and `homes.js` furniture, `fill.js` what is in every drawer, `shopfit.js` lamps and signs, `skin.js` floors and wall colors. All of it comes out of the seed. `floorsOf.steps` does the same in bites.
+- `plans/`: `floorsOf(building record)` gives the floors (walls, rooms, stairs, things). `house.js` homes, `ground.js` the maker's shops, `tower.js` upper floors, lobbies (`T.lob`) and passages, `outline.js` real outlines, `furnish.js` and `homes.js` furniture, `ways.js` free ways between the doors, `fill.js` what is in every drawer, `shopfit.js` lamps and signs, `skin.js` floors and wall colors. All of it comes out of the seed. `floorsOf.steps` does the same in bites.
 - `view/`: `rooms.js` builds what is near in bites of a few milliseconds (`plan`, `build`; a house outlives its square, `relink`), `walls.js`, `glow.js` light in a room, `goods.js` store shelves, `mat.js` the material, `boards.js` planks and shards, `outside.js` what the city maker's outside must give up so that my rooms fit (ceilings, slabs, eaves, panes).
 - `use/`: `state.js` what has changed (`S.things`), `aim.js` what you point at, `hands.js` arms and motions, `verbs.js` the uses, `live.js` things that move, `fall.js`, `place.js`, `act.js` keys, buttons and touch, `panel.js` lists, `shop.js` stores, `grid.js` power and water, `power.js` lamps, `cook.js` and `cookbook.js`, `lift.js` elevators, `openings.js` doors and windows, `breaking.js` breaking, mending, ladders, `builder.js` + `building.js` building mode (`plans/edit.js` puts the changes into a plan, `view/built.js` and `view/outside.js` draw the outside), `trunk.js`, `carwork.js` (`view/carbody.js` cuts hoods and lids out of the city's cars), `garden.js`, `swim.js`, `shows.js` films, tickets, curtains, bells.
 - `plans/garage.js` garages (`garageBox` beside, `frontOf` and `addFront` in front: the house is laid out in what is left beside it), `plans/culture.js` cinemas, theaters, museums. `view/pool.js` water, `view/freepool.js` pools of any outline (inside, nearest edge, hole in the ground, basin), `view/street.js` turns the city's street props into things (`CITY` says which is what), `view/screens.js` everything with a picture on it, `view/film.js` the films and programs, `view/art.js` paintings and scenery, `use/exhibits.js` what is written in museums.
@@ -54,7 +57,7 @@ E use, hold E to lift or do it by hand, T take, R everything else it is good for
 - `things/src/sheet.html?tag=kitchen` shows models side by side, `&open=1` opens every door and drawer, `&ids=a,b,c` picks some.
 - `things/try.html?test&x=2600&z=1500` puts you into the city with rooms on.
 - In the page: `(await import('/things/index.js')).stats`, `.Houses`, and `bites` in `view/rooms.js` (longest piece of work per kind, in ms).
-- What I ran last: 2,385 buildings planned (583,943 things, 0 bad), 1,980 homes (0 rooms without a door), 352 ranch homes with garages, 362 buildings downtown with all their doors, 30 landmark buildings, 1,293 mapped pools; in the browser every use of every kind (1,838, 0 errors), stores, cooking, power, elevators, boards and locks, breaking and ladders, garages with cars, cinemas, museums, pools, saving and loading.
+- What I ran last: 2,385 buildings planned (583,943 things, 0 bad), 1,980 homes (0 rooms without a door), 5,700 rooms walked through between their furniture (0.4% with a door cut off, before 3%), 352 ranch homes with garages, 362 buildings downtown with all 718 doors, 30 landmark buildings, 1,293 mapped pools; in the browser every use of every kind (1,838, 0 errors), stores, cooking, power, elevators, boards and locks, breaking and ladders, garages with cars, cinemas, museums, pools, saving and loading (in the running city, too, and with something in the hands).
 
 ## Questions for Rod
 - Labels show only what is inside (MILK, BEANS), no brand names. Real store names stay on the stores in Last Flight Out. Right?
@@ -68,6 +71,7 @@ E use, hold E to lift or do it by hand, T take, R everything else it is good for
 - Garages belong to two-story homes that stand far enough from the next one, and one in five is unlocked. Right?
 - Churches have no real pictures or statues inside, only pews, an altar, a plain cross, candles and colored light. Is that right for you, and should mosques, temples and synagogues get halls of their own?
 - Hotel pools can be used by anybody. Should a hotel mind?
+- Only what stands in sales rooms, food in restaurants and what lies in a museum's racks carries a price. The rest of a store belongs to it as well, but nobody sells it. Right?
 - Street things belong to the building they stand next to: taking a bench from a front yard is theft, a barrier from the road is not.
 - The eight films, their titles and posters are invented (`FILMS` in `view/film.js`), so are the paintings. Do you want other titles? You may simply write them into that list.
 - Museums keep the real names of the city, but what hangs in them is invented. Real pieces of a real museum would need their permission.
