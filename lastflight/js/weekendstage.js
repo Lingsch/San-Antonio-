@@ -15,6 +15,7 @@ import { Snd } from './snd.js';
 import { Site, snap, placeOf, roadPoint, siteOf } from './sites.js';
 import { FXS, prop } from './effects.js';
 import { KIND } from '../../things/kinds/index.js';
+import { slept } from './needs.js';
 import { itemOf, give, take, count, roll, lootOf, ITEM } from './items.js';
 const { sin, cos, PI, random, min, max, atan2, abs } = Math, rnd = (a, b) => a + random() * (b - a), pick = a => a[Math.floor(random() * a.length)];
 const V = Stage.prototype;
@@ -71,7 +72,7 @@ V.boardsUp = function () { let n = 0; for (const g of War.field.gates) if (g) n 
 // one door or window, with your own hands
 V.board = function* (s) { if (this.skip) { const g = this.gateNear(s.at); if (g && !g.boards) { g.boards = 2; g.bhp = g.bhp0; } return; } const g = this.gateNear(s.at); this.goal(s.t, s.at, 'hammer'); let n = 0; if (count(P, 'wood') < 4) { give(P, 'wood', 6); HUD.tally('Lumber × 6', 'wood'); } while (n < 2) { let ok = false, k = 0; this.offer('board', { label: n ? 'Another board' : 'Nail a board across', at: s.at, r: 2.2, top: 6, time: 1.7, ic: 'hammer', pose: 'hammer', tick: (u, dt) => { if ((k += dt) > .36) { k = 0; Snd.play('hammer', { v: .7 }); } }, act: () => { ok = true; } }); yield () => ok; n++; take(P, 'wood', 2); if (g) { g.boards = n; g.bhp = g.bhp0; g.keep?.(); for (const f of War.field.flows.values()) f.dirty = 1; } } this.offer('board'); this.goal(''); };
 V.gateNear = function (at) { const q = this.at(at); if (!q) return null; let b = null, bd = 3.2; for (const g of War.field.gates) if (g) { const d = hyp(g.x - q.x, g.z - q.z); if (d < bd) { bd = d; b = g; } } return b; };
-V.sleep = function* (s) { S.clock += s.h * 60; P.hp = min(100, P.hp + 45); P.sta = 100; if (P.needs) { P.needs.sleep = 100; P.needs.food = max(8, (P.needs.food ?? 100) - s.h * 2); P.needs.water = max(8, (P.needs.water ?? 100) - s.h * 2.6); } if (this.skip) return; this.lock(); HUD.fade(1, 'You sleep', ''); yield 1.1; this.bodies(); yield 1.3; HUD.fade(0); this.unlock(); L.save?.('sleep'); };
+V.sleep = function* (s) { S.clock += s.h * 60; P.sta = 100; if (P.needs && !this.skip) { slept(s.h); P.hp = min(100, P.hp + 20); } if (this.skip) return; this.lock(); HUD.fade(1, 'You sleep', ''); yield 1.1; this.bodies(); yield 1.3; HUD.fade(0); this.unlock(); L.save?.('sleep'); };
 V.feed = function () { if (P.needs) { P.needs.food = min(100, P.needs.food + 60); P.needs.joy = min(100, (P.needs.joy ?? 70) + 15); } };
 V.count = function () { if (this.skip) return; const f = Object.entries(P.inv || {}).filter(([k]) => ITEM[k]?.fill).reduce((n, [, v]) => n + v, 0), w = count(P, 'water'); HUD.card('What there is', `${f} things to eat, ${w} bottles of water, ${count(P, 'wood')} pieces of lumber.`, 'note'); };
 V.checkarms = function () { L.F.kept = (P.arms || []).map(a => ({ ...a })); P.arms = []; P.hand = { id: 'fists' }; if (!this.skip) HUD.tally('Your weapons are in the cage', 'lock'); };
