@@ -5,6 +5,7 @@ import { P } from '../../engine/walk.js';
 import { KIND } from '../../things/kinds/index.js';
 import { floors, inside, mark, destroy, get, bagOf } from '../../things/use/state.js';
 import { roomFor } from '../../things/use/place.js';
+import { setOn } from '../../things/use/verbs.js';
 import { People } from '../../people/index.js';
 import { host, T } from '../../people/host.js';
 import { NEEDS, mine, tell, inv, now } from './state.js';
@@ -60,3 +61,5 @@ onStep(() => { if (P.rest && !P.pose?.sit && P.rest.kind === 'seat') P.pose = P.
 export { get, Player, T, People, roomFor };
 // small offers of the house that would otherwise be the first thing a newcomer reads: an outlet says nothing while the power's on
 const dull = r => /^Check the outlet/.test(r?.label || '') && !X.powerOut?.(), hush = () => { const O = X.offers; if (!O) return; for (let i = 0; i < O.length; i++) { const f = O[i]; if (f.hushed) continue; const g = (...a) => { const r = f(...a); if (Array.isArray(r)) { const l = r.filter(q => !dull(q)); return l.length ? l : null; } return dull(r) ? null : r; }; Object.assign(g, f); g.hushed = 1; O[i] = g; } }; hush(); Bus.on('ready', hush); { let n = 0; const iv = setInterval(() => { hush(); if (++n > 40) clearInterval(iv); }, 1500); }
+// the first morning before sunrise: the lamp of the room you wake up in is on, so that nobody starts in the dark
+X.lampsOn = (bld, id, who = 'you') => { try { for (const F of floors(bld)) { const bed = F.things.find(q => q.id === id); if (!bed) continue; const L = F.things.filter(q => !q.gone && q.room === bed.room && KIND[q.k].lamp && !/candle|lantern|exit|neon|tv|night|alarm|heater/.test(q.k)), main = L.filter(q => KIND[q.k].ceil || /ceiling|fan|chandelier|pendant/.test(q.k)), on = (main.length ? main : L).slice(0, 2); for (const t of on) setOn(who, t, 1); return on.length; } } catch (e) { console.warn('lamp: ' + e.message); } return 0; };
