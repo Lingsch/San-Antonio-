@@ -22,7 +22,7 @@ def hang(sh,loop,y1,d,flare=0,wav=0,fold=9,rows=3,leg=.55,cl=.12,y0=None,k=.02,R
     P=sh.P[loop]; y0=P[:,1].mean() if y0 is None else y0; th=np.arctan2(P[:,0],P[:,2]-ZC); r0=np.hypot(P[:,0],P[:,2]-ZC); G=falls(k,top=y0) if R is None else R; o=[]
     for i in range(1,rows+1):
         u=i/rows; y=y0+(y1-y0)*u; e=y1-y0; r=np.maximum(look(G,th,max(y,.52)),look(RH,th,max(y,.52)))+d+flare*u; r=np.maximum(r,r0-(.02+.0*u)); r=r*(1+wav*u*np.cos(th*fold)); o.append(np.stack([np.sin(th)*r*sx,np.full(len(th),y),np.cos(th)*r+ZC],1))
-    jw=lambda r: leg*(1-ss(min(y1,.60),.78,r[:,1]))*ss(0,.10,np.abs(r[:,0])); cw=lambda r: cl*np.clip((.80-r[:,1])/.42,0,1); return sh.extend(loop,o,HIPJ,jw,cw)
+    jw=lambda r: leg*(1-ss(min(max(y1,.40),.60) if leg>.7 else min(y1,.60),.78,r[:,1]))*ss(0,.065 if leg>.7 else .10,np.abs(r[:,0])); cw=lambda r: cl*np.clip((.80-r[:,1])/.42,0,1); return sh.extend(loop,o,HIPJ,jw,cw)
 def low_loop(sh): return min(sh.loops(),key=lambda l: sh.P[l][:,1].mean()+9*(sh.arm[l].mean()>.4))
 def neck_loop(sh): return max(sh.loops(),key=lambda l: sh.P[l][:,1].mean())
 def arm_loops(sh): return [l for l in sh.loops() if sh.arm[l].mean()>.4]
@@ -313,7 +313,7 @@ def skirt_(s): s.zone(0); sh=skirtsheet(hem=.385,flare=.012,d=.0085,cl=.25,leg=.
 @wear('skirt_flared','Flared skirt','legs',1)
 def skirt_flared(s): s.zone(0); sh=skirtsheet(hem=.36,flare=.105,wav=.05,fold=9,rows=7,cl=.6,leg=.5); s.sheet(sh); waistband(s,sh); s.lip(sh,low_loop(sh)); s.zone(1); s.line([(u,0) for u in np.linspace(-pi,pi,40)],'T',0,.385,.012,rad=1,step=0)
 @wear('skirt_long','Long skirt','legs',1)
-def skirt_long(s): s.zone(0); sh=skirtsheet(hem=.13,flare=.095,wav=.045,fold=8,rows=9,cl=.6,leg=.6); s.sheet(sh); waistband(s,sh); s.lip(sh,low_loop(sh))
+def skirt_long(s): s.zone(0); sh=skirtsheet(hem=.13,flare=.095,wav=.045,fold=8,rows=9,cl=.5,leg=.86); s.sheet(sh); waistband(s,sh); s.lip(sh,low_loop(sh))
 def dress(s,neck,ys,hem,flare,wav=0,fold=9,rows=8,sl=.010,d=.0085,ring=True,sleeveless=False,leg=.6,cl=.5,waist=.835,loose=.25,puff=0):      # one piece from the shoulders to the hem
     s.zone(0); s.slot='gown'; s.layer=2
     if sleeveless: sh=region('trunk').clip(neck).clip(lambda c: (.120-np.abs(c.P[:,0])+.42*np.maximum(0,1.085-c.P[:,1])))
@@ -323,7 +323,7 @@ def dress(s,neck,ys,hem,flare,wav=0,fold=9,rows=8,sl=.010,d=.0085,ring=True,slee
     s.neck=[1.186,.03] if ring else [1.176,.10]; sh=sh.smooth(3,.45,.004); s.sheet(sh); s.lip(sh,low_loop(sh)); return sh
 def sash(s,y=.835,h=.022,k=.72,z=0,d=.0035): s.zone(z,k); s.line([(u,0) for u in np.linspace(-pi,pi,34)],'T',0,y,h,rad=1,step=0,lift=d)
 @wear('dress_long','Long dress','gown')
-def dress_long(s): sh=dress(s,neck_scoop(.072,.020),.99,.14,.095,.045,8,10,sl=.0105,ring=None); s.zone(0); [ribs(s,sh,l,.012,dark=.84) for l in arm_loops(sh)]; ribs(s,sh,neck_loop(sh),.012,dark=.84); sash(s); folds(s,ys=1.,seed='dl'); [s.fold('T',a,.60,.16,1.57+b,w=.007) for a,b in((.5,.1),(-.6,-.1),(1.4,.12),(-1.5,-.1),(2.6,.05),(3.5,0))]
+def dress_long(s): sh=dress(s,neck_scoop(.072,.020),.99,.14,.095,.045,8,10,sl=.0105,ring=None,leg=.86); s.zone(0); [ribs(s,sh,l,.012,dark=.84) for l in arm_loops(sh)]; ribs(s,sh,neck_loop(sh),.012,dark=.84); sash(s); folds(s,ys=1.,seed='dl'); [s.fold('T',a,.60,.16,1.57+b,w=.007) for a,b in((.5,.1),(-.6,-.1),(1.4,.12),(-1.5,-.1),(2.6,.05),(3.5,0))]
 @wear('sundress','Sundress','gown')
 def sundress(s):
     sh=dress(s,neck_scoop(.080,.040),1.,.33,.090,.05,9,8,sleeveless=True,ring=None); low=low_loop(sh); s.zone(0); [ribs(s,sh,l,.010,dark=.84,up=.6) for l in sh.loops() if len(l)!=len(low) or not (l==low).all()]; sash(s,z=1,k=1.); s.zone(1); r_=rnd('sun')
@@ -334,10 +334,10 @@ def sundress(s):
 @wear('uniformdress','Uniform dress','gown')
 def uniformdress(s): sh=dress(s,neck_crew(R=.064,a=.006),.99,.40,.030,.0,9,7,sl=.0105); s.zone(0); placket(s,1.168,.44,.024,9); s.zone(1); [ribs(s,sh,l,.018,dark=1.) for l in arm_loops(sh)]; collar(s,fold=.028,tip=.040); s.zone(1); [pocket(s,q*.058,.70,.054,.058) for q in(1,-1)]; sash(s,z=1,k=1.); folds(s,ys=1.,seed='ud')
 @wear('gown','Evening gown','gown')
-def gown(s): sh=dress(s,neck_scoop(.090,.044),1.,.045,.110,.05,7,12,sleeveless=True,ring=None,cl=.6); low=low_loop(sh); s.zone(1); [ribs(s,sh,l,.012,dark=1.,up=.6) for l in sh.loops() if len(l)!=len(low) or not (l==low).all()]; sash(s,z=1,k=1.,h=.030)
+def gown(s): sh=dress(s,neck_scoop(.090,.044),1.,.045,.110,.05,7,12,sleeveless=True,ring=None,cl=.5,leg=.90); low=low_loop(sh); s.zone(1); [ribs(s,sh,l,.012,dark=1.,up=.6) for l in sh.loops() if len(l)!=len(low) or not (l==low).all()]; sash(s,z=1,k=1.,h=.030)
 @wear('fiestadress','Fiesta dress','gown')
 def fiestadress(s):      # white, tiered, flowers sewn along the yoke
-    sh=dress(s,neck_crew(R=.080,a=.006),1.02,.22,.150,.06,10,10,ring=None,puff=.02,sl=.014); s.zone(0); [ribs(s,sh,l,.012,dark=.9) for l in arm_loops(sh)]; ribs(s,sh,neck_loop(sh),.014,dark=.9); cs=(0xd8322e,0xf0b428,0x2f9a58,0xe0588c,0x2f7fc0,0xf07a2a)
+    sh=dress(s,neck_crew(R=.080,a=.006),1.02,.22,.150,.06,10,10,ring=None,puff=.02,sl=.014,leg=.78); s.zone(0); [ribs(s,sh,l,.012,dark=.9) for l in arm_loops(sh)]; ribs(s,sh,neck_loop(sh),.014,dark=.9); cs=(0xd8322e,0xf0b428,0x2f9a58,0xe0588c,0x2f7fc0,0xf07a2a)
     for k,(y,n) in enumerate(((1.115,9),(.62,16),(.40,20),(.25,24))):
         s.paint(cs[k]); s.line([(u,0) for u in np.linspace(-pi if k else -1.2,pi if k else 1.2,40)],'T',0,y,.010 if k else .006,rad=1,step=0,lift=.003)
         for i in range(n):
@@ -345,7 +345,7 @@ def fiestadress(s):      # white, tiered, flowers sewn along the yoke
             try: s.patch([(.013*(1 if j%2 else .6)*math.sin(t),.013*(1 if j%2 else .6)*math.cos(t)) for j,t in enumerate(np.linspace(0,TAU,13)[:-1])],'T',a,y+.022 if k else y-.028,lift=.004,g=1); s.paint(0xf6e6a0); s.button('T',a,y+.022 if k else y-.028,.004,.001,lift=.0045,n=6)
             except ValueError: pass
 @wear('robe','Judge\'s robe','gown',4)
-def robe(s): sh=dress(s,neck_v(1.12,.36,.066),.735,.11,.070,.035,8,12,sl=.026,d=.016,ring=False,waist=.90,loose=1.); s.layer=4; s.zone(0,.72); s.line([(0,.17),(0,-.75)],'T',0,.95,.0035); [s.lip(sh,l) for l in arm_loops(sh)]; ribs(s,sh,neck_loop(sh),.016,dark=.8); folds(s,ys=.74,seed='rb')
+def robe(s): sh=dress(s,neck_v(1.12,.36,.066),.735,.11,.070,.035,8,12,sl=.026,d=.016,ring=False,waist=.90,loose=1.,leg=.88); s.layer=4; s.zone(0,.72); s.line([(0,.17),(0,-.75)],'T',0,.95,.0035); [s.lip(sh,l) for l in arm_loops(sh)]; ribs(s,sh,neck_loop(sh),.016,dark=.8); folds(s,ys=.74,seed='rb')
 # ------------------------------------------------------------------ more shoes
 def shoes(s,fn): [fn(q,sd) for q,sd in((1,'L'),(-1,'R'))]
 def shaft(s,sd,top,d,z=0,k=1.,flare=.004,bot=.075,cut=None,n=15,rows=4):      # the leg of a boot

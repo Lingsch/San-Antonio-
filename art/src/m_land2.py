@@ -564,6 +564,30 @@ def closed(P,k):      # a smooth closed line through points
     return np.array(o)
 def evenly(P,step):      # the same line in even steps
     d=np.linalg.norm(np.roll(P,-1,0)-P,axis=1); s=np.concatenate([[0],np.cumsum(d)]); L_=s[-1]; n=int(L_/step); u=np.linspace(0,L_,n,endpoint=False); Q=np.vstack([P,P[:1]]); return np.stack([np.interp(u,s,Q[:,k]) for k in range(3)],1),L_
+import subprocess
+def ground(key,R,st):      # how high the ground is round a landmark, as the city maker has it (quick/land.mjs), in its own meters
+    f=os.path.join(os.environ.get('ART_WORK','/home/claude/work'),'land',key+'.json'); subprocess.run(['node',os.path.join(os.path.dirname(os.path.abspath(__file__)),'quick/land.mjs'),key,str(R),str(st)],check=True,capture_output=True)
+    J=json.load(open(f)); n=J['n']; Y=np.array(J['Y'],float).reshape(n,n); r=J['R']; s_=J['st']
+    def h(x,z): u=min(max((x+r)/s_,0),n-1.001); v=min(max((z+r)/s_,0),n-1.001); i,k=int(u),int(v); a,b=u-i,v-k; return float((Y[k,i]*(1-a)+Y[k,i+1]*a)*(1-b)+(Y[k+1,i]*(1-a)+Y[k+1,i+1]*a)*b)
+    return h
+def closed_(C,n=10):      # the same rounding as closed(), for a line with two ends
+    C=np.array([C[0]]+list(C)+[C[-1]],float); o=[]
+    for i in range(1,len(C)-2):
+        a,b,c,d=C[i-1:i+3]
+        for t in np.linspace(0,1,n,endpoint=False): o.append(.5*((2*b)+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-3*c+d-a)*t**3))
+    return np.array(o+[C[-2]])
+UP=.055
+def walk(m,P,w,H,c,layer,lt):      # a paved way along P, w wide, with a border of concrete, following the ground
+    P=np.asarray(P,float); T=np.gradient(P,axis=0); T/=np.linalg.norm(T,axis=1)[:,None]+1e-9; S_=np.stack([T[:,2],0*T[:,0],-T[:,0]],1); nx=2 if lt else 4; e=.32
+    at=lambda i,u,d=0.: (P[i,0]+S_[i,0]*u,H(P[i,0]+S_[i,0]*u,P[i,2]+S_[i,2]*u)+UP-d,P[i,2]+S_[i,2]*u); U=np.linspace(-w/2,w/2,nx+1)
+    for i in range(len(P)-1):
+        m.surf(layer,c); [m.quad(at(i+1,a),at(i+1,b),at(i,b),at(i,a)) for a,b in zip(U,U[1:])]; m.surf('concrete',0xd6cbb6)
+        for s in(-1,1):
+            a,b=s*w/2,s*(w/2+e); q=[at(i,a),at(i,b),at(i+1,b),at(i+1,a)]; m.quad(*(q if s<0 else q[::-1])); q=[at(i,b,.35),at(i+1,b,.35),at(i+1,b),at(i,b)]; m.quad(*(q if s>0 else q[::-1]))
+def disc(m,x,z,r,H,c,layer,lt,hole=0.,e=.32):      # a round place, the same way
+    n=20 if lt else 44; A=np.linspace(0,TAU,n+1); at=lambda a,q,d=0.: (x+math.sin(a)*q,H(x+math.sin(a)*q,z+math.cos(a)*q)+UP+.004-d,z+math.cos(a)*q); R=[hole or .01]+[hole+(r-hole)*k for k in((.5,1.) if lt else (.34,.67,1.))]
+    for a,b in zip(A,A[1:]):
+        m.surf(layer,c); [m.quad(at(a,q),at(a,p),at(b,p),at(b,q)) for q,p in zip(R,R[1:])]; m.surf('concrete',0xd6cbb6); m.quad(at(a,r),at(a,r+e),at(b,r+e),at(b,r)); m.quad(at(a,r+e,.35),at(b,r+e,.35),at(b,r+e),at(a,r+e))
 @land
 def fiesta():
     m=new('fiesta'); lt=LITE[0]; WD=0xe6dcc4; W2=0xcbbd9e; RD=0xb8322a; YE=0xe8b43a; TE=0x2f8f8a
@@ -635,7 +659,11 @@ def fiesta():
             if c==0: m.col(RD); m.loft([[(x,y,z) for x,y in((-.60*k,.14),(.60*k,.14),(.66*k,.14+.6*k),(-.66*k,.14+.6*k))] for z,k in((1.3,1.),(1.75,.8),(2.05,.35))]); m.col(0xffe9b8,NIGHT); [m.ball(.10,(x,.45,1.92),6,4) for x in(-.3,.3)]
             m.pop(); m.body()
     # ---- the midway: stalls, benches, lamps, trees, strings of light
-    for i,(id_,x,z,y) in enumerate((('prop_raspa',-92,58,.4),('prop_popcorn',-88,66,.2),('prop_paletas',-84,74,-.3),('prop_booth',-96,72,2.4),('prop_booth',-100,30,1.4),('prop_booth',-104,-10,1.57),('prop_fountain',-92,34,0),('prop_bench',-97,38,1.57),('prop_bench',-86,38,-1.57),('prop_bench',-20,82,math.pi),('prop_trashcan',-26,82,0),('tree_palm1',-126,34,0),('tree_palm2',-106,66,1),('tree_palm1',-90,20,2),('tree_liveoak1',-60,88,0),('tree_pecan1',30,84,1),('tree_palm2',-44,84,2),('prop_lamp_park',-96,46,0),('prop_lamp_park',-86,56,0),('prop_lamp_park',-74,80,0),('prop_lamp_park',-50,82,0),('prop_lamp_park',-92,10,0),('prop_lamp_park',6,82,0))): prop(m,id_,x,z,y,1.)
+    for i,(id_,x,z,y) in enumerate((('prop_raspa',-92,58,.4),('prop_popcorn',-88,66,.2),('prop_paletas',-84,74,-.3),('prop_booth',-96,72,2.4),('prop_booth',-100,30,1.4),('prop_booth',-104,-10,1.57),('prop_fountain',-92,34,0),('prop_bench',-97,38,1.57),('prop_bench',-86,38,-1.57),('prop_bench',-20,82,math.pi),('prop_trashcan',-26,82,0),('tree_palm1',-126,34,0),('tree_palm2',-106,66,1),('tree_palm1',-90,20,2),('tree_liveoak1',-78,82,0),('tree_pecan1',30,84,1),('tree_palm2',-44,84,2),('prop_lamp_park',-96,46,0),('prop_lamp_park',-80.6,58,0),('prop_lamp_park',-74,80,0),('prop_lamp_park',-50,82,0),('prop_lamp_park',-92,10,0),('prop_lamp_park',6,82,0))): prop(m,id_,x,z,y,1.)
+    # ---- paved walks between them, laid on the ground as it is
+    H=ground('fiesta',150,2); V=(0xc6ae98,'saltillo')
+    for pts,w in (([(30,83),(8,85),(-15,85),(-34,82),(-48,78.6),(-62,78),(-72,75),(-80,67),(-85,56),(-90,45)],7.),([(-94,28),(-96,20),(-98,14)],7.),([(-15,86),(-15,80.6)],7.),([(-98,42),(-107,48)],7.),([(-101,4),(-103,-4),(-104,-14)],5.),([(-91,56),(-86,57)],5.),([(-86,64),(-81,66)],5.)): walk(m,evenly(closed_([(x,0,z) for x,z in pts]),4. if lt else 2.)[0],w,H,V[0],V[1],lt)
+    disc(m,-92,36,10.5,H,V[0],V[1],lt); disc(m,-101,8,8.5,H,V[0],V[1],lt,hole=5.35)
     finish(m,reach=1.6)
 # ============================================================ THE GLASS HOUSES of the botanical garden: cones and pyramids of glass that come up out of the ground round a court with a pool
 @land
@@ -656,7 +684,7 @@ def botanical():
     def pyr(x,z,w,d,h,ax=0.,az=0.,wall_=1.5,nu=6,nv=7):      # a glass pyramid with its point off the middle, on a wall of concrete and a bank of earth
         P=ccw(rect(w,d,x,z)); m.surf('concrete',CN,1.3); walls(m,off(P,.3),-3,wall_); lid(m,off(P,.3),wall_); T=(x+ax,wall_+h,z+az)
         for i in range(4): a,b=P[i],P[(i+1)%4]; glassy((a[0],wall_,a[1]),(b[0],wall_,b[1]),T,T,nu,nv)
-        O=off(P,.35); R_=off(P,3.4); m.col(lambda Q,N: np.clip(np.tile(rgb(GN),(len(Q),1))*(1+.12*np.sin(Q[:,:1]*2.1+Q[:,2:3]*1.7)),0,1))
+        O=off(P,.35); R_=off(P,3.4); m.col(lambda Q,N: np.clip(np.tile(rgb(GN)*np.array((.70,.70,.66)),(len(Q),1))*(1+.12*np.sin(Q[:,:1]*2.1+Q[:,2:3]*1.7)),0,1))
         for i in range(4): j=(i+1)%4; m.quad((R_[i][0],-.35,R_[i][1]),(R_[j][0],-.35,R_[j][1]),(O[j][0],wall_-.15,O[j][1]),(O[i][0],wall_-.15,O[i][1])) if not(i==2 and z<0) else None
         sol(m,x-w/2-.3,x+w/2+.3,z-d/2-.3,z+d/2+.3,-3,wall_+h*.5); m.col(0xf4f0e0); m.ball(.16,T,6,4)
     m.surf('concrete',0xcfc4ac); P=ccw(rect(40,34,0,2)); walls(m,P,-3,.12); m.surf('ashlar',0xd8cba8); lid(m,P,.12); sol(m,-20,20,-15,19,-3,.12,'floor')
