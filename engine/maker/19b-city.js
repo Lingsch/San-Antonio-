@@ -56,7 +56,8 @@ City.ground = function (o) {
     else if (t === 61) { fill(A.P, 'dirt', 0xc4684a); const Q = insetPoly(A.P, polyA(A.P) > 0 ? -7 : 7); if (Math.abs(polyA(Q)) < Math.abs(polyA(A.P)) * .98) fill(Q, 'grass', [.9, 1, .76]); }
     else if (t === 30) { const s = polyA(A.P) > 0 ? 1 : -1; fill(insetPoly(A.P, .9 * s), 'sidewalk', 0xe8e2d4); const Q = this.cut(A.P, X, Zz, x1, z1); if (Q.length > 2) { const T = earcut(Q), b = g.n; g.layer = WATER_LAYER; g.fl = GL_; for (const p of Q) g.v(p[0] - X, 0, p[1] - Zz, 0, 1, 0, .1, 0); for (let k = 0; k < T.length; k += 3) g.tri(b + T[k], b + T[k + 1], b + T[k + 2]); } } }
   for (const c of this.courtAt(ci)) this.court(c, o, fill);
-  const L = this.lanesIn(ci); for (const T of [8, 6, 7, 5, 4, 3, 1, 2]) for (const [e, jj] of L) if (e.t === T) clipSeg(e, jj, (p0, p1, o0, o1) => { const d = LANEW[T], w = d[0] / 2; if (T === 5 || T === 7) { gm('dirt', 0xd8cbb0); st(p0, p1, o0, o1, -w - .35, w + .35); } gm(d[1], d[2]); st(p0, p1, o0, o1, -w, w); });
+  // paths have a dirt edge; all edges first, then all paths. On downtown's paving there is no path to see
+  const L = this.lanesIn(ci), paved = (e, j) => e.t === 7 && [0, .5, 1].every(t => Map_.zoneAt(lerp(e.P[j * 2 - 2], e.P[j * 2], t), lerp(e.P[j * 2 - 1], e.P[j * 2 + 1], t)) === 11); for (const T of [8, 6, 7, 5, 4, 3, 1, 2]) { const l = L.filter(([e, j]) => e.t === T && !paved(e, j)), d = LANEW[T], w = d[0] / 2; if (T === 5 || T === 7) for (const [e, jj] of l) clipSeg(e, jj, (p0, p1, o0, o1) => { gm('dirt', 0xd8cbb0); st(p0, p1, o0, o1, -w - .35, w + .35); }); for (const [e, jj] of l) clipSeg(e, jj, (p0, p1, o0, o1) => { gm(d[1], d[2]); st(p0, p1, o0, o1, -w, w); }); }
 };
 const boxP = (o, x0, z0, x1, z1) => { const c = Math.cos(o.a), s = Math.sin(o.a), p = (x, z) => [o.x + x * c + z * s, o.z - x * s + z * c]; return [p(x0, z1), p(x1, z1), p(x1, z0), p(x0, z0)]; };
 City.court = function (c, o, fill) {
