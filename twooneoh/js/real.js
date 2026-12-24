@@ -58,3 +58,5 @@ export function spend(t, a) { const parts = partsOf(t.k), left = (t.st?.left ?? 
 onStep(() => { if (P.rest && !P.pose?.sit && P.rest.kind === 'seat') P.pose = P.pose || { sit: 1, speed: 0 }; }, 19);
 // who lives there, for whoever furnishes it
 export { get, Player, T, People, roomFor };
+// small offers of the house that would otherwise be the first thing a newcomer reads: an outlet says nothing while the power's on
+const dull = r => /^Check the outlet/.test(r?.label || '') && !X.powerOut?.(), hush = () => { const O = X.offers; if (!O) return; for (let i = 0; i < O.length; i++) { const f = O[i]; if (f.hushed) continue; const g = (...a) => { const r = f(...a); if (Array.isArray(r)) { const l = r.filter(q => !dull(q)); return l.length ? l : null; } return dull(r) ? null : r; }; Object.assign(g, f); g.hushed = 1; O[i] = g; } }; hush(); Bus.on('ready', hush); { let n = 0; const iv = setInterval(() => { hush(); if (++n > 40) clearInterval(iv); }, 1500); }
