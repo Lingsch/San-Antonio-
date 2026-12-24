@@ -27,7 +27,7 @@ export function take(p, wear) { if (!V || !free.length) return null; const f = f
 export function give(f) { if (f && f.row >= 0) { free.push(f.row); f.row = -1; } }
 // ---------- one picture ----------
 const m4 = new THREE.Matrix4();
-let ox = 0, oz = 0; export function begin() { if (!V) return; ox = Math.round(G.eye?.x || 0); oz = Math.round(G.eye?.z || 0); V.begin(ox, oz); discs.position.set(ox, 0, oz); nd = 0; }
+let ox = 0, oz = 0; export function begin() { if (!V) return; ox = Math.round(G.eye?.x || 0); oz = Math.round(G.eye?.z || 0); V.begin(ox, oz); discs.position.set(ox, 0, oz); nd = 0; const P = G.player, third = P && Math.hypot(P.x - G.eye.x, P.z - G.eye.z) > 1; V.lens = third ? G.eye : null; V.lensR = .9; V.hero = third && !G.menu ? P : null; }
 // clip: a motion; rate 1 is its own speed
 export function put(f, x, y, z, yaw, clip, rate, dt, d2, fade = 0) { const q = V.at[clip] || V.at.idle; if (f.clip !== clip) { f.clip = clip; } f.u = (f.u + dt * rate / q.dur) % 1; const lod = d2 > 2500 ? 2 : 1, k = f.u * q.n, b = Math.floor(k); V.put(lod === 2 ? f.plain : f.body, lod, x, y, z, yaw, q.at + Math.min(q.n - 1, b), q.at + (b + 1) % q.n, lod < 2 ? k - b : 0, f.row, 0, 0, 0, 0, f.tall, 0, f.wide, fade); if (d2 < 6400 && nd < discs.instanceMatrix.count) { m4.makeScale(.85, 1, .85).setPosition(x - ox, y + .035, z - oz); discs.setMatrixAt(nd++, m4); } }
 export function end() { if (!V) return; V.end(); Far.drawn = V.drawn; discs.count = nd; discs.instanceMatrix.needsUpdate = true; discs.material.uniforms.k.value = .12 + .30 * (G.env?.sunny ?? 1); for (const o of V.group.children) o.userData.noShade = 1; }
