@@ -9,7 +9,7 @@ const ok3 = p => Number.isFinite(p.x + p.y + p.z);
 export const cam = { yaw: 0, pitch: .16, dist: 4.1, want: 4.1, first: false, scene: null, shake: 0, side: .38, high: 1.56, fov: 62, x: 0, y: 2, z: 0, d: 4.1 };
 Slider.add({ id: 'look', group: 'Controls', name: 'Look speed', min: .2, max: 3, step: .1, value: 1 }); Slider.add({ id: 'fov', group: 'Picture', name: 'Field of view', min: 50, max: 95, step: 1, value: 62 }); Slider.add({ id: 'camdist', group: 'Controls', name: 'Camera distance', min: 2, max: 9, step: .25, value: 4.1, on: v => { cam.want = v; } }); Slider.add({ id: 'invert', group: 'Controls', name: 'Turn up and down around', min: 0, max: 1, step: 1, value: 0 });
 let mode = 'third'; own(Cam, {
-  mode(m, o = {}) { if (m === 'third' || m === 'first') { cam.first = m === 'first'; cam.scene = null; } else cam.scene = { mode: m, t: 0, from: { x: cam.x, y: cam.y, z: cam.z }, ...o }; mode = m; Bus.emit('camera', m); }, now: () => mode,
+  mode(m, o = {}) { if (m === 'third' || m === 'first') { if (cam.scene) cam.pitch = clamp(cam.pitch, -.3, .45); cam.first = m === 'first'; cam.scene = null; } else cam.scene = { mode: m, t: 0, from: { x: cam.x, y: cam.y, z: cam.z }, ...o }; mode = m; Bus.emit('camera', m); }, now: () => mode,
   // talk and scene: { at: {x,y,z}, to: {x,y,z}, fov, time } or { path: [{ at, to, t }, ...] }
   look(o) { if (cam.scene) Object.assign(cam.scene, o); }, shake(k) { cam.shake = Math.min(1.2, cam.shake + k); }, turn(yaw, pitch) { if (yaw !== undefined) cam.yaw = yaw; if (pitch !== undefined) cam.pitch = pitch; }, get yaw() { return cam.yaw; }, aim() { const c = Math.cos(cam.pitch); return { x: Math.sin(cam.yaw) * c, y: -Math.sin(cam.pitch), z: Math.cos(cam.yaw) * c }; }
 }, 'engine');
