@@ -12,6 +12,6 @@ export const Folk = { ready: false,
   make(seed, look = {}, wear = {}) {
     if (!this.ready) { const g = boxPerson(seed); return { root: g, box: true, tick: (dt, st) => g.userData.tick(dt, st.speed || 0), dispose() {} }; }
     const h = typeof seed === 'string' ? seed : 'sa' + seed, L = makeLook(h, { outfit: 'shirt', ...look }), pick = (l, k) => l[Math.abs((L.sd >> k) % l.length)], m = buildHuman(L, { chest: { art: 'c_shirt', col: wear.top ?? pick(TOPS, 3) }, legs: { art: 'c_trousers', col: wear.legs ?? pick(LEGS, 7) }, feet: { art: 'c_shoes', col: wear.shoes ?? pick([0x2a2422, 0xe8e4da, 0x5c3b23], 11) } });
-    const g = new THREE.Group(), k = (look.height || L.h * 1.72) / 1.95; m.root.scale.multiplyScalar(k); g.add(m.root); m.root.rotation.y = 0; return { root: g, m, k, look: L, tick(dt, st) { animate(m, dt, st); }, flash: v => flash(m, v), dispose() { disposeModel(m); } };
+    const g = new THREE.Group(), k = look.height ? look.height / (1.72 * L.h) : 1; m.root.scale.multiplyScalar(k); g.add(m.root); m.root.rotation.y = 0; return { root: g, m, k, look: L, tick(dt, st) { animate(m, dt, st); }, flash: v => flash(m, v), dispose() { disposeModel(m); } };
   }
 };
