@@ -1,6 +1,6 @@
-# climb.py [before]: can one get from the River Walk up every flight of stairs onto the terrace, and over every footbridge? Without a browser: the solids of the raw models, the city's ground, a body 0.3 m thick and 1.75 m tall that steps up 0.46 m.
-# Reads ART_WORK/raw/bld_river_*.glb (run m_river.py first); with "before" the packed ones of art/bld/data.json. Prints one line for each; OPEN or where the way ends.
-import sys,os,json,math,numpy as np; SRC=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); WK=os.environ.get('ART_WORK','/home/claude/work'); BEFORE='before' in sys.argv; sys.path[:0]=[SRC,SRC+'/lib',SRC+'/quick']; sys.argv=['m_river.py']; os.chdir(SRC+'/quick')
+# climb.py [before] [PLACES.json]: can one get from the River Walk up every flight of stairs onto the terrace, and over every footbridge? Without a browser: the solids of the raw models, the city's ground, a body 0.3 m thick and 1.75 m tall that steps up 0.46 m.
+# Reads ART_WORK/raw/bld_river_*.glb (run m_river.py first); with "before" the packed ones of art/bld/data.json. PLACES.json comes from "python3 m_river.py --places FILE" (else ART_WORK/river_places.json). Prints one line for each: OPEN, or where the way ends.
+import sys,os,json,math,numpy as np; SRC=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); WK=os.environ.get('ART_WORK','/home/claude/work'); BEFORE='before' in sys.argv; ARG=[a for a in sys.argv[1:] if a!='before']; sys.path[:0]=[SRC,SRC+'/lib',SRC+'/quick']; sys.argv=['m_river.py']; os.chdir(SRC+'/quick')
 from quick import glb
 import m_river as R
 from collections import deque
@@ -30,7 +30,7 @@ def flood(a,ya,goal,box,down=2.5):
     return False,best[1],len(seen)
 def top(x,z):      # the highest place to stand there
     dx=x-S[:,0]; dz=z-S[:,1]; on=(np.abs(dx*cs-dz*sn)<S[:,2])&(np.abs(dx*sn+dz*cs)<S[:,3]); return max([R.G(x,z)]+S[on,6].tolist())
-P=json.load(open(sys.argv[2])) if len(sys.argv)>2 else json.load(open(WK+'/river_places.json')); bad=0; WAYS=[]
+P=json.load(open(ARG[0] if ARG else WK+'/river_places.json')); bad=0; WAYS=[]
 for i,p in enumerate(P):
     a,b=(p['foot'],p['top']) if p['kind']=='stairs' else (p['one_end'],p['other_end']); m=1.7 if p['kind']=='stairs' else 1.; box=(min(a[0],b[0])-m,min(a[1],b[1])-m,max(a[0],b[0])+m,max(a[1],b[1])+m); ya,yb=top(*a),top(*b); ok,best,n=flood(a,ya+.05,(b[0],b[1],yb),box); back,best2,n2=flood(b,yb+.05,(a[0],a[1],ya),box); bad+=not(ok and back); WAYS.append([i,p['piece'],p['kind'],ya,yb,n if ok else [],n2 if back else []])
     print(i,p['piece'],p['kind'],'from',a,round(ya,2),'to',b,round(yb,2),'OPEN' if ok and back else f"CLOSED up, ends at {best}" if not ok else f"closed down, ends at {best2}")

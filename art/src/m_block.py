@@ -10,7 +10,12 @@ D=json.load(open(os.path.dirname(os.path.abspath(__file__))+'/outlines.json'))
 WORDS=['CAFE','BOOKS','TACOS','GIFTS','JEWELRY','HATS & BOOTS','PHARMACY','BARBER','FLOWERS','MUSIC','ICE CREAM','SHOES','PRINTS','TAILOR','DELI','TOYS','OPTICIAN','ART','COFFEE','BAKERY','JOYERÍA','FLORES','PALETAS','CIGARS','CAMERAS','LUGGAGE','RECORDS','WINE','TEA ROOM','CANDY','LEATHER','MAPS']
 AWN=[(0x9c2f2a,0xf0e6d0),(0x2f5a44,0xf0e6d0),(0x2f4f7a,0xf0e6d0),(0xc8862c,0xf4ecd8),(0x6a2f4a,0xf0e6d0),(0x3a3f46,0xd8d0c0)]; WD=[0x2f4a40,0x5a2a24,0x24364a,0x4a3826,0x3a3a38,0x6a4a2a,0x1f3a34]
 def words(R,n): w=WORDS[:]; R.shuffle(w); return w[:n]
-def door(m,c,h=3.0,rev=0xd8ccb0): m_=c; real_door(m,0.,0.,top=h,c=m_); door_at(m,0.,.1,2.,2.3,0,'open')
+SHUT={67,113,116,145,193,233,291,303,318,333,341,349,358}; NOW=[0]      # parking garages in the city's records: no rooms and no doors of their own behind the opening, so the pair of doors is drawn, shut
+def door(m,c,h=3.0,rev=0xd8ccb0):
+    m_=c; real_door(m,0.,0.,top=h,c=m_); door_at(m,0.,.1,2.,2.3,0,'open')
+    if NOW[0] in SHUT:
+        for s in(-1,1):
+            x0,x1=sorted((s*.012,s*1.02)); m.col(0x3f6078); m.slab(x0,x1,.02,2.32,-.115,-.065); m.col(0x2b4258); [m.slab(x0+.11,x1-.11,y0,y1,-.07,-.058) for y0,y1 in((.16,1.02),(1.14,2.2))]; m.col(0xc8ccd0); m.slab(min(s*.07,s*.10),max(s*.07,s*.10),.95,1.35,-.065,-.02)
 def shops(m,L_,h,ed,R,pier,pl,W):      # the ground floor: shops between piers, the house door in the middle of its own side
     lt=LITE[0]; U=[]
     if ed:
@@ -52,6 +57,7 @@ SKIP={203,206,266,311,262,312,227,230,356,329,330,331,325,343,267,285,296,315}  
 def house(i,style,H=None,c=None,seed=None,g=None,top=None,sign=None,fh=3.55):
     d=D[str(i)]; O=[tuple(p) for p in d['O']]; H=H or max(d['H'],8.3); seed=seed or i
     def f():
+        NOW[0]=i
         m=Land(f'bld_dt{i}'); lt=LITE[0]; R=random.Random(seed); Q=ccw(O); E=[((O[k][0]+O[(k+1)%len(O)][0])/2,(O[k][1]+O[(k+1)%len(O)][1])/2,d['st'][k],d['wt'][k],k==d['front']) for k in range(len(O))]; W=words(R,14); BR=c or R.choice((0xb5694a,0xa85a42,0xc08a62,0xd8c8a0,0xc9a878,0x9c5440,0xe0d4b8)); stone=(BR>>16&255)-(BR&255)<70 and (BR>>16&255)>190; layer='ashlar' if stone else 'brick'; TC=R.choice((0xeadfc4,0xe0d2ae,0xf0e8d4,0xd8c8a4)); FR=R.choice(WD); gh=4.6 if H>10 else 4.2; A=abs(sum(Q[k][0]*Q[(k+1)%len(Q)][1]-Q[(k+1)%len(Q)][0]*Q[k][1] for k in range(len(Q)))/2)
         m.surf('ashlar' if style in('comm','loft','deco') else 'concrete',0xb8ac94); walls(m,O,-5.,.04)
         for k in range(len(Q)):
