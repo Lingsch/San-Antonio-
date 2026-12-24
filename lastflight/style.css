@@ -95,3 +95,4 @@ body.quiet #umini,body.quiet #uwhere,body.quiet #uprompt,body.quiet #utouch,body
 /* while you build, what the radio says stands above the row of pieces */
 body:has(#fbar) #hSay.sub{bottom:calc(var(--sb) + 172px)}body:has(#fbar) #hSay.sub p{font-size:14px;padding:7px 14px 5px;min-height:0}body:has(#fbar) #uprompt{visibility:hidden}
 @media (max-width:430px){#mTitle .bt .mb:not([data-a=new]):not([data-a=go]){padding-left:10px;padding-right:6px;gap:7px;font-size:15.5px}#mTitle .bt .mb:not([data-a=new]):not([data-a=go]) .ic{font-size:20px}}
+@media (max-width:560px){#pack .pcols{grid-auto-rows:max-content}}

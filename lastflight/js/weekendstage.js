@@ -13,7 +13,7 @@ import { Stage } from './stage.js';
 import { L, words, day, hourNow, BASE } from './state.js';
 import { HUD, el } from './hud.js';
 import { Snd } from './snd.js';
-import { Site, snap, placeOf, roadPoint, siteOf } from './sites.js';
+import { Site, snap, placeOf, roadPoint, siteOf, makeRoom } from './sites.js';
 import { FXS, prop } from './effects.js';
 import './effects2.js';
 import { PLACES } from './places.js';
@@ -70,7 +70,7 @@ V.travel = function* (s, T, stops, runStop) {
   leave(); HUD.route = null; HUD.button('skip'); this.goal(''); L.traveling = 0; L.place = s.to; this.site = dest; dest.got = {}; dest.anchor = { x: P.x, z: P.z }; if (s.hour) this.hour({ h: s.hour }); if (P.car) { this.goal('Get out of the car', null, 'car'); yield () => !P.car; this.goal(''); } L.save?.('place');
 };
 // a car you sat in comes along
-V.carAlong = function (q) { const c = P.car || L.ride && Cars.get(L.ride); if (!c || !c.s) return; const r = K.Map_.roadNear(q.x, q.z, 60); if (!r) return; const p = roadPoint(r, q.x, q.z); c.x = c.px = p.x + cos(p.dir) * 3; c.z = c.pz = p.z - sin(p.dir) * 3; c.yaw = c.pyaw = p.dir; c.y = c.py = X.hgt(c.x, c.z); c.vx = c.vz = c.w = 0; c.box(); if (P.car) { P.x = c.x; P.z = c.z; } };
+V.carAlong = function (q) { const c = P.car || L.ride && Cars.get(L.ride); if (!c || !c.s) return; const r = K.Map_.roadNear(q.x, q.z, 60); if (!r) return; const p = roadPoint(r, q.x, q.z); c.x = c.px = p.x + cos(p.dir) * 3; c.z = c.pz = p.z - sin(p.dir) * 3; c.yaw = c.pyaw = p.dir; c.y = c.py = X.hgt(c.x, c.z); c.vx = c.vz = c.w = 0; makeRoom(c); c.box(); if (P.car) { P.x = c.x; P.z = c.z; } };
 
 // ---------- a stretch of time that is yours ----------
 V.free = function* (s) {
@@ -109,7 +109,7 @@ V.seats = function* (s) {
 // they come down first, then somebody gets out and counts
 V.landed = function* (s) { if (this.skip) return; const f = this.effects.find(f => f.heli || f.h); if (!f) return; HUD.obj(words(s.t || 'Let them land'), null, 'heli'); let t = 0; yield () => { t += this.dt; return f.down || t > 24; }; yield .6; HUD.obj(''); };
 V.fly = function* () {
-  if (this.skip) return; const f = this.effects.find(f => f.heli); if (!f) return; const h = f.heli, on = L.F.aboard, aboard = !on || on.includes('you') || L.F.seats_?.all, x = h.position.x, z = h.position.z; this.lock(); if (aboard) { P.unseen = 1; P.x = x; P.z = z; } this.board_(f, on, aboard); f.go = 1; HUD.show(false); Snd.music?.('title'); const a = h.rotation.y, y0 = X.hgt(x, z); let cut = 0;
+  if (this.skip) return; const f = this.effects.find(f => f.heli); if (!f) return; const h = f.heli, on = L.F.aboard, aboard = !on || on.includes('you') || L.F.seats_?.all, x = h.position.x, z = h.position.z; this.lock(); if (aboard) { P.unseen = 1; P.x = x; P.z = z; } this.board_(f, on, aboard); /* whoever stays behind stands there unharmed and looks up */ if (L.F.left || !aboard) for (const e of Crowd.L.slice()) if (e.dead && e.alive) Crowd.drop(e); f.go = 1; HUD.show(false); Snd.music?.('title'); const a = h.rotation.y, y0 = X.hgt(x, z); let cut = 0;
   for (let t = 0; t < (aboard ? 14.5 : 9); t += this.dt) {
     const hx = h.position.x, hy = h.position.y, hz = h.position.z; let c, to;
     if (!aboard) { c = [P.x - sin(a) * 3.2 + cos(a) * 1.1, 0, P.z - cos(a) * 3.2 - sin(a) * 1.1]; c[1] = X.hgt(c[0], c[2]) + 1.9; to = [hx, hy + 1.4, hz]; }
@@ -117,7 +117,7 @@ V.fly = function* () {
     else if (t < 3.4) { c = [x - sin(a + 2.5) * 17, 0, z - cos(a + 2.5) * 17]; c[1] = X.hgt(c[0], c[2]) + 1.9; to = [hx, hy + 1.4, hz]; }
     // and at the end from beside the open door, with everybody in it
     else if (t > 9.4) { const w = (u, v) => [hx + u * cos(a) + v * sin(a), hz - u * sin(a) + v * cos(a)], k = (t - 9.4) / 5, q = w(4.3 + k * .5, 2.1 - k * .7), o = w(-.2, 0); c = [q[0], hy + 2.25, q[1]]; to = [o[0], hy + 1.62, o[1]]; }
-    else { if (!cut) { cut = 1; /* the sun is almost down when they look back */ const d0 = Math.floor(S.clock / 1440) * 1440; S.clock = max(S.clock, d0 + 19.45 * 60); for (let i = 0; i < 16; i++) { const b = i * 2.4, r = 9 + i * 1.7, q = snap(x + sin(b) * r, z + cos(b) * r, P, { r: 5 }); if (q) { const e = Crowd.one(i % 5 ? 'walk' : 'soldier', q[0], q[1], 0, { yaw: b + PI }); if (e) { e.horde = 1; e.seenT = 1; } } } } c = [hx + sin(a + .5) * 15, hy + 4.6, hz + cos(a + .5) * 15]; to = [hx * .8 + x * .2, hy * .8 + y0 * .2 + .6, hz * .8 + z * .2]; }
+    else { if (!cut) { cut = 1; /* the sun is almost down when they look back */ const d0 = Math.floor(S.clock / 1440) * 1440; S.clock = max(S.clock, d0 + 19.45 * 60); for (let i = 0; i < (L.F.left ? 0 : 16); i++) { const b = i * 2.4, r = 9 + i * 1.7, q = snap(x + sin(b) * r, z + cos(b) * r, P, { r: 5 }); if (q) { const e = Crowd.one(i % 5 ? 'walk' : 'soldier', q[0], q[1], 0, { yaw: b + PI }); if (e) { e.horde = 1; e.seenT = 1; } } } } c = [hx + sin(a + .5) * 15, hy + 4.6, hz + cos(a + .5) * 15]; to = [hx * .8 + x * .2, hy * .8 + y0 * .2 + .6, hz * .8 + z * .2]; }
     cam.scene = { mode: 'scene', t: 9, time: .1, from: { x: c[0], y: c[1], z: c[2] }, at: { x: c[0], y: c[1], z: c[2] }, to: { x: to[0], y: to[1], z: to[2] } }; yield;
   }
   for (const e of this.aboard_ || []) Crowd.drop(e); this.aboard_ = null; P.unseen = 0; cam.scene = null; HUD.show(true); this.unlock();
