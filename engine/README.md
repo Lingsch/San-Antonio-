@@ -35,6 +35,27 @@ begin();
 
 Fill in your own contract with `own(Things, { near, use, ... }, 'things')`. Whatever you leave out keeps its stand-in.
 
+## What came later
+
+Every hook and message with the line it stands in: `docs/hooks.md` (written by `node tools/hooks.mjs`). The ones a game page needs most:
+
+| Call | What it does |
+| --- | --- |
+| `arrive(x, z, yaw, on, { quick, going })` (`engine/boot.js`) | goes anywhere and waits until the streets stand; `X.prepare`, `X.hurry` do it ahead of time |
+| `start({ keep: true })`, then `UI.loaded()` | keeps the loading screen while a game loads more; Bus `fetched` says the models are there. The picture behind it: `--cover` in the page |
+| `City.door(id)` | the door people use, `yaw` pointing away from the house |
+| `X.map.mark / unmark / follow / show` | pins (`{ x, z }` or `{ bld }`), the way there with turns, the large map |
+| `X.trail.to({ x, z, y })` | blue arrows on the floor for the last 58 m, inside a large store up to 180 m; `X.trail.to(null)` |
+| `X.moreButtons = () => [{ k, ic, r, b, s, top, tog, label }]` | thumb buttons (`engine/thumbs.js`); `X.muteThumbs` hides them, `X.rideKind(model)` says `pedal`, `two` or `car` |
+| `UI.offer([...])` | what you can do here; one line per button, between the thumbs on a phone |
+| `X.peace(who, meters, seconds, health)` | nobody dead near by and nothing hurts for a moment (points of return) |
+| `cam.first`, `cam.tight` | through your own eyes, chosen or because the room is too small; ask for both |
+| `Lights.add` (the nearest 320 count), `Glow.add`, `X.cityLights` | lamps, halos, the lights of the city far off |
+| `Sky.set({ rain, cloud, wind, storm, hot })` | the weather |
+| `Slider.add({ id, group, name, min, max, step, value })` | a setting; what costs speed belongs into `engine/presets.js` too, which turns itself down on slow devices and up again |
+| `X.speed.report()` | pictures per second and what costs them |
+| `Save.*`, `sw.js` | saves on the device and over the player's own GitHub key; every file is kept on the device by its version (`?nosw` switches that off) |
+
 ## Rules that keep it running
 
 - `onStep(fn, order)` runs 30 times a second and moves things. `onFrame(fn, order)` runs every picture and only draws.
@@ -51,6 +72,8 @@ node tools/shot.mjs "engine/?test" 1280x720 /tmp/out steps.mjs
 ```
 
 In a test page nothing moves by itself. `sa.go(x, z, yaw, { hour })` goes somewhere, `sa.frame(1/30)` runs one picture. `sa` holds `G, S, X, City, P, cam, Ents, Input` and more.
+
+Phones: a page of 844 x 390 with an iPhone's user agent gets the phone's settings (`G.low`). Safari's engine: `node tools/webkit.mjs` (what a uniform is in the vertex part it has to be in the fragment part, precision included). Putting it live: only `sh tools/publish.sh`.
 
 ## The city maker
 
