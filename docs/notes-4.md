@@ -44,13 +44,17 @@ Owns: `combat/ lastflight/`
 - 05:15 The last pad (`pad.js`): an H on the runway of either base, sandbags in a ring with four ways through, lamps, a canvas hangar with the fuel, chairs, what people had to leave behind. The helicopter lands before anybody is counted, whoever goes sits in it, and the camera goes along (`V.landed`, `V.board_`, `V.fly` in `weekendstage.js`; seats in `heli_`, `effects.js`).
 - 05:15 A save remembers who stood around you (`around()` in `game.js`): after a fall or a load the Dome is full again.
 - 05:20 Phone: bubbles look for a free place, cards stand beside the small map, tasks with several places lead to the nearest (`HUD.auto`), pieces can be taken down by thumb.
+- 24 Dec 07:20 From looking at every day with the eyes: the camera on the barge ducks under bridges (`river.js`, order 30.6), a burning house on the way home is a real house of the street (`housefire_` in `effects.js`), wrecks and roadblocks never stand on people, cars that a scene needs push the parked ones aside (`makeRoom` in `sites.js`), hospitals and airports have their own carts (`carts.js`), lamps at the airman's gate until sunrise (`base.js`), no rain inside the big halls (`halls.js`).
+- 07:20 Points of return (`check()` in the script) before the four long ways of the weekend: home from the store, to the Dome, to the cathedral, to the pad. The city's own projects ("Clear it out") begin only after the story (`after.js`). A tip card goes away when what it says is over (`HUD.uncard`).
+- 07:20 Lines after the workday are spoken only by somebody who is with you (`kin` in `run.js`; `doorx` in a job file is the version without them). "Get to your car" is done with any car (`go` in `stage.js`). Whoever has no seat stands by the H and waves (`V.board_`).
+- 07:20 Phone held upright: one order down the screen (last block of `style.css`): small map and round buttons, task, turn and "Skip the trip", cards, weapon, finds, radio.
 
 ## Next
 
-1. A look at every day with the eyes: a picture every twenty seconds, sheet by sheet (the helper is at it).
-2. The weekend with all the second answers from the Dome on; the endings with somebody left behind.
-3. Phone: memory, the upright pages.
-4. Radio calls that want to trade, letters between the places, help at a raid with everybody there at once.
+1. The mall day once more by eye, and the weekend picture by picture (`Bot.on(1)`, one picture every twenty seconds).
+2. Seen from the air the runway of both bases has dark tears where the near squares end (Chat 1, `docs/requests.md` 05:30), and coming to the pad gives one "far worker" error from `mall()` in `engine/maker.js`, without harm.
+3. Radio calls that want to trade, letters between the places.
+4. After a load right beside a wall the camera stands very close for a moment; it could look for the side with the most room, as Two-One-Oh does (`twooneoh/js/openview.js`).
 
 ## Where things are in `lastflight/js/`
 
