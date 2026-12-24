@@ -9,12 +9,13 @@ import { cam } from './cam.js';
 export const WALK = { stroll: 1.6, walk: 3.3, run: 6.1, duck: 1.35, swim: 1.5, jump: 5.7, fall: 17, step: .46 };
 // the player as the world sees it: P.x, P.y, P.z, P.yaw. S.players[0] holds what is saved
 export const P = G.player = { id: 'you', kind: 'person', x: 0, y: 0, z: 0, yaw: 0, r: .3, h: 1.75, vx: 0, vy: 0, vz: 0, ground: true, duck: 0, wet: 0, hp: 100, px: 0, py: 0, pz: 0, pyaw: 0, act: null, car: null, frozen: 0, breath: 1 };
-export const floorAt = (x, z, y, r = .2, up = WALK.step) => Math.max(X.hgt(x, z), Solid.top(x, z, y, r, up), X.deckAt(x, z, y + Math.max(up, .5)));
+const onRoof = (x, z, top) => { const t = X.roofTop ? X.roofTop(x, z) : null; return t !== null && t <= top ? t : -1e9; };
+export const floorAt = (x, z, y, r = .2, up = WALK.step) => Math.max(X.hgt(x, z), Solid.top(x, z, y, r, up), X.deckAt(x, z, y + Math.max(up, .5)), onRoof(x, z, y + Math.max(up, .3)));
 X.pushOut = (e, r = .3) => Solid.push(e, r, e.h || 1.7, WALK.step);
 let body = null; export const setBody = async (look, wear) => { await Folk.load(); if (body) { body.root.removeFromParent(); body.dispose(); } body = P.body = Folk.make(look?.seed ?? 'rod', look || {}, wear || {}); G.moving.add(body.root); P.model = body.m; };
 export function teleport(x, z, yaw = P.yaw, y) { P.x = P.px = x; P.z = P.pz = z; P.yaw = P.pyaw = yaw; P.vx = P.vz = P.vy = 0; P.y = P.py = y ?? floorAt(x, z, X.hgt(x, z) + .5); if (S.players) Object.assign(Player('you'), { x, z, yaw }); cam.yaw = yaw; X.moved?.(); }
 // what is right ahead at knee to head height that could be climbed
-function ledge() { const s = Math.sin(P.yaw), c = Math.cos(P.yaw), h = Solid.ray(P.x, P.y + .6, P.z, s, 0, c, .95) || Solid.ray(P.x, P.y + 1.1, P.z, s, 0, c, .95); if (!h) return null; const x = h.x + s * .35, z = h.z + c * .35, t = Solid.top(x, z, P.y + 2.35, .12, 0), g = Math.max(t, -1e8), up = g - P.y; if (up < .5 || up > 2.35) return null; if (Solid.ray(x, g + .15, z, 0, 1, 0, 1.2, q => q !== h.c && q.y0 > g)) return null; return { x, z, y: g, up }; }
+function ledge() { const s = Math.sin(P.yaw), c = Math.cos(P.yaw), h = Solid.ray(P.x, P.y + .6, P.z, s, 0, c, .95) || Solid.ray(P.x, P.y + 1.1, P.z, s, 0, c, .95); if (!h) return null; const x = h.x + s * .35, z = h.z + c * .35, t = Math.max(Solid.top(x, z, P.y + 2.35, .12, 0), onRoof(x, z, P.y + 2.35)), g = Math.max(t, -1e8), up = g - P.y; if (up < .5 || up > 2.35) return null; if (Solid.ray(x, g + .15, z, 0, 1, 0, 1.2, q => q !== h.c && q.y0 > g)) return null; return { x, z, y: g, up }; }
 function move(dt) {
   P.px = P.x; P.py = P.y; P.pz = P.z; P.pyaw = P.yaw; if (P.car) return; if (P.act) { const a = P.act; a.t += dt; const u = clamp(a.t / a.d, 0, 1); a.fn(u, dt); if (u >= 1) { P.act = null; a.end?.(); } return; }
   const locked = P.frozen > 0 || G.menu || cam.scene; let mx = locked ? 0 : In.mx, mz = locked ? 0 : In.mz; const l = Math.min(1, hyp(mx, mz)), cs = Math.cos(cam.yaw), sn = Math.sin(cam.yaw), wx = -mx * cs - mz * sn, wz = mx * sn - mz * cs; const hot = l > .05;
