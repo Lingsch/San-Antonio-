@@ -21,6 +21,7 @@ import './cars.js';
 import './glow.js';
 import './craft.js';
 import './under.js';
+import './weather.js';
 import { Work, work, bite } from './work.js';
 import './map.js';
 import { putCars } from './save.js';
@@ -63,7 +64,7 @@ function loop() { requestAnimationFrame(loop); const now = performance.now(); if
 export function frame(dt) {
   const t0 = performance.now(); G.dt = dt; G.time += dt; if (!G.menu || G.menuRuns) { Time.acc += dt * Time.scale; let n = 0; while (Time.acc >= Time.step && n++ < 5) { Time.acc -= Time.step; for (const e of Ents.all.values()) { e.px = e.x; e.py = e.y; e.pz = e.z; e.pyaw = e.yaw; } runStep(Time.step); inputDone(); } if (n >= 5) Time.acc = 0; }
   const a = G.menu ? 1 : clamp(Time.acc / Time.step, 0, 1); for (const e of Ents.all.values()) if (e.obj && !e.manual && e.px !== undefined) { e.obj.position.set(lerp(e.px, e.x, a), lerp(e.py, e.y, a), lerp(e.pz, e.z, a)); e.obj.rotation.y = e.pyaw + wrapA(e.yaw - e.pyaw) * a; }
-  G.inFrame = true; runFrame(dt, a); G.inFrame = false; pictureDone(!!G.menu && !G.menuRuns); shift(P.x, P.z); const v = P.car ? 14 : 2, dx = Math.sin(cam.yaw), dz = Math.cos(cam.yaw); { const t = Meter.on ? performance.now() : 0; follow(G.eye.x, G.eye.z, dx, dz); if (t) Meter.note('(which squares)', performance.now() - t); } { const t = Meter.on ? performance.now() : 0; draw(); if (t) { Meter.note('(drawing)', performance.now() - t); Meter.picture(performance.now() - t0); } } stat.cpu += (performance.now() - t0 - stat.cpu) * .06;
+  G.inFrame = true; runFrame(dt, a); G.inFrame = false; if (!(Math.abs(G.eye.x) < 1e5 && Math.abs(G.eye.y) < 1e5 && Math.abs(G.eye.z) < 1e5)) { fail('lost', Error('the camera was nowhere' + (cam.scene ? ' (in a scene: ' + JSON.stringify(cam.scene).slice(0, 200) + ')' : ''))); G.eye.x = P.x; G.eye.y = P.y + 1.7; G.eye.z = P.z; G.cam.position.set(G.eye.x, G.eye.y, G.eye.z); G.cam.quaternion.set(0, 0, 0, 1); } pictureDone(!!G.menu && !G.menuRuns); shift(P.x, P.z); const v = P.car ? 14 : 2, dx = Math.sin(cam.yaw), dz = Math.cos(cam.yaw); { const t = Meter.on ? performance.now() : 0; follow(G.eye.x, G.eye.z, dx, dz); if (t) Meter.note('(which squares)', performance.now() - t); } { const t = Meter.on ? performance.now() : 0; draw(); if (t) { Meter.note('(drawing)', performance.now() - t); Meter.picture(performance.now() - t0); } } stat.cpu += (performance.now() - t0 - stat.cpu) * .06;
 }
 export function draw() { const R = G.renderer; G.cam.updateMatrixWorld(true); U.uCamPos.value.setFromMatrixPosition(G.cam.matrixWorld); light(); X.before?.(); R.setRenderTarget(null); R.render(G.scene, G.cam); stat.draw = R.info.render.calls; stat.tri = R.info.render.triangles; }
 // for tests: go(x, z, yaw, hour) then look at the picture

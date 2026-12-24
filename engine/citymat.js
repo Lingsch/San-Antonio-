@@ -6,7 +6,7 @@ import { LUME } from './wf/js/glsl.js';
 const dark = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); dark.needsUpdate = true;
 export const CU = {
   uAlb: { value: null }, uNrm: { value: null }, uNoise: { value: null }, uSign: { value: dark }, uName: { value: dark }, uLeaf: { value: null },
-  uOrg: { value: new THREE.Vector3() }, uNight: { value: 0 }, uLitW: { value: .4 }, uWetC: { value: 0 }, uBlow: { value: new THREE.Vector4(.8, .3, .35, 0) }, uSkyT: { value: new THREE.Color(.35, .6, .95) },
+  uOrg: { value: new THREE.Vector3() }, uNight: { value: 0 }, uLitW: { value: .4 }, uWetC: { value: 0 }, uMud: { value: 0 }, uHeat: { value: 0 }, uBlow: { value: new THREE.Vector4(.8, .3, .35, 0) }, uSkyT: { value: new THREE.Color(.35, .6, .95) },
   uLA: U.uLA ||= { value: dark }, uLB: U.uLB ||= { value: dark }, uLR: U.uLR ||= { value: new THREE.Vector4(0, 0, 0, 0) }, uSeeC: { value: new THREE.Vector4(0, 0, 0, 0) }, uClip: { value: new THREE.Vector4(0, 0, 0, 0) }
 };
 const VERT = /* glsl */`
@@ -54,7 +54,7 @@ void main(){
 }`;
 const HEAD = /* glsl */`
 precision highp float; precision highp int; precision highp sampler2DArray;
-uniform vec3 uSunDir, uSunCol, uShade, uFogCol, uCamPos, uOrg, uSkyT; uniform float uFogNear, uFogFar, uFogMax, uTime, uNight, uLitW, uWetC; uniform vec4 uMist, uSeeC; uniform sampler2D uNz;
+uniform vec3 uSunDir, uSunCol, uShade, uFogCol, uCamPos, uOrg, uSkyT; uniform float uFogNear, uFogFar, uFogMax, uTime, uNight, uLitW, uWetC, uMud, uHeat; uniform vec4 uMist, uSeeC; uniform sampler2D uNz;
 uniform sampler2DArray uAlb, uNrm; uniform sampler2D uNoise, uSign, uName;
 varying vec3 vW, vN, vC; varying vec2 vUv; varying float vAO, vD, vE; flat varying float vL; flat varying float vB; flat varying vec2 vI;
 ${LUME}
@@ -73,7 +73,7 @@ vec3 skyIn(vec3 r){ float u = clamp(r.y, 0., 1.); return mix(uFogCol, uSkyT, pow
 `;
 const FRAG = HEAD + /* glsl */`
 float tsz(float L){ return L == 2. ? 3. : L == 5. ? 2. : L == 1. ? 6. : L == 28. ? 12. : 4.; }
-vec3 water(){ vec2 w = vW.xz + uOrg.xz; float t = uTime; vec2 a = texture(uNoise, w * .085 + vec2(.013, .021) * t).rg - .5, b = texture(uNoise, w * .19 - vec2(.027, .012) * t).ba - .5; vec2 n2 = a * .5 + b * .6; vec3 N = normalize(vec3(n2.x * .5, 1., n2.y * .5)), V = normalize(uCamPos - vW); float e = abs(vUv.x), dp = smoothstep(1., .3, e); vec3 deep = vec3(.17, .33, .33), shal = vec3(.38, .47, .37); float sh = sunlit(1.);
+vec3 water(){ vec2 w = vW.xz + uOrg.xz; float t = uTime; vec2 a = texture(uNoise, w * .085 + vec2(.013, .021) * t).rg - .5, b = texture(uNoise, w * .19 - vec2(.027, .012) * t).ba - .5; vec2 n2 = a * .5 + b * .6; vec3 N = normalize(vec3(n2.x * .5, 1., n2.y * .5)), V = normalize(uCamPos - vW); float e = abs(vUv.x), dp = smoothstep(1., .3, e); vec3 deep = mix(vec3(.17, .33, .33), vec3(.34, .27, .18), uMud), shal = mix(vec3(.38, .47, .37), vec3(.46, .38, .26), uMud); float sh = sunlit(1.);
   vec3 c = mix(shal, deep, dp) * (1. + .35 * (a.x + b.y)) * mix(uShade, uSunCol, sh * .8 + .1); float fr = .08 + .72 * pow(clamp(1. - dot(N, V), 0., 1.), 3.); c = mix(c, skyIn(reflect(-V, N)) * mix(.8, 1., sh), fr); vec3 H = normalize(V + uSunDir); c += uSunCol * uShP.x * sh * smoothstep(.985, .995, dot(N, H)) * .55; c += lamps(N) * .35;
   float fo = smoothstep(.82, .97, e + (texture(uNoise, w * .3 + t * .02).r - .5) * .16), ln = smoothstep(.58, .66, texture(uNoise, w * .32 + vec2(t * .05, -t * .03)).g) * .5; return mix(c, mix(uShade, uSunCol, sh) * vec3(.86, .93, .9), clamp(fo * .5 + ln * .25, 0., .6)); }
 void main(){
@@ -93,7 +93,8 @@ void main(){
   base *= mix(.66, 1., ao); vec3 n = normalize(G + rel);
   vec3 shd = uShade * mix(uBounce, vec3(1.), .5 + .5 * n.y) * mix(.62, 1., sky); if (sky < .5) shd = mix(shd, vec3(dot(shd, vec3(.33))) * vec3(1.06, 1., .92), (.5 - sky) * 1.6); c = base * mix(shd, uSunCol * mix(.86, 1., sky), lit);      // indoors the shade is warm, not blue
   
-  if (wet > 0.) { vec3 R = reflect(-V, normalize(vec3(rel.x * .4, 1., rel.z * .4))); float fr = pow(1. - max(dot(V, G), 0.), 4.) * min(1., wet) * smoothstep(.5, .9, G.y); c = mix(c, skyIn(R) * mix(.55, .9, sky), fr * .75); }
+  if (uHeat > .02 && gnd && (L < 1.5 || L == 2.) && vD > 45.) { float g0 = dot(V, vec3(0., 1., 0.)), mw = texture(uNoise, vec2(wn.x * .011 + wn.y * .003, uTime * .05)).r - .5; float mi = smoothstep(.042 + mw * .018, .018, g0) * smoothstep(45., 110., vD) * uHeat; c = mix(c, skyIn(vec3(-V.x, abs(V.y) + .02 + mw * .05, -V.z)), mi * .8); }
+  if (wet > 0.) { vec3 R = reflect(-V, normalize(vec3(rel.x * .4, 1., rel.z * .4))); float fr = pow(1. - max(dot(V, G), 0.), 4.) * min(1., wet) * smoothstep(.5, .9, G.y) * (gnd && (L == 3. || L == 4.) ? .22 : 1.); c = mix(c, skyIn(R) * mix(.55, .9, sky), fr * .75); }
   if ((fl & 8) != 0) { vec3 R = reflect(-V, n); c = mix(c, c * .6 + skyIn(R) * .45, .45) + uSunCol * lit * smoothstep(.9, .97, dot(R, uSunDir)) * .4; }
   float fres = .10 + .62 * pow(1. - max(dot(V, G), 0.), 3.);
   #ifdef GLASSY

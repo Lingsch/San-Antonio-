@@ -70,7 +70,7 @@ Stream.share = on => { Stream.farMail = on; return W; };
 export const askModel = n => { if (!Models.has(n)) W?.postMessage({ t: 'model', n }); };
 export function setWorld(o) { W?.postMessage({ t: 'world', ...o }); for (const q of [...Squares.values()]) drop(q); asked.clear(); ready.length = 0; last = -1; }
 // which squares ought to stand, nearest first, those ahead of you before those behind
-export function follow(x, z, dx = 0, dz = 0) {
+export function follow(x, z, dx = 0, dz = 0) { if (!Number.isFinite(x + z)) return;
   const hi = Stream.high || 0, i0 = Math.floor((x + HALF) / SQ), j0 = Math.floor((z + HALF) / SQ), here = j0 * NSQ + i0, R = hi > 260 ? 1 : hi > 130 ? Math.min(2, Stream.near) : hi > 70 ? Math.min(3, Stream.near) : Stream.near; if (here !== last || want.R !== R) { last = here; want = []; want.R = R; for (let v = -R; v <= R; v++) for (let u = -R; u <= R; u++) { const d = Math.sqrt(u * u + v * v); if (d > R + .5) continue; const i = i0 + u, j = j0 + v; if (i < 0 || j < 0 || i >= NSQ || j >= NSQ) continue; const c = j * NSQ + i; if (!Squares.has(c) && !asked.has(c) && !bad.has(c)) want.push([c, d - (u * dx + v * dz) * .3 / (d + 1)]); } want.sort((a, b) => b[1] - a[1]); for (const q of [...Squares.values()]) { const u = Math.abs(Math.round((q.x + HALF) / SQ) - i0), v = Math.abs(Math.round((q.z + HALF) / SQ) - j0); if (u * u + v * v > (R + 1.8) ** 2) drop(q); } for (const c of asked.keys()) { const u = c % NSQ - i0, v = Math.floor(c / NSQ) - j0; if (u * u + v * v > (R + 2) ** 2) asked.delete(c); } }
   while (want.length && asked.size < Stream.flight) { const [c] = want.pop(); if (Squares.has(c) || asked.has(c)) continue; asked.set(c, performance.now()); W.postMessage({ t: 'sq', ci: c }); }
 }

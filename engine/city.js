@@ -14,7 +14,7 @@ export async function openCity(a, b, c, signs) { K = maker({ makeLand, canvas: (
 X.hill = (x, z) => K && K.Land ? K.Land.y(x, z) : 0;      // where no square stands yet: worked out from the map
 X.hgt = (x, z) => { const q = Squares.get(cellOf(x, z)); if (q && q.hgt) { const f = X.floorIn(x, z); if (f !== null) return f + .02; if (q.wet) { const b = K.Land.bedAt(x, z); if (b !== null) return b; } return K.Land.on(q.hgt, x - q.x, z - q.z); } return X.hill(x, z); };
 // how deep the water is where you stand (0 on land)
-X.depth = (x, z) => { if (!K || !K.Land) return 0; const w = K.Land.water(x, z); if (w === null) return 0; return Math.max(0, w - (K.Land.bedAt(x, z) ?? K.Land.y(x, z))); };
+X.depth = (x, z) => { if (!K || !K.Land) return 0; const w = X.waterLevel ? X.waterLevel(x, z) : K.Land.water(x, z); if (w === null) return 0; return Math.max(0, w - (K.Land.bedAt(x, z) ?? K.Land.y(x, z))); };
 // ---------- buildings ----------
 let REC = null; const rc = () => REC ||= records(K); export const richAt = (x, z) => rc().richAt(x, z); X.richAt = richAt; const record = (L, dt) => rc().record(L, dt);
 const listIn = c => { if (c < 0) return []; const l = K.City.real(c).filter(L => L.w && !L.own).map(L => record(L)); for (const L of K.Map_.dtIn(c)) l.push(record(L, 1)); return l; };
