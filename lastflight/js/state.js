@@ -8,3 +8,6 @@ export function words(t) {
   return String(t ?? '').replace(/\{(\w+)\}/g, (a, w, i) => { let v = L.sub?.[w] ?? W[w]; if (v === undefined) return a; if (i === 0) v = v[0].toUpperCase() + v.slice(1); return v; });
 }
 export const day = () => Math.floor((S.clock || 0) / 1440) + 1, hourNow = () => (S.clock || 0) / 60 % 24;
+
+// the calendar: the first day is the Thursday of Fiesta week, April 23
+export const dateNow = () => new Date(2026, 3, 22 + day());
