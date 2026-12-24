@@ -206,7 +206,7 @@ def haysbridge():
         m.slab(x-.5,x+.5,Y-1.9,Y-.6,-W/2,W/2)
     # the ways up: concrete with a rail, a step every meter
     for s,xa,L_ in((-1,x0,30.),(1,x1,30.)):
-        n=2 if lt else 30; X=[xa+s*L_*k/n for k in range(n+1)]; H=[(Y+.06)*(1-k/n)+(-1.2 if s<0 else 1.0)*(k/n) for k in range(n+1)]
+        n=2 if lt else 30; X=[xa+s*L_*k/n for k in range(n+1)]; H=[(Y+.06)*(1-k/n)+(-2.42 if s<0 else 1.0)*(k/n) for k in range(n+1)]
         for k in range(n):
             a,b=(X[k],H[k]),(X[k+1],H[k+1]); q=[(a[0],a[1],W/2),(b[0],b[1],W/2),(b[0],b[1],-W/2),(a[0],a[1],-W/2)]; m.surf('concrete',0xbdb3a0); m.quad(*(q if s>0 else q[::-1]),uv=((0,0),(L_/n/3,0),(L_/n/3,2),(0,2)))
             m.surf('concrete',CN)
@@ -457,7 +457,13 @@ def rockpile():
                 for q in range(ns): a=-L_/2+q*sw+.75; b=a+sw-1.5; m.col((0x9a2f38,0xc4cacc,0xc4cacc)[0 if k<4 else 1]); m.slab(a,b,y+.36,y+.42,z-run+.08,z-run+.40)
             for q in range(ns+1):      # stairs between the blocks, a rail in each
                 x=-L_/2+q*sw; m.surf('concrete',0xe0d8c4); [m.slab(max(-L_/2,x-.6),min(L_/2,x+.6),Y0+k*rise-.02,Y0+k*rise+rise/2,-xa-k*run-run,-xa-k*run-run/2) for k in range(n-1)]; m.col(0x8a9094); m.tube([(x,Y0+.95,-xa),(x,Y0+(n-1)*rise+.95,-xa-(n-1)*run)],.03,4)
-            m.col(0x8a9094); [m.tube([(-L_/2,y,-xa+.05),(L_/2,y,-xa+.05)],.03,4) for y in(Y0+.5,Y0+1.)]; [m.cyl(.03,1.,(x,Y0,-xa+.05),n=4) for x in np.linspace(-L_/2,L_/2,31)]; sol(m,-L_/2,L_/2,-xa,-xa+.12,0,Y0+1.)
+            GT=[-L_/2+q*sw for q in(1,3,5)]; ED=[-L_/2]+[v for g_ in GT for v in(g_-.75,g_+.75)]+[L_/2]      # three ways up from the track, each at the foot of a stair
+            for a,b in zip(ED[::2],ED[1::2]): m.col(0x8a9094); [m.tube([(a,y,-xa+.05),(b,y,-xa+.05)],.03,4) for y in(Y0+.5,Y0+1.)]; [m.cyl(.03,1.,(x,Y0,-xa+.05),n=4) for x in np.linspace(a,b,max(2,round((b-a)/5)+1))]; sol(m,a,b,-xa,-xa+.12,0,Y0+1.)
+            for g_ in GT:
+                for j in range(3): y=UP_+(j+1)*(Y0-UP_)/4; z=-xa+1.05-j*.35; m.surf('concrete',0xe0d8c4); m.slab(g_-.75,g_+.75,-.2,y,-xa,z); sol(m,g_-.75,g_+.75,z-.35,z,-1,y,'step')
+                m.col(0x8a9094); [(m.tube([(g_+e*.72,UP_,-xa+1.1),(g_+e*.72,UP_+1.05,-xa+1.1),(g_+e*.72,Y0+1.,-xa+.05)],.03,4)) for e in(-1,1)]
+            for q in range(1,ns):      # half steps on the stairs, to walk on too
+                x=-L_/2+q*sw; [sol(m,x-.6,x+.6,-xa-k*run-run,-xa-k*run-run/2,-1,Y0+k*rise+rise/2,'step') for k in range(n-1)]
         # behind: a wall of quarry stone with arches
         HT=Y0+(n-1)*rise+1.3; zb=-xa-n*run-.15; m.push((0,0,zb),(0,math.pi,0)); na=round(L_/9.5); aw=L_/na; big(m,'rubble',LS,1.5,.6); hs=[dict(p=arch(-L_/2+(k+.5)*aw,0,3.6,4.6,1.8),d=1.1,fill=0x3a3630 if k%3 else 0x4a3a2c,rev=0xc4b088) for k in range(na)]; wall(m,[(-L_/2,-2.5),(L_/2,-2.5),(L_/2,HT),(-L_/2,HT)],hs if not lt else [])
         if not lt: m.surf('ashlar',ST,1.4); [trim(m,h['p'],.42,.14,0,True) for h in hs]; [m.slab(-L_/2+k*aw-.55,-L_/2+k*aw+.55,-2.5,HT+.2,0,.45) for k in range(na+1)]
@@ -597,7 +603,7 @@ def landbridge():
     for a,b in zip(Z,Z[1:]):
         for x0,x1 in zip(X,X[1:]): t=.5+.5*math.sin(x0*1.3+a*.7); path=abs((x0+x1)/2-3*math.sin(a*.06))<2.0 and not lt; m.surf('adobe',0xc9b083,1.) if path else m.surf('carpet',GS,1.); m.ao=.3; m.quad((x0,hump(x0,b),b),(x1,hump(x1,b),b),(x1,hump(x1,a),a),(x0,hump(x0,a),a),uv=((x0/1.7,-b/1.7),(x1/1.7,-b/1.7),(x1/1.7,-a/1.7),(x0/1.7,-a/1.7)))
     if not lt:
-        for a,b in zip(Z,Z[1:]): sol(m,-U+.4,U-.4,a,b,max(6.9,top((a+b)/2)-1.2) if abs((a+b)/2)<17 else -2,top((a+b)/2)+.05,'step')
+        ZS=[round(float(v),3) for v in np.linspace(-V,V,129)]; [sol(m,-U+.4,U-.4,a,b,max(6.9,top((a+b)/2)-1.2) if abs((a+b)/2)<17 else -2,top((a+b)/2)+.05,'step') for a,b in zip(ZS,ZS[1:])]      # a meter each, none higher than .3
         for s in(-1,1): 
             for a,b in zip(Z[::2],Z[2::2]): sol(m,s*(U-.3)-.35,s*(U-.3)+.35,a,b,-2 if abs((a+b)/2)>17 else 6.9,top((a+b)/2)+1.1)
         R=random.Random(12)

@@ -588,7 +588,7 @@ def rowwall(m,L_,y0,y1,nb,rows,layer,wc,FR=0x3a3632,REV=0xc8b898,tc=0xe8dcc0,u=0
 def shopfront(m,x0,x1,h,col,sign,sc,awn=None,seed=0,glass=SHOP,door=None):      # iron columns, tall panes, a lettered band over them; an awning in stripes
     lt=LITE[0]; w=x1-x0; n=max(2,round(w/2.3)); bw=w/n
     if lt: m.col(0x5a6a70,layer='glass'); m.quad((x0,.0,.02),(x1,.0,.02),(x1,h-.9,.02),(x0,h-.9,.02)); m.col(col); m.slab(x0,x1,h-.9,h,0,.15); return
-    m.col(col); m.slab(x0,x1,0,.55,-.32,-.12)
+    m.col(col); [m.slab(a_,b_,0,.55,-.32,-.12) for a_,b_ in(((x0,x1),) if door is None or not x0<door<x1 else ((x0,door-1.55),(door+1.55,x1))) if b_-a_>.1]
     for k in range(n):
         a=x0+k*bw; 
         if door is not None and a-.3<door<a+bw+.3 and abs(door-(a+bw/2))<bw/2+.01: continue

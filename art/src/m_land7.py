@@ -114,10 +114,21 @@ def lamansion():
         tiles(m,L_,H-.35) if not lt or st else None; big(m,'stucco',WH); m.slab(-L_/2,L_/2,H-.4,H+.05,-.3,0)
         if i==ed:
             m.surf('tileroof',0xb0583a); m.quad((ud-3.2,3.5,2.2),(ud+3.2,3.5,2.2),(ud+3.2,4.35,.02),(ud-3.2,4.35,.02),uv=((0,0),(3.5,0),(3.5,1.3),(0,1.3))); m.surf('planks',0x5a4030); m.quad((ud+3.2,3.46,2.2),(ud-3.2,3.46,2.2),(ud-3.2,4.31,.02),(ud+3.2,4.31,.02))
-            if not lt: m.surf('stucco',WH); [m.slab(x-.22,x+.22,0,3.5,1.8,2.2) for x in(ud-2.9,ud+2.9)]; real_door(m,ud,0.,top=3.0,c=0x4a3222); door_at(m,ud,.1,2.,2.3,0,'open'); lamp(m,ud,3.1,1.2,0xffd890,11,1.2)
+            # the door opens over the river: a landing where the boats stop, and a footbridge to the walk on the other side
+            m.surf('planks',0x8a6a48); m.slab(ud-3.2,ud+3.2,-.16,.0,-.02,2.5); m.slab(ud-1.15,ud+1.15,-.16,.0,2.5,4.5); [m.slab(ud-1.15,ud+1.15,-.2*(j+1)-.14,-.2*(j+1),4.5+j*.40,4.93+j*.40) for j in range(6)]
+            if not lt:
+                m.col(0x5a4030); [m.slab(x-.12,x+.12,-4.,-.16,z-.12,z+.12) for x in(ud-3.,ud+3.) for z in(.3,2.3)]; [m.slab(ud-3.2,ud+3.2,-.42,-.16,z-.08,z+.08) for z in(.3,2.3)]; m.col(0x2a2c2e); [m.tube([(ud+e*1.08,-.3,2.4),(ud+e*1.08,-.3,4.5),(ud+e*1.08,-1.46,6.95)],.07,5) for e in(-1,1)]
+                sol(m,ud-3.2,ud+3.2,0.,2.5,-.5,.0,'step'); sol(m,ud-1.15,ud+1.15,2.5,4.5,-.4,.0,'step'); [sol(m,ud-1.15,ud+1.15,4.5+j*.40,4.9+j*.40,-.2*(j+1)-.5,-.2*(j+1),'step') for j in range(6)]
+                IRN=0x26292c; post=lambda x,y,z:(m.col(IRN),m.slab(x-.03,x+.03,y,y+1.02,z-.03,z+.03))
+                for e in(-1,1):      # railings
+                    for q0,q1 in(((ud+e*3.14,0,.06),(ud+e*3.14,0,2.44)),((ud+e*3.14,0,2.44),(ud+e*1.12,0,2.44)),((ud+e*1.12,0,2.44),(ud+e*1.12,0,4.5)),((ud+e*1.12,0,4.5),(ud+e*1.12,-1.2,6.9))):
+                        m.col(IRN); [m.tube([(q0[0],q0[1]+h,q0[2]),(q1[0],q1[1]+h,q1[2])],.026 if h>.9 else .014,4) for h in(.18,.45,.72,1.02)]; n=max(1,round(math.dist(q0,q1)/1.1)); [post(q0[0]+(q1[0]-q0[0])*j/n,q0[1]+(q1[1]-q0[1])*j/n,q0[2]+(q1[2]-q0[2])*j/n) for j in range(n+1)]
+                    sol(m,ud+e*3.14-.05,ud+e*3.14+.05,0,2.5,0,1.); sol(m,*sorted((ud+e*3.14,ud+e*1.12)),2.4,2.5,0,1.); sol(m,ud+e*1.12-.05,ud+e*1.12+.05,2.5,4.5,0,1.); sol(m,ud+e*1.12-.05,ud+e*1.12+.05,4.5,6.9,-1.2,.4)
+                    m.col(0xffe2ac,NIGHT); m.ball(.12,(ud+e*1.12,1.28,2.44),6,4); lamp(m,ud+e*1.12,1.3,2.5,0xffd890,7,.7); m.col(IRN); m.slab(ud+e*1.12-.04,ud+e*1.12+.04,1.,1.18,2.40,2.48)
+            if not lt: m.surf('stucco',WH); [m.slab(x-.22,x+.22,-.05,3.5,1.8,2.2) for x in(ud-2.9,ud+2.9)]; real_door(m,ud,0.,top=3.0,c=0x4a3222); door_at(m,ud,.1,2.,2.3,0,'open'); lamp(m,ud,3.1,1.2,0xffd890,11,1.2)
         m.pop()
     m.surf('flatroof',0xc4b8a0); lid(m,O,H-.45)
-    if not lt: [prop(m,'kit_rtu_s',x,z,0,1.,H-.45) for x,z in((0,-10),(16,-12),(12,-50),(-40,-20),(-60,-20),(-40,-34))]; [prop(m,'prop_planter',ud+q*4.4,1.4,0,.9) for q in(-1,1)]
+    if not lt: [prop(m,'kit_rtu_s',x,z,0,1.,H-.45) for x,z in((0,-10),(16,-12),(12,-50),(-40,-20),(-60,-20),(-40,-34))]; [prop(m,'prop_planter',ud+q*2.45,.62,0,.8) for q in(-1,1)]
     finish(m,reach=2.2)
 # ============================================================ THE MUSEUM OF THE WEST: the public library of 1930, limestone with carved bands, tall windows between flat pillars, bronze at the door
 @land

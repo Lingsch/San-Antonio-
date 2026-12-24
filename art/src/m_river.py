@@ -140,6 +140,15 @@ def find_air(names):
                 if d[i]<HWR+4.6 and p[1]-G(p[0],p[2])>.7: o.append([p[0],p[2]]); print('in the air:',k,p[:3])
     json.dump(o,open(WK+'river_air.json','w')); print(len(o))
 PLACES=[]      # --places FILE: where the stairs and footbridges are, for tests
+EDGE=[LineString([spot(k,s_,0.) for k in np.arange(0,NP-1,.5)]) for s_ in(-1,1)]
+ACROSS=[(-187.2,272.6,-181.2,273.9),(-186.4,280.8,-181.5,282.4),(-185.6,288.8,-181.0,292.2),(-221.2,120.2,-216.4,121.7),(-384.4,91.6,-378.6,96.8)]      # fences and signboards of the city maker's yards that end on the walk or in the water
+def dry(r,ox,oz,k=0):      # what is cleared must not reach the water's edge: the stones of the quay whose middle lies in it would go too
+    x0,z0,x1,z1=r; b=Polygon([(x0+ox,z0+oz),(x1+ox,z0+oz),(x1+ox,z1+oz),(x0+ox,z1+oz)])
+    if min(e.distance(b) for e in EDGE)>.10: return [r]
+    w,h=x1-x0,z1-z0
+    if max(w,h)<.42 or k>8: return []
+    if w>=h: c=round((x0+x1)/2,2); return dry([x0,z0,c,z1],ox,oz,k+1)+dry([c,z0,x1,z1],ox,oz,k+1)
+    c=round((z0+z1)/2,2); return dry([x0,z0,x1,c],ox,oz,k+1)+dry([x0,c,x1,z1],ox,oz,k+1)
 L={}
 ST=0xcdbb98; CAP=0xdccfb0; IR=0x23262a
 def strip(m,A,B,uvs=2.4,flip=False,u0=0.):      # quads between two lines of points
@@ -177,7 +186,7 @@ def fronts(m,name,ox,oz,walls_,bed):      # the feet of the houses along the riv
     return n_
 def riverpiece(name,k0,k1,bridges=(),seed=1,cafe=()):
     def f():
-        m=Land('bld_'+name); lt=LITE[0]; R=random.Random(seed); bed=Bed(m); ox,oz=ORG[name]; W3=lambda k,s,d,y: (lambda p:(p[0]-ox,y,p[1]-oz))(spot(k,s,d)); step=.5 if not lt else 2.; m.meta['bare']=[]; m.meta['at']=[ox,oz]; walls_=[]; m.meta['bare']+=[[round(x-ox-.6,1),round(z-oz-.6,1),round(x-ox+.6,1),round(z-oz+.6,1)] for x,z in AIR if PIECE_OF(x,z)==name]; lantern=0
+        m=Land('bld_'+name); lt=LITE[0]; R=random.Random(seed); bed=Bed(m); ox,oz=ORG[name]; W3=lambda k,s,d,y: (lambda p:(p[0]-ox,y,p[1]-oz))(spot(k,s,d)); step=.5 if not lt else 2.; m.meta['bare']=[]; m.meta['at']=[ox,oz]; walls_=[]; m.meta['bare']+=[[round(x-ox-.6,1),round(z-oz-.6,1),round(x-ox+.6,1),round(z-oz+.6,1)] for x,z in AIR if PIECE_OF(x,z)==name]+[[round(a_-ox,2),round(b_-oz,2),round(c_-ox,2),round(d_-oz,2)] for a_,b_,c_,d_ in ACROSS if PIECE_OF((a_+c_)/2,(b_+d_)/2)==name]; lantern=0
         for s in(-1,1):
             fl=s>0      # which way round a face of the bank looks at the river
             ok=[room(k,s)>1.2 and behind(k,s)>DW(k,s)+.8 for k in np.arange(k0,k1+.01,.5)]; runs=[]; i=0
@@ -204,7 +213,7 @@ def riverpiece(name,k0,k1,bridges=(),seed=1,cafe=()):
                     K=np.linspace(ka,kb,max(2,int(round((kb-ka)/step))+1)); V=lambda q,dd,y: W3(q,s,DW(q,s)+dd,y); T=[max(G(*spot(q,s,d)) for d in(min(near-.4,DW(q,s)+2.4),min(near-.3,DW(q,s)+3.4),min(near-.2,DW(q,s)+4.4))) for q in K]; T=list(np.convolve(np.pad(T,3,mode='edge'),np.ones(7)/7,'valid')) if len(T)>4 else T; Wy=[walkY(q) for q in K]; n=len(K); back=lambda q: max(.45,min(near-.12-DW(q,s),4.4)); turn=lambda q,e=.2: (lambda A,B: math.atan2(B[0]-A[0],B[2]-A[2])+(math.pi/2 if s>0 else -math.pi/2))(V(q-e,0,0),V(q+e,0,0))
                     if not lt:      # nothing of the city's own may stand in the walls and beds: small oblongs along the line
                         for q in np.arange(ka+.4,kb,.8):
-                            if DW(q,s)<(3.6 if kind=='B' else 3.): x,_,z=V(q,.75,0); m.meta['bare'].append([round(x-.8,1),round(z-.8,1),round(x+.8,1),round(z+.8,1)])
+                            if DW(q,s)<(3.6 if kind=='B' else 3.): x,_,z=V(q,1.05,0); m.meta['bare'].append([round(x-.62,2),round(z-.62,2),round(x+.62,2),round(z+.62,2)])
                     if kind=='B':
                         walls_.append((ka,kb,s)); rgb_=stains(ST,.10,.45,seed*7+int(ka),0.); m.surf('ashlar' if R.random()<.55 else 'rubble',rgb_,1.); strip(m,[V(q,0,w-.5) for q,w in zip(K,Wy)],[V(q,0,t) for q,t in zip(K,T)],flip=fl)
                         for q,t,g in((K[0],T[0],0),(K[-1],T[-1],1)): strip(m,[V(q,0,t-4.2),V(q,back(q),t-4.2)],[V(q,0,t),V(q,back(q),t)],flip=(g==0)==(s>0))      # its two ends
@@ -297,7 +306,7 @@ def riverpiece(name,k0,k1,bridges=(),seed=1,cafe=()):
                     A=np.array(W3(a_,s,da if da<1 else DW(a_,s)-.2,walkY(a_)+3.)); B=np.array(W3(b_,s,db if db<1 else DW(b_,s)-.2,walkY(b_)+3.)); n=9; L_=[A+(B-A)*j/n-np.array([0,.32*4*(j/n)*(1-j/n),0]) for j in range(n+1)]; m.col(0x1c1c1c); m.tube([tuple(p) for p in L_[::3]],.008,n=3,caps=False); m.col(0xffe0a0,NIGHT)
                     for p in L_[1:-1]: x,y,z=p; r=.036; V=[(x+r,y-.06,z),(x-r,y-.06,z),(x,y-.06,z+r),(x,y-.06,z-r),(x,y-.012,z),(x,y-.115,z)]; m.mesh(V,[(4,2,0),(4,0,3),(4,3,1),(4,1,2),(5,0,2),(5,3,0),(5,1,3),(5,2,1)])
                 c=(ka+kb)/2; [lamp(m,*W3(q_,s,2.,walkY(q_)+2.6),0xffca78,11,1.3) for q_ in np.arange(ka+1.,kb,3.)]
-        bed.done(); finish(m,reach=2.,floor=None,rays=24)
+        m.meta['bare']=[q for r in m.meta['bare'] for q in dry(r,ox,oz)]; bed.done(); finish(m,reach=2.,floor=None,rays=24)
     L[name]=f
 MID=lambda a,b: tuple(round(float(v),1) for v in lerp_(PR,(a+b)/2)[:2])
 def bridge_at(k):      # the nearest place where both ends of a footbridge stand on free ground
