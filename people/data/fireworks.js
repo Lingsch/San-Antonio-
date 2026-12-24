@@ -1,8 +1,8 @@
 // Fireworks: which nights, from where, and what gets said on the grass. day: the id in calendar.js; hour: from and to; at: where they go up; r: how far away it is still worth looking up.
 export const SHOWS = [
-  { id: 'fourth', day: 'fourth', hour: [21.5, 22.6], at: [-4420, -2900], w: 210, r: 4200, water: 1, sit: 640, end: 'That was the last one. Everybody sits there for a minute anyway, in case it wasn\'t.' },
-  { id: 'fiestaend', day: 'nightparade', hour: [23, 23.6], at: [330, 700], w: 120, r: 3200, end: 'Fiesta\'s over. There\'s confetti in your shoes until June.' },
-  { id: 'midnight', day: 'newyear', hour: [0, .75], at: [330, 700], w: 170, r: 4200, end: 'That\'s that year.' }
+  { id: 'fourth', day: 'fourth', hour: [21.5, 22.6], at: [-4420, -2900], w: 210, h: [105, 210], r: 4200, water: 1, sit: 640, end: 'That was the last one. Everybody sits there for a minute anyway, in case it wasn\'t.' },
+  { id: 'fiestaend', day: 'nightparade', hour: [23, 23.6], at: [330, 700], w: 120, h: [190, 330], r: 3600, end: 'Fiesta\'s over. There\'s confetti in your shoes until June.' },
+  { id: 'midnight', day: 'newyear', hour: [0, .75], at: [330, 700], w: 170, h: [190, 330], r: 4200, end: 'That\'s that year.' }
 ];
 // the nights on which the whole city shoots its own, out of driveways, and nobody has a permit
 export const YARDS = [{ day: 'fourth', hour: [20.7, 24] }, { day: 'newyear', hour: [0, 1.6] }, { eve: 'newyear', hour: [22.2, 24] }];

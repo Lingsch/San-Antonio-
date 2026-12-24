@@ -12,7 +12,7 @@ import { learn } from './skills.js';
 import { pay, earn, money } from './money.js';
 import { skip } from './time.js';
 import { choose, pass } from './ui.js';
-const place = q => { const A = q.at && areaNamed(q.at); return A ? { x: A.x, z: A.z } : null; }, inHours = (q, h) => !q.hour || h >= q.hour[0] && h < q.hour[1];
+const place = q => { if (q.xz) return { x: q.xz[0], z: q.xz[1] }; const A = q.at && areaNamed(q.at); return A ? { x: A.x, z: A.z } : null; }, inHours = (q, h) => !q.hour || h >= q.hour[0] && h < q.hour[1];
 // more people around it, while it is on: street.js asks this
 X.dayCrowd = (x, z, clock) => { let k = 1; const h = T.hour(clock); for (const q of daysOf(T.day(clock))) { const A = place(q); if (!A || !q.crowd || !inHours(q, h)) continue; const d = hyp(x - A.x, z - A.z); if (d < q.r * 1.6) k = Math.max(k, 1 + (q.crowd - 1) * Math.min(1, 1.6 - d / q.r)); } return k; };
 
