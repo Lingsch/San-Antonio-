@@ -13,7 +13,7 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies(
 const args = process.argv.slice(2), fam = args[0], one = args.includes('--one'), names0 = args.slice(1).filter(a => !a.startsWith('--')), opt = k => { const a = args.find(a => a.startsWith('--' + k + '=')); return a && a.split('=')[1]; };
 const PRE = { kit: ['kit_', 'bld_'], street: ['prop_', 'sign_'], veh: ['veh_'], tree: ['tree_'], wpn: ['wpn_'], zed: ['zed_'], ppl: ['ppl_'], bld: ['bld_'], prop: ['prop_'], sign: ['sign_'] }[fam] || [fam + '_'];
 const files = fs.readdirSync(RAW).filter(f => f.endsWith('.glb')).map(f => f.slice(0, -4)), names = names0.length ? names0 : files.filter(n => PRE.some(p => n.startsWith(p)) && !/~/.test(n));
-const LOD = JSON.parse(opt('lod') || 'null') || { veh: [[2400, 16], [700, 60], [190, 220]], tree: [[.22, 45], [.05, 140]], street: [[.18, 45]], kit: [], wpn: [], zed: [], bld: [[2000, 300]] }[fam] || [];
+const LOD = JSON.parse(opt('lod') || 'null') || { veh: [[2400, 16], [700, 60], [190, 220]], tree: [[.22, 45], [.05, 140]], street: [[.18, 45]], kit: [], wpn: [[.30, 12]], zed: [], bld: [[2000, 300]] }[fam] || [];
 const NEAR = +(opt('near') || { veh: 7000 }[fam] || 0);
 const mf = path.join(ART, 'manifest.json'), M = JSON.parse(fs.readFileSync(mf, 'utf8')), dir = path.join(ART, fam); fs.mkdirSync(dir, { recursive: true });
 const prims = d => d.getRoot().listMeshes().flatMap(m => m.listPrimitives()), tris = d => prims(d).reduce((a, p) => a + p.getIndices().getCount() / 3, 0);

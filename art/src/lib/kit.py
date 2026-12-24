@@ -119,6 +119,7 @@ class Model:
     def sheet(s,f,nu,nv,uv=None,two=False,**k):      # f(u,v) -> point; a cloth, a leaf, a hill
         V=[f(i/nu,j/nv) for j in range(nv+1) for i in range(nu+1)]; F=[(j*(nu+1)+i,j*(nu+1)+i+1,(j+1)*(nu+1)+i+1,(j+1)*(nu+1)+i) for j in range(nv) for i in range(nu)]; U=None
         if uv: U=[[uv(q%(nu+1)/nu,q//(nu+1)/nv) for q in f_] for f_ in F]
+        elif two: U=[[(0,0)]*4 for f_ in F]      # keeps both sides as they are given
         p=s.mesh(V,F,uv=U,**k)
         if two: s.mesh(V,[g[::-1] for g in F],uv=[u[::-1] for u in U] if U else None,**k)
         return p
