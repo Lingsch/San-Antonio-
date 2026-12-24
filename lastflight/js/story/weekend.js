@@ -1,7 +1,7 @@
 // Thursday afternoon to Sunday: the same weekend for all fourteen, bent by who you go home to, who you brought and what you did before.
 // hook('fri.line') is where a job's own people come back (its `back` list) and where the other thirteen can be met (their `meet`).
 // kin('ring') plays the lines of the one you go home to.
-import { say, me, bub, box, radio, tv, phone, ask, o, go, use, task, work, opt, close, either, when, set, scene, end, cast, folks, send, act, face, follow, stay, gone, flee, drop, turn, bite, wave, beat, hold, panic, calm, shut, open, look, cut, fx, snd, lights, amb, hour, stage, title, banner, card, check, wait, give, take, arm, mate, medal, bg, lines } from './dsl.js';
+import { say, me, bub, box, radio, tv, phone, ask, o, go, use, task, work, opt, close, either, when, set, scene, end, cast, folks, send, act, face, follow, stay, gone, flee, drop, turn, bite, wave, beat, hold, panic, calm, shut, open, look, cut, fx, snd, lights, amb, hour, stage, title, banner, card, check, wait, give, take, arm, mate, medal, bg, lines, fly } from './dsl.js';
 export const kin = (k, x) => ({ do: 'kin', k, ...x }), hook = (id, x) => ({ do: 'hook', id, ...x }), home = to => ({ do: 'home', to }), day = (n, stage, hour, a, b) => ({ do: 'day', n, stage, hour, a, b }), place = (id, x) => ({ do: 'place', id, ...x }), chapter = id => ({ do: 'chapter', id }), sleep = (h, at) => ({ do: 'sleep', h, at }), travel = (to, t, x) => ({ do: 'travel', to, t, ...x }), search = (n, t, x) => ({ do: 'search', n, t, ...x }), herd = x => ({ do: 'herd', ...x }), seats = (n, x) => ({ do: 'seats', n, ...x }), board = (at, t) => ({ do: 'board', at, t }), meet = where => ({ do: 'meet', where }), free = x => ({ do: 'free', ...x });
 
 export default {
@@ -142,7 +142,7 @@ export default {
       beat('Hold the pad until they land', { n: 30, waves: 4, near: 'h', heli: 1, kinds: ['walk', 'walk', 'run', 'soldier', 'bloat', 'brute'] }), fx('heli', 'h'), cast('pilot', { at: 'ramp' }), say('pilot', 'I can take five! Five! I\'m sorry! Who\'s coming?'), seats(5, { second: 'secondflight' }), scene('lift')
     ],
     lift: [
-      when('gave', [say('kin', 'No. No, no. Get on. Get on the helicopter.'), me('I\'ll be on the next one.'), say('pilot', 'Ma\'am, there isn\'t... Okay. Okay.'), title('One more came', 'It was three days later, and it was looking for you.', { if: 'secondflight' }), medal('seat'), end('gave')]), when('left & secondflight', [say('pilot', 'You fueled it? Then I\'m coming back. Stay on the H. Stay on the H!'), title('Forty minutes', 'She comes back.'), end('all')]), when('left', end('some'), end('all'))
+      when('gave', [say('kin', 'No. No, no. Get on. Get on the helicopter.'), me('I\'ll be on the next one.'), say('pilot', 'There isn\'t... Okay. Okay.'), fly(), title('One more came', 'It was three days later, and it was looking for you.', { if: 'secondflight' }), medal('seat'), end('gave')]), when('left & secondflight', [say('pilot', 'You fueled it? Then I\'m coming back. Stay on the H. Stay on the H!'), fly(), title('Forty minutes', 'She comes back.'), end('all')]), fly(), when('left', end('some'), end('all'))
     ]
   },
   endings: {

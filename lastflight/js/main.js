@@ -13,7 +13,7 @@ import { HUD } from './hud.js';
 import { Game } from './game.js';
 import { Menu } from './menu.js';
 import { Pack } from './pack.js';
-import './needs.js'; import './loot.js'; import { Fort, Raids } from './fort.js'; import { Crew, live as folkLive, make as makeFolk, helpUp } from './crew.js'; import { Folk, Chest, happen, talk } from './people.js';
+import './needs.js'; import './loot.js'; import { Fort, Raids } from './fort.js'; import { Crew, live as folkLive, make as makeFolk, helpUp } from './crew.js'; import { Folk, Chest, happen, talk } from './people.js'; import { After } from './after.js'; import { Later } from './later.js';
 import { L } from './state.js';
 import { Saves } from './save.js';
 // "The dead": how many, how fast, how they notice you
@@ -26,7 +26,7 @@ if (FLAGS.rooms && OLDSHOPS) { Bus.on('square', q => { if (q.blds.some(B => HOME
 const early = setInterval(() => { if (X.K) { clearInterval(early); ids(); } }, 5);
 X.warByGame = 1; const n = (k, d) => q.has(k) ? +q.get(k) : d, test = q.has('test');
 await start({ at: { x: n('x', 15), z: n('z', 40), yaw: n('yaw', 3.42) }, clock: n('h', 19.2) * 60, past: 1, stage: 0, still: test, test, tex: n('tex', test ? 512 : undefined) });
-War.start({}); HUD.make(); await Saves.open(); HUD.show(false); Object.assign(window, { War, Crowd, Combat, FX, HUD, Game, Menu, Pack, Fort, Raids, Crew, Folk, Chest, folkLive, makeFolk, happen, L, Saves, P, cam, G, S, X });
+War.start({}); HUD.make(); await Saves.open(); HUD.show(false); Object.assign(window, { War, Crowd, Combat, FX, HUD, Game, Menu, Pack, Fort, Raids, Crew, Folk, Chest, folkLive, makeFolk, happen, After, Later, L, Saves, P, cam, G, S, X });
 window.run = (k = 30, dt = 1 / 30) => { for (let i = 0; i < k; i++) sa.frame(dt); };
 if (q.has('job')) { await Game.begin({ job: q.get('job'), g: q.get('g') || 'm', store: q.get('store') || undefined, seed: n('seed', 7) }); if (q.has('at')) await Game.jump(q.get('at'), Object.fromEntries((q.get('f') || '').split(',').filter(Boolean).map(t => { const [k, v] = t.split(':'); return [k, v === undefined ? 1 : isNaN(+v) ? v : +v]; }))); } else Menu.title();
 if (q.has('bot') || test) await import('./bot.js');
