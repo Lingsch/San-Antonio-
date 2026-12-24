@@ -6,7 +6,7 @@ import { U } from './wf/js/toon.js';
 import { FLAGS } from './flags.js';
 import { CU, farMat, farLeafMat, horizonMat } from './citymat.js';
 import { geoOf, Squares, Stream } from './stream.js';
-const T1 = 384, T2 = 1536, tiles = new Map(), asked = new Map(); let W = null, open = false, near = null, tile = null, t = 0; export const Far = { tiles, most: 1750, on: true };
+const T1 = 384, T2 = 1536, tiles = new Map(), asked = new Map(); let W = null, open = false, shared = false, near = null, tile = null, t = 0; export const Far = { tiles, most: 1750, on: true };
 const mask = n => { const x = new THREE.DataTexture(new Uint8Array(n * n), n, n, THREE.RedFormat, THREE.UnsignedByteType); x.minFilter = x.magFilter = THREE.NearestFilter; x.unpackAlignment = 1; x.needsUpdate = true; return x; };
 Bus.on('square', q => { if (!near) near = CU.uNearM.value = mask(128); const i = (q.x + HALF) / 48 & 127, j = (q.z + HALF) / 48 & 127; near.image.data[j * 128 + i] = 255; near.needsUpdate = true; }); Bus.on('gone', q => { const i = (q.x + HALF) / 48 & 127, j = (q.z + HALF) / 48 & 127; near.image.data[j * 128 + i] = 0; near.needsUpdate = true; });
 const key = (i, j, b) => (b ? 'h' : 't') + i + ',' + j;
@@ -15,14 +15,14 @@ function heard(e) { const m = e.data; if (m.t === 'open') { open = true; return;
   try { const g = new THREE.Group(), n = m.big ? 32 : 8; g.position.set(m.x, 0, m.z); g.matrixAutoUpdate = false; g.updateMatrix(); if (m.solid) mesh(m.solid, m.big ? horizonMat : farMat, m.ti * n & 127, m.tj * n & 127, g); if (m.leaf) mesh(m.leaf, farLeafMat, m.ti * n & 127, m.tj * n & 127, g); G.farG.add(g); tiles.set(k, { g, i: m.ti, j: m.tj, big: m.big }); if (!m.big) mark(m.ti, m.tj, 255); } catch (err) { fail('far', err); } }
 function mark(i, j, v) { if (!tile) tile = CU.uTileM.value = mask(16); tile.image.data[(j & 15) * 16 + (i & 15)] = v; tile.needsUpdate = true; }
 function drop(k, q) { if (q.g) { q.g.removeFromParent(); for (const o of q.g.children) o.geometry.dispose(); if (!q.big) mark(q.i, q.j, 0); } tiles.delete(k); }
-export function openFar(streets, buildings, o, land) { if (!FLAGS.far || W) return; G.farG = new THREE.Group(); G.farG.matrixAutoUpdate = false; G.root.add(G.farG); if (!near) near = CU.uNearM.value = mask(128); mark(0, 0, 0); W = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); W.onmessage = heard; W.postMessage({ t: 'open', streets, buildings, land, past: o.past ?? 1, stage: o.stage || 0, sign: 64, far: 1, signs: o.signs, shells: FLAGS.art && FLAGS.shells ? 1 : 0 }, [streets, buildings, land].filter(Boolean)); }
-export const farBusy = () => !W || !open ? 1 : asked.size + (Far.left || 0);
+export function openFar(streets, buildings, o, land) { if (!FLAGS.far || W) return; G.farG = new THREE.Group(); G.farG.matrixAutoUpdate = false; G.root.add(G.farG); if (!near) near = CU.uNearM.value = mask(128); mark(0, 0, 0); if (o.oneWorker) { W = Stream.share(heard); shared = open = true; return; } W = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); W.onmessage = heard; W.postMessage({ t: 'open', streets, buildings, land, past: o.past ?? 1, stage: o.stage || 0, sign: 64, far: 1, signs: o.signs, shells: FLAGS.art && FLAGS.shells ? 1 : 0 }, [streets, buildings, land].filter(Boolean)); }
+export const farBusy = () => !W || !open || Far.left === undefined ? 1 : asked.size + Far.left;
 export function farAgain(o) { if (!W) return; W.postMessage({ t: 'world', ...o }); for (const [k, q] of [...tiles]) drop(k, q); asked.clear(); }
 // nearest first; both kinds take turns, so that there is a skyline soon
 export function farTick() {
   if (!open) return; const x = G.eye.x + HALF, z = G.eye.z + HALF, V = G.viewNow || G.farView || 1600, R1 = Math.min(V, Far.most), want = []; Far.left = 0;
   for (const [T, R, big] of [[T1, R1, 0], [T2, V > Far.most ? V : 0, 1]]) { if (!R) continue; const i0 = Math.floor((x - R) / T), i1 = Math.floor((x + R) / T), j0 = Math.floor((z - R) / T), j1 = Math.floor((z + R) / T), N = Math.ceil(2 * HALF / T); for (let j = Math.max(0, j0); j <= Math.min(N - 1, j1); j++) for (let i = Math.max(0, i0); i <= Math.min(N - 1, i1); i++) { const cx = Math.max(i * T - x, x - (i + 1) * T, 0), cz = Math.max(j * T - z, z - (j + 1) * T, 0), d = Math.sqrt(cx * cx + cz * cz); if (d > R) continue; const k = key(i, j, big); if (!tiles.has(k) && !asked.has(k)) want.push([big ? d * .35 + 500 : d, i, j, big, k]); } }
-  Far.left = want.length; if (want.length && asked.size < 2) { want.sort((a, b) => a[0] - b[0]); for (const q of want.slice(0, 2 - asked.size)) { asked.set(q[4], 1); W.postMessage({ t: 'far', ti: q[1], tj: q[2], big: q[3] }); } }
+  Far.left = want.length; const most = shared ? Stream.busy() > 3 ? 0 : 1 : 2; if (want.length && asked.size < most) { want.sort((a, b) => a[0] - b[0]); for (const q of want.slice(0, most - asked.size)) { asked.set(q[4], 1); W.postMessage({ t: 'far', ti: q[1], tj: q[2], big: q[3] }); } }
   for (const [k, q] of [...tiles]) { const T = q.big ? T2 : T1, R = (q.big ? V : R1) + T * .7, cx = Math.max(q.i * T - x, x - (q.i + 1) * T, 0), cz = Math.max(q.j * T - z, z - (q.j + 1) * T, 0); if (cx * cx + cz * cz > R * R || q.big && V <= Far.most) drop(k, q); }
 }
 // from the air you see further

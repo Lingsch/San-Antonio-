@@ -32,3 +32,5 @@ export const hyp = (x, z) => Math.sqrt(x * x + z * z);
 // the clock: S.clock counts game minutes since day 1, midnight
 export const clockText = (c = S.clock) => { const m = Math.floor(c % 1440), h = Math.floor(m / 60), q = m % 60; return ((h + 11) % 12 + 1) + ':' + String(q).padStart(2, '0') + (h < 12 ? ' am' : ' pm'); };
 export const WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+// a picture that never changes again: its copy in the page's memory goes once the graphics card has it
+X.slim = t => { t.onUpdate = () => { const d = t.source.data; if (d && d.data) t.source.data = { width: d.width, height: d.height, depth: d.depth, data: null }; t.onUpdate = null; }; return t; };

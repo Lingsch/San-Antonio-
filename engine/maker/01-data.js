@@ -13,6 +13,14 @@ function roundLine(P, most = 14) {
   }
   Q.push(P[n * 2 - 2], P[n * 2 - 1]); return !ch || Q.length > 500 ? P : Float32Array.from(Q);
 }
+// Lists by square, kept small: add(square, id) as often as you like, then done(what an id stands for). list(square) gives them in the order they came in
+class Cells {
+  constructor() { this.c = new Float64Array(4096); this.v = new Int32Array(4096); this.n = 0; this.L = new Map(); }
+  add(c, id) { if (c < 0) return; if (this.n === this.v.length) { const a = new Float64Array(this.n * 2), b = new Int32Array(this.n * 2); a.set(this.c); b.set(this.v); this.c = a; this.v = b; } this.c[this.n] = c * 2097152 + this.n; this.v[this.n++] = id; }
+  done(of, most = 1500) { const n = this.n, k = this.c.slice(0, n).sort(), ids = new Int32Array(n), cs = new Uint32Array(n), at = new Uint32Array(n + 1); let m = 0; for (let i = 0; i < n; i++) { const c = Math.floor(k[i] / 2097152); ids[i] = this.v[k[i] - c * 2097152]; if (!m || cs[m - 1] !== c) { cs[m] = c; at[m++] = i; } } at[m] = n; this.cs = cs.slice(0, m); this.at = at.slice(0, m + 1); this.ids = ids; this.c = this.v = null; this.of = of; this.most = most; return this; }
+  list(c) { let l = this.L.get(c); if (l !== undefined) return l; const S = this.cs; let a = 0, b = S.length - 1; while (a <= b) { const m = (a + b) >> 1; if (S[m] < c) a = m + 1; else if (S[m] > c) b = m - 1; else { l = []; for (let j = this.at[m]; j < this.at[m + 1]; j++) l.push(this.of(this.ids[j])); if (this.L.size > this.most) this.L.clear(); this.L.set(c, l); return l; } } return NONE; }
+  get(c) { const l = this.list(c); return l === NONE ? undefined : l; }
+}
 const NONE = [], needScript = (src, n = 3) => new Promise((ok, no) => { const q = document.createElement('script'); q.src = src; q.onload = ok; q.onerror = () => { q.remove(); n > 0 ? setTimeout(() => needScript(src, n - 1).then(ok, no), 1200) : no(new Error('The map did not come through. Check the connection and try again.')); }; document.head.append(q); });
 // a big file on its way: say so, and keep the bar moving
 const fetchMap = async (src, t) => { const e = typeof UI !== 'undefined' && UI.el || {}, b = e.lbar, x = e.ltext; let v = .12; if (x) x.textContent = t; const k = setInterval(() => { v += (.88 - v) * .045; if (b) b.style.setProperty('--v', v); }, 300); try { await needScript(src); } finally { clearInterval(k); if (x) x.textContent = 'Unfolding the map'; } };
