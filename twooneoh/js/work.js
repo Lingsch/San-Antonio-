@@ -1,4 +1,5 @@
 // Jobs: what is open, asking for one, shifts and lateness, how well you do, pay, rises, and getting fired. No screen in here.
+import { offWork } from '../../people/data/calendar.js';
 import { host, T } from '../../people/host.js';
 import { People } from '../../people/maker.js';
 import { rng, hash } from '../../people/rng.js';
@@ -30,7 +31,7 @@ export function judge(who, q, answers = 0) { const m = mine(who), why = [], miss
 export function hire(who, q) { const m = mine(who); (People.state().taken ||= {})[q.id] = who; const S0 = q.shift, wk = (S0.every ? 7 / S0.every : S0.days.length) * (S0.e - S0.s), j = { id: 'j' + Math.floor(now()) + m.jobs.length, oid: q.id, bld: q.bld, firm: q.firm, slot: q.slot, job: q.job, rank: q.rank, title: q.title, name: q.name, trade: q.trade, pay: q.pay, shift: S0, week: Math.round(wk * 10) / 10, since: today(), perf: 55, warn: 0, owed: 0, hours: 0, days: 0, last: null, boss: People.staff(q.bld, q.firm).filter(x => x.id).sort((a, b) => b.rank - a.rank)[0]?.id || null }; m.jobs.push(j); const t = nextStart(j); j.first = t; host.emit('hired', { who, job: j }); finish(who, 'findwork'); tell(`You've got the job. You start ${T.day(t) === today() ? 'today' : T.day(t) === today() + 1 ? 'tomorrow' : T.date(t).split(',')[0]} at ${T.clock(t)}.`); return j; }
 export function quit(who, id, why = 'quit') { const m = mine(who), i = m.jobs.findIndex(j => j.id === id); if (i < 0) return; const [j] = m.jobs.splice(i, 1); delete (People.state().taken || {})[j.oid]; m.past.unshift({ ...j, end: today(), why }); if (m.past.length > 12) m.past.length = 12; if (why === 'fired') m.fired = (m.fired || 0) + 1; if (m.shift?.j === id) m.shift = null; if (j.boss) People.feel(j.boss, { like: why === 'fired' ? -10 : -4 }, why === 'fired' ? 'fired you' : 'you quit', who); host.emit(why === 'fired' ? 'fired' : 'quit', { who, job: j }); return j; }
 // ---------- the clock ----------
-const on = (j, d) => { const s = j.shift; return d >= T.day(j.first ?? 0) && (s.every ? (d + (s.off || 0)) % s.every === 0 : s.days.includes((d - 1) % 7)); };
+const on = (j, d) => { const s = j.shift; return !offWork(j.job, d) && d >= T.day(j.first ?? 0) && (s.every ? (d + (s.off || 0)) % s.every === 0 : s.days.includes((d - 1) % 7)); };
 export const startOn = (j, d) => (d - 1) * 1440 + j.shift.s * 60, lengthOf = j => (j.shift.e - j.shift.s) * 60;
 export function nextStart(j, from = now()) { for (let d = T.day(from) - 1; d < T.day(from) + 12; d++) { if (j.first === undefined && d <= T.day(from)) continue; if (j.first !== undefined ? !on(j, d) : !(j.shift.every ? (d + (j.shift.off || 0)) % j.shift.every === 0 : j.shift.days.includes((d - 1) % 7))) continue; const t = startOn(j, d); if (j.done === d) continue; if (t + lengthOf(j) - 30 > from && (j.first === undefined ? t > from + 180 : true)) return t; } return null; }
 // is it time to work here? { j, start, end, late } from half an hour before until half an hour before the end
