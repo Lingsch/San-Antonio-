@@ -1,8 +1,6 @@
 // Starts Last Flight Out: the city, the crowds, the glass, the title. ?job=store goes straight to work, ?test stops the clock for pictures.
 import { FLAGS } from '../../engine/flags.js';
-const q = new URLSearchParams(location.search); FLAGS.rooms = !q.has('norooms');
-import '../../things/index.js';
-import '../../art/index.js';
+const q = new URLSearchParams(location.search); if (q.has('norooms')) FLAGS.rooms = false; FLAGS.combat = false;
 import { start } from '../../engine/boot.js';
 import { G, S, X, Bus, onFrame } from '../../engine/core.js';
 import { Slider } from '../../engine/contracts.js';
@@ -24,9 +22,9 @@ const HOME = /^(house|apartments|duplex)$/;
 async function ids() { let known = false; try { known = /pub\s*\(|2e8|200000000/.test(await (await fetch(new URL('../../things/plans/ground.js', import.meta.url))).text()); } catch (e) { } const pub = id => known || id === undefined || id === null ? id : id >= 2e8 ? id - 100 : id >= 26000 && id < 40000 ? 3e8 + id - 26000 : id, k = X.K; if (!k || k.pubbed) return; k.pubbed = 1; const bc = k.buildChunk; k.buildChunk = function* (ci, ...a) { const r = yield* bc.call(this, ci, ...a), c = k.World.ch.get(ci); if (c) for (const B of c.blds) { B.id = pub(B.id); if (!HOME.test(B.kind)) B.enter = false; } return r; }; }
 if (FLAGS.rooms) { Bus.on('square', q => { if (q.blds.some(B => HOME.test(B.kind))) q.inn = 3; }); setInterval(() => { if (Stream.rooms === -1) Stream.rooms = G.low ? 48 : 72; }, 300); }
 const early = setInterval(() => { if (X.K) { clearInterval(early); ids(); } }, 5);
-const n = (k, d) => q.has(k) ? +q.get(k) : d, test = q.has('test');
+X.warByGame = 1; const n = (k, d) => q.has(k) ? +q.get(k) : d, test = q.has('test');
 await start({ at: { x: n('x', 15), z: n('z', 40), yaw: n('yaw', 3.42) }, clock: n('h', 19.2) * 60, past: 1, stage: 0, still: test, test, tex: n('tex', test ? 512 : undefined) });
-War.start({}); HUD.make(); HUD.show(false); Object.assign(window, { War, Crowd, Combat, FX, HUD, Game, Menu, L, Saves, P, cam, G, S, X });
+War.start({}); HUD.make(); await Saves.open(); HUD.show(false); Object.assign(window, { War, Crowd, Combat, FX, HUD, Game, Menu, L, Saves, P, cam, G, S, X });
 window.run = (k = 30, dt = 1 / 30) => { for (let i = 0; i < k; i++) sa.frame(dt); };
 if (q.has('job')) { await Game.begin({ job: q.get('job'), g: q.get('g') || 'm', store: q.get('store') || undefined, seed: n('seed', 7) }); if (q.has('at')) await Game.jump(q.get('at'), Object.fromEntries((q.get('f') || '').split(',').filter(Boolean).map(t => { const [k, v] = t.split(':'); return [k, v === undefined ? 1 : isNaN(+v) ? v : +v]; }))); } else Menu.title();
 if (q.has('bot') || test) await import('./bot.js');
