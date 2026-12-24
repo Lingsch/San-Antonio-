@@ -115,7 +115,7 @@ def arneson():
             q=[(s*W,inn(a),a),(s*W,inn(b),b),(s*W,deck(b)+.95,b),(s*W,deck(a)+.95,a)]; q=q if s<0 else q[::-1]; m.quad(*q,uv=[(p[2]/3,p[1]/3) for p in q]); i_=[(s*(W-.32),deck(a),a),(s*(W-.32),deck(b),b),(s*(W-.32),deck(b)+.95,b),(s*(W-.32),deck(a)+.95,a)]; i_=i_ if s>0 else i_[::-1]; m.quad(*i_,uv=[(p[2]/3,p[1]/3) for p in i_]); t=[(s*W,deck(a)+.95,a),(s*W,deck(b)+.95,b),(s*(W-.32),deck(b)+.95,b),(s*(W-.32),deck(a)+.95,a)]; m.quad(*(t if s<0 else t[::-1]))
         if abs(a)<=9.4 and abs(b)<=9.4: m.quad((W,inn(a),a),(W,inn(b),b),(-W,inn(b),b),(-W,inn(a),a),uv=((0,a/3),(0,b/3),(.9,b/3),(.9,a/3)))
         m.surf('saltillo',0xb98a68); m.quad((-W,deck(b),b),(W,deck(b),b),(W,deck(a),a),(-W,deck(a),a),uv=((0,b/1.8),(1.5,b/1.8),(1.5,a/1.8),(0,a/1.8))); m.surf('rubble',ST)
-    for j in range(14): a=-L+j*2*L/14; b=a+2*L/14; h=max(deck(a),deck(b)); sol(m,-W+.32,W-.32,a,b,h-.9,h,'step'); [sol(m,*sorted((s*W,s*(W-.32))),a,b,h-.9,h+.95) for s in(-1,1)]
+    for j in range(28): a=-L+j*L/14; b=a+L/14; h=max(deck(a),deck(b)); sol(m,-W+.32,W-.32,a,b,h-.7,h,'hang'); [sol(m,*sorted((s*W,s*(W-.32))),a,b,h-.7,h+.95,'hang') for s in(-1,1)]      # hang: the lower edge is meant (land.js), heads fit under it on the stairs beside it
     m.pop()
     # ---- strings of paper flags and of lamps from bank to bank
     cols=[0xd8427a,0xe8a02c,0x2f8f8a,0x7a4aa0,0xc83a30,0x3a78c0,0x5aa04a]

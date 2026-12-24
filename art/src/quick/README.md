@@ -8,6 +8,7 @@
 - `python3 shader.py` compiles the city's materials in every form in ten seconds and prints what is wrong with them. Run it before you publish whenever shader code was touched (`art/age.js`, `art/gloss.js`, `art/glass.js`, `engine/citymat.js`).
 - `node river.mjs x0 z0 x1 z1`: the River Walk step by step, with the exact ground beside it, for `m_river.py`. After a change of the ground: run it again, then `python3 m_river.py`, `node pack.mjs bld bld_river_0 ...` and `node landdata.mjs`.
 - `python3 passage.py STREET`: is there a way through along both sides of the River Walk, and if not, what stands in it (the top of the file says how to lay out the street). Six places stay closed because a house stands on the water there: near (-436, 83), (-276, 50), (-304, 71), (-278, 63), (-202, 202) and (-322, 358).
+- `python3 climb.py [PLACES.json]`: can one get up and down every flight of stairs of the River Walk and over every footbridge (29 ways, reads the raw models after `m_river.py`; `python3 m_river.py --places FILE` writes the list of places). It gives the ways themselves in `/tmp/climb_ways.json`.
 - `python3 doors.py`: does anything of a dressed house downtown stand in its own front door.
 
 The last look belongs to the real thing: `/art/look/` and the game.
