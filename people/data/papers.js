@@ -1,0 +1,33 @@
+// Papers and licenses. study: hours with the book or in class. skill: what the test asks for, and how much of it. days: how long until it is in your hand.
+const P = (id, n, from, cost, study, days, skill, d) => ({ id, n, from, cost, study, days, skill, d });
+export const PAPER_LIST = [
+  P('driver', "Driver's license", 'the state license office', 33, 4, 1, { cars: 5 }, 'A written test, an eye test and twenty minutes with an examiner.'),
+  P('motorcycle', 'Motorcycle license', 'the state license office', 250, 12, 1, { motorcycles: 8 }, 'A weekend course in a parking lot, then the test.'),
+  P('truck', 'Truck license', 'the state license office', 1900, 60, 5, { trucks: 18 }, 'Classroom, a permit, a physical, and a road test with a trailer.'),
+  P('boatcard', 'Boat card', 'Parks and Wildlife', 25, 5, 1, { boats: 3 }, 'A one-day class. Which side to pass on, and who has the right of way.'),
+  P('pilot', 'Private pilot', 'a flight examiner at Stinson', 12500, 90, 10, { planes: 25 }, 'Lessons, solo hours, a written test and a check ride.'),
+  P('instrument', 'Instrument rating', 'a flight examiner at Stinson', 9500, 70, 7, { planes: 40, weather: 20 }, 'Flying by the dials, with a hood over your eyes.'),
+  P('commercial', 'Commercial pilot', 'a flight examiner at Stinson', 14000, 90, 7, { planes: 60 }, 'You may be paid to fly.'),
+  P('helicopter', 'Helicopter rating', 'a flight examiner at Stinson', 18000, 80, 7, { helicopters: 30 }, 'Everything again, standing still in the air.'),
+  P('foodhandler', 'Food handler card', 'the health department', 10, 2, 0, {}, 'Two hours online. Wash your hands, watch the temperature.'),
+  P('foodmanager', 'Food manager certificate', 'the health department', 110, 12, 2, { managing: 8 }, 'A class and a test. Every kitchen needs one person who has it.'),
+  P('liquor', 'Liquor permit', 'the state alcohol commission', 4200, 6, 21, {}, 'Forms, a sign in the window, and nobody on the block objecting.'),
+  P('seller', 'Alcohol seller card', 'the state alcohol commission', 12, 2, 0, {}, 'Whom not to serve, and how to say so.'),
+  P('contractor', "Contractor's license", 'the city', 350, 20, 7, { framing: 40, managing: 20 }, 'Insurance, references, and a test on the code.'),
+  P('electrician', "Electrician's license", 'the state', 380, 40, 7, { wiring: 45 }, 'Four years as an apprentice, or a very good test.'),
+  P('plumber', "Plumber's license", 'the state', 400, 40, 7, { plumbing: 45 }, 'The written part is easy. The bench is not.'),
+  P('teaching', 'Teaching certificate', 'the state', 900, 80, 14, { teaching: 25, reading: 25 }, 'A degree or a year of evening classes, then the exam.'),
+  P('nursing', 'Nursing license', 'the state board of nursing', 1400, 160, 14, { nursing: 35, medicine: 15 }, 'School, clinical hours, one long exam.'),
+  P('medicine', 'Medical license', 'the state medical board', 9000, 600, 28, { medicine: 60, surgery: 15 }, 'Years. There is no short way.'),
+  P('law', 'Law license', 'the state bar', 4800, 400, 28, { law: 55, writing: 30 }, 'Law school, then two days of questions.'),
+  P('realtor', 'Real estate license', 'the state real estate commission', 1100, 60, 7, { realestate: 15, law: 5 }, 'One hundred and eighty hours of class, and most people pass on the second try.'),
+  P('guard', 'Security guard card', 'the state', 75, 8, 3, {}, 'A day of class, prints, and a clean record.'),
+  P('peace', 'Peace officer', 'the academy', 0, 240, 28, { law: 15, stamina: 20 }, 'Thirty weeks for most. The academy pays you while you are there.'),
+  P('fire', 'Firefighter-paramedic', 'the fire academy', 0, 240, 28, { firefighting: 20, firstaid: 25, strength: 25 }, 'Ladders in the morning, books in the afternoon.'),
+  P('huntfish', 'Hunting and fishing license', 'Parks and Wildlife', 68, 1, 0, {}, 'Good until the end of August.'),
+  P('business', 'Business permit', 'the city', 160, 1, 3, {}, 'A name, an address and a tax number.'),
+  P('vendor', 'Vendor permit', 'the city', 210, 1, 5, {}, 'Lets you sell from a cart or a truck, where the map says you can.'),
+  P('building', 'Building permit', 'the city', 180, 0, 5, {}, 'One for each big job. The inspector comes at the end.'),
+  P('handgun', 'Handgun permit', 'the state', 40, 6, 14, { handguns: 10 }, 'A class, a range test and a clean record.'),
+];
+export const PAPERS = Object.fromEntries(PAPER_LIST.map(p => [p.id, p]));
