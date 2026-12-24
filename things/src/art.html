@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#cfc8ba;font:12px sans-serif}canvas{display:block}div{display:inline-block;margin:6px;vertical-align:top}</style><body><script type="module">
+import { ART, DROPS, paintArt, paintDrop } from '../view/art.js';
+const N = 300; for (let i = 0; i < ART.length; i++) { const d = document.createElement('div'), c = document.createElement('canvas'); c.width = c.height = N; for (const _ of paintArt(c, i)); d.append(c, i + ' ' + ART[i].n); document.body.append(d); }
+for (let i = 0; i < DROPS.length; i++) { const d = document.createElement('div'), c = document.createElement('canvas'); c.width = 600; c.height = 219; for (const _ of paintDrop(c, i)); d.append(c, i + ' ' + DROPS[i].n); document.body.append(d); }
+window.READY = 1;
+</script>

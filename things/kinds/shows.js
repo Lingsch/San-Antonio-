@@ -1,0 +1,46 @@
+// Cinemas, theaters and museums: what stands in them that no other room has.
+//   pic   [x, y, z, w, h] where a picture is laid on the model (view/screens.js): films, posters, paintings, painted scenery
+import { K, family } from './core.js';
+import { WOOD } from './home.js';
+family('prop');
+const S = (id, n, s, kg, mat, p, uses, tags, more) => K(id, n, s, kg, mat, p, uses, tags, more), snack = (id, n, s, kg, p, kind, f, t, more) => K(id, n, s, kg, 'card', p, kind === 'drink' ? 'drink' : 'eat', 'food ' + kind, { food: { kind, fill: f[0], wet: f[1], days: f[2], cold: f[3], parts: f[4], raw: 0, ...t }, ...more });
+snack('popcorn_tub', 'Tub of popcorn', [.17, .21, .17], .2, 7.5, 'snack', [8, -5, 2, 3, 4], { salt: 3, fat: 2, crisp: 3 });
+snack('soda_cup', 'Fountain drink', [.095, .22, .095], .6, 4.5, 'drink', [3, 22, .3, 2, 3], { sweet: 5 }, { tints: [0xb0282c, 0x2f6fae, 0x2f8f4e] });
+snack('nachos', 'Tray of nachos', [.22, .08, .17], .3, 6.5, 'snack', [14, -4, .2, 1, 3], { salt: 3, fat: 3, crisp: 3, hot: 2 });
+S('movie_ticket', 'Ticket', [.15, .002, .065], .003, 'paper', 9.5, 'read', 'paper small');
+S('ticket_kiosk', 'Ticket machine', [.66, 1.66, .48], 62, 'machine', 2400, 'tickets', 'theater', { fix: 'floor', pow: 90, plug: 1, lamp: [1.3, 1.6, 0x9fd0ff, .6] });
+S('poster_frame', 'Movie poster', [.86, 1.26, .07], 9, 'steel', 140, 'look', 'theater wall', { fix: 'wall', wall: .95, pic: [0, .63, .036, .74, 1.1], lamp: [1, 1.8, 0xfff0d8, .5] });
+S('hall_sign', 'Sign', [.96, .3, .06], 3, 'steel', 60, 'look', 'theater sign', { wall: 2.35, sign: { y: .15, w: .86, h: .2, z: .031 }, tints: [0x2a2c30, 0x7a1f26, 0x1f3a5a] });
+S('wall_sconce', 'Wall lamp', [.2, .36, .16], 1.6, 'brass', 64, 'switch', 'theater restaurant light', { fix: 'wall', wall: 1.95, wired: 1, lamp: [.24, 3.4, 0xffc88a, .9] });
+S('ring_lamp', 'Ring lamp', [1.3, .9, 1.3], 7, 'brass', 420, 'switch', 'theater museum light', { ceil: 1, wired: 1, lamp: [.1, 6.5, 0xffe6c0, 1.5] });
+S('track_light', 'Track lights', [1.5, .28, .16], 2.4, 'steel', 130, 'switch', 'museum store light', { ceil: 1, wired: 1, lamp: [.04, 5.6, 0xfff4e4, 1.5] });
+S('stage_spot', 'Spotlight', [.3, .5, .42], 6, 'steel', 260, 'switch', 'theater music light', { ceil: 1, wired: 1, lamp: [.1, 7, 0xfff0d0, 1.7], tints: [0x24262a] });
+S('footlights', 'Footlights', [1.2, .12, .16], 4, 'steel', 140, 'switch', 'theater light', { wired: 1, lamp: [.1, 3, 0xffd9a0, .9] });
+S('stage_block', 'Stage platform', [2.4, .8, 2], 140, 'wood', 780, 'climb', 'theater music', { fix: 'floor', top: 1, walk: 1 });
+S('stage_step', 'Stage step', [1.2, .2, .36], 14, 'wood', 60, 'climb', 'theater', { fix: 'floor', walk: 1, stack: 1 });
+for (let i = 1; i < 5; i++) S('stage_curtain' + i, 'Stage curtain', [2.4, 2.72, .3], 30, 'fabric', 640, 'curtaincall', 'theater', { fix: 'wall', shuts: 1, tints: [0x8a1a26, 0x1f3a6a, 0x3a2a5a] });
+S('stage_valance', 'Curtain valance', [2.4, .56, .34], 9, 'fabric', 180, 'look', 'theater', { ceil: 1, tints: [0x8a1a26, 0x1f3a6a, 0x3a2a5a] });
+S('backdrop', 'Painted backdrop', [6.6, 2.5, .1], 40, 'fabric', 520, 'look', 'theater art', { fix: 'wall', pic: [0, 1.25, .03, 6.5, 2.38] });
+S('round_sofa', 'Round sofa', [1.9, .84, 1.9], 72, 'fabric', 980, 'sit', 'theater hotel seating', { seat: [0, 1, 2, 3, 4, 5].map(i => [Math.sin(i * 1.0472) * .62, .44, Math.cos(i * 1.0472) * .62, i * 1.0472]), tints: [0x7a1f26, 0x2a4a5a, 0x5a4a6a] });
+// ---------- museums ----------
+S('painting', 'Painting', [1.34, 1.02, .05], 7, 'wood', 1900, 'look', 'museum art rich', { wall: 1.05, pic: [0, .51, .012, 1.16, .84], tints2: [0xb8892e, 0x4a2f1c, 0x24262a, 0xe8e2d2], art: 1 });
+S('painting_tall', 'Painting', [.94, 1.26, .05], 6, 'wood', 1700, 'look', 'museum art rich', { wall: .95, pic: [0, .63, .012, .76, 1.08], tints2: [0xb8892e, 0x4a2f1c, 0x24262a, 0xe8e2d2], art: 1 });
+S('painting_small', 'Small painting', [.66, .54, .04], 2.4, 'wood', 420, 'look', 'museum art living', { wall: 1.3, pic: [0, .27, .01, .54, .42], tints2: [0x4a2f1c, 0xb8892e, 0x24262a], art: 1 });
+S('painting_huge', 'Large painting', [3, 1.98, .08], 31, 'wood', 9800, 'look', 'museum art', { wall: .75, pic: [0, .99, .018, 2.8, 1.78], tints2: [0xb8892e, 0x24262a], art: 1 });
+S('exhibit_label', 'Label', [.17, .12, .01], .1, 'card', 4, 'read', 'museum small', { wall: 1.28 });
+S('info_panel', 'Information panel', [.96, 1.75, .34], 21, 'steel', 340, 'read', 'museum', { tints2: [0xb8322a, 0x1e6a6a, 0x3a4a7a, 0xb8782a] });
+S('donation_box', 'Donation box', [.42, 1.22, .42], 24, 'glass', 260, 'open', 'museum', { in: { l: 20, n: 1, door: 'lid', only: 'money', lock: 2 } });
+S('museum_bench', 'Gallery bench', [1.7, .46, .62], 38, 'leather', 480, 'sit', 'museum seating', { seat: [[-.55, .46, .02, 0], [0, .46, .02, 0], [.55, .46, .02, 0]], tints: [0x2a2622, 0x6a3a24, 0x5a6064] });
+S('plinth', 'Plinth', [.56, 1, .56], 60, 'stone', 140, 'look', 'museum art', { top: 1, tints: [0xf0ece2, 0x2c2e31] });
+S('dino_skeleton', 'Dinosaur skeleton', [6.6, 3.1, 1.7], 900, 'stone', 98000, 'look', 'museum', { fix: 'floor', thin: 1 });
+S('sea_turtle', 'Fossil sea turtle', [2.1, .9, 1.7], 210, 'stone', 31000, 'look', 'museum', { fix: 'floor' });
+S('ammonite', 'Ammonite', [.42, .4, .16], 9, 'stone', 380, 'look', 'museum decor'); S('geode', 'Geode', [.34, .28, .28], 8, 'stone', 240, 'look', 'museum decor'); S('meteorite', 'Iron meteorite', [.46, .3, .36], 70, 'iron', 8800, 'look', 'museum');
+S('arrowheads', 'Board of arrowheads', [.62, .46, .04], 2, 'wood', 190, 'look', 'museum decor', { wall: 1.3 }); S('butterflies', 'Case of butterflies', [.62, .46, .05], 1.6, 'glass', 160, 'look', 'museum decor', { wall: 1.3 });
+S('olla', 'Clay olla', [.38, .36, .38], 4.6, 'clay', 220, 'look', 'museum decor kitchen', { tints: [0xb8683a, 0x9a5a3a, 0xc88a5a] }); S('metate', 'Grinding stone', [.5, .22, .32], 19, 'stone', 160, 'look', 'museum kitchen'); S('spurs', 'Pair of spurs', [.24, .1, .22], .9, 'steel', 280, 'look', 'museum ranch');
+S('mission_bell', 'Mission bell', [1.1, 1.75, .8], 240, 'brass', 6200, 'ringbell', 'museum church', { fix: 'floor' });
+S('bronze_horse', 'Bronze horse', [.94, .86, .32], 46, 'brass', 5400, 'look', 'museum art rich'); S('marble_head', 'Marble head', [.32, .54, .34], 38, 'stone', 3900, 'look', 'museum art rich');
+S('steel_art', 'Steel sculpture', [1.6, 2.5, 1.2], 410, 'steel', 14000, 'look', 'museum art', { fix: 'floor', tints: [0xb8322a, 0x1f4a8a, 0xe8b02c] }); S('stone_art', 'Stone sculpture', [1.1, 1.7, .9], 520, 'stone', 8800, 'look', 'museum art', { fix: 'floor' });
+S('mobile_art', 'Hanging mobile', [2.4, 1.3, 2.4], 12, 'steel', 4200, 'look', 'museum art', { ceil: 1 }); S('planets', 'Model of the planets', [3.4, 1.2, 3.4], 30, 'steel', 5200, 'look', 'museum kids', { ceil: 1 });
+S('rocket_model', 'Model rocket', [.96, 3, .96], 88, 'steel', 2600, 'look', 'museum kids', { fix: 'floor' }); S('wagon', 'Freight wagon', [2, 2.5, 3.9], 620, 'wood', 7400, 'look', 'museum ranch', { fix: 'floor' });
+S('loom', 'Loom', [1.5, 1.72, 1.3], 74, 'wood', 1400, 'look', 'museum', { tints: WOOD }); S('fiesta_gown', 'Fiesta gown', [1.7, 1.86, 2.6], 48, 'fabric', 21000, 'look', 'museum local', { tints: [0x2a6aa8, 0xa82a4a, 0x2a8a5a, 0x7a3a9a] });
+S('gear_wall', 'Wall of gears', [2.4, 1.7, .26], 60, 'plastic', 900, 'turngears', 'museum kids', { fix: 'floor' }); S('plasma_ball', 'Plasma ball', [.34, .48, .34], 4, 'glass', 160, 'switch', 'museum kids', { pow: 30, plug: 1, lamp: [.3, 2, 0xb07aff, .8] }); S('bubble_table', 'Water table', [1.7, .86, 1], 120, 'plastic', 1300, 'splashabout', 'museum kids', { fix: 'floor', liq: 60 });

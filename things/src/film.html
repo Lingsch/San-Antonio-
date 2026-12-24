@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>Films and programs</title><style>body{margin:0;background:#222;color:#eee;font:12px sans-serif;display:flex;flex-wrap:wrap;gap:4px}div{width:240px}canvas{display:block}</style><script type="module">
+// every scene of every film and program, and the posters: things/src/film.html?t=2.2
+import { FILMS, SHOWS, paint, poster } from '../view/film.js';
+const t = +(new URLSearchParams(location.search).get('t') || 2.2), only = new URLSearchParams(location.search).get('only');
+const add = (n, w, h, fn) => { const d = document.createElement('div'), c = document.createElement('canvas'); d.style.width = w + 'px'; c.width = w; c.height = h; d.append(c, n); document.body.append(d); fn(c.getContext('2d'), w, h); };
+const seen = new Set(); if (only !== 'posters') for (const f of [...FILMS, ...Object.values(SHOWS)]) { let q = 0; f.S.forEach(([len, fn], i) => { if (!seen.has(fn)) { seen.add(fn); add(f.id + ' ' + i, 240, 135, (g, w, h) => paint(g, w, h, { ...f, S: [[len, fn]] }, Math.min(t, len - .4))); } q += len; }); }
+if (only !== 'scenes') for (const f of FILMS) add(f.id, 170, 250, (g, w, h) => poster(g, 0, 0, w, h, f));
+window.READY = 1;
+</script>
