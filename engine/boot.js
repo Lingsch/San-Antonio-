@@ -1,6 +1,6 @@
 // Starts everything: the picture, the city, you in it, and the clock. A game calls start({ ... }) once and builds on what it gets back.
 import * as THREE from './three.js';
-import { G, S, X, Bus, runStep, runFrame, onFrame, onStep, fail, clamp, lerp, wrapA, setState } from './core.js';
+import { Meter, G, S, X, Bus, runStep, runFrame, onFrame, onStep, fail, clamp, lerp, wrapA, setState } from './core.js';
 import { FLAGS } from './flags.js';
 import { City, Ents, Slider, Save, Act, Cam, Input } from './contracts.js';
 import * as SM from './citymat.js';
@@ -21,10 +21,12 @@ import './cars.js';
 import './glow.js';
 import './craft.js';
 import './under.js';
+import { Work, work, bite } from './work.js';
 import './map.js';
 import { putCars } from './save.js';
 import { startNoise } from './noise.js';
 import { Traffic } from './traffic.js';
+import './faraway.js';
 import { Cars } from './contracts.js';
 import './mats.js';
 import { loadParts, Parts } from './parts.js';
@@ -54,15 +56,17 @@ export function shift(x, z) { const ox = Math.round(x / 512) * 512, oz = Math.ro
 export const Time = { rate: 1, step: 1 / 30, acc: 0, scale: 1 };      // rate: game minutes for every real 2 seconds at 1 (a 48-minute day)
 Slider.add({ id: 'day', group: 'World', name: 'Minutes in a day', min: 12, max: 240, step: 6, value: 48 });
 let lastHour = -1, lastDay = -1; onStep(dt => { if (G.menu || !S.clock && S.clock !== 0) return; S.clock += dt * 1440 / ((Slider.get('day') || 48) * 60) * Time.rate; const h = Math.floor(S.clock / 60), d = Math.floor(S.clock / 1440); if (h !== lastHour) { if (lastHour >= 0) Bus.emit('hour', h % 24); lastHour = h; } if (d !== lastDay) { if (lastDay >= 0) Bus.emit('day', d + 1); lastDay = d; } }, 5);
+// nothing may ever be nowhere: a place that is not a number would make every loop over the map endless and take the whole page down. Whatever got lost goes back to where it last was
+const good = { x: 0, y: 0, z: 0 }; let goodT = 0; onStep(dt => { const c = P.car, ok = v => Math.abs(v) < 1e5; if (c && !(ok(c.x) && ok(c.y) && ok(c.z) && Number.isFinite(c.yaw + c.vx + c.vz))) { fail('lost', Error('the car you sit in is nowhere: ' + c.model)); Cars.leave('you', true); Cars.remove(c.id); P.x = P.y = P.z = NaN; } if (ok(P.x) && ok(P.y) && ok(P.z)) { if ((goodT -= dt) < 0) { goodT = 1; good.x = P.x; good.y = P.y; good.z = P.z; } } else { fail('lost', Error('you were nowhere')); teleport(good.x, good.z, Number.isFinite(P.yaw) ? P.yaw : 0); P.vx = P.vz = P.vy = 0; } if (!Number.isFinite(cam.yaw)) cam.yaw = 0; if (!Number.isFinite(cam.pitch)) cam.pitch = .1; for (const q of Cars.all()) if (!(ok(q.x) && ok(q.y) && ok(q.z))) { fail('lost', Error('a car was nowhere: ' + q.model)); Cars.remove(q.id); } }, 98);
 let was = 0; const stat = G.stat = { fps: 60, ms: 16, draw: 0, tri: 0, cpu: 0 };
 function loop() { requestAnimationFrame(loop); const now = performance.now(); if (G.capFps && now - was < 1000 / G.capFps - 2) return; const dt = clamp((now - was) / 1000, .001, .1); was = now; stat.ms += (dt * 1000 - stat.ms) * .06; stat.fps = 1000 / stat.ms; frame(dt); }
 export function frame(dt) {
   const t0 = performance.now(); G.dt = dt; G.time += dt; if (!G.menu || G.menuRuns) { Time.acc += dt * Time.scale; let n = 0; while (Time.acc >= Time.step && n++ < 5) { Time.acc -= Time.step; for (const e of Ents.all.values()) { e.px = e.x; e.py = e.y; e.pz = e.z; e.pyaw = e.yaw; } runStep(Time.step); inputDone(); } if (n >= 5) Time.acc = 0; }
   const a = G.menu ? 1 : clamp(Time.acc / Time.step, 0, 1); for (const e of Ents.all.values()) if (e.obj && !e.manual && e.px !== undefined) { e.obj.position.set(lerp(e.px, e.x, a), lerp(e.py, e.y, a), lerp(e.pz, e.z, a)); e.obj.rotation.y = e.pyaw + wrapA(e.yaw - e.pyaw) * a; }
-  G.inFrame = true; runFrame(dt, a); G.inFrame = false; pictureDone(!!G.menu && !G.menuRuns); shift(P.x, P.z); const v = P.car ? 14 : 2, dx = Math.sin(cam.yaw), dz = Math.cos(cam.yaw); follow(G.eye.x, G.eye.z, dx, dz); draw(); stat.cpu += (performance.now() - t0 - stat.cpu) * .06;
+  G.inFrame = true; runFrame(dt, a); G.inFrame = false; pictureDone(!!G.menu && !G.menuRuns); shift(P.x, P.z); const v = P.car ? 14 : 2, dx = Math.sin(cam.yaw), dz = Math.cos(cam.yaw); { const t = Meter.on ? performance.now() : 0; follow(G.eye.x, G.eye.z, dx, dz); if (t) Meter.note('(which squares)', performance.now() - t); } { const t = Meter.on ? performance.now() : 0; draw(); if (t) { Meter.note('(drawing)', performance.now() - t); Meter.picture(performance.now() - t0); } } stat.cpu += (performance.now() - t0 - stat.cpu) * .06;
 }
 export function draw() { const R = G.renderer; G.cam.updateMatrixWorld(true); U.uCamPos.value.setFromMatrixPosition(G.cam.matrixWorld); light(); X.before?.(); R.setRenderTarget(null); R.render(G.scene, G.cam); stat.draw = R.info.render.calls; stat.tri = R.info.render.triangles; }
 // for tests: go(x, z, yaw, hour) then look at the picture
 // runs the world on without drawing it (tests): seconds, and what to do before every step
 function sim(sec, fn) { const n = Math.round(sec / Time.step); for (let i = 0; i < n; i++) { fn?.(i); G.time += Time.step; for (const e of Ents.all.values()) { e.px = e.x; e.py = e.y; e.pz = e.z; e.pyaw = e.yaw; } runStep(Time.step); inputDone(); } G.eye.x = P.x; G.eye.z = P.z; return n; }
-window.sa = { ...(window.sa || {}), Parts, UI, sim, Cars, Traffic, Doors, farBusy, G, S, X, City, P, cam, Sky, Stream, Squares, Shadow, Time, Slider, Save, Act, Cam, Input, In, Ents, frame, draw, arrive, teleport, get K() { return K; }, async go(x, z, yaw = 0, o = {}) { if (o.hour !== undefined) S.clock = Math.floor(S.clock / 1440) * 1440 + o.hour * 60; await arrive(x, z, yaw); cam.pitch = o.pitch ?? .12; if (o.dist) { cam.want = cam.d = o.dist; } if (o.far) { const t = performance.now(); while (farBusy() && performance.now() - t < o.far * 1000) { farTick(); await new Promise(r => setTimeout(r, 30)); } } for (let i = 0; i < (o.n || 6); i++) { frame(1 / 30); landSquares(20); } return [stat.draw, stat.tri, Squares.size]; } };
+window.sa = { ...(window.sa || {}), Meter, Work, work, bite, Parts, UI, sim, Cars, Traffic, Doors, farBusy, G, S, X, City, P, cam, Sky, Stream, Squares, Shadow, Time, Slider, Save, Act, Cam, Input, In, Ents, frame, draw, arrive, teleport, get K() { return K; }, async go(x, z, yaw = 0, o = {}) { if (o.hour !== undefined) S.clock = Math.floor(S.clock / 1440) * 1440 + o.hour * 60; await arrive(x, z, yaw); cam.pitch = o.pitch ?? .12; if (o.dist) { cam.want = cam.d = o.dist; } if (o.far) { const t = performance.now(); while (farBusy() && performance.now() - t < o.far * 1000) { farTick(); await new Promise(r => setTimeout(r, 30)); } } for (let i = 0; i < (o.n || 6); i++) { frame(1 / 30); landSquares(20); } return [stat.draw, stat.tri, Squares.size]; } };
