@@ -1,7 +1,7 @@
 # The modelling bench for San Antonio's art, on Blender's Python (pip install bpy). Metres, +y up, front +z, base at y = 0.
 # A Model is a heap of parts. Every part has a colour (or a tint zone), maybe a surface from tiles/surf.py, and is shaded by what stands round it (ao.c).
 #   m=Model('veh_x'); m.col(0xb03a30); m.box((1,.5,2),(0,.25,0),bevel=.03); m.save()
-# Zones, kept in the alpha of the colour: 255 painted | 0..7 takes a tint (colour holds brightness/2) | 240 glass | 250 a sign: painted by day, lit by night | 251 chrome | 252 painted, stirs in the wind | 253 always shines | 254 shines by night
+# Zones, kept in the alpha of the colour: 255 painted | 0..7 takes a tint (colour holds brightness/2) | 8..15 the same, and stirs in the wind | 240 glass | 250 a sign: painted by day, lit by night | 251 chrome | 252 painted, stirs in the wind | 253 always shines | 254 shines by night
 import bpy, bmesh, math, random, ctypes, os, json, struct, sys
 import numpy as np
 from mathutils import Vector, Matrix, Euler, noise as MN
@@ -115,7 +115,7 @@ class Model:
         key=np.round(np.concatenate([P*2e3,N*24],1)).astype(np.int64); _,ix,inv=np.unique(key,axis=0,return_index=True,return_inverse=True); q=np.empty(len(ix),np.float32); nn=N[ix]/np.maximum(np.linalg.norm(N[ix],axis=1,keepdims=True),1e-6)
         _ao.ao(np.ascontiguousarray(P,np.float32),n,np.ascontiguousarray(Fc,np.int32),len(Fc),np.ascontiguousarray(P[ix],np.float32),np.ascontiguousarray(nn,np.float32),len(ix),rays,reach,reach*.004,-1e9 if floor is None else floor-.002,q); A=q[inv.ravel()]; o=0; out={}
         for p in s.parts:
-            m=len(p.P); a=A[o:o+m]; o+=m; c=p.C(p.P,p.N) if callable(p.C) else np.broadcast_to(p.C,(m,3)); k=1-strength*p.ao*(1-a); c=np.asarray(c,float)*np.stack([k**.86,k,k**.94],1) if p.zone in(PAINT,WIND) else np.asarray(c,float)*k[:,None] if p.zone<8 else np.asarray(c,float)
+            m=len(p.P); a=A[o:o+m]; o+=m; c=p.C(p.P,p.N) if callable(p.C) else np.broadcast_to(p.C,(m,3)); k=1-strength*p.ao*(1-a); c=np.asarray(c,float)*np.stack([k**.86,k,k**.94],1) if p.zone in(PAINT,WIND) else np.asarray(c,float)*k[:,None] if p.zone<16 else np.asarray(c,float)
             if p.U is not None: U=p.U*p.uvs
             elif p.layer:
                 S=METRES[p.layer]*p.uvs; an=np.abs(p.fn); X,Y,Z=p.P.T; up=an[:,1]>.72; sd=(an[:,0]>an[:,2])&~up; U=np.stack([np.where(up,X,np.where(sd,-Z*np.sign(p.fn[:,0]),X*np.sign(p.fn[:,2]+1e-9))),np.where(up,-Z,Y)],1)/S
