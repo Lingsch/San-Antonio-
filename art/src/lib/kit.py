@@ -136,8 +136,9 @@ class Model:
                 S=METRES[p.layer]*p.uvs; an=np.abs(p.fn); X,Y,Z=p.P.T; up=an[:,1]>.72; sd=(an[:,0]>an[:,2])&~up; U=np.stack([np.where(up,X,np.where(sd,-Z*np.sign(p.fn[:,0]),X*np.sign(p.fn[:,2]+1e-9))),np.where(up,-Z,Y)],1)/S
                 sl=(~up)&(an[:,1]>.12)      # on a slope the pattern runs up the slope
                 if sl.any(): h=np.maximum(np.hypot(p.fn[:,0],p.fn[:,2]),1e-6); t=np.where(sl,Y/np.maximum(h,.2),0); U[:,1]=np.where(sl,t/S,U[:,1])
+                if p.layer=='bark': U[:,1]*=.40      # furrows run up a trunk
             else: U=np.zeros((m,2))
-            out.setdefault(p.node,[]).append((p.P,p.N,np.clip(c,0,1),np.full(m,p.zone,np.uint8),np.full(m,255 if not p.layer else LAYERS.index(p.layer),np.uint8),U))
+            out.setdefault(p.node,[]).append((p.P,p.N,np.clip(c,0,1),np.full(m,p.zone,np.uint8),np.full(m,255 if not p.layer else 99 if p.layer=='card' else LAYERS.index(p.layer),np.uint8),U))
         s.out={}
         for k,L in out.items():
             P,N,C,Zn,Ly,U=[np.concatenate([l[i] for l in L]) for i in range(6)]; N=N/np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-6); key=np.concatenate([np.round(P*1e4),np.round(N*48),np.round(C*160),Zn[:,None],Ly[:,None],np.round(U*2048)],1).astype(np.int64); _,ix,inv=np.unique(key,axis=0,return_index=True,return_inverse=True); I=inv.ravel().reshape(-1,3); a=I[:,0]!=I[:,1]; b=I[:,1]!=I[:,2]; c=I[:,0]!=I[:,2]; I=I[a&b&c]

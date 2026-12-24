@@ -50,6 +50,26 @@ class Tree:
         if PP:
             V=np.concatenate(PP); N=np.concatenate(NN); B=np.concatenate(BB); F=np.concatenate(FF); m.tint(zone); p=raw(m,V,N,F,cast=False); p.C=np.repeat(np.clip(B[F.reshape(-1)]/2,0,1)[:,None],3,1); p.ao=.5
         return s
+    # The clumps as clusters of painted leaves on cards (leaves.py). cells: which clusters; cover: how many times over the outside of a clump is covered; size: a card against the clump; core: the dark inside;
+    # hang: 1 the twigs hang down; rr: how far out the cards sit. A card is lit as the round thing it belongs to, never as the flat one it is.
+    def cards(s,cells,cover=1.55,size=1.25,zone=LEAF,k=(.60,1.16),flat=.62,core=.62,top=-.85,dark=.52,hang=0,rr=(.56,.90),tilt=(8,78),only=None):
+        cover*=(1.12,.80,.42)[LV]; size*=(.80,1.06,1.52)[LV]; m=s.m; C_=s.C if only is None else only; Cc=np.array([c for c,_,_ in s.C]); mid=Cc.mean(0); lo=min(c[1]-r[1] for c,r,_ in s.C); hi=max(c[1]+r[1] for c,r,_ in s.C); R=max(np.linalg.norm((c-mid)[[0,2]])+r[0] for c,r,_ in s.C); Rv=np.array([R,max(.2,(hi-lo)*.6),R])
+        big=lambda P: nrmz((P-mid)/Rv+np.array([0,.14,0])); bright=lambda P,N: k[0]+(k[1]-k[0])*np.clip(.55*(P[:,1]-lo)/(hi-lo)+.45*(.5+.5*N[:,1]),0,1); at=lambda i,u,v: np.stack([1+(i%4+u)/4,(i//4+v)/4],-1); GRAY=.74
+        if core and LV<2:      # what one sees between the leaves: more leaves, in the dark
+            V0,F0=ico(1)
+            for c,r,_ in C_:
+                d=np.array([MN.noise(Vector(v*1.7+c)) for v in V0]); V=V0*(1+.22*d[:,None]); V[:,1]=np.where(V[:,1]<0,V[:,1]*flat,V[:,1]); P=c+V*r*core; N=nrmz(nrmz(V0/r)*.75+big(P)*.85); b=bright(P,N)*dark; m.tint(zone,1.,'card'); p=raw(m,P,N,F0); vi=F0.reshape(-1); p.C=np.repeat(np.clip(b[vi]/2/GRAY,0,1)[:,None],3,1); n=len(F0); o=s.r.uniform(.04,.56,(n,1,2)); T_=np.array([[0,0],[.40,.03],[.18,.38]])[None]; U=(o+T_).reshape(-1,2); p.U=at(np.full(n*3,10),U[:,0],U[:,1]); p.ao=.35
+        for i,(c,r,lf) in enumerate(C_):
+            rm=float((r[0]*r[1]*r[2])**(1/3)); W=size*rm*min(1,(1.05/rm)**.42); area=4*math.pi*((r[0]*r[1])**1.6+(r[0]*r[2])**1.6+(r[1]*r[2])**1.6)**(1/1.6)/3**(1/1.6); cnt=max(4,int(round(area/(W*W*.46)*cover*lf))); a=np.arange(cnt); y=1-2*(a+.5)/cnt; ph=a*2.39996+s.u(0,6); q=np.sqrt(1-y*y); D=nrmz(np.stack([q*np.cos(ph),y,q*np.sin(ph)],1)+s.r.uniform(-.16,.16,(cnt,3))); D=D[D[:,1]>top]; t=s.r.uniform(0,1,(len(D),1)); e=rr[0]+(rr[1]-rr[0])*t; P=c+D*r*e*np.where(D[:,1:2]<0,np.array([[1,flat,1]]),1); keep=np.ones(len(P),bool)
+            for c2,r2,_ in s.C:
+                if c2 is not c: keep&=(((P-c2)/(r2*.74))**2).sum(1)>1
+            P=P[keep]; D=D[keep]; t=t[keep]; K=len(P)
+            if not K: continue
+            th=np.radians(s.r.uniform(*tilt,(K,1))); T=nrmz(np.cross(D,s.r.normal(size=(K,3)))); Q=nrmz(D*np.cos(th)+T*np.sin(th)); ref=np.tile((0,1.,0),(K,1)) if hang else s.r.normal(size=(K,3)); A=nrmz(np.cross(ref,Q)+1e-6); B=np.cross(Q,A); h=W*.5*s.r.uniform(.80,1.18,(K,1)); fl=np.where(s.r.rand(K,1)<.5,-1.,1.); ci=np.array(cells)[s.r.randint(len(cells),size=K)]; jit=s.r.uniform(.88,1.12,K)
+            L=[(-1,-1,0),(1,-1,0),(1,1,0),(-1,1,0)]; F=[(0,1,2),(0,2,3)]
+            V=np.stack([P+A*h*x+B*h*yy+Q*h*z for x,yy,z in L],1); n=V.shape[1]; V=V.reshape(-1,3); N=nrmz(nrmz((V-c)/r)*.72+big(V)*.80); b=bright(V,N)*np.repeat(jit*(.70+.30*t[:,0]),n); Lx=np.array(L); U=at(np.repeat(ci,n),(.5+.496*np.tile(Lx[:,0],K)*np.repeat(fl[:,0],n)),(.5-.496*np.tile(Lx[:,1],K))); f=(np.arange(K)[:,None,None]*n+np.array(F)[None]).reshape(-1,3)
+            m.tint(zone,1.,'card'); p=raw(m,V,N,f,cast=False); vi=f.reshape(-1); p.C=np.repeat(np.clip(b[vi]/2/GRAY,0,1)[:,None],3,1); p.U=U[vi]; p.ao=.32
+        return s
     def done(s,seasons=None,title='',paint=None,bare=None):
         m=s.m; P=[dict(n='leaf',c=paint[0] if paint else '#4f7434')]+([dict(n='bloom',c=paint[1])] if paint and len(paint)>1 else []); m.meta.update(paint=P,title=title); 
         if seasons: m.meta['seasons']=seasons
@@ -64,7 +84,7 @@ def reg(*names):
         return fn
     return w
 BARK=dict(oak=0x7a6c5c,mesq=0x5c4a3e,elm=0x8a7f72,jun=0x8a6a56,pecan=0x8f8474,myrtle=0xb89a80,cypress=0x9a7a64,palm=0x9a8a72)
-def bark(t,c,uv=1.4): t.m.surf('bark',c,uv)
+def bark(t,c,uv=1.4): t.m.surf('bark',c,uv*.52)
 def roots(t,r,n=5,h=.35):
     if LV: return
     for i in range(n): a=TAU*i/n+t.u(-.3,.3); t.m.tube([(math.cos(a)*r*.5,h,math.sin(a)*r*.5),(math.cos(a)*r*1.05,h*.35,math.sin(a)*r*1.05),(math.cos(a)*r*1.7,-.04,math.sin(a)*r*1.7)],lambda q:r*.42*(1-q*.62),n=5,caps=False)
@@ -78,7 +98,7 @@ def liveoak(name,v):
     k=(4,5,6)[v]
     for i in range(k):
         a=TAU*i/k+t.u(-.35,.35); d=R*t.u(.34,.44); y=H+R*t.u(.40,.50); e=(math.cos(a)*d,y,math.sin(a)*d); t.limb((0,H*.92,0),(e[0]*.9,y-.1,e[2]*.9),r*.38,r*.12,3,.12,5); cr=R*t.u(.34,.40); t.clump(e,(cr,cr*.70,cr))
-    t.clump((R*.06,H+R*.60,-R*.04),(R*.38,R*.26,R*.38)); t.foliage(n=(17,9.5,6.0)[v],size=(.33,.42,.52)[v],shape='kite',k=(.60,1.18),narrow=.66,flat=.62).done(SE['oak'],'Live oak',['#55753a'])
+    t.clump((R*.06,H+R*.60,-R*.04),(R*.38,R*.26,R*.38)); t.cards((0,1),1.6,(1.35,1.18,1.0)[v],k=(.56,1.18)).done(SE['oak'],'Live oak',['#55753a'])
 # ---- mesquite: thin, crooked, feathery, you can see through it
 @reg('tree_mesquite1','tree_mesquite2')
 def mesquite(name,v):
@@ -86,27 +106,27 @@ def mesquite(name,v):
     for i in range(n):
         a=TAU*i/n+t.u(-.35,.35); k=(math.cos(a)*.7*S,1.25*S+t.u(-.1,.3),math.sin(a)*.7*S); t.limb((0,-.05,0) if i else (.04,-.05,0),k,.15*S,.10*S,3,.22,6)
         for j in range(2): b=a+t.u(-.7,.7); d=t.u(1.5,2.3)*S; e=(math.cos(b)*d,t.u(2.3,3.1)*S,math.sin(b)*d); t.limb(k,e,.09*S,.03*S,4,.22,5); cr=t.u(.85,1.15)*S; t.clump((e[0],e[1]+.22,e[2]),(cr,cr*.52,cr),.9)
-    t.clump((.1,3.25*S,0),(1.25*S,.62*S,1.2*S),.9); t.foliage(n=(8.5,6.2)[v],size=.44,shape='spray',k=(.78,1.18),core=.70,droop=.45,narrow=.42,jit=.7).done(dict(spring=['#a3b560'],summer=['#8a9c56'],fall=['#a89c50'],winter=f'{name}_bare'),'Mesquite',['#8a9c56'])
+    t.clump((.1,3.25*S,0),(1.25*S,.62*S,1.2*S),.9); t.cards((4,),1.25,1.5,k=(.74,1.18),core=0,rr=(.30,.92),hang=1).done(dict(spring=['#a3b560'],summer=['#8a9c56'],fall=['#a89c50'],winter=f'{name}_bare'),'Mesquite',['#8a9c56'])
 # ---- cedar elm: upright, small leaves, gold in November
 @reg('tree_elm1','tree_elm2')
 def elm(name,v):
     t=Tree(name); bark(t,BARK['elm']); H=(2.4,3.0)[v]; r=(.20,.28)[v]; W=(2.3,3.1)[v]; T=(5.6,7.8)[v]; t.m.tube([(0,-.05,0),(.05,H*.5,.04),(0,H,0),(.05,H+T*.62,.03)],lambda q:r*(1.1-.85*q),n=8,caps=False); roots(t,r,4,.25); n=(10,12)[v]
     for i in range(n): f=i/(n-1); a=i*2.4+t.u(-.2,.2); w=W*math.sin(math.pi*(.24+.62*f))**.8; d=w*.52; y=H+T*(.06+.66*f); e=(math.cos(a)*d,y,math.sin(a)*d); t.limb((0,max(H*.6,y-1.0),0),e,r*.40*(1-.6*f),r*.10,3,.1,5,.05); cr=w*t.u(.54,.62); t.clump(e,(cr,cr*.86,cr))
-    t.clump((0,H+T*.86,0),(W*.42,W*.44,W*.42)); t.foliage(n=(15,8.4)[v],size=(.28,.37)[v],shape='kite',k=(.62,1.18),narrow=.62,flat=.75).done(dict(spring=['#88a84e'],summer=['#66873e'],fall=['#cf9f3a'],winter=f'{name}_bare'),'Cedar elm',['#66873e'])
+    t.clump((0,H+T*.86,0),(W*.42,W*.44,W*.42)); t.cards((3,),1.55,1.3,k=(.60,1.18),flat=.8).done(dict(spring=['#88a84e'],summer=['#66873e'],fall=['#cf9f3a'],winter=f'{name}_bare'),'Cedar elm',['#66873e'])
 # ---- juniper, which everybody calls cedar: a dark flame with shaggy bark
 @reg('tree_juniper1','tree_juniper2')
 def juniper(name,v):
     t=Tree(name); bark(t,BARK['jun'],.9); S=(1,1.5)[v]
     for i in range(3): a=TAU*i/3+t.u(-.3,.3); t.limb((math.cos(a)*.08,-.05,math.sin(a)*.08),(math.cos(a)*.55*S,2.2*S,math.sin(a)*.55*S),.13*S,.06*S,3,.12,6)
     for i in range(12): f=i/11; y=(.75+3.6*f)*S; w=(1.02*math.sin(math.pi*min(1,.30+.70*f))**.8+.16)*S*.86; a=i*2.4; d=.42*S*(1-f*.9); t.clump((math.cos(a)*d,y,math.sin(a)*d),(w,w*1.02,w))
-    t.foliage(n=(26,13)[v],size=(.27,.37)[v],shape='kite',k=(.56,1.16),narrow=.36,jit=.80,core=.76,flat=.9,dark=.66).done(dict(spring=['#4a6a4c'],summer=['#46664a'],fall=['#466248'],winter=['#56644a']),'Juniper',['#46664a'])
+    t.cards((6,),1.7,1.35,k=(.54,1.16),core=.74,flat=.95).done(dict(spring=['#4a6a4c'],summer=['#46664a'],fall=['#466248'],winter=['#56644a']),'Juniper',['#46664a'])
 # ---- pecan: the tall one by the river
 @reg('tree_pecan1','tree_pecan2')
 def pecan(name,v):
     t=Tree(name); bark(t,BARK['pecan']); H=(2.6,4.0)[v]; r=(.24,.40)[v]; W=(3.0,4.8)[v]; t.m.tube([(0,-.05,0),(.05,H*.5,-.03),(0,H,.02)],lambda q:r*(1.15-.3*q),n=9,caps=False); roots(t,r,5,.3); n=(5,7)[v]
     for i in range(n): a=TAU*i/n+t.u(-.25,.25); d=W*t.u(.50,.66); y=H+W*t.u(.42,.75); e=(math.cos(a)*d,y,math.sin(a)*d); t.limb((0,H*.92,0),e,r*.50,r*.14,4,.10,6,-.05); cr=W*t.u(.36,.44); t.clump((e[0]*1.05,y+cr*.30,e[2]*1.05),(cr,cr*.90,cr))
     for i in range(3): a=TAU*i/3+1; cr=W*t.u(.42,.48); t.clump((math.cos(a)*W*.24,H+W*1.06,math.sin(a)*W*.24),(cr,cr*.9,cr))
-    t.foliage(n=(7.6,3.7)[v],size=(.44,.60)[v],shape='spray',k=(.62,1.18),droop=.3,narrow=.52,flat=.72).done(dict(spring=['#86a650'],summer=['#5f8340'],fall=['#cda544'],winter=f'{name}_bare'),'Pecan',['#5f8340'])
+    t.cards((2,),1.35,1.28,k=(.60,1.18),flat=.78).done(dict(spring=['#86a650'],summer=['#5f8340'],fall=['#cda544'],winter=f'{name}_bare'),'Pecan',['#5f8340'])
 # ---- bald cypress: straight, buttressed, along the river; rust in fall
 @reg('tree_cypress1','tree_cypress2')
 def cypress(name,v):
@@ -115,25 +135,25 @@ def cypress(name,v):
     for i in range(4): a=t.u(0,6.3); d=r*t.u(2.6,4.2); t.m.lathe([(.09,-.03),(.07,.16),(.03,t.u(.24,.42)),(.001,.44)],6,(math.cos(a)*d,0,math.sin(a)*d),caps=False)
     n=(14,17)[v]
     for i in range(n): f=i/(n-1); y=H*(.34+.62*f); w=W*(1-.70*f**1.3)*t.u(.88,1.08); a=i*2.4; e=(math.cos(a)*w*.52,y+.25,math.sin(a)*w*.52); t.limb((0,y-.3,0),e,r*.28*(1-.6*f),.03,2,.05,5); t.clump(e,(w*.72,w*.60,w*.72))
-    t.clump((0,H*1.0,0),(W*.34,W*.55,W*.34)); t.foliage(n=(7.0,3.3)[v],size=(.42,.60)[v],shape='spray',k=(.62,1.18),droop=.40,narrow=.36,jit=.8,flat=.8,dark=.74).done(dict(spring=['#8ab860'],summer=['#639250'],fall=['#b8682f'],winter=f'{name}_bare'),'Bald cypress',['#639250'])
+    t.clump((0,H*1.0,0),(W*.34,W*.55,W*.34)); t.cards((5,),1.9,1.55,k=(.60,1.18),flat=.9,core=.52,rr=(.40,.92)).done(dict(spring=['#8ab860'],summer=['#639250'],fall=['#b8682f'],winter=f'{name}_bare'),'Bald cypress',['#639250'])
 # ---- crape myrtle: many smooth stems and a head of flowers all summer
 @reg('tree_myrtle1','tree_myrtle2')
 def myrtle(name,v):
     t=Tree(name); S=(1,1.35)[v]; t.m.col(lambda P,N: np.array([.74,.62,.52])*(.92+.14*np.sin(P[:,1]*5+P[:,0]*9)[:,None])); n=(5,6)[v]
     for i in range(n): a=TAU*i/n+t.u(-.2,.2); d=t.u(.7,1.15)*S; e=(math.cos(a)*d,t.u(2.2,2.7)*S,math.sin(a)*d); t.limb((math.cos(a)*.10,-.04,math.sin(a)*.10),e,.055*S,.025*S,3,.07,6,.0); cr=t.u(.62,.78)*S; t.clump((e[0]*1.08,e[1]+.25*S,e[2]*1.08),(cr,cr*.80,cr))
-    t.clump((0,3.05*S,0),(.85*S,.62*S,.85*S)); C=list(t.C); t.foliage(n=(12,8)[v],size=.24,shape='kite',k=(.70,1.12),narrow=.6)
-    t.C=[(c+np.array([0,r[1]*.18,0]),r*np.array([1.03,1.10,1.03]),1.) for c,r,_ in C]; t.foliage(n=(17,11)[v],size=(.25,.31)[v],shape='kite',zone=BLOOM,k=(.82,1.18),blobs=False,narrow=.95,jit=.8,core=.94,top=-.15).done(dict(spring=['#7ba352','#7ba352'],summer=['#628a48','#d9588f'],fall=['#c8642f','#b8502c'],winter=f'{name}_bare'),'Crape myrtle',['#628a48','#d9588f'])
+    t.clump((0,3.05*S,0),(.85*S,.62*S,.85*S)); C=list(t.C); t.cards((7,),1.3,1.4,k=(.66,1.12))
+    t.C=[(c+np.array([0,r[1]*.18,0]),r*np.array([1.03,1.10,1.03]),1.) for c,r,_ in C]; t.cards((8,),1.0,1.2,zone=BLOOM,k=(.84,1.16),core=0,top=.0,rr=(.86,1.0)).done(dict(spring=['#7ba352','#7ba352'],summer=['#628a48','#d9588f'],fall=['#c8642f','#b8502c'],winter=f'{name}_bare'),'Crape myrtle',['#628a48','#d9588f'])
 # ---- mountain laurel, redbud, magnolia, desert willow: the small ones people plant
 @reg('tree_redbud')
 def redbud(name,v):
     t=Tree(name); bark(t,0x6a5a50,1.2)
     for i in range(4): a=TAU*i/4+t.u(-.3,.3); e=(math.cos(a)*1.2,2.3+t.u(0,.4),math.sin(a)*1.2); t.limb((math.cos(a)*.06,-.04,math.sin(a)*.06),e,.09,.03,3,.12,6); t.clump((e[0],e[1]+.15,e[2]),(.95,.66,.95))
-    t.clump((0,3.1,0),(1.1,.70,1.1)); t.foliage(n=15,size=.24,shape='oak',k=(.66,1.16),narrow=.85).done(dict(spring=['#c8508f'],summer=['#6d9148'],fall=['#d0a83c'],winter=f'{name}_bare'),'Redbud',['#6d9148'])
+    t.clump((0,3.1,0),(1.1,.70,1.1)); t.cards((11,),1.5,1.3,k=(.64,1.16)).done(dict(spring=['#c8508f'],summer=['#6d9148'],fall=['#d0a83c'],winter=f'{name}_bare'),'Redbud',['#6d9148'])
 @reg('tree_magnolia')
 def magnolia(name,v):
     t=Tree(name); bark(t,0x8a8078); t.m.tube([(0,-.05,0),(0,4.5,0)],lambda q:.20*(1-.7*q),n=8,caps=False)
     for i in range(13): f=i/12; w=1.75*(1-.70*f); a=i*2.4; t.clump((math.cos(a)*w*.40,1.4+f*4.2,math.sin(a)*w*.40),(w*.80,w*.74,w*.80))
-    C=list(t.C); t.foliage(n=15,size=.36,shape='kite',k=(.52,1.22),narrow=.52,core=.80,dark=.7); t.C=C; t.foliage(n=.42,size=.26,shape='oak',zone=BLOOM,k=(1.,1.1),blobs=False,narrow=1.,jit=1.2,core=1.0).done(dict(spring=['#3f6238','#f4efe0'],summer=['#3c5e36','#f4efe0'],fall=['#3c5a36','#3c5a36'],winter=['#3a5636','#3a5636']),'Magnolia',['#3c5e36','#f4efe0'])
+    C=list(t.C); t.cards((9,),1.7,1.3,k=(.50,1.20),core=.66); t.C=C; t.foliage(n=.42,size=.26,shape='oak',zone=BLOOM,k=(1.,1.1),blobs=False,narrow=1.,jit=1.2,core=1.0).done(dict(spring=['#3f6238','#f4efe0'],summer=['#3c5e36','#f4efe0'],fall=['#3c5a36','#3c5a36'],winter=['#3a5636','#3a5636']),'Magnolia',['#3c5e36','#f4efe0'])
 # ---- palms
 @reg('tree_palm1','tree_palm2')
 def palm(name,v):
@@ -203,11 +223,11 @@ def rosette(name,title,H,n,L,w,c,stalk=0,flower=None,el0=-.15,k=(.75,1.12)):
         P=[c]+([flower] if flower else []); t.done(dict(spring=P,summer=P,fall=[c]+(['#b8a070'] if flower else []),winter=[c]+(['#a89468'] if flower else [])),title,P)
     ALL[name]=(f,0)
 rosette('tree_yucca','Yucca',.0,64,.75,.045,'#7a9470',1.55,'#f4efdc'); rosette('tree_yucca_tall','Spanish dagger',1.35,70,.62,.05,'#6f8a5c',.75,'#f4efdc',-.6); rosette('tree_sotol','Sotol',.0,120,.80,.022,'#8aa088',2.4,None); rosette('tree_redyucca','Red yucca',0,60,.62,.022,'#6f8a6c',1.35,'#e0584a')
-def bush(name,title,clumps,col,shape='kite',size=.16,n=40,flower=None,fr=.05,fn=30,k=(.62,1.16),box=False,se=None,narrow=.6,eye=None,ftop=-.1):
+def bush(name,title,clumps,col,shape='kite',size=.16,n=40,flower=None,fr=.05,fn=30,k=(.62,1.16),box=False,se=None,narrow=.6,eye=None,ftop=-.1,cells=(7,),cover=1.7,cs=1.35,core=.70):
     def f(nm,v):
         t=Tree(nm); 
         for c,r in clumps: t.clump(c,r)
-        t.foliage(n=n,size=size,shape=shape,k=k,narrow=narrow,flat=1.,jit=.6,core=.90,dark=.78)
+        t.cards(cells,cover,cs,k=k,flat=1.,core=core)
         if flower:
             P=[]; tries=0
             while len(P)<fn and tries<4000:
@@ -219,16 +239,16 @@ def bush(name,title,clumps,col,shape='kite',size=.16,n=40,flower=None,fr=.05,fn=
 bush('tree_shrub1','Boxwood',[((0,.42,0),(.52,.46,.52)),((.32,.34,.1),(.36,.34,.36)),((-.3,.34,-.12),(.38,.36,.38))],'#4f7a3c'); bush('tree_shrub2','Wax myrtle',[((0,.7,0),(.62,.72,.62)),((.42,.5,.15),(.5,.5,.5)),((-.4,.55,-.2),(.52,.55,.52)),((0,.45,.4),(.5,.45,.45))],'#5c8246',n=26,size=.2)
 bush('tree_hedge','Hedge, 2 m',[((x,.52,z),(.36,.54,.34)) for x in(-.8,-.4,0,.4,.8) for z in(0,)],'#466e38',n=44,size=.13); bush('tree_sage','Cenizo',[((0,.55,0),(.62,.56,.62)),((.4,.42,.2),(.46,.42,.46)),((-.4,.45,-.15),(.5,.45,.5))],'#9aa68c',n=30,size=.14,flower='#a868c0',fr=.05,fn=70,se=dict(spring=['#9aa68c','#9aa68c'],summer=['#9aa68c','#a868c0'],fall=['#98a48a','#a868c0'],winter=['#94a088','#94a088']))
 bush('tree_lantana','Lantana',[((0,.26,0),(.52,.28,.50)),((.36,.2,.12),(.38,.22,.36)),((-.34,.22,-.14),(.40,.24,.38))],'#5f8a42',n=46,size=.11,flower='#f08a2c',fr=.045,fn=60,eye=0xf6d040,se=dict(spring=['#6f9a4c','#f08a2c'],summer=['#5f8a42','#f08a2c'],fall=['#62883f','#e0702c'],winter=['#8a7a50','#8a7a50'])); bush('tree_rose','Rose bush',[((0,.5,0),(.42,.44,.42)),((.24,.38,.1),(.34,.34,.34)),((-.22,.4,-.1),(.34,.36,.34))],'#4a7238',n=34,size=.13,flower='#d23a4a',fr=.065,fn=22,eye=0xa82838)
-bush('tree_esperanza','Esperanza',[((0,1.0,0),(.62,.70,.62)),((.42,.8,.2),(.5,.55,.5)),((-.4,.85,-.2),(.52,.6,.52)),((0,.45,0),(.55,.42,.55))],'#5f9040',shape='spray',n=14,size=.24,flower='#f6cc2c',fr=.075,fn=46,se=dict(spring=['#6c9c48','#6c9c48'],summer=['#5f9040','#f6cc2c'],fall=['#5f8c40','#f6cc2c'],winter=['#8a7c54','#8a7c54'])); bush('tree_bougain','Bougainvillea',[((0,.6,0),(.62,.55,.55)),((.5,.9,.1),(.55,.45,.45)),((-.48,1.0,-.1),(.55,.5,.45)),((.1,1.35,0),(.55,.4,.42))],'#5a8640',n=20,size=.18,flower='#d6357c',fr=.095,fn=120)
-bush('tree_brush1','Brush',[((0,.5,0),(.62,.48,.58)),((.45,.36,.2),(.42,.34,.42)),((-.42,.4,-.2),(.46,.38,.44))],'#7d8650',shape='spray',n=13,size=.26,narrow=.4); bush('tree_brush2','Huisache',[((0,1.3,0),(.9,.55,.85)),((.6,1.0,.3),(.65,.45,.6)),((-.6,1.05,-.3),(.7,.45,.65)),((0,.6,0),(.35,.6,.35))],'#8a9a58',shape='spray',n=8,size=.32,narrow=.36,flower='#f0c030',fr=.05,fn=60,se=dict(spring=['#9aac60','#f0c030'],summer=['#8a9a58','#8a9a58'],fall=['#8c9452','#8c9452'],winter=['#8a8458','#8a8458']))
+bush('tree_esperanza','Esperanza',[((0,1.0,0),(.62,.70,.62)),((.42,.8,.2),(.5,.55,.5)),((-.4,.85,-.2),(.52,.6,.52)),((0,.45,0),(.55,.42,.55))],'#5f9040',cells=(2,),cs=1.5,flower='#f6cc2c',fr=.075,fn=46,se=dict(spring=['#6c9c48','#6c9c48'],summer=['#5f9040','#f6cc2c'],fall=['#5f8c40','#f6cc2c'],winter=['#8a7c54','#8a7c54'])); bush('tree_bougain','Bougainvillea',[((0,.6,0),(.62,.55,.55)),((.5,.9,.1),(.55,.45,.45)),((-.48,1.0,-.1),(.55,.5,.45)),((.1,1.35,0),(.55,.4,.42))],'#5a8640',cells=(11,3),cs=1.4,flower='#d6357c',fr=.095,fn=120)
+bush('tree_brush1','Brush',[((0,.5,0),(.62,.48,.58)),((.45,.36,.2),(.42,.34,.42)),((-.42,.4,-.2),(.46,.38,.44))],'#7d8650',cells=(4,3),cs=1.55,cover=1.4,core=.5); bush('tree_brush2','Huisache',[((0,1.3,0),(.9,.55,.85)),((.6,1.0,.3),(.65,.45,.6)),((-.6,1.05,-.3),(.7,.45,.65)),((0,.6,0),(.35,.6,.35))],'#8a9a58',cells=(4,),cs=1.55,cover=1.3,core=0,flower='#f0c030',fr=.05,fn=60,se=dict(spring=['#9aac60','#f0c030'],summer=['#8a9a58','#8a9a58'],fall=['#8c9452','#8c9452'],winter=['#8a8458','#8a8458']))
 @reg('tree_bluebonnet','tree_paintbrush','tree_wildflower','tree_sunflower','tree_lawn','tree_tuft','tree_drytuft','tree_bluestem','tree_cane','tree_corn','tree_fern','tree_banana')
 def patches(name,v):
     t=Tree(name); m=t.m
     if name=='tree_bluebonnet':      # a square meter of April
-        for i in range(12):
-            x,z=t.u(-.5,.5),t.u(-.5,.5); h=t.u(.22,.36); m.col(0x5a8a44,WIND); m.tube([(x,0,z),(x+t.u(-.03,.03),h,z)],.006,n=3,caps=False)
-            for j in range(6): f=j/5; w=.040*(1-.55*f); y=h*(.42+.62*f); m.tint(BLOOM,1.0-.12*(j%2)) if j<5 else m.col(0xf2eef4,WIND); m.push((x,y,z),(0,j*.9,0)); m.lathe([(.001,-.020),(w,.002),(.001,.030)],4,caps=False); m.pop()
-        for i in range(16): x,z=t.u(-.52,.52),t.u(-.52,.52); a=t.u(0,6.3); y=t.u(.05,.13); m.tint(LEAF,t.u(.8,1.1)); V=[(x,y,z)]+[(x+math.cos(a+TAU*q/10)*(.075 if q%2 else .028),y+(.02 if q%2 else .008),z+math.sin(a+TAU*q/10)*(.075 if q%2 else .028)) for q in range(10)]; raw(m,np.array(V),np.tile((0,1.,0),(11,1)),[(0,1+(q+1)%10,1+q) for q in range(10)],cast=False)
+        m.col(0xffffff,WIND,'card'); n=(9,6,3)[LV]
+        for i in range(n):
+            a=i*2.39996+t.u(-.3,.3); d=.40*math.sqrt((i+.5)/n); c=np.array([math.cos(a)*d*1.1,0,math.sin(a)*d*1.1]); b=t.u(0,6.3); w=t.u(.26,.32)*(1,1.2,1.6)[LV]; h=t.u(.42,.50)*(1,1.05,1.1)[LV]; sd=np.array([math.cos(b),0,math.sin(b)])*w; tl=np.array([-math.sin(b),0,math.cos(b)])*t.u(-.06,.06); fl=1 if t.r.rand()<.5 else -1
+            V=np.array([c-sd,c+sd,c+sd+tl+(0,h,0),c-sd+tl+(0,h,0)]); u=lambda x,y: ((0+x)/4,(2+y)/4); U=np.array([u(.5-.49*fl,.995),u(.5+.49*fl,.995),u(.5+.49*fl,.02),u(.5-.49*fl,.02)]); F_=np.array([(0,1,2),(0,2,3)]); p=raw(m,V,np.tile(nrmz(np.array([0,1.,0])),(4,1)),F_,cast=False); p.U=U[F_.reshape(-1)]; p.C=np.repeat(np.array([.72,.72,1.,1.])[F_.reshape(-1)][:,None],3,1); p.ao=.2
         t.done(dict(spring=['#6a9450','#3f57b8'],summer=['#94985a','#94985a'],fall=['#8a9058','#8a9058'],winter=['#7a9458','#7a9458']),'Bluebonnets',['#6a9450','#3f57b8'])
     elif name=='tree_paintbrush':
         for i in range(15): x,z=t.u(-.5,.5),t.u(-.5,.5); h=t.u(.20,.32); m.col(0x7a9450,WIND); m.tube([(x,0,z),(x,h*.7,z)],.005,n=3,caps=False); blades(t,(x,h*.45,z),h*.62,.034,7,.55,(.85,1.15),BLOOM)
@@ -261,14 +281,14 @@ def patches(name,v):
         t.done(dict(spring=['#7aa84a'],summer=['#6f9c42'],fall=['#7c9c44'],winter=['#9a8a54']),'Banana',['#6f9c42'])
 @reg('tree_dead1','tree_dead2')
 def dead(name,v):
-    t=Tree(name); S=(1,1.4)[v]; t.m.surf('bark',0xa39a8e,1.2); t.limb((0,-.05,0),(.2,2.3*S,.1),.26*S,.16*S,4,.10,8)
+    t=Tree(name); S=(1,1.4)[v]; t.m.surf('bark',0xa39a8e,.62); t.limb((0,-.05,0),(.2,2.3*S,.1),.26*S,.16*S,4,.10,8)
     for i in range(7): a=TAU*i/7+t.u(-.3,.3); y=t.u(1.3,2.2)*S; d=t.u(1.0,1.9)*S; e=(math.cos(a)*d,y+t.u(.8,1.9)*S,math.sin(a)*d); P=t.limb((.1,y,.05),e,.09*S,.03*S,3,.18,5); [t.limb(e,(e[0]+t.u(-.7,.7),e[1]+t.u(.3,.9),e[2]+t.u(-.7,.7)),.028*S,.008,2,.15,4) for j in range(2)]
     t.done(None,'Dead tree')
 @reg('tree_stump','tree_log')
 def logs(name,v):
-    t=Tree(name); m=t.m; m.surf('bark',0x8a7868,1.0)
+    t=Tree(name); m=t.m; m.surf('bark',0x8a7868,.52)
     if v==0: m.lathe([(.42,-.04),(.33,.12),(.29,.40),(.27,.42)],11,caps=False); roots(t,.30,5,.2); m.col(0xc8a878); m.lathe([(.275,.415),(.001,.425)],11,caps=False); m.col(0x9a7a50); m.lathe([(.19,.421),(.17,.424)],11,caps=False); m.lathe([(.10,.423),(.085,.426)],11,caps=False)
-    else: m.push((0,.24,0),(0,0,math.pi/2)); m.lathe([(.27,-1.5),(.25,0),(.22,1.4)],10,caps=False); m.col(0xc8a878); m.lathe([(.001,-1.51),(.27,-1.5)],10,caps=False); m.lathe([(.22,1.4),(.001,1.41)],10,caps=False); m.pop(); m.surf('bark',0x8a7868,1.); m.tube([(.4,.40,.05),(.55,.75,.18),(.62,.95,.2)],.05,n=5)
+    else: m.push((0,.24,0),(0,0,math.pi/2)); m.lathe([(.27,-1.5),(.25,0),(.22,1.4)],10,caps=False); m.col(0xc8a878); m.lathe([(.001,-1.51),(.27,-1.5)],10,caps=False); m.lathe([(.22,1.4),(.001,1.41)],10,caps=False); m.pop(); m.surf('bark',0x8a7868,.52); m.tube([(.4,.40,.05),(.55,.75,.18),(.62,.95,.2)],.05,n=5)
     t.done(None,('Stump','Log')[v])
 @reg('tree_rock1','tree_rock2','tree_rock3','tree_rocks')
 def rock(name,v):
@@ -284,7 +304,7 @@ def bare(src,fn,v):
         T=Tree.foliage; D=Tree.done
         def fol(s,*a,**k):
             if k.get('zone')==BLOOM: return s
-            m=s.m; m.surf('bark',0x86796a,1.0)
+            m=s.m; m.surf('bark',0x86796a,.52)
             for c,r,_ in s.C:
                 for i in range(7): a=s.u(0,6.3); y=s.u(-.1,1); q=math.sqrt(max(0,1-y*y)); e=c+np.array([math.cos(a)*q,y,math.sin(a)*q])*r*s.u(.75,1.02); b=c-np.array([0,r[1]*.55,0]); mid=(b+e)/2+s.r.uniform(-.12,.12,3)*r[0]; m.tube([b,mid,e],lambda q:.022*(1-.75*q)+.004,n=3,caps=False)
             return s
@@ -294,7 +314,7 @@ def bare(src,fn,v):
     ALL[src+'_bare']=(f,0)
 for n in('tree_mesquite1','tree_mesquite2','tree_elm1','tree_elm2','tree_pecan1','tree_pecan2','tree_cypress1','tree_cypress2','tree_myrtle1','tree_myrtle2','tree_redbud'): bare(n,*ALL[n])
 # which kinds are grown again for further off; the others are thinned by pack.mjs
-FAR=[n for n in ALL if re.match(r'tree_(liveoak|mesquite|elm|juniper|pecan|cypress|myrtle|redbud|magnolia|shrub|hedge|sage|lantana|rose|esperanza|bougain|brush)',n) and not n.endswith('_bare')]
+FAR=[n for n in ALL if re.match(r'tree_(palm|bluebonnet|liveoak|mesquite|elm|juniper|pecan|cypress|myrtle|redbud|magnolia|shrub|hedge|sage|lantana|rose|esperanza|bougain|brush)',n) and not n.endswith('_bare')]
 if __name__=='__main__':
     want=[a for a in sys.argv[1:]] or list(ALL)
     for n in want:
