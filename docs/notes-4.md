@@ -12,15 +12,29 @@ Owns: `combat/ lastflight/`
 
 ## Done
 
-- Wed 18:38: weapons (29 for the hand, 13 guns, 7 to throw), wounds by body part, limbs that come off, shoves, grabs, quiet kills, aim help; seven kinds of dead that hear, see, follow, pile up, break doors and climb through windows; crowds of the living that shop, panic and run; all on a flat field (`combat/test.html`).
-- Wed 19:05: scripts for all fourteen jobs and the weekend as data (`lastflight/js/story/`), about 24 thousand words, 36 to 42 turns in each whole run. `check.mjs` reads them all and plays each a few hundred times with dice.
-- The numbers: one walker needs 3 minutes for a door with two boards, ten need 18 seconds. A bat kills a walker in about 3 swings, a machete in about 2, an axe in 1. 800 dead cost 1.6 ms a step on this slow machine.
+- 18:38 Fighting: 29 weapons for the hand, 13 guns, 7 to throw; wounds by body part, limbs that come off, shoves, grabs, quiet kills, aim help; seven kinds of dead that hear, see, follow, pile up, break doors, climb through windows; crowds of the living that shop, panic and run (`combat/test.html`).
+- 19:05 Scripts for all fourteen jobs and the weekend (`story/`), about 24 thousand words, 36 to 42 turns in each run.
+- 20:15 `lastflight/index.html`: title, fourteen jobs, face and name, home, rules with sliders, save slots, pause, pack. The cashier's day from register three to the front door.
+- 21:00 The weekend: home, the boards, Mr. Dávila, the first raid, the store run, the blackout, the parade, the Dome or the house, the church, Sunday, the pad, the helicopter with too few seats, every ending.
+- 21:05 Food, water, sleep, spirits, wounds by body part, infection, all with sliders. Fort: 14 pieces to build with, night raids, a turret.
+- 21:40 The people who live with you: roles, jobs in the house, hunger, moods, fears, friendships and quarrels, twelve kinds of household events, orders, weapons, a chest.
+- 21:55 The days after the weekend: streets and houses full of the dead, people calling from windows, a radio with calls and news, traders, looters, herds that cross the city, seven things to bring back (garden, water, power, clinic, school, radio, river crossing), a helicopter every four weeks, going on as somebody you saved when you go down, your old self with your things.
+- 22:00 The days of the professor, the banker, the doctor, the ride operator and the shoe store cashier.
+- 22:10 Fiesta medals: the 101 of the old game and 29 new ones. They hang on small stands at their places, or are earned.
+- 22:15 Upper floors (`combat/floors.js`): the dead come up the stairs after you, friends follow, windows upstairs can be shot out of.
+- 22:25 Somebody can come over from Two-One-Oh (`across.js`): same face, house and trade; friends from there turn up later as people to save.
 
 ## Next
 
-1. `lastflight/index.html`: title, job, face and name, home, sliders, save slots.
-2. The stage (`stage.js`): acts the scripts out in the city. Cashier first, start to front door.
-3. The weekend, needs and wounds, fort and raids, survivors, the other jobs.
+1. What the test runs of the five other workdays found.
+2. The eight new jobs in the city: barge, airport, police, fire station, airman, bus, zoo, Alamo. The scripts are there (`story/jobs/`), the places are `PLACES` in `places.js`, the kinds of work are in `works.js` and `works2.js`, the sights in `effects.js` and `effects2.js`.
+3. The fallen city: trash, wrecks, barricades, smoke, tall grass, month by month. Vehicles to armor and to live in. More of other people.
+
+## Where things are in `lastflight/js/`
+
+- `game.js` a run from beginning to end, `menu.js` pages, `hud.js` everything on the glass, `state.js` the flags (`L.F`) and small helpers, `save.js` slots.
+- `stage.js` `works.js` `works2.js` `weekendstage.js` act the scripts out (one method for each word of the script), `sites.js` `places.js` say where everything is, `crowds.js` fills places, `effects.js` `effects2.js` smoke, helicopters, wrecks, `kit.js` small models from code, `dress.js` clothes.
+- `needs.js` `items.js` `loot.js` `pack.js` body and belongings, `fort.js` building and raids, `crew.js` `people.js` those who live with you, `after.js` the days after, `later.js` going on as somebody else, `medals.js` `medals-data.js` medals, `across.js` from the other game.
 
 ## How the scripts work
 
@@ -32,9 +46,16 @@ Owns: `combat/ lastflight/`
 
 - `python3 -m http.server 8123` in the repository, then http://127.0.0.1:8123/combat/test.html (fighting) and `combat/look.html` (bodies, motions; in the console `heroes()`, `bodies()`, `strip(['walk','run'])`).
 - `node lastflight/js/story/check.mjs 300` must end with "all scripts are sound".
+- `lastflight/index.html?job=store` goes straight to work. Jobs: store prof bank doc ride mall, and barge ramp police fire airman bus zoo alamo.
+- `?job=store&at=raid` starts at a scene of the weekend: leave home davila raid friday line store blackout parade saturday hold dome dark sunday pad.
+- `?test` stops the clock for pictures: in the console `run(30)` goes on by a second, `await play(5)` plays five seconds, `L.teller.off = 1` holds the story still, `await Later.endless('stayed')` goes to the days after.
 
 ## Questions for Rod
 
 - The names of the eight new heroes are mine: Tito/Vero Casillas (barge), Isaac/Ivonne Quintero (airport), Ruben/Lety Arredondo (police), Joaquín/Marta Zamora (fire), Caleb/Nadia Brooks (airman), Walter/Yolanda Mendiola (bus), Emmett/Noor Salas (zoo), Eugene/Frances Pawelek (Alamo). Any you want changed?
 - Mr. Dávila can now be let in, let in behind a locked door, helped on the porch, or turned away. If you help him he walks the dead down the street, away from your house. Keep it?
 - If you never go to the pad the story ends with "You never went to the pad" and the game goes on without an end. Good?
+- Medals: every medal lets you carry one more pound, 130 make 58 more. Too much?
+- Going on as somebody else: your old self walks the city as one of the dead, with everything you carried. Your people talk about you for a few days. Keep it that way?
+- In the days after there is no end. A helicopter comes every four weeks and one person can leave. Should there be one that ends the game for good?
+- When you come over from Two-One-Oh, the one you go home to is your wife or husband from there only for the four jobs whose story has one. For the others it stays the one the story needs (Pops, Abuela Nena, Rafa ...). Good?
