@@ -19,7 +19,7 @@ import { Parts } from './parts.js';
 import { L } from './state.js';
 import { Saves } from './save.js'; import { visitor } from './across.js';
 // "The dead": how many, how fast, how they notice you
-const Z = (id, name, min, max, step, value) => Slider.add({ id, group: 'The dead', name, min, max, step, value }); Z('zmax', 'How many at once', 20, 800, 10, G.low ? 110 : 240); Z('zspeed', 'How fast', .4, 2.4, .1, 1); Z('zstrong', 'How strong', .3, 3, .1, 1); Z('zhear', 'How well they hear', 0, 2.5, .1, 1); Z('zsee', 'How well they see', .2, 2.5, .1, 1); Z('zrun', 'Runners', 0, 4, .1, 1); Z('zgather', 'How much they gather', 0, 2, .1, 1); Z('zcorpses', 'Bodies left lying', 0, 300, 10, 60);
+const Z = (id, name, min, max, step, value) => Slider.add({ id, group: 'The dead', name, min, max, step, value }); Z('zmax', 'How many at once', 20, 800, 10, G.low ? 110 : 240); Z('zatonce', 'How many get at you at once', 1, 12, 1, 3); Z('zspeed', 'How fast', .4, 2.4, .1, 1); Z('zstrong', 'How strong', .3, 3, .1, 1); Z('zhear', 'How well they hear', 0, 2.5, .1, 1); Z('zsee', 'How well they see', .2, 2.5, .1, 1); Z('zrun', 'Runners', 0, 4, .1, 1); Z('zgather', 'How much they gather', 0, 2, .1, 1); Z('zcorpses', 'Bodies left lying', 0, 300, 10, 60);
 // Homes get the floor plans and objects of things/. Shops keep the city maker's own shelves until things/ has models for them: they look better today.
 // It also hands things/ the shared building numbers, until its own code knows them (docs/requests.md, 23 Dec 19:40).
 const HOME = /^(house|apartments|duplex)$/;
