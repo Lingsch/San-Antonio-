@@ -25,4 +25,4 @@ export const lines = (q, x) => ({ do: 'lines', q, ...x });
 // ---------- conditions ----------
 export function test(c, F) { if (c === undefined || c === '') return true; if (typeof c === 'function') return !!c(F); return c.split('|').some(q => q.split('&').every(t => { t = t.trim(); const m = /^(!?)([\w.]+)\s*(=|!=|>|<)?\s*([\w.-]+)?$/.exec(t); if (!m) throw new Error('bad condition: ' + c); let v = F[m[2]]; if (m[3]) { const r = m[4]; const n = Number(r); const k = m[3] === '=' ? String(v) === r : m[3] === '!=' ? String(v) !== r : m[3] === '>' ? Number(v || 0) > n : Number(v || 0) < n; return m[1] ? !k : k; } return m[1] ? !v : !!v; })); }
 export const flagsIn = c => typeof c === 'string' ? [...c.matchAll(/!?([A-Za-z_][\w.]*)\s*(?:(?:=|!=|>|<)\s*[\w.-]+)?/g)].map(m => m[1]) : [];
-export const place_ = id => ({ do: 'place', id });
+export const place_ = id => ({ do: 'place', id }), fly = () => ({ do: 'fly' });
