@@ -1,6 +1,7 @@
 // What a thumb needs in Last Flight Out: striking, aiming, shoving, the bag, your people, building. Where the buttons lie: engine/thumbs.js
-import { G, S, X } from '../../engine/core.js';
+import { G, X, onFrame } from '../../engine/core.js';
 import { P } from '../../engine/walk.js';
+import { cam } from '../../engine/cam.js';
 import { addIcons } from '../../engine/icons.js';
 import { Combat, W as ARMS } from '../../combat/index.js';
 import { ITEM, count } from './items.js';
@@ -17,3 +18,6 @@ X.moreButtons = () => {
   l.push({ k: 'tPack', ic: 'pack', top: 1, label: 'What you carry' }); if (open) l.push({ k: 'tFolk', ic: 'people', top: 1, label: 'Your people' }, { k: 'tBuild', ic: 'hammer', top: 1, label: 'Build' }); return l; };
 // what is said stands between the thumbs; only answers need their room
 X.muteThumbs = () => !!HUD.asking; void G;
+// where the shot goes: a dot with a ring while you aim, through your own eyes and for a moment after every shot. The ring closes as you aim
+let dot = null, was = ''; document.head.append(Object.assign(document.createElement('style'), { textContent: '#hDot::after{content:"";position:absolute;left:50%;top:50%;width:var(--r,30px);height:var(--r,30px);transform:translate(-50%,-50%);border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0008,inset 0 0 0 1px #0008;opacity:.75;transition:width .18s,height .18s}' }));
+onFrame(() => { dot ||= document.getElementById('hDot'); if (!dot) return; const w = L.on && P.hp > 0 && !P.car && !G.menu && !cam.scene && !Fort.on ? Combat.weapon(P.hand) : null, own = cam.first || cam.tight, on = !!w && (w.c === 'gun' || w.c === 'throw') && (P.aiming || own || P.ready > 1.6), k = on + (P.aiming ? 'a' : ''); if (k === was) return; was = k; dot.classList.toggle('on', on); dot.style.setProperty('--r', P.aiming ? '18px' : '32px'); }, 61);
