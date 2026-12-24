@@ -39,11 +39,17 @@ Owns: `combat/ lastflight/`
 - 03:15 A car radio (`carradio.js`, music in `band.js`, words in `story/radio.js`): four stations that fall silent one after the other, key J, and the dead hear it. People in wheelchairs keep them everywhere (`wheels.js`). The airman can leave in an army truck, the police officer in the patrol car. No more red corners on hips. Cars get dusty, then rusty, with flat tires after a year; pile-ups have burnt-out cars; ivy with real leaves on the walls (`town.js` turns the dials of `art/age.js` and the seasons).
 - 03:15 Nobody runs against a wall for minutes: people in a panic without a way out go down on their knees and try again, somebody sent somewhere who is stuck arrives when nobody looks, people with a name who wait behind a door are left alone (`crowd.js`, `stage.js`: `veil`).
 
+- 05:15 Fort pieces for the days after (`yard.js`): rain barrel, hand pump, solar panel, chicken coop, smoker, cans on a line, radio mast, a car pushed across the street. 151 medals.
+- 05:15 Halls (`halls.js`, one painted material, arrows on the floor inside): the Alamodome (`dome.js`: field, stands, 912 cots, a ward, a food line; before, during and after), San Fernando (`church.js`: colored windows, pews, organ, doors that open and shut). Their insides are mine; the solid blocks of Chat 2's shells are taken away while they stand.
+- 05:15 The last pad (`pad.js`): an H on the runway of either base, sandbags in a ring with four ways through, lamps, a canvas hangar with the fuel, chairs, what people had to leave behind. The helicopter lands before anybody is counted, whoever goes sits in it, and the camera goes along (`V.landed`, `V.board_`, `V.fly` in `weekendstage.js`; seats in `heli_`, `effects.js`).
+- 05:15 A save remembers who stood around you (`around()` in `game.js`): after a fall or a load the Dome is full again.
+- 05:20 Phone: bubbles look for a free place, cards stand beside the small map, tasks with several places lead to the nearest (`HUD.auto`), pieces can be taken down by thumb.
+
 ## Next
 
-1. The other ways out of every day (the helper is at it), and the weekend twice.
-2. Phone: 844 by 390 and upright, memory, everything a thumb has to reach.
-3. A look at every day with the eyes: a picture every twenty seconds, sheet by sheet.
+1. A look at every day with the eyes: a picture every twenty seconds, sheet by sheet (the helper is at it).
+2. The weekend with all the second answers from the Dome on; the endings with somebody left behind.
+3. Phone: memory, the upright pages.
 4. Radio calls that want to trade, letters between the places, help at a raid with everybody there at once.
 
 ## Where things are in `lastflight/js/`
@@ -74,7 +80,7 @@ Owns: `combat/ lastflight/`
 - The names of the eight new heroes are mine: Tito/Vero Casillas (barge), Isaac/Ivonne Quintero (airport), Ruben/Lety Arredondo (police), Joaquín/Marta Zamora (fire), Caleb/Nadia Brooks (airman), Walter/Yolanda Mendiola (bus), Emmett/Noor Salas (zoo), Eugene/Frances Pawelek (Alamo). Any you want changed?
 - Mr. Dávila can now be let in, let in behind a locked door, helped on the porch, or turned away. If you help him he walks the dead down the street, away from your house. Keep it?
 - If you never go to the pad the story ends with "You never went to the pad" and the game goes on without an end. Good?
-- Medals: every medal lets you carry one more pound, 146 make 66 kilos more. Too much?
+- Medals: every medal lets you carry one more pound, 151 make 68 kilos more. Too much?
 - Going on as somebody else: your old self walks the city as one of the dead, with everything you carried. Your people talk about you for a few days. Keep it that way?
 - The transit yard, the fire station and the gate at Lackland: the yard and the station stand where the map has them, the gate is invented and lies on open ground by the runway. Good?
 - The fire station is the firefighter's home for the whole weekend, with the captain as the one who waits there. Keep it?
@@ -84,3 +90,5 @@ Owns: `combat/ lastflight/`
 - The Vigil are people who walk to the river at dusk with candles. They don't harm anybody and nobody harms them. Keep them?
 - Fires, storms, dogs, wildlife, bare shelves, other people: each has a slider under "The city". Too many?
 - When you come over from Two-One-Oh, the one you go home to is your wife or husband from there only for the four jobs whose story has one. For the others it stays the one the story needs (Pops, Abuela Nena, Rafa ...). Good?
+- The insides of the Alamodome and of San Fernando are made up (no pictures of the real ones were used): thirty rows of stands, a gold altar, an organ over the door. Is that all right, or should San Fernando stay closer to how you know it?
+- The last flight: when everybody has a seat the story ends in the air, with your people in the open door. Do you want a word from the pilot there, or is quiet better?

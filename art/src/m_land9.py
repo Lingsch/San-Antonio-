@@ -112,6 +112,51 @@ def plazacolumn():
     if not lt:
         [prop(m,'prop_lamp_park',x,z,0,1.,0) for x,z in((-6.2,-10.6),(6.0,-10.6),(-.5,-24.3),(-7.2,12.),(7.2,12.),(-6.,29.),(6.,29.))]; [prop(m,'prop_planter',s*3.0,9.3,0,1.,0) for s in(-1,1)]; prop(m,'prop_popcorn',7.6,-5.8,-.8,1.,0); prop(m,'prop_trashcan',-7.9,6.4,0,1.,0)
     finish(m,reach=2.)
+# ============================================================ THE SQUARE BEFORE THE CATHEDRAL: water that jumps out of the pavement, trees in beds one can sit on, two kiosks with tables, two sloping lawns
+@land
+def mainplaza():      # x runs from the cathedral's steps toward the river
+    m=new('mainplaza'); lt=LITE[0]; GR=0x8f8a82; GL=0xc9c2b4; RED=0x9c5a42
+    def slab_(x0,x1,z0,z1,y,layer,c,s_=1.4): m.surf(layer,c,1.); m.quad((x0,y,z1),(x1,y,z1),(x1,y,z0),(x0,y,z0),uv=((x0/s_,-z1/s_),(x1/s_,-z1/s_),(x1/s_,-z0/s_),(x0/s_,-z0/s_)))
+    # bands of brick across the stone, one broad walk from the doors of the church to the river
+    slab_(-33.5,28,-3.1,3.1,.030,'brick',0xa8644c); [slab_(-33.5,28,z-.22,z+.22,.045,'ashlar',GL) for z in(-3.3,3.3)]
+    for k in range(9): x=-31.5+k*7.2; [slab_(x-.25,x+.25,a,b,.032,'brick',0x7c4434) for a,b in((-25,-3.5),(3.5,25))] if not lt else None
+    # ---- the water: a floor of dark granite, jets in five rows, lit from below
+    X0,X1,Z=-22.,-6.,8.; slab_(X0,X1,-Z,Z,.052,'tilefloor',GR,1.6); [slab_(a,b,c,d,.056,'ashlar',GL) for a,b,c,d in((X0-.5,X1+.5,-Z-.5,-Z),(X0-.5,X1+.5,Z,Z+.5),(X0-.5,X0,-Z,Z),(X1,X1+.5,-Z,Z))]; W=(0xc4e8ee,0xd6f0f4)
+    if not lt:
+        sol(m,X0-.5,X1+.5,-Z-.5,Z+.5,-.5,.055,'floor'); R=random.Random(4)
+        for i in range(5):
+            for j in range(5):
+                x=X0+2.+i*3.; z=-6.+j*3.; h=(1.5,2.1,2.7,2.1,1.5)[j]*(1.,.8,1.1,.8,1.)[i]; m.col(0x3a3f42); m.lathe([(.16,.05),(.16,.075),(.05,.08)],8,(x,0,z)); m.col(W[(i+j)%2]); m.tube([(x,.06,z),(x+.02,h*.6,z),(x,h,z)],lambda t:.045-.02*t,n=5,caps=False)
+                for q in range(5): a=TAU*q/5+i; r=.30+.10*R.random(); m.tube([(x,h*.96,z),(x+math.sin(a)*r*.4,h+.10,z+math.cos(a)*r*.4),(x+math.sin(a)*r,h*.72,z+math.cos(a)*r),(x+math.sin(a)*r*1.25,h*.35,z+math.cos(a)*r*1.25)],lambda t:.022-.012*t,n=3,caps=False)
+                m.col((0x7fd8ff,0xffd890,0x9af0c8)[(i+2*j)%3],NIGHT); m.lathe([(.26,.056),(.17,.058)],8,(x,0,z),caps=False)
+        for x,z,c in((-19,-4,0x8adcff),(-19,4,0xffd890),(-14,0,0x9af0c8),(-9,-4,0xffd890),(-9,4,0x8adcff)): lamp(m,x,.9,z,c,7,.9)
+    # ---- beds with trees on both sides of it, benches in between
+    T=('tree_liveoak1','tree_elm1','tree_pecan1','tree_liveoak2','tree_pecan2','tree_elm2')
+    for i,(x,s) in enumerate(((-24,-1),(-13,-1),(-2,-1),(-24,1),(-13,1),(-2,1))): bed(m,rect(7.4,4.4,x,s*15.6),.46,((T[i],x,s*15.6,.72 if 'oak' in T[i] else .8),),i*5+2,i)
+    if not lt:
+        [prop(m,'prop_bench',x,s*12.,0 if s<0 else math.pi,1.,.03) for x in(-18.5,-7.5) for s in(-1,1)]; [prop(m,'prop_lamp_park',x,s*18.9,0,1.,0) for x in(-29.5,-18.5,-7.5,3.4) for s in(-1,1)]; [prop(m,'prop_planter',x,s*4.4,0,1.1,.03) for x in(-31,-3.2,4.5) for s in(-1,1)]; [prop(m,'prop_trashcan',x,z,0,1.,0) for x,z in((-28.6,11.6),(3.2,-11.9))]
+    # ---- two kiosks, tables, bulbs over them
+    for s,txt,c1 in((-1,'COFFEE',0x2f6a5c),(1,'FRUIT & ICE',0xb04a34)):
+        m.push((13.,0,s*9.2),(0,0 if s<0 else math.pi,0)); P=ccw(rect(4.6,3.4)); m.surf('planks',0xd8c4a0); walls(m,P,-.3,1.05); m.surf('limestone',CAP); molding(m,P,1.05,[(0,0),(.22,.02),(.22,.09),(-.3,.09)]); m.col(c1); [m.slab(q*2.2-.09,q*2.2+.09,0,2.9,z-.09,z+.09) for q in(-1,1) for z in(-1.6,1.6)]; m.surf('planks',0xe8dcc0); m.quad((-2.2,1.,-1.5),(2.2,1.,-1.5),(2.2,2.8,-1.5),(-2.2,2.8,-1.5)); m.quad((2.2,1.,-1.52),(-2.2,1.,-1.52),(-2.2,2.8,-1.52),(2.2,2.8,-1.52))
+        m.col(CREAM); lid(m,P,2.8,False); m.surf('seam',c1); O=ccw(rect(6.6,5.4)); 
+        for i in range(4): a,b=O[i],O[(i+1)%4]; m.quad((a[0],2.72,a[1]),(b[0],2.72,b[1]),(b[0]*.18,3.75,b[1]*.10),(a[0]*.18,3.75,a[1]*.10)); m.quad((b[0],2.72,b[1]),(a[0],2.72,a[1]),(a[0]*.18,3.70,a[1]*.10),(b[0]*.18,3.70,b[1]*.10))
+        m.surf('seam',c1); m.box((1.2,.12,.56),(0,3.76,0)); m.col(CREAM); m.slab(-1.9,1.9,2.30,2.74,1.62,1.70); m.col(c1,SIGN); say(m,txt,(0,2.52,1.71),.30,'slab',max=3.5)
+        if not lt:
+            sol(m,-2.4,2.4,-1.8,1.8,0,2.9); m.col(0x8a9094); m.box((.62,.46,.42),(-1.3,1.38,-.7)); m.col(0xc8a060); m.box((.5,.34,.36),(1.25,1.31,-.8)); m.col(0xf0e8d8); [m.lathe([(.045,1.14),(.055,1.27)],6,(x,0,.9),caps=False) for x in(-.4,-.25,.5)]; m.col(0x24282c); m.box((1.5,.9,.04),(0,2.05,-1.44)); m.col(0xf0e8d8); [m.box((1.0-.2*(k%2),.03,.01),(-.1,2.35-.16*k,-1.41)) for k in range(5)]; m.col(0xffe6b8,NIGHT); m.box((3.4,.05,.14),(0,2.74,0)); lamp(m,0,2.4,1.2,0xffdca8,9,1.)
+        m.pop()
+    if not lt:
+        for i,(x,z) in enumerate(((8.6,-5.6),(17.6,-5.4),(8.4,5.6),(17.6,5.8),(20.6,-9.6),(20.6,9.8),(6.6,-10.2),(6.6,10.4))):
+            prop(m,'prop_umbrella',x,z,i*.7,1.,.0); [prop(m,'prop_patiochair',x+math.sin(a+i)*1.15,z+math.cos(a+i)*1.15,a+i+math.pi,1.,.0) for a in(.4,2.5,4.6)]
+        for s in(-1,1):      # poles and bulbs
+            PO=[(4.,s*4.2),(13.,s*4.2),(23.,s*4.2),(4.,s*13.4),(13.,s*13.6),(23.,s*13.4)]; 
+            for x,z in PO: m.col(IR); m.lathe([(.12,-.3),(.10,.3),(.05,.4),(.045,4.3)],6,(x,0,z)); sol(m,x-.08,x+.08,z-.08,z+.08,-.3,4.3)
+            for a,b in((0,4),(1,3),(1,5),(2,4),(0,1),(1,2)): A=np.array((PO[a][0],4.28,PO[a][1])); C=np.array((PO[b][0],4.28,PO[b][1])); P_=[A+(C-A)*j/12-np.array((0,.55*4*(j/12)*(1-j/12),0)) for j in range(13)]; m.col(0x1c1c1c); m.tube([tuple(p) for p in P_[::2]],.010,3,caps=False); [globe(m,p[0],p[1]-.07,p[2],.055) for p in P_[1:-1]]
+            [lamp(m,x,3.6,s*8.6,0xffd48e,9,.8) for x in(8.,18.)]
+    # ---- two lawns that rise in steps, to lie on and look at the towers
+    for s in(-1,1):
+        for k in range(3): z0,z1=sorted((s*(16.2+k*2.2),s*23.6)); P=rect(20.-k*.0,z1-z0,14.,(z0+z1)/2); y=.42*(k+1); Q=ccw(P); m.surf('ashlar',ST,1.2); walls(m,Q,y-.62 if k==0 else y-.42,y-.05); m.surf('limestone',CAP); molding(m,Q,y-.05,[(0,0),(.03,.05),(-.34,.05)]); m.surf('carpet',0x73994a); lid(m,off(Q,-.32),y-.02); sol(m,4.,24.,z0,z1,-.5,y,'step') if not lt else None
+        if not lt: [prop(m,t,x,s*22.4,x,k,1.24) for t,x,k in(('tree_redbud',6.4,.8),('tree_liveoak3',14.,.55),('tree_redbud',21.6,.8))]; [prop(m,'tree_sage' if i%2 else 'tree_lantana',4.9+i*1.55,s*23.1,i,.7,1.24) for i in range(12) if abs(4.9+i*1.55-14)>1.2]
+    finish(m,reach=2.)
 if __name__=='__main__':
     for n in sys.argv[1:] or list(L):
         for LITE[0] in(0,1): L[n]()

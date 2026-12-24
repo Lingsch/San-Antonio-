@@ -11,6 +11,8 @@ export const PLAYS = {
   accordion: ['accordion', [0, .02, .235], [0, 0, 1], [0, 1, 0], 1.0]
 };
 const X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), M = new THREE.Matrix4();
+// at: where its middle is, z: where its long side points, y: where its top looks
+export function hang(g, at, z, y = [0, 1, 0], s = 1) { Z.set(...z).normalize(); Y.set(...y); Y.addScaledVector(Z, -Y.dot(Z)).normalize(); X.crossVectors(Y, Z); M.makeBasis(X, Y, Z); g.quaternion.setFromRotationMatrix(M); g.position.set(...at); g.scale.setScalar(s); return g; }
 export function place(g, clip) { const [, at, z, y, s] = PLAYS[clip]; Z.set(...z).normalize(); Y.set(...y); Y.addScaledVector(Z, -Y.dot(Z)).normalize(); X.crossVectors(Y, Z); M.makeBasis(X, Y, Z); g.quaternion.setFromRotationMatrix(M); g.position.set(...at); g.scale.setScalar(s); return g; }
 let L = null; const load = async () => L ||= import('../things/use/live.js').then(m => m.Live).catch(() => null);
 export async function instrument(clip) { const q = PLAYS[clip]; if (!q || !KIND[q[0]]) return null; const [{ want }, Live] = await Promise.all([import('../things/models/load.js'), load()]); if (!Live) return null; await want([KIND[q[0]].model]).catch(() => 0); const g = new THREE.Group(); place(g, clip); g.userData.live = new Live({ id: 'pl' + Math.random().toString(36).slice(2), k: q[0], x: 0, y: 0, z: 0, yaw: 0, st: {} }, { parent: g }); return g; }
