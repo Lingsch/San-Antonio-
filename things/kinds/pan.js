@@ -1,0 +1,6 @@
+// How food looks once it is out of its package and in a pan, a pot or on a board. Nothing in the world is called this: they are only drawings for things that have st.look.
+// Light gray, so that the color of the food (raw, done, burnt) can be put over it.
+import { K } from './core.js';
+const P = (id, n, size) => K('pan_' + id, n, size, .1, 'food', 0, 'eat', 'look', { look: 1, tints: [0xd4d4d4] });
+P('steak', 'Steak', [.15, .03, .19]); P('chunks', 'Chunks', [.15, .035, .15]); P('crumbs', 'Crumbs', [.17, .026, .17]); P('patty', 'Patty', [.11, .022, .11]); P('strips', 'Strips', [.13, .008, .2]); P('links', 'Links', [.13, .03, .13]); P('egg', 'Egg in a pan', [.115, .018, .11]); P('fillet', 'Fillet', [.1, .032, .17]); P('bird', 'Whole bird', [.2, .14, .24]); P('slab', 'Slab', [.2, .05, .3]);
+P('bits', 'Diced', [.14, .018, .14]); P('rounds', 'Slices', [.13, .012, .13]); P('leaves', 'Leaves', [.13, .02, .13]); P('grain', 'Grains', [.17, .022, .17]); P('noodles', 'Noodles', [.17, .028, .17]); P('disc', 'Flat round', [.18, .006, .18]); P('shrimps', 'Shrimp', [.15, .02, .15]); P('sauce', 'Sauce', [.2, .004, .2]); P('shreds', 'Shreds', [.13, .014, .13]); P('slice', 'Slice of bread', [.11, .014, .11]); P('halves', 'Halves', [.13, .03, .13]);
