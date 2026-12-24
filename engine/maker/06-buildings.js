@@ -20,7 +20,7 @@ class Bld {
 // solid wall from A to B with openings [{t,w,y0,y1,k}] (t = distance of centre from A). Outside is on the right-hand side of travel seen from above.
 function wall(B, g, ax, az, bx, bz, y0, h, th, ops, ext, int, o = {}) {
   const L = hyp(bx - ax, bz - az), dx = (bx - ax) / L, dz = (bz - az) / L, nx = -dz, nz = dx, ht = th / 2, P = (t, n, y) => [ax + dx * t + nx * n, y, az + dz * t + nz * n];
-  ops = (ops || []).filter(q => q.t - q.w / 2 > .12 && q.t + q.w / 2 < L - .12).sort((a, b) => a.t - b.t); if (B && B.lot && B.lot.real && y0 < 1 && o.col !== false && o.noleaf === undefined) ops = ops.map(q => (q.k === 'door' || q.k === 'dbl') && q.ext !== false && City.walled(B, ax + dx * q.t + nx, az + dz * q.t + nz) ? { ...q, k: 'garage', col: 0x7d8488 } : q); const uo = o.u || 0;
+  ops = (ops || []).filter(q => q.t - q.w / 2 > .12 && q.t + q.w / 2 < L - .12).sort((a, b) => a.t - b.t); if (B && B.lot && B.lot.real && y0 < 1 && o.col !== false && o.noleaf === undefined) ops = ops.map(q => (q.k === 'door' || q.k === 'dbl') && q.ext !== false && City.walled(B, ax + dx * q.t + nx, az + dz * q.t + nz) ? { ...q, k: 'garage', col: 0x7d8488 } : q); const uo = o.u || 0; if (B && !FAR) (B.ow || (B.ow = [])).push({ ax, az, bx, bz, y0, h, th, ops: ops.map(q => ({ t: q.t, w: q.w, y0: q.y0, y1: q.y1, k: q.k, glass: !!q.glass })) });
   const M = (m, ao) => { g.mat(m[0], m[1], m[2] || 0); };
   if (FAR) {      // seen from afar a wall is one face, with its windows and doors laid on it
     const top = y0 + h; M(ext); g.quad(P(0, ht, y0), P(L, ht, y0), P(L, ht, top), P(0, ht, top), { u: uo, v: y0 }); if (y0 >= 1 || o.col === false) { M(int || ext); }

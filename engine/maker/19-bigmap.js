@@ -16,7 +16,7 @@ function bigMap(buf) {
   { const n = NC * NC, c = new Uint32Array(n + 1); for (let i = 0; i < nV; i++) { const k = M.ci(W.nx[i], W.nz[i]); if (k >= 0) c[k + 1]++; } for (let i = 0; i < n; i++) c[i + 1] += c[i]; const at = c.slice(), o = new Int32Array(nV); for (let i = 0; i < nV; i++) { const k = M.ci(W.nx[i], W.nz[i]); if (k >= 0) o[at[k]++] = i; } W.no = c; W.nv = o; }
   M.edgesIn = c => c < 0 ? NONE : W.cv.subarray(W.co[c], W.co[c + 1]); M.nodesIn = c => c < 0 ? NONE : Array.from(W.nv.subarray(W.no[c], W.no[c + 1]));
   const EC = new Map(), VC = new Map(), SC = new Map();
-  M.V = i => { let n = VC.get(i); if (!n) VC.set(i, n = { x: W.nx[i], z: W.nz[i], e: Array.from(W.va.subarray(W.vo[i], W.vo[i + 1])) }); return n; };
+  M.V = i => { let n = VC.get(i); if (!n) VC.set(i, n = { i, x: W.nx[i], z: W.nz[i], e: Array.from(W.va.subarray(W.vo[i], W.vo[i + 1])) }); return n; };
   M.E = i => {
     let e = EC.get(i); if (e) return e; const o = W.eo[i], m = W.eo[i + 1] - o, n = m + 2, a = W.ea[i], b = W.eb[i], f = W.ef[i]; let P = new Float32Array(n * 2); P[0] = W.nx[a]; P[1] = W.nz[a]; for (let j = 0; j < m; j++) { P[2 + j * 2] = W.px[o + j]; P[3 + j * 2] = W.pz[o + j]; } P[n * 2 - 2] = W.nx[b]; P[n * 2 - 1] = W.nz[b]; P = roundLine(P); let L = 0; for (let j = 1; j < P.length / 2; j++) L += hyp(P[j * 2] - P[j * 2 - 2], P[j * 2 + 1] - P[j * 2 - 1]);
     e = { i, a, b, P, n: P.length / 2, k: W.ek[i], rural: !!(f & 1), dt: !!(f & 2), base: !!(f & 4), one: !!(f & 8), dir: f & 8 ? (f & 16 ? -1 : 1) : 0, ramp: !!(f & 32), turn: !!(f & 64), acc: !!(f & 128), gap: W.eg[i] / 4, name: M.names[W.en[i]], hw: W.eh[i] / 10, sw: W.es[i] / 10, L }; EC.set(i, e); return e;

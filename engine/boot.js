@@ -18,6 +18,8 @@ import { openFar, farBusy, farTick } from './far.js';
 import './presets.js';
 import { Doors } from './doors.js';
 import './cars.js';
+import './glow.js';
+import { Traffic } from './traffic.js';
 import { Cars } from './contracts.js';
 import './mats.js';
 G.eye = { x: 0, y: 2, z: 0 }; G.org = { x: 0, z: 0 }; G.built = 0; Bus.on('square', () => { G.built++; }); Bus.on('gone', () => { G.built++; });
@@ -50,4 +52,6 @@ export function frame(dt) {
 }
 export function draw() { const R = G.renderer; G.cam.updateMatrixWorld(true); U.uCamPos.value.setFromMatrixPosition(G.cam.matrixWorld); light(); X.before?.(); R.setRenderTarget(null); R.render(G.scene, G.cam); stat.draw = R.info.render.calls; stat.tri = R.info.render.triangles; }
 // for tests: go(x, z, yaw, hour) then look at the picture
-window.sa = { Cars, Doors, farBusy, G, S, X, City, P, cam, Sky, Stream, Squares, Shadow, Time, Slider, Save, Act, Cam, Input, In, Ents, frame, draw, arrive, teleport, get K() { return K; }, async go(x, z, yaw = 0, o = {}) { if (o.hour !== undefined) S.clock = Math.floor(S.clock / 1440) * 1440 + o.hour * 60; await arrive(x, z, yaw); cam.pitch = o.pitch ?? .12; if (o.dist) { cam.want = cam.d = o.dist; } if (o.far) { const t = performance.now(); while (farBusy() && performance.now() - t < o.far * 1000) { farTick(); await new Promise(r => setTimeout(r, 30)); } } for (let i = 0; i < (o.n || 6); i++) { frame(1 / 30); landSquares(20); } return [stat.draw, stat.tri, Squares.size]; } };
+// runs the world on without drawing it (tests): seconds, and what to do before every step
+function sim(sec, fn) { const n = Math.round(sec / Time.step); for (let i = 0; i < n; i++) { fn?.(i); G.time += Time.step; for (const e of Ents.all.values()) { e.px = e.x; e.py = e.y; e.pz = e.z; e.pyaw = e.yaw; } runStep(Time.step); inputDone(); } G.eye.x = P.x; G.eye.z = P.z; return n; }
+window.sa = { sim, Cars, Traffic, Doors, farBusy, G, S, X, City, P, cam, Sky, Stream, Squares, Shadow, Time, Slider, Save, Act, Cam, Input, In, Ents, frame, draw, arrive, teleport, get K() { return K; }, async go(x, z, yaw = 0, o = {}) { if (o.hour !== undefined) S.clock = Math.floor(S.clock / 1440) * 1440 + o.hour * 60; await arrive(x, z, yaw); cam.pitch = o.pitch ?? .12; if (o.dist) { cam.want = cam.d = o.dist; } if (o.far) { const t = performance.now(); while (farBusy() && performance.now() - t < o.far * 1000) { farTick(); await new Promise(r => setTimeout(r, 30)); } } for (let i = 0; i < (o.n || 6); i++) { frame(1 / 30); landSquares(20); } return [stat.draw, stat.tri, Squares.size]; } };
