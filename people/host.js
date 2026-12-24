@@ -12,3 +12,5 @@ export const host = {
 export const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], SEASONS = ['Winter', 'Spring', 'Summer', 'Fall'];
 export const T = { day: c => Math.floor(c / 1440) + 1, hour: c => (c % 1440) / 60, min: c => c % 1440, dow: c => Math.floor(c / 1440) % 7, week: c => Math.floor(c / 10080) + 1, season: c => Math.floor(c / 40320) % 4, year: c => Math.floor(c / 161280) + 1, dayOfSeason: c => Math.floor(c / 1440) % 28 + 1,
   at: (day, h, m = 0) => (day - 1) * 1440 + h * 60 + m, clock: c => { const m = Math.floor(c % 1440), h = Math.floor(m / 60), a = h < 12 ? 'am' : 'pm'; return `${h % 12 || 12}:${String(m % 60).padStart(2, '0')} ${a}`; }, date: c => `${DAYS[T.dow(c)]}, ${SEASONS[T.season(c)]} ${T.dayOfSeason(c)}` };
+// what a player is good at, and getting better at it. Two-One-Oh fills these in; in Last Flight Out everybody is about as good at talking as anybody
+host.skill = () => 20; host.learn = () => {}; host.perk = () => 0;

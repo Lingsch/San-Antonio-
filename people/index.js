@@ -1,5 +1,5 @@
 // People for both games: import '../people/index.js' and the People, Talk and Phone contracts are real (engine/contracts.js).
-import { G, S, X, Bus, onStep } from '../engine/core.js';
+import { G, S, X, Bus, onStep, hyp } from '../engine/core.js';
 import * as K from '../engine/contracts.js';
 import { FLAGS } from '../engine/flags.js';
 import { Folk } from '../engine/folk.js';
@@ -11,6 +11,10 @@ import { cityOf } from './city.js';
 import './hours.js';
 import * as Street from './street.js';
 import { JOBS } from './data/jobs.js';
+import { TalkView, nameFor, knowsName } from './talkview.js';
+import { Talk } from './talk.js';
+import { Screen } from './screen.js';
+import { P } from '../engine/walk.js';
 host.attach({ Bus, City: K.City, Act: K.Act, Things: K.Things, Cars: K.Cars, Combat: K.Combat, Cam: K.Cam, Input: K.Input, Slider: K.Slider, Save: K.Save, Art: K.Art, Body: K.Body });
 Object.defineProperty(host, 'S', { get: () => S, configurable: true });
 X.squares = Squares; X.floor = (x, z, y) => floorAt(x, z, y); Street.setTasks(j => JOBS[j]?.tasks || {});
@@ -21,5 +25,10 @@ export const loadPeople = city => on ||= People.load(cityOf(city || X.K)).then(a
 if (X.K) loadPeople(X.K); else Bus.once('city', loadPeople);
 K.own(K.People, { get: id => People.get(id), make: (seed, hints) => People.make(seed, hints), of: b => People.of(b), at: (id, clock) => People.at(id, clock ?? S.clock), home: (b, u) => People.home(b, u), inside: (b, c) => People.inside(b, c), where: (id, c) => People.where(id, c ?? S.clock), mind: id => People.mind(id), feel: (...a) => People.feel(...a), spawn: (id, x, z, o) => Street.spawn(id, x, z, o), drop: id => Street.drop(id), load: loadPeople }, 'people');
 Bus.on('enter', e => { if ((!e.who || e.who === 'you') && e.building != null) Street.enter(e.building); }); Bus.on('leave', e => { if (!e.who || e.who === 'you') Street.leaveIn(); });
-if (typeof window !== 'undefined') (window.sa ||= {}).People = People, window.sa.Street = Street;
+// ---------- walking up to somebody ----------
+X.actors = Street.Actors; X.prompts ||= new Map(); let pt = 0;
+onStep(dt => { if ((pt -= dt) > 0) return; pt = .1; if (P.car || G.menu || Screen.on || !People.ready) { X.prompts.delete('talk'); return; } const a = Street.nearestActor(P.x, P.z, 2.5, P.yaw); if (!a || a.flee || a.dead || Math.abs(a.e.y - P.y) > 1.6) { X.prompts.delete('talk'); return; } const d = hyp(a.e.x - P.x, a.e.z - P.z), n = nameFor('you', a.id); X.prompts.set('talk', [{ label: 'Talk to ' + (knowsName('you', a.id) ? n : a.p.age < 13 ? 'the child' : 'the ' + n.split(',')[0].toLowerCase()), icon: 'talk', d: d - .5, act: () => Talk.open('you', a.id) }]); }, 56);
+X.walkOff = id => { const a = Street.Actors.get(id); if (!a) return; const r = Math.random, q = Street.stroll(a.e.x, a.e.z, Object.assign(() => r(), { range: (x, y) => x + r() * (y - x) }), 200); if (q) Street.walk(a, q.slice(1)); };
+K.own(K.Talk, { open: (who, id, o) => Talk.open(who, id, o), say: (id, text) => Talk.say(id, text) }, 'people');
+if (typeof window !== 'undefined') (window.sa ||= {}).People = People, window.sa.Street = Street, window.sa.Talk = Talk, window.sa.TalkView = TalkView;
 export { People, Street };
