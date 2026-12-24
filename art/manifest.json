@@ -86,5 +86,10 @@
 "kit_win_six": {"file":"kit/kit.glb#kit_win_six","size":[0.9,1.4,0.1],"tris":348,"lods":[],"box":[[-0.45,0,-0.1],[0.45,1.4,0]],"st":{"x":[0.9,0.33],"y":[1.4,0.12,0.12]}},
 "kit_win_slide": {"file":"kit/kit.glb#kit_win_slide","size":[1.2,1,0.075],"tris":276,"lods":[],"box":[[-0.6,0,-0.075],[0.6,1,0]],"st":{"x":[1.2,0.5],"y":[1,0.1,0.1]}},
 "kit_win_tall": {"file":"kit/kit.glb#kit_win_tall","size":[0.85,1.95,0.1],"tris":300,"lods":[],"box":[[-0.425,0,-0.1],[0.425,1.95,0]],"st":{"x":[0.85,0.305],"y":[1.95,0.12,0.12]}},
+"prop_style_chair": {"file":"prop/prop_style_chair.glb","size":[0.764,1.056,0.754],"tris":904,"lods":[],"box":[[-0.382,-0.005,-0.432],[0.382,1.051,0.322]]},
+"prop_style_lamp": {"file":"prop/prop_style_lamp.glb","size":[0.42,1.62,0.42],"tris":264,"lods":[],"box":[[-0.21,0,-0.21],[0.21,1.62,0.21]]},
+"prop_style_shelf": {"file":"prop/prop_style_shelf.glb","size":[0.95,1.85,0.3],"tris":3412,"lods":[],"box":[[-0.475,0,-0.15],[0.475,1.85,0.15]]},
+"prop_style_sofa": {"file":"prop/prop_style_sofa.glb","size":[2.1,0.902,0.903],"tris":1992,"lods":[],"box":[[-1.05,0,-0.453],[1.05,0.902,0.45]]},
+"prop_style_table": {"file":"prop/prop_style_table.glb","size":[1.15,0.537,0.6],"tris":1060,"lods":[],"box":[[-0.575,0,-0.3],[0.575,0.537,0.3]]},
 "veh_sedan": {"file":"veh/veh_sedan.glb","size":[2.054,1.443,4.844],"tris":10887,"lods":[{"file":"veh/far.glb#veh_sedan~1","tris":800,"at":60}],"box":[[-1.027,0.005,-2.413],[1.027,1.449,2.431]],"paint":[{"n":"paint","c":"#8c2f2a"}],"title":"Four-door sedan","tone":"#8c2f2a","parts":["hood","trunk","door_fl","door_fr","door_rl","door_rr","head","turn","fog","tail","rev","steer","wheel_fl","wheel_fr","wheel_rl","wheel_rr"]}
 }
