@@ -1,11 +1,12 @@
 # San Antonio 3D
 
-One real San Antonio at full size, and two games in it. Play them here: https://lingsch.github.io/San-Antonio-/
+One real San Antonio at full size, and three games in it. Play them here: https://lingsch.github.io/San-Antonio-/
 
 - **Last Flight Out** (`lastflight/`): live through the weekend the city falls.
 - **Two-One-Oh** (`twooneoh/`): a life in the same city, before that.
+- **[Two-One-Oh Lifetimes](https://lingsch.github.io/San-Antonio-/lifetimes/)** (`lifetimes/`) lets you live one year at a time and carry on as a child.
 
-Built by five chats at once, from the evening of December 23 to the morning of December 24, 2026.
+The original two games were built by five chats at once, from the evening of December 23 to the morning of December 24, 2026.
 
 ## Where things are
 
@@ -16,6 +17,7 @@ Built by five chats at once, from the evening of December 23 to the morning of D
 | `things/` | Floor plans, furniture, every object and its use, cooking, building | `docs/notes-3.md` |
 | `combat/` `lastflight/` | Fighting and crowds, the zombie game | `docs/notes-4.md` |
 | `people/` `twooneoh/` | Who everybody is, talk, phone, the life game | `docs/notes-5.md` |
+| `lifetimes/` | Annual choices, career and family simulation, reports and offline saves | `docs/notes-6.md` |
 | `docs/hooks.md` | Every function one part gives to the others, and every message they send | written by `node tools/hooks.mjs` |
 | `docs/requests.md` | What the five chats asked of each other, in order | history |
 | `reference/` | The top-down game all of this comes from. Read it, copy from it, don't change it | |
