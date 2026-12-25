@@ -53,6 +53,13 @@ async function prepare() {
     const versions = (await manifest.json()).f;
     if (!versions) throw Error('Missing file list');
     const required = new Set(initial.map(name => 'lifetimes/' + name));
+    // Clothing and hair are selected at runtime, outside the JS module graph.
+    for (const path of Object.keys(versions)) {
+      if (path.startsWith('art/wear/') && path.endsWith('.bin')) required.add(path);
+    }
+    for (const file of ['hair.bin','hairlite.bin','folk.bin','folk-paint.webp']) {
+      required.add('engine/wf/art/people/' + file);
+    }
     if (playable && [...required].every(path => before.files[path]) && old.every(([p, id]) => id === versions[p])) return true;
 
     // A checkout can run before the first published file list exists.

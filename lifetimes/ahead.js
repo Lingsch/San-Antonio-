@@ -27,7 +27,7 @@ export function suggested(g, mode = 'balanced') {
     if (planned && !planned.disabled) return planned;
   }
   if (g.age < 5) return r.pick([...care, ...educationActions(g)]);
-  if (g.age < 18 && c.grade < 94 && g.actions === 3) return educationActions(g)[0];
+  if (g.age < 18 && c.grade < 94 && !g.actions) return educationActions(g)[0];
   if (g.age >= 65 && c.job && c.pension > 11000 && r.is(0.55)) return first(workActions(g), /^Retire/);
   const student =
     !g.target &&
@@ -104,8 +104,8 @@ export function advance(g, years, mode = 'balanced') {
         g.queue[0].source === 'people' && r.is(mode === 'family' ? 0.9 : 0.63) ? choices[0] : r.pick(choices);
       if (!choose(g, decision)) throw Error('Unresolved choice in ' + event.title);
     }
-    const take = roll(g, 'tempo').among(1, 3);
-    for (let i = 0; i < take && g.actions > 0; i++) {
+    const take = roll(g, 'tempo').among(2, 6);
+    for (let i = 0; i < take; i++) {
       if (!choose(g, suggested(g, mode))) break;
     }
     if (!birthday(g)) throw Error('Cannot advance this year');

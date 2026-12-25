@@ -32,7 +32,7 @@ const folder = (process.env.LIFE_TEST_OUT || fs.mkdtempSync(path.join(require('o
 fs.mkdirSync(folder, { recursive: true });
 (async () => {
   await new Promise((resolve) => srv.listen(0, '127.0.0.1', resolve));
-  const browser = await chromium.launch({ args: ['--no-sandbox'] });
+  const browser = await chromium.launch({ args: ['--no-sandbox', '--enable-unsafe-swiftshader'] });
   const url = 'http://127.0.0.1:' + srv.address().port + '/lifetimes/',
     errors = [];
   try {
@@ -53,7 +53,7 @@ fs.mkdirSync(folder, { recursive: true });
         console.log('console', msg.text().slice(0, 300));
       }
     });
-    p.setDefaultTimeout(9500);
+    p.setDefaultTimeout(90000);
     const snap = async (f) => {
       await p.waitForTimeout(130);
       await p.screenshot({ path: folder + f + '.png' });
@@ -83,7 +83,7 @@ fs.mkdirSync(folder, { recursive: true });
           Object.keys(localStorage)
             .filter((k) => k.startsWith('two-one-oh.lifetimes.'))
             .map((k) => JSON.parse(localStorage[k]))
-            .sort((a, b) => b.time - a.time)[0].game
+            .sort((a, b) => b.time - a.time)[0].game,
       );
     await p.addInitScript(() => {
       if (!sessionStorage.getItem('initialized')) {
@@ -115,6 +115,8 @@ fs.mkdirSync(folder, { recursive: true });
     await p.fill('#first', 'Casey');
     await p.fill('#last', 'Mercado');
     await click('Begin my life');
+    await p.waitForSelector('#viewNote[hidden]', { state: 'attached' });
+    await click('Pause');
     await snap('first');
     await touch(1366, 875);
     await snap('large');
@@ -132,7 +134,10 @@ fs.mkdirSync(folder, { recursive: true });
     await click('Activities');
     await p.locator('.choice:enabled').first().click();
     await snap('spent');
-    assert.equal((await state()).actions, 0);
+    assert.equal((await state()).actions, 3);
+    await click('Activities');
+    await p.locator('.choice:enabled').first().click();
+    assert.equal((await state()).actions, 4);
     await click(/Age up/);
     await snap('second');
     await clear();
@@ -170,6 +175,7 @@ fs.mkdirSync(folder, { recursive: true });
     await p.locator('#past summary').click();
     await p.selectOption('#q0', { index: 1 });
     await click('Begin my life');
+    await click('Pause');
     await snap('pilot');
     await clear();
     await click('Work');
@@ -244,7 +250,7 @@ fs.mkdirSync(folder, { recursive: true });
     const down = await file;
     await down.saveAs(folder + 'save.json');
     await p.locator('#import').setInputFiles(folder + 'save.json');
-    await p.waitForSelector('.yearbar');
+    await p.waitForSelector('#screen');
     const offline = await p.evaluate(async () => [
       await caches.keys(),
       navigator.serviceWorker.controller?.scriptURL,
@@ -255,6 +261,7 @@ fs.mkdirSync(folder, { recursive: true });
     await p.waitForSelector('.start');
     await click(/Continue/);
     assert.equal((await state()).pets[0].name, 'Luna');
+    await p.waitForSelector('#viewNote[hidden]', { state: 'attached' });
     await touch(320, 650);
     for (const t of ['Work', 'People', 'Activities', 'Money', 'Journal', 'Life']) {
       await click(t);
@@ -272,9 +279,108 @@ fs.mkdirSync(folder, { recursive: true });
     await clear();
     assert.equal((await state()).target, 'doctor');
     await snap('challenge-start');
+    // New mobile controls and a read-only, synthetic free-roam slot.
+    await click('Menu and saves');
+    await click(/Title screen/);
+    await p.evaluate(async () => {
+      const { lookOf, outfitOf } = await import('../people/look.js');
+      const person = {
+        id: 'you',
+        sex: 'm',
+        name: 'Remy Alvarez',
+        first: 'Remy',
+        last: 'Alvarez',
+        age: 32,
+        b: 'hispanic',
+      };
+      person.look = lookOf(13, person);
+      person.wear = outfitOf(13, person);
+      const data = JSON.stringify({
+        clock: 435,
+        players: [{ id: 'you', person }],
+        two: {
+          p: {
+            you: {
+              bg: 'doctor',
+              bank: { bal: 2400 },
+              cash: 620,
+              jobs: [{ job: 'doctor', rank: 1, week: 40, perf: 73 }],
+            },
+          },
+        },
+      });
+      await new Promise((resolve, reject) => {
+        const req = indexedDB.open('san-antonio-3d', 1);
+        req.onupgradeneeded = () => req.result.createObjectStore('saves', { keyPath: 'id' });
+        req.onerror = reject;
+        req.onsuccess = () => {
+          const db = req.result;
+          const tx = db.transaction('saves', 'readwrite');
+          tx.objectStore('saves').put({
+            game: 'twooneoh',
+            id: 'twooneoh/test',
+            name: 'Remy test',
+            note: 'A local copy',
+            t: Date.now(),
+            data,
+          });
+          tx.oncomplete = () => {
+            db.close();
+            resolve();
+          };
+        };
+      });
+    });
+    await click('Saved lives');
+    await click(/Copy from Two-One-Oh/);
+    await click(/Remy test/);
+    await click('Pause');
+    assert.equal((await state()).name, 'Remy Alvarez');
+    assert.equal((await state()).career.job, 'doctor');
+    await p.waitForSelector('#viewNote[hidden]', { state: 'attached' });
+    await snap('copy');
+    await click('Add action');
+    await click('Queue Cook a meal');
+    await click('Queue Go to bed');
+    await click('Done');
+    assert.equal((await state()).day.queue.length, 2);
+    await click('Move up · Go to bed');
+    assert.equal((await state()).day.queue[0].id, 'sleep');
+    await click('Remove · Go to bed');
+    await click('Finish now');
+    assert.equal((await state()).day.current.id, 'cook');
+    await click(/Daily routine/);
+    await p.selectOption('#repeatwhat', 'music');
+    await p.selectOption('#repeatdays', 'weekend');
+    await click('Add to routine');
+    await click(/Drop-in invitations/);
+    const rule = (await state()).day.repeat[0];
+    assert.equal(rule.id, 'music');
+    assert.equal(rule.days, 'weekend');
+    await snap('repeats');
+    await click('Done');
+    await click('Large view');
+    await click('Exit large view');
+    await click('Speed 24×');
+    await p.waitForFunction(
+      () =>
+        Object.keys(localStorage)
+          .filter((k) => k.startsWith('two-one-oh.lifetimes.'))
+          .map((k) => JSON.parse(localStorage[k]).game)
+          .some((g) => g.name === 'Remy Alvarez' && g.day.actions >= 4),
+      null,
+      { timeout: 75000 },
+    );
+    await click('Pause');
+    await snap('auto');
+    assert(await p.locator('#viewNote').isHidden());
+    console.log(
+      'PASS copy, queued actions, reordering, routines, automatic playback, speed, camera and paid shift controls',
+    );
+
     console.log(
       'PASS mobile and desktop, snapshots, job changes, annual actions, aging, undo, family, report and file, pet, journal, saves, export, import, offline. Errors',
-      errors.length
+      errors.length,
     );
     assert(!errors.length);
   } catch (error) {

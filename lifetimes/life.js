@@ -1,5 +1,5 @@
 import { challengeInfo, updateChallenge } from './challenges.js';
-// All player input, including fast play, goes through choose() or birthday().
+import { initDay, closePayroll, resetYear } from './live/schedule.js';
 // There are no timers. A saved choice describes the dilemma, never its handler.
 import { cityStart, recipeBox, citySummary } from './cityLife.js';
 import {
@@ -18,7 +18,7 @@ import { BACKGROUNDS, BACKGROUND_LIST } from '../people/data/backgrounds.js';
 import { SKILLS } from '../people/data/skills.js';
 import { clamp, change, log, roll, money } from './kit.js';
 import { contacts, initPeople, tickPeople, pickPeople, peopleEvent, peopleSummary } from './relationships.js';
-import { initCareer, tickCareer, pickCareer, careerEvent, careerSummary, salary } from './careers.js';
+import { initCareer, pickCareer, careerEvent, careerSummary } from './careers.js';
 import { initStories, tickStories, pickStory, storyEvent, storySummary } from './stories.js';
 import { districts, initHome, settle, tickMoney, worth } from './household.js';
 import { initActivities, traits, tickActivities } from './activities.js';
@@ -115,7 +115,7 @@ export function newLife(config = {}) {
     debt: start.debt || 0,
     skills: { ...start.skills },
     log: [],
-    actions: 3,
+    actions: 0,
     queue: [],
     awards: {},
     decisions: 0,
@@ -165,7 +165,7 @@ export function newLife(config = {}) {
         '’s estate was ' +
         money(g.cash) +
         '.',
-      true
+      true,
     );
   else if (!age) log(g, 'life', 'I was born in San Antonio, Texas. My family lived in ' + area + '.', true);
   else {
@@ -180,6 +180,7 @@ export function newLife(config = {}) {
   initStories(g);
   cityStart(g, opts);
   initRecord(g);
+  initDay(g);
   if (g.challenge === 'child') g.target = 'doctor';
   if (opts.lineage?.letter) {
     log(g, 'family', 'A letter from ' + opts.lineage.parentName + ' read, “' + opts.lineage.letter + '”', true);
@@ -201,13 +202,12 @@ export function encounter(g) {
 export function choose(g, choice, name) {
   if (g.ended || !choice || choice.disabled) return false;
   const prompt = g.queue.length > 0;
-  if (!prompt && g.actions <= 0) return false;
   choice.apply(name ? tidy(name, choice.defaultName) : undefined);
   if (prompt) {
     g.queue.shift();
     g.decisions++;
   } else {
-    g.actions--;
+    g.actions++;
     g.taken++;
   }
   settle(g);
@@ -220,14 +220,20 @@ export function birthday(g) {
   archiveYear(g);
   g.age++;
   g.year++;
-  g.actions = 3;
+  g.actions = 0;
   if (stages(g.age) !== stages(g.age - 1)) log(g, 'life', stages(g.age) + ' began for me in ' + g.area + '.', true);
   if (g.age === 18) {
     g.house.name = 'A room with housemates';
     log(g, 'home', 'I started paying my share of the bills. I can work, move or enroll in a program now.');
   }
-  const gross = salary(g);
-  tickCareer(g);
+  const gross = closePayroll(g);
+  resetYear(g);
+  g.day.current = null;
+  g.day.invitation = false;
+  g.day.progress = 0;
+  g.day.place = 'home';
+  g.day.skippedFestival = '';
+  g.day.queue = [];
   tickPeople(g);
   tickStories(g);
   tickActivities(g);
@@ -243,7 +249,7 @@ export function birthday(g) {
         ' died of natural causes at ' +
         g.age +
         ' in San Antonio. The last page of this journal belongs to the family.',
-      true
+      true,
     );
   } else {
     enqueue(g, 'people', pickPeople(g));
@@ -357,7 +363,7 @@ export const milestones = [
   ],
   ['age', 'A century', 'Reach 100', (g) => g.age >= 100],
 ];
-function unlock(g) {
+export function unlock(g) {
   for (const [key, , , test] of milestones) if (!Object.hasOwn(g.awards, key) && test(g)) g.awards[key] = g.age;
   if (g.challenge) {
     const done = g.finished;
@@ -412,7 +418,7 @@ export function report(g) {
     const span = (worked.until ?? g.age) - worked.age;
     if (span)
       lines.push(
-        g.first + ' spent ' + span + (span === 1 ? ' year' : ' years') + ' in the role of ' + worked.role + '.'
+        g.first + ' spent ' + span + (span === 1 ? ' year' : ' years') + ' in the role of ' + worked.role + '.',
       );
   }
   if (g.completed.length)
@@ -439,7 +445,7 @@ export function report(g) {
               challenge.title + ' · ' + challenge.summary,
               ...challenge.goals.map((x) => (x.done ? '✓ ' : '○ ') + x.text),
             ]
-          : []
+          : [],
       ),
       section('Work and school', careerSummary(g)),
       section('Career history', workLines(g)),
@@ -466,7 +472,7 @@ export function report(g) {
           [...g.petHistory, ...g.pets.map((p) => p.name)].length
             ? 'Pets · ' + [...g.petHistory, ...g.pets.map((p) => p.name)].join(', ')
             : '',
-        ])
+        ]),
       ),
       section('San Antonio', citySummary(g)),
       section('The books', [
@@ -490,16 +496,16 @@ export function report(g) {
       section(
         'Family line',
         g.ancestors.map(
-          (a) => a.name + ' · ' + (a.year - a.age) + ' to ' + a.year + ' · ' + a.title + ' · ' + money(a.estate)
-        )
+          (a) => a.name + ' · ' + (a.year - a.age) + ' to ' + a.year + ' · ' + a.title + ' · ' + money(a.estate),
+        ),
       ),
       section(
         'Milestones',
-        cards.map(([id, title]) => 'Age ' + g.awards[id] + ' · ' + title)
+        cards.map(([id, title]) => 'Age ' + g.awards[id] + ' · ' + title),
       ),
       section(
         'Saved memories',
-        memory.map((x) => 'Age ' + x.age + ' · ' + x.text)
+        memory.map((x) => 'Age ' + x.age + ' · ' + x.text),
       ),
     ].filter((s) => s.lines.length),
     timeline: g.log.filter((x) => x.major),

@@ -1,3 +1,6 @@
+import * as director from './live/director.js';
+import * as view from './live/camera.js';
+import { routines as daily } from './live/schedule.js';
 import { challengeInfo, challenges } from './challenges.js';
 import { plan } from './planner.js';
 import { willChoices, distributionLines } from './legacy.js';
@@ -209,6 +212,10 @@ function save() {
 }
 function begin(state, slot = '', write = true) {
   g = state;
+  director.prepare(g);
+  expanded = false;
+  panel = 'now';
+  category = 'Care';
   id = slot || uid();
   if (write) save();
   previous = null;
@@ -227,6 +234,8 @@ function begin(state, slot = '', write = true) {
   root(g.ended ? 'report' : 'life');
 }
 function root(to, param = null) {
+  panel = 'now';
+  expanded = false;
   trail = [];
   page = to;
   arg = param;
@@ -273,12 +282,16 @@ function transact(fn, kind = 'action') {
     message =
       kind === 'action' && g.log.length > entries
         ? g.log.at(-1).text
-        : kind === 'ahead'
-          ? 'You lived ' + (g.age - a) + ' more years. Open your journal for the whole story.'
-          : g.log
-              .slice(entries)
-              .filter((x) => x.major || x.category === 'health')
-              .at(-1)?.text || '';
+        : kind === 'day'
+          ? g.day.invitation
+            ? 'Someone has plans for you.'
+            : 'A new day in ' + g.area + '.'
+          : kind === 'ahead'
+            ? 'You lived ' + (g.age - a) + ' more years. Open your journal for the whole story.'
+            : g.log
+                .slice(entries)
+                .filter((x) => x.major || x.category === 'health')
+                .at(-1)?.text || '';
     if (kind === 'birthday' && !message && g.annual?.wages)
       message =
         'This year I earned ' + money(g.annual.wages) + (g.career.retired ? ' from my pension.' : ' at work.');
@@ -296,7 +309,13 @@ function transact(fn, kind = 'action') {
   }
 }
 function use(c) {
-  const run = (n) => transact(() => choose(g, c, n));
+  const run = (n) =>
+    transact(() => {
+      const job = director.directChoice(g, page, arg, c, encounter(g));
+      if (!choose(g, c, n)) return false;
+      director.replay(g, job);
+      return true;
+    });
   if (c.namePrompt)
     return ask(c.namePrompt, c.confirm || c.desc || 'Choose a first name.', 'Continue', run, {
       value: c.defaultName,
@@ -306,13 +325,13 @@ function use(c) {
 }
 const answer = (c, event = false) => {
   const lock = c.disabled || (!event && g.ended ? 'Life complete' : '');
-  const blocked = lock || (!event && (g.queue.length || !g.actions));
+  const blocked = lock || (!event && g.queue.length);
   return button(
     line(c.label, [c.desc, hints && c.hint].filter(Boolean).join(' · ')) +
       (lock ? '<small class="reason">' + e(lock) + '</small>' : icon('next', 17)),
     () => use(c),
     event ? 'answer' : 'row choice',
-    blocked
+    blocked,
   );
 };
 const choices = (items) => '<div class="choices">' + list(items, (x) => answer(x)) + '</div>';
@@ -349,16 +368,25 @@ function cover() {
             line(recent.game.ended ? 'View last life' : 'Continue', recent.game.name + ' · Age ' + recent.game.age) +
             icon('year'),
           () => begin(recent.game, recent.id),
-          'primary start'
+          'primary start',
+        )
+      : '') +
+    (!recent
+      ? button(
+          icon('year', 23) + line('Play in 3D', 'Start with a career') + icon('next'),
+          startLive,
+          'primary start',
         )
       : '') +
     button(
-      icon('plus', 23) + line(recent ? 'New life' : 'Start a life', '') + icon('year'),
+      icon('plus', 23) +
+        line(recent ? 'New life' : 'Start a life', 'Choose a family and starting age') +
+        icon('year'),
       () => {
         draft = fresh();
         go('create');
       },
-      (recent ? 'glass' : 'primary') + ' start'
+      'glass start',
     ) +
     '<div class="pair">' +
     btn('Surprise me', randomLife, 'dice', 'glass') +
@@ -367,6 +395,14 @@ function cover() {
     btn('Life challenges', () => go('challenges'), 'flag', 'trials') +
     '</div></div></div>'
   );
+}
+function startLive() {
+  const a = fresh();
+  const life = newLife({ ...a, bg: roll(a, 'first job').pick(['pilot', 'doctor', 'musician']) });
+  // A quick live start goes straight to the first morning. The custom
+  // creator keeps its opening vignette and the same annual story chain.
+  life.queue = [];
+  begin(life);
 }
 function randomLife() {
   const a = fresh();
@@ -389,7 +425,7 @@ function creation() {
       (t ? hint(t) : '') +
       field(
         s.q,
-        select('q' + i, [['', 'Surprise me'], ...s.answers.map((a) => [a.id, a.n])], draft.answers?.[i] || '', s.q)
+        select('q' + i, [['', 'Surprise me'], ...s.answers.map((a) => [a.id, a.n])], draft.answers?.[i] || '', s.q),
       ) +
       (selected ? hint(selected.d || '') : '') +
       '</div>'
@@ -414,7 +450,7 @@ function creation() {
         rerender();
       },
       'dice',
-      'text'
+      'text',
     ) +
     '</div>' +
     field(
@@ -423,8 +459,8 @@ function creation() {
         'bg',
         roots.map((x) => [x.id, x.n]),
         draft.bg,
-        'Starting point'
-      )
+        'Starting point',
+      ),
     ) +
     hint(b.line) +
     '<div class="pair">' +
@@ -441,8 +477,8 @@ function creation() {
           ['m', 'Male'],
         ],
         draft.sex,
-        'Sex'
-      )
+        'Sex',
+      ),
     ) +
     (age
       ? field(
@@ -451,8 +487,8 @@ function creation() {
             'age',
             Array.from({ length: range[1] - range[0] + 1 }, (_, i) => [range[0] + i, String(range[0] + i)]),
             age,
-            'Starting age'
-          )
+            'Starting age',
+          ),
         )
       : field('Birth year', '<input value="2026" disabled>')) +
     '</div>' +
@@ -463,8 +499,8 @@ function creation() {
         'trait',
         Object.entries(traits).map(([k, v]) => [k, v[0]]),
         draft.trait,
-        'Personality'
-      )
+        'Personality',
+      ),
     ) +
     hint(traits[draft.trait][1]) +
     (draft.bg === 'own'
@@ -474,8 +510,8 @@ function creation() {
             'capital',
             [0, 1500, 12000, 65000].map((n) => [n, money(n)]),
             draft.capital ?? 1500,
-            'Starting cash'
-          )
+            'Starting cash',
+          ),
         )
       : '') +
     (b.sections.length
@@ -491,7 +527,7 @@ function creation() {
         begin(newLife(draft));
       },
       'year',
-      'primary wide'
+      'primary wide',
     ) +
     '</div></div>'
   );
@@ -545,7 +581,7 @@ function card() {
         e(g[id]) +
         '</b></div>' +
         bar(g[id]) +
-        '</div>'
+        '</div>',
     ) +
     '</div></div>' +
     '<div class="deskonly">' +
@@ -573,33 +609,10 @@ function nav() {
           '</span>' +
           (ic === 'life' && g.queue.length ? '<sup>' + g.queue.length + '</sup>' : ''),
         () => root(ic === 'life' && g.ended ? 'report' : ic),
-        ic === curr ? 'current' : ''
-      )
+        ic === curr ? 'current' : '',
+      ),
     ) +
     '</nav>'
-  );
-}
-function yearbar() {
-  return (
-    '<div class="yearbar"><div><div class="over">' +
-    e(stages(g.age)) +
-    '</div><b>Age ' +
-    g.age +
-    '</b><small>' +
-    g.year +
-    '</small></div>' +
-    button(
-      '<span class="dots">' +
-        [0, 1, 2].map((i) => '<i class="' + (g.actions > i ? 'filled' : '') + '"></i>').join('') +
-        '</span>' +
-        g.actions +
-        ' action' +
-        (g.actions === 1 ? '' : 's') +
-        ' left',
-      () => go('help'),
-      'budget'
-    ) +
-    '</div>'
   );
 }
 function outcome() {
@@ -612,80 +625,540 @@ function outcome() {
         '</div></div>'
     : '';
 }
+let panel = 'now',
+  category = 'Care',
+  expanded = false,
+  lastTick = 0,
+  lastPaint = 0;
+const needs = { energy: 'Energy', food: 'Food', fun: 'Fun', social: 'Social', hygiene: 'Hygiene' };
+const places = {
+  home: 'Home',
+  bedroom: 'Bedroom',
+  school: 'Classroom',
+  clinic: 'Clinic',
+  garden: 'Backyard',
+  park: 'River Walk',
+  street: 'San Antonio',
+  shop: 'Shop',
+  workshop: 'Workshop',
+  office: 'Office',
+};
+function changeDay(fn, reset = true) {
+  fn();
+  save();
+  const top = reset ? 0 : $('#pane')?.scrollTop || 0;
+  render();
+  if ($('#pane')) $('#pane').scrollTop = top;
+}
+function switchPanel(s) {
+  panel = s;
+  render();
+}
+function selectJob(job, now) {
+  if (!director.order(g, job.id, now)) return toast('That activity is unavailable.');
+  if (now) panel = 'now';
+  else toast('Added · ' + job.label);
+  changeDay(() => {}, now);
+}
+function walkInCity() {
+  if (g.queue.length) return toast('Answer the question below to head outside.');
+  if (g.age < 4) return toast('Neighborhood walks open at age four.');
+  const who = g;
+  view.cityWalk(() => {
+    if (g !== who || page !== 'life' || g.queue.length) return;
+    selectJob({ id: 'walk' }, true);
+  });
+}
+function playPanel() {
+  const d = g.day;
+  const categor = ['Care', 'Work & school', 'Leisure', 'People'];
+  const available = daily(g);
+  const tabs = categor.filter((c) => available.some((j) => j.group === c));
+  if (!tabs.includes(category)) category = tabs[0];
+  return (
+    '<div class="split planhead"><h2>Add an action</h2>' +
+    btn('Done', () => switchPanel('now'), 'check', 'text') +
+    '</div>' +
+    '<div class="daytabs">' +
+    list(tabs, (t) =>
+      btn(
+        t,
+        () => {
+          category = t;
+          render();
+        },
+        '',
+        t === category ? 'sel' : '',
+      ),
+    ) +
+    '</div>' +
+    '<div class="explain">Tap an activity to do it now, or + to queue it.</div>' +
+    list(
+      available.filter((j) => j.group === category),
+      (job) =>
+        '<div class="schedule">' +
+        button(
+          line(job.label, job.disabled || job.desc) +
+            '<span class="duration">' +
+            director.duration(job.minutes) +
+            '</span>',
+          () => selectJob(job, true),
+          'startjob',
+          job.disabled,
+        ) +
+        button(icon('plus', 19), () => selectJob(job, false), 'addjob', job.disabled, 'Queue ' + job.label) +
+        '</div>',
+    ) +
+    (category === 'Work & school'
+      ? linkTo(
+          g.age >= 16 ? 'Find a job' : 'School and training',
+          'Career options and requirements',
+          'work',
+          g.age >= 16 ? 'jobs' : 'learn',
+        )
+      : '')
+  );
+}
+const every = [
+  ['every', 'Every day'],
+  ['weekday', 'Weekdays'],
+  ['weekend', 'Weekends'],
+];
+function repeatPanel() {
+  const d = g.day,
+    possible = daily(g).filter((j) => !j.festival);
+  const listJobs = possible.filter((j) => !d.repeat.some((item) => item.id === j.id));
+  return (
+    '<div class="split"><h2>Daily routine</h2>' +
+    btn('Done', () => switchPanel('now'), 'check', 'text') +
+    '</div>' +
+    hint('Free will fits these into your day after meals, rest, school and work. Your queue comes first.') +
+    list(d.repeat, (slot, i) => {
+      const match = possible.find((j) => j.id === slot.id);
+      return (
+        '<div class="queueitem"><div class="startjob">' +
+        line(
+          match?.label || slot.label,
+          (match ? '' : 'Unavailable · ') +
+            every.find((x) => x[0] === slot.days)?.[1] +
+            ' after ' +
+            director.clock(slot.hour * 60),
+        ) +
+        '</div>' +
+        button(
+          icon('close', 18),
+          () => changeDay(() => d.repeat.splice(i, 1)),
+          'addjob',
+          false,
+          'Stop repeating ' + slot.label,
+        ) +
+        '</div>'
+      );
+    }) +
+    (listJobs.length
+      ? '<div class="ruleform">' +
+        field(
+          'Activity',
+          select(
+            'repeatwhat',
+            listJobs.map((j) => [j.id, j.label]),
+            listJobs[0].id,
+            'Repeat activity',
+          ),
+        ) +
+        '<div class="pair">' +
+        field('Days', select('repeatdays', every, 'every', 'Repeat days')) +
+        field(
+          'After',
+          select(
+            'repeathour',
+            [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22].map((h) => [
+              String(h),
+              director.clock(h * 60),
+            ]),
+            '17',
+            'Preferred time',
+          ),
+        ) +
+        '</div>' +
+        btn(
+          'Add to routine',
+          () => {
+            const job = listJobs.find((x) => x.id === $('#repeatwhat').value);
+            if (!job) return;
+            const slot = {
+              id: job.id,
+              label: job.label,
+              days: $('#repeatdays').value,
+              hour: Number($('#repeathour').value),
+            };
+            changeDay(() => {
+              d.repeat.push(slot);
+              d.auto = true;
+            });
+          },
+          'plus',
+          'primary wide',
+        ) +
+        '</div>'
+      : '') +
+    link('Drop-in invitations', d.askVisits ? 'Ask me each time' : 'Let my character say yes', 'people', () =>
+      changeDay(() => {
+        d.askVisits = !d.askVisits;
+        if (!d.askVisits) d.invitation = false;
+      }),
+    )
+  );
+}
+function currentPlan() {
+  const d = g.day,
+    j = d.current;
+  const controls =
+    '<div class="split planhead"><h2>Up next' +
+    (d.queue.length ? ' · ' + d.queue.length : '') +
+    '</h2>' +
+    btn('Add action', () => switchPanel('add'), 'plus', 'primary smalladd') +
+    '</div>';
+  const queued = list(
+    d.queue,
+    (item, i) =>
+      '<div class="queueitem">' +
+      button(
+        '<span class="num">' + (i + 1) + '</span>' + line(item.label, director.duration(item.minutes)),
+        () => {
+          if (director.order(g, item.id, true)) d.queue.splice(i, 1);
+          else toast('That activity is unavailable.');
+          changeDay(() => {});
+        },
+        'startjob',
+        false,
+        'Do now · ' + item.label,
+      ) +
+      (i
+        ? button(
+            '↑',
+            () =>
+              changeDay(() => {
+                d.queue.splice(i - 1, 0, d.queue.splice(i, 1)[0]);
+              }),
+            'addjob',
+            false,
+            'Move up · ' + item.label,
+          )
+        : '') +
+      button(
+        icon('close', 18),
+        () => changeDay(() => d.queue.splice(i, 1)),
+        'addjob',
+        false,
+        'Remove · ' + item.label,
+      ) +
+      '</div>',
+  );
+  const advice = d.auto ? 'Free will fills gaps in your plan.' : 'Choose an activity or turn on free will.';
+  const chips = daily(g).filter((m) => m.id !== j?.id && !m.disabled);
+  const favorites = [
+    ['work', 'class', 'story', 'cook', 'eat'],
+    ['walk', 'play'],
+    ['meet:', 'phone'],
+    ['music', 'read'],
+  ];
+  const picks = favorites
+    .map((set) => set.map((k) => chips.find((v) => v.id.startsWith(k))).find(Boolean))
+    .filter(Boolean);
+  return (
+    controls +
+    (queued || '<p class="explain">' + advice + '</p>') +
+    '<div class="picks">' +
+    list(picks, (m) => btn(m.label, () => selectJob(m, true), '', 'quickact')) +
+    '</div>' +
+    button(
+      icon('clock', 17) + 'Daily routine' + (d.repeat.length ? ' · ' + d.repeat.length : '') + icon('next', 15),
+      () => switchPanel('repeat'),
+      'routineedit',
+    ) +
+    '<div class="timejumps">' +
+    btn('Next morning', () => transact(() => director.morning(g), 'day'), 'clock', 'soft') +
+    btn('Age up to ' + (g.age + 1), () => transact(() => birthday(g), 'birthday'), 'year', 'soft ageup') +
+    '</div>' +
+    (d.recent.length
+      ? '<div class="split"><h3>Today & yesterday</h3>' +
+        btn('All recent', () => switchPanel('recent'), 'book', 'text') +
+        '</div>' +
+        hint(d.recent[0])
+      : '') +
+    outcome() +
+    track() +
+    (g.age >= 18 && !g.career.job && !g.career.retired
+      ? linkTo('Find work', 'Compare pay and qualifications', 'work', 'jobs')
+      : '') +
+    (g.condition ? linkTo('Get help with ' + g.condition, 'A free visit', 'health', 'well') : '') +
+    (g.challenge ? linkTo(challengeInfo(g).title, challengeInfo(g).summary, 'star', 'goals') : '') +
+    (g.wish
+      ? linkTo('Life goal', milestones.find(([k]) => k === g.wish)?.[1] || 'Check your progress', 'flag', 'goals')
+      : '') +
+    '<div class="split"><h3>Recent memories</h3>' +
+    btn('Journal', () => root('book'), 'book', 'text') +
+    '</div>' +
+    entries(
+      g.log
+        .map((_, i) => i)
+        .slice(-3)
+        .reverse(),
+    )
+  );
+}
 function story() {
   const ev = encounter(g);
-  const action = ev
-    ? '<div class="scene"><div class="split"><div class="over">' +
-      icon(ev.category, 18) +
+  if (ev)
+    return (
+      '<div class="decision"><div class="split"><div class="over">' +
+      icon(ev.category, 17) +
       e(categories[ev.category] || 'Life') +
       '</div><small>' +
-      (g.queue.length > 1 ? g.queue.length + ' decisions left' : 'Free choice') +
-      '</small></div>' +
-      '<h2>' +
+      (g.queue.length > 1 ? g.queue.length + ' decisions' : 'Your choice') +
+      '</small></div><h2>' +
       e(ev.title) +
       '</h2><p>' +
       e(ev.text) +
       '</p><div class="answers">' +
       list(ev.choices, (c) => answer(c, true)) +
-      '</div></div>'
-    : '<div class="advance"><div><h2>' +
-      (g.actions ? 'What’s next?' : 'A year to remember') +
+      '</div></div>' +
+      outcome()
+    );
+  if (g.day.invitation)
+    return (
+      '<div class="decision"><div class="over">Incoming invitation</div><h2>' +
+      e(g.day.current.incoming) +
       '</h2>' +
-      hint(
-        g.actions ? 'Use the menu to spend actions or move on to next year.' : 'Your three actions renew next year.'
+      hint(g.day.current.label + ' · ' + director.duration(g.day.current.minutes)) +
+      '<div class="pair">' +
+      btn(
+        'Join in',
+        () =>
+          changeDay(() => {
+            g.day.invitation = false;
+            g.day.paused = false;
+            panel = 'now';
+          }),
+        'check',
+        'primary',
       ) +
+      btn(
+        'Maybe later',
+        () =>
+          changeDay(() => {
+            director.decline(g);
+            panel = 'now';
+          }),
+        'close',
+        'soft',
+      ) +
+      '</div></div>'
+    );
+  if (panel === 'repeat') return repeatPanel();
+  if (panel === 'add') return playPanel();
+  if (panel === 'recent')
+    return (
+      '<div class="split"><h2>Recent activities</h2>' +
+      btn('Done', () => switchPanel('now'), 'check', 'text') +
       '</div>' +
-      btn('Age up to ' + (g.age + 1), () => transact(() => birthday(g), 'birthday'), 'year', 'primary wide ageup') +
-      '</div>';
-  const quick =
-    g.actions && !ev
-      ? '<div class="quick">' +
-        (g.condition
-          ? linkTo('Get help with ' + g.condition, 'A free visit', 'health', 'well')
-          : g.age >= 18 && !g.career.job && !g.career.retired
-            ? linkTo('Find work', 'Compare pay and qualifications', 'work', 'jobs')
-            : g.age < 18
-              ? linkTo(g.age < 5 ? 'Learn through play' : 'Check in at school', occupation(g), 'school', 'learn')
-              : linkTo('Spend time together', 'Friends and family', 'people', 'people')) +
-        linkTo(
-          g.age < 4 ? 'Play and rest' : 'Explore activities',
-          g.age < 4 ? 'Make a little time for yourself' : 'Hobbies, exercise and exploring the city',
-          'activities',
-          'activities'
-        ) +
-        '</div>'
-      : '';
-  const last = g.log
-    .map((_, i) => i)
-    .slice(-5)
-    .reverse()
-    .filter((i) => g.log[i].text !== message)
-    .slice(0, 3);
-  const challenge = challengeInfo(g);
-  const goal = milestones.find(([k]) => k === g.wish);
+      list(g.day.recent, (s) => '<p class="mem">' + e(s) + '</p>')
+    );
+  return currentPlan();
+}
+function live() {
+  const d = g.day,
+    j = d.current,
+    event = g.queue.length > 0;
+  const now =
+    (d.invitation ? 'Incoming invitation' : j?.label) || (event ? 'Waiting for your decision' : 'Ready for a plan');
+  const what = j
+    ? j.incoming ||
+      [
+        j.scheduled ? 'Daily routine' : j.automatic ? 'Free will' : j.external ? 'Your choice' : 'Your plan',
+        places[j.place],
+        director.duration(j.minutes),
+      ].join(' · ')
+    : event
+      ? 'Choose below to keep time moving.'
+      : 'The clock waits for you.';
+  const meters = list(
+    Object.entries(needs),
+    ([key, label]) =>
+      '<div class="need"><div>' +
+      label +
+      ' <b id="n-' +
+      key +
+      '"></b></div><div class="meterline"><div id="m-' +
+      key +
+      '"></div></div></div>',
+  );
+  const speeds = list([1, 3, 8, 24], (speed) =>
+    button(
+      speed + '×',
+      () =>
+        changeDay(() => {
+          d.speed = speed;
+          d.paused = false;
+        }, false),
+      d.speed === speed ? 'on' : '',
+      false,
+      'Speed ' + speed + '×',
+    ),
+  );
+  const controls =
+    button(
+      d.paused
+        ? '<svg width="18" height="18" viewBox="0 0 18 18"><path fill="currentColor" d="M4 2l12 7L4 16Z"/></svg>'
+        : 'Ⅱ',
+      () => changeDay(() => (d.paused = !d.paused), false),
+      'toggleplay',
+      false,
+      d.paused ? 'Play' : 'Pause',
+    ) +
+    '<div class="rates">' +
+    speeds +
+    '</div>' +
+    button(
+      '<i></i>Free will ' + (d.auto ? 'on' : 'off'),
+      () =>
+        changeDay(() => {
+          d.auto = !d.auto;
+          if (!d.auto && j?.automatic) director.stop(g);
+          if (d.auto) d.paused = false;
+        }, false),
+      'autoplay' + (d.auto ? ' enabled' : ''),
+      false,
+      'Free will ' + (d.auto ? 'on' : 'off'),
+    );
+  const card =
+    button(
+      portrait(g.face, g.sex, g.age) + line(g.name, 'Age ' + g.age + ' · ' + occupation(g)),
+      () => go('report'),
+      'liveperson',
+      false,
+      'Life so far',
+    ) + button(money(g.cash), () => root('money'), 'bank');
   return (
-    yearbar() +
-    (ev ? outcome() + action : action + outcome()) +
-    (!ev ? track() : '') +
-    quick +
-    (challenge ? linkTo(challenge.title, challenge.summary, 'star', 'goals') : '') +
-    (goal
-      ? linkTo(
-          goal[1],
-          Object.hasOwn(g.awards, g.wish) ? 'Completed at ' + g.awards[g.wish] : goal[2],
-          'flag',
-          'goals'
-        )
+    '<div class="watch"><div class="monitor"><div class="profileband">' +
+    card +
+    '</div>' +
+    '<div id="screen"><div id="viewNote">Getting ready…</div><div class="edge">' +
+    button(
+      '<strong id="clock"></strong><small id="cal"></small>',
+      () => go('ahead'),
+      'timeplate',
+      false,
+      'Calendar and fast forward',
+    ) +
+    '<div class="edgebuttons">' +
+    (g.age >= 4
+      ? button(icon('place', 15) + '<span id="tourLabel">City walk</span>', walkInCity, 'tour', event, 'City walk')
       : '') +
-    (last.length
-      ? '<div class="split">' +
-        sub('Recent memories') +
-        btn('Journal', () => root('book'), 'book', 'text') +
-        '</div>' +
-        entries(last)
-      : '')
+    button(
+      expanded ? '↙' : '⛶',
+      () => changeDay(() => (expanded = !expanded), false),
+      'growview',
+      false,
+      expanded ? 'Exit large view' : 'Large view',
+    ) +
+    '</div></div><div id="streetName"></div></div>' +
+    '<div class="needs">' +
+    meters +
+    '</div><div class="playcontrols">' +
+    controls +
+    '</div></div>' +
+    '<div class="direction"><div class="currentact"><div class="nowline">' +
+    '<span class="signal' +
+    (d.paused || !j ? ' wait' : '') +
+    '"></span>' +
+    line(now, what) +
+    (j && !d.invitation
+      ? button(icon('year', 19), finish, 'finish', false, 'Finish now') +
+        (!j.external ? button(icon('close', 18), cancelJob, 'canceljob', false, 'Cancel activity') : '')
+      : '') +
+    '</div><div id="progress"><div></div></div></div>' +
+    '<div id="pane">' +
+    story() +
+    '</div></div></div>' +
+    '<div class="livefoot">' +
+    nav() +
+    '</div>'
   );
 }
+function finish() {
+  if (!g.day.current || g.day.invitation) return;
+  const old = g.age;
+  director.complete(g);
+  if (old !== g.age) panel = 'now';
+  if (!g.ended) director.next(g);
+  save();
+  if (g.ended) {
+    previous = null;
+    root('report');
+    return;
+  }
+  const pos = $('#pane')?.scrollTop || 0;
+  render();
+  if ($('#pane') && !g.day.invitation && old === g.age) $('#pane').scrollTop = pos;
+}
+function cancelJob() {
+  if (g.day.current?.incoming) toast('You passed on this visit.');
+  changeDay(() => {
+    director.decline(g);
+    if (!g.day.queue.length) g.day.paused = true;
+  });
+}
+function drawControls(time) {
+  $('#clock').textContent = director.clock(time.minute);
+  $('#cal').textContent = director.calendar(time.number);
+  for (const k of Object.keys(needs)) {
+    const n = Math.round(time.needs[k]);
+    $('#n-' + k).textContent = n;
+    const fill = $('#m-' + k);
+    fill.style.width = n + '%';
+    fill.className = n < 20 ? 'low' : n < 40 ? 'medium' : '';
+  }
+  $('#progress div').style.width = 100 * g.day.progress + '%';
+}
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.23, Math.max(0, (now - lastTick) * 0.001));
+  if (now - lastTick < 30) return;
+  lastTick = now;
+  if (!g || g.ended || page !== 'life' || document.hidden || !$('#screen') || dialog.open) return;
+  const d = g.day,
+    active = d.current && !d.paused && !d.invitation;
+  if ((d.paused || !active) && now - lastPaint < 65) return;
+  const time = director.preview(g);
+  const ready = view.draw(dt * (active ? Math.min(2, Math.sqrt(d.speed)) : 1), time, g, d.paused);
+  if (!ready) return;
+  if (now - lastPaint > 70) {
+    drawControls(time);
+    lastPaint = now;
+  }
+  if (!active) return;
+  d.progress += (dt * d.speed) / director.dimensions(g);
+  if (d.progress >= 1) {
+    d.progress = 1;
+    finish();
+  }
+}
+function checkpoint() {
+  if (g && page === 'life' && !g.ended) save();
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) checkpoint();
+  lastTick = performance.now();
+});
+window.addEventListener('pagehide', checkpoint);
+window.addEventListener('restore-view', () => {
+  if (page === 'life') render();
+});
+window.addEventListener('map-failed', () => toast('City map unavailable. You can still play in the close view.'));
+requestAnimationFrame(frame);
+
 function work() {
   const info = careerInfo(g),
     a = workActions(g);
@@ -704,7 +1177,7 @@ function work() {
       g.age < 18 ? 'School and training' : 'Education and licenses',
       g.age < 5 ? 'Learning and play' : 'Courses, clubs, qualifications and funding',
       'school',
-      'learn'
+      'learn',
     ) +
     track() +
     linkTo('Career paths', 'Compare 132 jobs and every promotion', 'work', 'jobs') +
@@ -723,14 +1196,14 @@ function learn() {
     title('Education', occupation(g)) +
     (g.age >= 16
       ? hint(
-          'Program prices cover all years. Loans cover tuition beyond your $9,000 cash reserve. Students can work up to 20 hours a week.'
+          'Program prices cover all years. Loans cover tuition beyond your $9,000 cash reserve. Students can work up to 20 hours a week.',
         )
       : '') +
     (g.career.training ? hint(careerInfo(g).join(' · '), 'pad') : '') +
     (keys.length > 1 ? select('training', [['', 'All programs'], ...keys], schoolGroup, 'Training category') : '') +
     list(
       keys.filter((k) => !schoolGroup || k === schoolGroup),
-      (k) => sub(k) + choices(items.filter((x) => (x.group || 'School') === k))
+      (k) => sub(k) + choices(items.filter((x) => (x.group || 'School') === k)),
     ) +
     (items.length ? '' : blank('No programs in this group. Choose all programs.'))
   );
@@ -770,14 +1243,14 @@ function jobs(all) {
     (x) =>
       (!only || !x.disabled) &&
       (!jobGroup || jobGroup === x.group) &&
-      [x.name, x.group, x.label, x.desc].join(' ').toLowerCase().includes(search.toLowerCase())
+      [x.name, x.group, x.label, x.desc].join(' ').toLowerCase().includes(search.toLowerCase()),
   );
   found.sort((a, b) =>
     sort === 'A to Z'
       ? a.name.localeCompare(b.name)
       : sort === 'Highest pay'
         ? b.pay - a.pay
-        : Number(!!a.disabled) - Number(!!b.disabled) || b.pay - a.pay
+        : Number(!!a.disabled) - Number(!!b.disabled) || b.pay - a.pay,
   );
   return (
     sub(found.length + ' paths') +
@@ -790,8 +1263,8 @@ function jobs(all) {
           '</b>' +
           icon('next', 16),
         () => go('job', x.id),
-        'row job'
-      )
+        'row job',
+      ),
     ) +
     (found.length ? '' : blank('No matches. Try another field or turn off Eligible now.'))
   );
@@ -816,7 +1289,7 @@ function job() {
         g.target = x.id;
         save();
         go('plan');
-      }
+      },
     ) +
     linkTo('Get qualified', 'Find a program or license', 'school', 'learn') +
     sub('Promotion path') +
@@ -830,7 +1303,7 @@ function job() {
         '<div class="pay">' +
         money(p.pay) +
         (p.active ? tag('You') : '') +
-        '</div></div>'
+        '</div></div>',
     )
   );
 }
@@ -844,7 +1317,7 @@ function people() {
         ? p.dead
         : !p.dead &&
           (contactFilter === 'Everyone' ||
-            (contactFilter === 'Family' ? p.family || p.partner : !p.family && !p.partner))
+            (contactFilter === 'Family' ? p.family || p.partner : !p.family && !p.partner)),
     );
   return (
     title('My people', g.people.invited + ' invitations · ' + g.people.went + ' accepted') +
@@ -860,8 +1333,8 @@ function people() {
           (p.dead ? '' : '<span class="bond">' + e(p.bond) + bar(p.bond) + '</span>') +
           icon('next', 16),
         () => go('person', p.id),
-        'row contact'
-      )
+        'row contact',
+      ),
     ) +
     (show.length ? '' : blank('No one in this group yet.'))
   );
@@ -888,7 +1361,7 @@ function activities() {
           'Health and happiness',
           g.condition ? 'Get help with ' + g.condition : 'Exercise, rest and care',
           'health',
-          'well'
+          'well',
         ) +
         (g.age >= 6 ? linkTo('My routine', habits[g.routine][0], 'clock', 'habits') : '') +
         linkTo('Hobbies and projects', g.completed.length + ' finished · ' + g.wins + ' wins', 'art', 'hobbies') +
@@ -920,7 +1393,7 @@ function skills() {
             n = g.skills[id] || 0;
           return answer({ ...x, label: SKILLS[id].n, desc: n + '/100 · ' + levelWord(n) + ' · ' + x.desc });
         }) +
-        '</details>'
+        '</details>',
     )
   );
 }
@@ -936,8 +1409,8 @@ function hobbies() {
           '</span>' +
           icon('next', 16),
         () => go('hobby', i),
-        'row'
-      )
+        'row',
+      ),
     )
   );
 }
@@ -949,7 +1422,7 @@ function focusHobby() {
     choices(hobby(g, arg)) +
     list(
       g.completed.filter((x) => x.k === k),
-      (x) => hint('Age ' + x.age + ' · Completed ' + x.piece)
+      (x) => hint('Age ' + x.age + ' · Completed ' + x.piece),
     )
   );
 }
@@ -987,7 +1460,7 @@ function finance() {
           'Run a business',
           shop ? shop.name + ' · Level ' + shop.level : 'Start a venture on the side',
           'work',
-          'business'
+          'business',
         ) +
         linkTo('My will', 'Choose how to divide your estate', 'book', 'will')
       : '') +
@@ -995,7 +1468,7 @@ function finance() {
     (g.age < 18
       ? hint(
           'Family covers your basics until 18. Allowance starts at six, side jobs at eight, and savings at twelve.',
-          'pad'
+          'pad',
         )
       : '') +
     (led.length ? sub('Last birthday') + facts(led.map(([k, n]) => [k, money(n)])) : '') +
@@ -1011,7 +1484,7 @@ function finance() {
         ['Business', shop?.value],
       ]
         .filter((x) => x[1])
-        .map(([k, n]) => [k, money(n)])
+        .map(([k, n]) => [k, money(n)]),
     ) +
     (g.age >= 18
       ? sub('Next year’s bills') +
@@ -1019,10 +1492,10 @@ function finance() {
           [...Object.entries(costs).filter((x) => x[1]), ['Total before assistance', total(costs)]].map(([k, n]) => [
             k,
             money(n),
-          ])
+          ]),
         ) +
         hint(
-          'Annual estimates in game dollars. A shared room and basics cost $9,000 a year. Assistance can cover basics when income and cash are low. Shortfalls become personal debt. Taxes and loan payments are separate.'
+          'Annual estimates in game dollars. A shared room and basics cost $9,000 a year. Assistance can cover basics when income and cash are low. Shortfalls become personal debt. Taxes and loan payments are separate.',
         )
       : '')
   );
@@ -1075,7 +1548,7 @@ function move() {
         g.area +
         '. Buying requires 10% down. Mortgages run 25 years with 3.75% interest on the remaining balance. Moving releases your current equity of ' +
         money(g.house.value - g.house.loan) +
-        '.'
+        '.',
     ) +
     choices(housing(g, area))
   );
@@ -1106,7 +1579,7 @@ function entries(numbers) {
           },
           'pin ' + (on ? 'on' : ''),
           false,
-          on ? 'Unpin memory' : 'Pin memory'
+          on ? 'Unpin memory' : 'Pin memory',
         ) +
         '</article>'
       );
@@ -1134,7 +1607,7 @@ function journal() {
       g.ended ? 'End-of-life report' : 'Life report so far',
       'Family, career, money and legacy',
       'report',
-      'report'
+      'report',
     ) +
     linkTo('Year by year', 'Revisit any age and its decisions', 'clock', 'years') +
     linkTo('Milestones', Object.keys(g.awards).length + ' of ' + milestones.length + ' reached', 'flag', 'goals') +
@@ -1155,9 +1628,9 @@ function journal() {
             save();
             render();
           },
-          { max: 400, placeholder: 'I want to remember…' }
+          { max: 400, placeholder: 'I want to remember…' },
         ),
-      'plus'
+      'plus',
     ) +
     '</div>' +
     (nums.length ? entries(nums) : blank('Tap a star next to a memory to save it here.'))
@@ -1167,7 +1640,7 @@ function challengesPage() {
   return (
     title('Life challenges', 'Eight starting stories') +
     hint(
-      'Each challenge starts a separate save. You keep playing after the last goal, and your result appears in the final report.'
+      'Each challenge starts a separate save. You keep playing after the last goal, and your result appears in the final report.',
     ) +
     list(
       challenges,
@@ -1181,9 +1654,9 @@ function challengesPage() {
           'Start at age ' + c.age,
           () => begin(newLife({ seed: seed(), bg: c.bg, age: c.age, capital: c.capital, challenge: c.id })),
           'flag',
-          'primary wide'
+          'primary wide',
         ) +
-        '</details>'
+        '</details>',
     )
   );
 }
@@ -1214,7 +1687,7 @@ function goals() {
           rerender();
         },
         'row goal ' + (done ? 'done' : ''),
-        g.ended || done
+        g.ended || done,
       );
     })
   );
@@ -1280,10 +1753,22 @@ function reportBody(full = false) {
       ['Net worth', money(worth(g))],
       ['Milestones', Object.keys(g.awards).length],
     ]) +
+    (g.day?.actions
+      ? '<div class="recap"><h3>Everyday life</h3>' +
+        figures([
+          ['Activities', g.day.actions],
+          ['Shifts', g.day.shifts],
+          ['Classes', g.day.classes],
+          ['Drop-ins', g.day.dropins],
+          ['Outings', g.day.outings || 0],
+        ]) +
+        '</div>'
+      : '') +
     chart() +
     list(
       data.summary,
-      (s) => '<div class="recap"><h3>' + e(s.title) + '</h3>' + list(s.lines, (x) => '<p>' + e(x) + '</p>') + '</div>'
+      (s) =>
+        '<div class="recap"><h3>' + e(s.title) + '</h3>' + list(s.lines, (x) => '<p>' + e(x) + '</p>') + '</div>',
     ) +
     (full
       ? '<h2>Turning points</h2>'
@@ -1301,7 +1786,7 @@ function legacy() {
       ? hint(
           'Continue as a child in ' +
             g.year +
-            '. Their inheritance follows your estate plan. This report stays in Saved lives.'
+            '. Their inheritance follows your estate plan. This report stays in Saved lives.',
         ) +
         list(kids, (p) =>
           button(
@@ -1313,13 +1798,13 @@ function legacy() {
                 'Carry on as ' + p.name + '?',
                 'Your child starts a separate save. This life stays here.',
                 'Continue',
-                () => begin(carryOn(g, p.id))
+                () => begin(carryOn(g, p.id)),
               ),
-            'row contact'
-          )
+            'row contact',
+          ),
         )
       : hint(
-          'There is no surviving child to continue this family line. You can start over with the same beginning or roll a new life.'
+          'There is no surviving child to continue this family line. You can start over with the same beginning or roll a new life.',
         )) +
     '<div class="pair">' +
     btn(
@@ -1329,7 +1814,7 @@ function legacy() {
         go('create');
       },
       'plus',
-      'primary'
+      'primary',
     ) +
     btn('Replay', () => begin(newLife(g.setup)), 'undo') +
     '</div></div>'
@@ -1344,7 +1829,7 @@ function summary() {
           heirs(g).length ? 'Continue family' : 'Start another life',
           () => $('#continue').scrollIntoView({ behavior: 'instant' }),
           'people',
-          'primary'
+          'primary',
         ) +
         btn('Save report', () => downloadReport(g, reportBody(true)), 'download') +
         '</div>'
@@ -1369,7 +1854,7 @@ function ahead() {
   return (
     title('Play ahead') +
     hint(
-      'Let the game respond to invitations, choose work, spend actions and make family decisions. It stops at the next selected birthday or at the end of the life.'
+      'Let the game respond to invitations, choose work, pursue interests and make family decisions. It stops at the next selected birthday or at the end of the life.',
     ) +
     field('Prioritize', select('route', Object.entries(routes), trip, 'Life priorities')) +
     list(opts, ([t, n]) =>
@@ -1378,9 +1863,9 @@ function ahead() {
           'Play ahead?',
           'This can change your job, home, finances and family. Undo takes you back to this point until your next move or reload.',
           'Play ahead',
-          () => transact(() => advance(g, n, trip), 'ahead')
-        )
-      )
+          () => transact(() => advance(g, n, trip), 'ahead'),
+        ),
+      ),
     ) +
     hint('To keep making every choice yourself, use Age up on the Life page.')
   );
@@ -1403,7 +1888,7 @@ function collection() {
       ([t, value, format]) => {
         const best = all.slice().sort((a, b) => value(b.game) - value(a.game))[0];
         return link(t, best.game.name + ' · ' + format(value(best.game)), 'star', () => begin(best.game, best.id));
-      }
+      },
     ) +
     sub('All completed lives') +
     list(all, (x) =>
@@ -1411,19 +1896,58 @@ function collection() {
         portrait(x.game.face, x.game.sex, x.game.age) +
           line(
             x.game.name,
-            'Age ' + x.game.age + ' · ' + money(worth(x.game)) + ' · ' + x.game.career.promotions + ' promotions'
+            'Age ' + x.game.age + ' · ' + money(worth(x.game)) + ' · ' + x.game.career.promotions + ' promotions',
           ) +
           icon('next'),
         () => begin(x.game, x.id),
-        'row contact'
-      )
+        'row contact',
+      ),
     ) +
     sub('Milestones still to find') +
     list(
       milestones.filter(([key]) => !reached.has(key)),
-      ([, name, t]) => '<div class="fact">' + line(name, t) + '</div>'
+      ([, name, t]) => '<div class="fact">' + line(name, t) + '</div>',
     ) +
     (reached.size === milestones.length ? hint('Your collection is complete.') : '')
+  );
+}
+let copies = [];
+async function findOriginal() {
+  const from = page;
+  try {
+    const bridge = await import('./live/importLife.js');
+    copies = await bridge.originalSaves();
+    if (page === from) go('original');
+  } catch {
+    toast('Could not check for original saves. Reconnect and try again.');
+  }
+}
+function original() {
+  return (
+    title('Two-One-Oh characters', 'Free-roam saves') +
+    hint('Make a new Lifetimes save using a character on this device. Your original stays playable.') +
+    hint(
+      'Your name, appearance, needs, main job, home, money and known relatives carry over where possible. This starts a new journal. Inventories, extra properties and plans stay in the original.',
+      'pad',
+    ) +
+    (copies.length
+      ? list(copies, (slot) =>
+          link(slot.name, slot.note + ' · ' + new Date(slot.time).toLocaleDateString(), 'people', async () => {
+            try {
+              const save = await (await import('./live/importLife.js')).copyOriginal(slot.id);
+              if (page !== 'original') return;
+              if (!save) return toast('That character could not be copied.');
+              begin(save);
+              toast('Created a separate Lifetimes save.');
+            } catch {
+              toast('Unable to copy this character. The original is safe.');
+            }
+          }),
+        )
+      : blank(
+          'No readable Two-One-Oh saves here. Use the same browser, device and website where you played the original.',
+        )) +
+    '<a class="gameback openorig" href="../twooneoh/">Open Two-One-Oh</a>'
   );
 }
 function shelf() {
@@ -1438,10 +1962,11 @@ function shelf() {
         go('create');
       },
       'plus',
-      'primary'
+      'primary',
     ) +
     btn('Import save', () => $('#import').click(), 'save') +
     '</div><input id="import" type="file" accept=".json,application/json" hidden>' +
+    link('Copy from Two-One-Oh', 'Use a local free-roam character', 'people', findOriginal) +
     (all.some((x) => x.game.ended)
       ? linkTo('Completed lives', 'Compare family records and milestones', 'star', 'collection')
       : '') +
@@ -1455,7 +1980,7 @@ function shelf() {
             line(x.name, 'Age ' + x.age + ' · ' + x.year + ' · ' + (x.ended ? 'Final report' : occupation(x))) +
             icon('next'),
           () => begin(x, slot.id),
-          'row contact'
+          'row contact',
         ) +
         '<div class="split"><small>Gen ' +
         e(x.generation) +
@@ -1478,10 +2003,10 @@ function shelf() {
                 }
                 trail = [['cover', null, 0]];
                 render();
-              }
+              },
             ),
           '',
-          'text danger'
+          'text danger',
         ) +
         '</div></div></div>'
       );
@@ -1499,8 +2024,28 @@ function help() {
           'Start at birth or pick an adult background. Answer the situations on the Life page first. These choices are free.',
         ],
         [
-          'Spend your year',
-          'Every year you can spend three actions on school, work, people, hobbies or money. Tap Age up whenever you’re ready. Unused actions expire.',
+          'Direct a day',
+          'Tap Add action. Tap a name to start it now, or + to line it up. Move it up with the arrow. Cancel an unfinished routine with ×. Open another tab to pause time while you look around.',
+        ],
+        [
+          'Let your character decide',
+          'Free will fills gaps between your plans with meals, rest, work, school and visits. Switch it off to wait for your next instructions. Needs change throughout the day. Tap the arrow by an action to finish it now.',
+        ],
+        [
+          'Set a routine',
+          'Open Daily routine to repeat activities on weekdays, weekends or every day. You can ask before drop-in visits here too. Next morning will pause at those invitations.',
+        ],
+        [
+          'Watch in 3D',
+          'Drag the scene to turn the camera. Double tap to zoom. City walk loads the full Two-One-Oh map online from age four. The close view works while you wait. Once loaded, streets also appear between locations at 1× or 3×.',
+        ],
+        [
+          'Move through time',
+          'Each activity takes time. A year has four 28-day seasons. Your birthday happens automatically. Next morning simulates the rest of today. Age up skips to your birthday and clears your plan. Use Play ahead to skip several years.',
+        ],
+        [
+          'Decisions and replays',
+          'Major choices take effect when you confirm them. Their animation can be interrupted safely. Use Undo to rewind to your last major choice. Time stops for the next question after the replay.',
         ],
         [
           'Get to know people',
@@ -1512,7 +2057,7 @@ function help() {
         ],
         [
           'Plan a budget',
-          'Pay, bills, loan repayments, business results and investment returns settle on each birthday. The values and tax rules are fictional.',
+          'Shifts pay part of your salary immediately. The balance, bills, loan repayments and investments settle on your birthday. The values and tax rules are fictional.',
         ],
         [
           'See where life goes',
@@ -1527,7 +2072,7 @@ function help() {
           'Use Share, then Add to Home Screen to make a shortcut. Open the shortcut online once and check the offline status in Menu. Export saves to move between browsers or devices.',
         ],
       ],
-      ([t, d]) => '<div class="recap">' + sub(t) + '<p>' + e(d) + '</p></div>'
+      ([t, d]) => '<div class="recap">' + sub(t) + '<p>' + e(d) + '</p></div>',
     )
   );
 }
@@ -1540,7 +2085,7 @@ function menu() {
         (!g.ended ? linkTo('Play ahead', 'Advance several years or see this life through', 'fast', 'ahead') : '') +
         link('Duplicate this life', 'Make another save and try a different path', 'plus', () => begin(copy(g))) +
         link('Replay from the beginning', 'Keep this save and play the same start again', 'undo', () =>
-          begin(newLife(g.setup))
+          begin(newLife(g.setup)),
         )
       : '') +
     link('New life', 'Choose your beginning', 'life', () => {
@@ -1560,7 +2105,7 @@ function menu() {
           localStorage.setItem('lifetimes.hints', hints ? '1' : '0');
         } catch {}
         rerender();
-      }
+      },
     ) +
     link('Text size', big ? 'Large' : 'Standard', 'book', () => {
       big = !big;
@@ -1578,7 +2123,7 @@ function menu() {
     '<p id="offline" class="hint">' +
     e(offline) +
     '</p>' +
-    hint('Lifetimes 1.0 · San Antonio. All characters, employers and events are fictional.')
+    hint('Lifetimes 2.0 · San Antonio. All characters, employers and events are fictional.')
   );
 }
 function kitchen() {
@@ -1591,19 +2136,19 @@ function kitchen() {
         ? b.inherited.includes(d.id)
         : dishGroup === 'made'
           ? box.includes(d.id)
-          : dishGroup === d.kind)
+          : dishGroup === d.kind),
   );
   return (
     title('Family kitchen', box.length + ' recipes collected') +
     hint(
-      'Cook a new dish to add it to the family book. Children who carry on your story get the recipes and a head start making them.'
+      'Cook a new dish to add it to the family book. Children who carry on your story get the recipes and a head start making them.',
     ) +
     choices([publishBook(g)]) +
     select(
       'dishgroup',
       [...Object.entries(kitchens), ['made', 'Our recipe box'], ['inherited', 'Inherited recipes']],
       dishGroup,
-      'Recipe section'
+      'Recipe section',
     ) +
     list(items, (d) =>
       button(
@@ -1611,8 +2156,8 @@ function kitchen() {
           (b.menu[d.id] ? tag('Made ' + b.menu[d.id]) : b.inherited.includes(d.id) ? tag('Heirloom') : '') +
           icon('next', 16),
         () => go('recipe', d.id),
-        'row'
-      )
+        'row',
+      ),
     ) +
     (items.length ? '' : blank('Nothing here yet. Start with a breakfast dish.'))
   );
@@ -1632,7 +2177,7 @@ function recipe() {
         (i + 1) +
         '</span>' +
         line(s.verb.charAt(0).toUpperCase() + s.verb.slice(1) + ' ' + s.what, s.min + ' min') +
-        '</div>'
+        '</div>',
     )
   );
 }
@@ -1649,9 +2194,9 @@ function city() {
         '</summary>' +
         list(
           celebrations.filter((h) => h.season === i),
-          (h) => sub(h.n + ' · ' + h.at) + hint(h.line) + choices(festive(g, h))
+          (h) => sub(h.n + ' · ' + h.at) + hint(h.line) + choices(festive(g, h)),
         ) +
-        '</details>'
+        '</details>',
     ) +
     linkTo('Neighborhoods', Object.keys(b.stops).length + ' of ' + districts.length + ' visited', 'place', 'streets')
   );
@@ -1669,8 +2214,8 @@ function streets() {
         'districtVisit',
         places.map((x) => [x.n, (x.visit ? '✓ ' : '') + x.n + ' · ' + x.distance + ' mi']),
         place.n,
-        'Destination'
-      )
+        'Destination',
+      ),
     ) +
     hint(place.bearing + (place.visit ? ' · Last visited in ' + place.visit : '')) +
     choices([explore(g, place)]) +
@@ -1679,7 +2224,7 @@ function streets() {
       link(x.n, x.bearing + ' · ' + x.distance + ' mi', 'place', () => {
         district = x.n;
         render();
-      })
+      }),
     )
   );
 }
@@ -1687,7 +2232,7 @@ function estatePlan() {
   return (
     title('My will', money(Math.max(0, worth(g))) + ' left after debts') +
     hint(
-      'Your home, vehicle, business and investments count toward your estate. Debts settle first. The remainder follows your plan, with no debt carried by children.'
+      'Your home, vehicle, business and investments count toward your estate. Debts settle first. The remainder follows your plan, with no debt carried by children.',
     ) +
     list(distributionLines(g), (x) => hint(x, 'pad')) +
     link(
@@ -1704,9 +2249,9 @@ function estatePlan() {
             save();
             rerender();
           },
-          { value: g.letter, max: 500, placeholder: 'I hope you remember…' }
+          { value: g.letter, max: 500, placeholder: 'I hope you remember…' },
         );
-      }
+      },
     ) +
     sub('Change the plan') +
     choices(willChoices(g))
@@ -1725,7 +2270,7 @@ function relatives() {
         (p.dead ? ' · In memory' : ' · ' + e(p.age)) +
         '</small>',
       () => go('person', p.id),
-      'kin ' + (p.dead ? 'late' : '')
+      'kin ' + (p.dead ? 'late' : ''),
     );
   const row = (name, a, extra = '') =>
     a.length || extra
@@ -1753,7 +2298,7 @@ function relatives() {
           (x) =>
             '<div class="mem">' +
             line(x.name, x.year - x.age + ' to ' + x.year + ' · ' + x.title + ' · ' + money(x.estate)) +
-            '</div>'
+            '</div>',
         ) +
         '</details>'
       : '') +
@@ -1790,8 +2335,8 @@ function years() {
         'yearpick',
         data.map((x) => [x.age, x.year + ' · Age ' + x.age]),
         y.age,
-        'Open a year'
-      )
+        'Open a year',
+      ),
     ) +
     '<div class="split">' +
     btn(
@@ -1802,7 +2347,7 @@ function years() {
       },
       'back',
       'text',
-      g.startAge === y.age
+      g.startAge === y.age,
     ) +
     btn(
       'Later',
@@ -1812,7 +2357,7 @@ function years() {
       },
       'year',
       'text',
-      y.age >= g.age
+      y.age >= g.age,
     ) +
     '</div>' +
     sub(y.occupation) +
@@ -1835,7 +2380,7 @@ function planView() {
     hint(
       next
         ? 'Follow your route one step at a time. The next available action appears on your Life page.'
-        : 'You reached the top of this career.'
+        : 'You reached the top of this career.',
     ) +
     (data.action ? choices([data.action]) : '') +
     list(
@@ -1845,7 +2390,7 @@ function planView() {
         (s.done ? icon('check') : i + 1) +
         '</span>' +
         line(s.title, s.detail) +
-        '</div>'
+        '</div>',
     ) +
     linkTo('View career path', data.name, 'work', 'job', g.target) +
     linkTo('Education and licenses', 'Find an alternate route', 'school', 'learn') +
@@ -1857,7 +2402,7 @@ function planView() {
         root('work');
       },
       'close',
-      'text'
+      'text',
     )
   );
 }
@@ -1868,7 +2413,7 @@ function track() {
   return (
     '<div class="quick">' +
     linkTo('Goal · ' + data.role, next ? next.title : 'Reached the top', 'flag', 'plan') +
-    (data.action && !g.queue.length && g.actions ? choices([data.action]) : '') +
+    (data.action && !g.queue.length ? choices([data.action]) : '') +
     '</div>'
   );
 }
@@ -1904,17 +2449,39 @@ const pages = {
   ahead,
   menu,
   saves: shelf,
+  original,
   help,
   create: creation,
 };
 function render(scroll = 0) {
   links = [];
   const home = page === 'cover',
-    standalone = home || ['menu', 'help', 'create', 'saves', 'challenges', 'collection'].includes(page);
+    standalone = home || ['menu', 'help', 'create', 'saves', 'original', 'challenges', 'collection'].includes(page);
   document.body.className =
     (home ? 'cover' : standalone ? 'solo' : page === 'report' ? 'viewreport' : '') + (big ? ' large' : '');
   const warn = warning ? '<div class="warn">' + e(warning) + '</div>' : '';
   const top = button(icon('back', 18) + 'Back', back, 'text');
+  if (page === 'life' && g && !g.ended) {
+    director.prepare(g);
+    if (!g.day.current && !g.day.paused && director.next(g)) {
+      save();
+      if (g.ended) return root('report');
+    }
+    document.body.classList.add('directed');
+    if (expanded) document.body.classList.add('bigview');
+    if (g.queue.length || g.day.invitation) {
+      panel = 'now';
+      expanded = false;
+      document.body.classList.remove('bigview');
+    }
+    mount.innerHTML = header() + warn + live();
+    view.show(g);
+    drawControls(director.preview(g));
+    lastTick = performance.now();
+    return;
+  }
+  if (home || !g || g.ended) view.release();
+  else view.hide();
   if (home) mount.innerHTML = cover();
   else if (standalone)
     mount.innerHTML =
@@ -1932,22 +2499,10 @@ function render(scroll = 0) {
     const linkback = trail.length ? top : '';
     const blocked = !g.ended && page !== 'life' && !['report', 'goals', 'book', 'ahead'].includes(page);
     const notice =
-      blocked && (g.queue.length || !g.actions)
-        ? button(
-            icon('life') +
-              e(g.queue.length ? 'Answer this year’s decision first' : 'No actions left. Age up to continue.') +
-              icon('next', 15),
-            () => root('life'),
-            'gate'
-          )
+      blocked && g.queue.length
+        ? button(icon('life') + e('Answer the decision on Life first') + icon('next', 15), () => root('life'), 'gate')
         : blocked
-          ? '<span class="tiny">' +
-            e(g.actions) +
-            ' action' +
-            (g.actions !== 1 ? 's' : '') +
-            ' left · ' +
-            money(g.cash) +
-            '</span>'
+          ? '<span class="tiny">' + e(director.clock(g.day.minute)) + ' · ' + money(g.cash) + '</span>'
           : '';
     const banner =
       g.ended && page !== 'report'
@@ -2004,7 +2559,7 @@ mount.addEventListener('change', async (event) => {
     }
     return;
   }
-  if (t.id === 'filter') return;
+  if (t.id === 'filter' || t.id?.startsWith('repeat')) return;
   if (t.id === 'route') {
     trip = t.value;
     return;
@@ -2023,7 +2578,21 @@ mount.addEventListener('change', async (event) => {
 });
 document.addEventListener('keydown', (ev) => {
   if (dialog.open || ev.target.matches('input,textarea,select') || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+  if (page === 'life' && ev.code === 'Space' && !ev.repeat && !ev.target.matches('button')) {
+    ev.preventDefault();
+    changeDay(() => (g.day.paused = !g.day.paused), false);
+    return;
+  }
   if (ev.key === 'Escape' && page !== 'cover') {
+    if (page === 'life' && expanded) {
+      expanded = false;
+      render();
+      return;
+    }
+    if (page === 'life' && panel !== 'now') {
+      switchPanel('now');
+      return;
+    }
     if (trail.length) back();
     else if (g && page !== 'life') root(g.ended ? 'report' : 'life');
     else go('menu');
@@ -2040,6 +2609,8 @@ import('./offline.js')
   .then((x) => x.prepareOffline())
   .catch(() => false)
   .then((ready) => {
-    offline = ready ? 'Offline play is ready on this device.' : 'Connect online to finish preparing offline play.';
+    offline = ready
+      ? 'Offline play is ready. The full city map needs a connection.'
+      : 'Connect online to finish preparing offline play.';
     if ($('#offline')) $('#offline').textContent = offline;
   });

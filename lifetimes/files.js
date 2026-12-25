@@ -61,6 +61,54 @@ export function download(name, content, type = 'application/json') {
   setTimeout(() => URL.revokeObjectURL(link.href), 30000);
 }
 export const safe = (g) => g.name.replace(/[^a-z0-9]+/gi, '-').slice(0, 48) + '-' + g.year;
+function validPlayback(g) {
+  const d = g.day;
+  if (d === undefined) return true; // the annual edition used the same slot format
+  if (
+    !d ||
+    !Number.isInteger(d.number) ||
+    d.number < 1 ||
+    d.number > 113 ||
+    !Number.isFinite(d.minute) ||
+    d.minute < 0 ||
+    d.minute >= 1440 ||
+    !Array.isArray(d.recent)
+  )
+    return false;
+  if (
+    d.queue &&
+    (!Array.isArray(d.queue) || !d.queue.every((j) => typeof j?.id === 'string' && typeof j.label === 'string'))
+  )
+    return false;
+  if (
+    d.repeat &&
+    (!Array.isArray(d.repeat) ||
+      !d.repeat.every(
+        (s) =>
+          typeof s?.id === 'string' && Number.isInteger(s.hour) && ['every', 'weekday', 'weekend'].includes(s.days),
+      ))
+  )
+    return false;
+  const j = d.current;
+  if (d.invitation && !j?.incoming) return false;
+  if (
+    j &&
+    (!Number.isFinite(j.minutes) ||
+      j.minutes <= 0 ||
+      typeof j.label !== 'string' ||
+      typeof j.id !== 'string' ||
+      typeof j.kind !== 'string' ||
+      typeof j.place !== 'string' ||
+      (j.external && !j.before))
+  )
+    return false;
+  if (
+    g.originalLook?.wear &&
+    Object.values(g.originalLook.wear).some((piece) => !/^wear_[a-z0-9_]{1,40}$/i.test(piece?.k))
+  )
+    return false;
+  return true;
+}
 export function restore(text) {
   if (text.length > 3500000) throw Error('Too large');
   const g = JSON.parse(text, (k, v) => {
@@ -87,11 +135,11 @@ export function restore(text) {
     typeof g.name !== 'string' ||
     !Array.isArray(g.ledger) ||
     !['age', 'year', 'cash', 'debt', 'joy', 'health', 'smarts', 'charm', 'actions', 'seed'].every((k) =>
-      Number.isFinite(g[k])
+      Number.isFinite(g[k]),
     ) ||
     g.age < 0 ||
     g.age > 106 ||
-    g.actions > 3 ||
+    !validPlayback(g) ||
     g.actions < 0 ||
     g.log.length > 9000
   )
@@ -119,6 +167,6 @@ export function downloadReport(g, body) {
         .map((x) => '<p><small>' + esc(x.year) + ' · Age ' + esc(x.age) + '</small><br>' + esc(x.text) + '</p>')
         .join('') +
       '</body></html>',
-    'text/html;charset=utf-8'
+    'text/html;charset=utf-8',
   );
 }

@@ -37,6 +37,11 @@ const PARTS = ['./jobs.js', './shop.js', './real.js', './places.js', './cook.js'
 for (const m of PARTS) { const u = new URL(m, import.meta.url).href, l = document.createElement('link'); if (l.relList?.supports?.('modulepreload')) { l.rel = 'modulepreload'; l.href = u; document.head.append(l); } else fetch(u).catch(() => 0); }
 const extras = []; export const add = p => { extras.push(p); return p; };      // the parts that come with this game: each may have begin(), step(dt)
 export async function boot() {
+  // Directed lives use this same streamed city without opening or writing a free-roam save.
+  if (q.has('lifetimes') && window.frameElement?.dataset.lifetimes === 'director') {
+    const { direct } = await import('../../lifetimes/live/streets.js');
+    return direct().catch(e => { window.frameElement?.failed?.();throw e; });
+  }
   document.title = 'Two-One-Oh'; addOptions(); await start({ at: { x: -330, z: -58, yaw: 4.6 }, clock: 29 * 1440 + 18.7 * 60, past: 1, still: TEST || q.has('still'), test: TEST, keep: !TEST, tex: q.has('tex') ? +q.get('tex') : undefined }); document.body.classList.add('quiet'); hud(); loadPeople(); X.menuBase = pause; Screen.menu = pause; window.two = { mine, two, S, skip, settle, newLife, Sv, People, Street, host, meWindow, go: begin };
   for (const m of PARTS) { try { extras.push(await import(m)); } catch (e) { if (!/Failed to fetch|not found|404/i.test(e.message)) console.error(m, e); } } document.body.classList.add('quiet'); window.TWOREADY = 1; if (!TEST) { const s = await Sv.open(); if (s) { await loading; UI.loaded(); return; } menu(); } }
 // a save was read: the people forget what they knew, and life goes on where it was
