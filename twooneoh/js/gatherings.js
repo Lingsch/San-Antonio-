@@ -5,6 +5,7 @@ import { People } from '../../people/maker.js';
 import { eat, shiftAll } from './needs.js';
 import { learn } from './skills.js';
 import { skip } from './time.js';
+import { canConnect } from './neighbors.js';
 import { outingFor } from './outingdata.js';
 
 const participants = new WeakSet(), completed = new WeakSet();
@@ -31,7 +32,18 @@ export async function runOuting(who, q, conversation) {
     const answer = await conversation(choice.line, talk.ask, choices(talk.choices));
     const reaction = talk.choices[answer - 1];
     if (!reaction || !valid()) return null;
-    const finish = await conversation('', reaction.say, [{ t: 'Finish visit', v: 1 }]);
+    const { newcomer, via } = q.social;
+    let trade;
+    if (newcomer && (newcomer === q.pal || q.social.others.includes(newcomer)) && canConnect(who, newcomer, via)) {
+      const name = People.get(newcomer).first;
+      const v = await conversation(reaction.say, 'Exchange numbers with ' + name + '?', [
+        { t: 'Stay in touch', v: 1 }, { t: 'Just for today', v: 2 }
+      ]);
+      if (![1, 2].includes(v) || !valid()) return null;
+      trade = v === 1;
+    }
+    const closing = trade === undefined ? reaction.say : trade ? 'I’m glad we all got together.' : 'It was good to spend the afternoon together.';
+    const finish = await conversation('', closing, [{ t: 'Finish visit', v: 1 }]);
     if (finish !== 1 || !valid()) return null;
     completed.add(q);
     skip(who, activity.min, { sitting: activity.moving ? 0 : 1, alone: 0 });
@@ -39,7 +51,7 @@ export async function runOuting(who, q, conversation) {
     learn(who, reaction.skill, Math.round(activity.min * .25));
     if (activity.fill) eat(who, { fill: activity.fill, water: 34, joy: 5 });
     shiftAll(who, { ...activity.fx, company: 35 + company.length * 4 });
-    return { line: choice.line, follow: choice.follow, like: reaction.like, trust: reaction.trust };
+    return { trade, line: choice.line, follow: choice.follow, like: reaction.like, trust: reaction.trust };
   } finally {
     participants.delete(player);
   }

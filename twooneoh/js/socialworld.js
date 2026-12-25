@@ -37,12 +37,14 @@ export function resetVisits() {
 X.cancelVisit = (w, q) => {
   if (!cancel(w, q)) return;
   release(q.id);
+  if (q.pal === q.social.newcomer) return text(w, '#210', 'Your place at the neighborhood picnic has been released.');
   text(w, q.pal, q.when - now() > 180 ? 'Thanks for letting me know. We’ll find another day.' : 'I was just about ready. Call me next time you’re free.');
 };
 X.missedVisit = (w, id) => {
   const q = noShow(w, id);
   if (!q) return;
   release(id);
+  if (q.pal === q.social.newcomer) return text(w, '#210', 'The neighborhood picnic has wrapped up.');
   text(w, q.pal, 'I waited for you at ' + q.at.n + '. I’m heading out now.', {
     k: 'missedVisit', visit: id, opts: [{ t: 'I’m sorry I left you waiting.', v: 1 }, { t: 'I need some time.', v: 0 }]
   });
@@ -105,13 +107,18 @@ export async function joinVisit(q) {
   X.prompts?.delete('outing');
   try {
     q.social.others = q.social.others.filter(id => allowed(who, id) && !muted(who, id));
+    if (q.social.event === 'meet' && !q.social.others.includes(q.social.newcomer)) {
+      delete q.social.event;
+      delete q.social.newcomer;
+      q.title = 'Picnic with ' + firstName(q.pal);
+    }
     arrive(q);
     const result = await playOuting(who, q);
     if (active !== q || !result || !valid(who, q)) return;
     const record = complete(who, q, result);
     if (!record) return;
     const extra = record.unlocked ? 'You can make this a weekly invitation in Invites.' : record.help;
-    tell(esc([q.title, record.level, record.visits === 1 ? 'First visit' : record.visits + ' visits'].join(' · ')));
+    tell(esc([q.title, record.traded ? firstName(q.social.newcomer) + ' added to People' : record.level, record.visits === 1 ? 'First visit' : record.visits + ' visits'].join(' · ')));
     if (extra) await choose(firstName(q.pal), esc(extra), [{ t: 'Go on', v: 1 }], { icon: 'hang' });
   } finally {
     delete q.busy;

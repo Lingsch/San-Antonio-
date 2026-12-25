@@ -25,6 +25,7 @@ import { invite } from './crime.js';
 import { across } from './face.js';
 import { recordOuting, allowed } from './circles.js';
 import { remind } from './socialplans.js';
+import { greetBirthday, birthdayPrompt } from './celebrations.js';
 import { muted } from './socialdata.js';
 import { priceOf } from './goods.js';
 const pick = l => l[Math.floor(Math.random() * l.length)], live = who => S.two?.p?.[who]?.bg, first = id => People.get(id)?.first || 'Somebody', say = (id, t, ms) => TalkView.say(id, t, ms);
@@ -108,7 +109,24 @@ Bus.on('ownhour', () => {
 onMsg.invite = (who, m, v) => { const q = m.plan; if (!q || !allowed(who, m.from)) return null; if (!v) { return pick(['Next time.', 'You always say that. I\'m kidding.']); } if (now() > q.t + 20) return 'That was hours ago.'; meetUp(who, m.from, q.do, q.at, q.t, 0); People.feel(m.from, { like: 2 }, null, who); return pick(['See you there.', 'Good. Wear shoes.']); };
 onMsg.missing = (who, m, v) => { if (v === 1 || v === 'I took it. I\'m sorry.') { People.feel(m.from, { trust: 6, like: -4 }, 'told me the truth about it', who); learn(who, 'talking', 20); return 'Why wouldn\'t you just ask me?'; } People.feel(m.from, { trust: -6 }, null, who); return 'Okay. I believe you. I want to believe you.'; };
 // birthdays, and what a family remembers
-Bus.on('ownday', ({ day }) => { const who = 'you'; if (!live(who)) return; for (const q of known(who)) if (q.m.like > 60 && hashOf(q.id, 'born') % 112 === (day - 1) % 112) { text(who, q.id, 'It\'s my birthday. I\'m not telling anybody. I\'m telling you.', { k: 'birthday', opts: [{ t: 'Happy birthday!', v: 1 }, { t: 'How old?', v: 2 }] }); break; } });
-onMsg.birthday = (who, m, v) => { People.feel(m.from, { like: v === 1 ? 4 : 1 }, v === 1 ? 'remembered my birthday' : null, who); return v === 1 ? 'You\'re the first one. My mother is usually the first one.' : 'Old enough that you shouldn\'t ask.'; };
-export const begin = () => { With.clear(); };
+Bus.on('ownhour', () => {
+  const who = 'you';
+  if (!live(who)) return;
+  const q = birthdayPrompt(who);
+  if (q) text(who, q.id, 'It’s my birthday. I’m not telling anybody. I’m telling you.', {
+    k: 'birthday', opts: [{ t: 'Happy birthday!', v: 1 }, { t: 'How old?', v: 2 }] });
+});
+onMsg.birthday = (who, m, v) => {
+  if (T.day(m.t) !== today() || !allowed(who, m.from) || muted(who, m.from)) return null;
+  if (v === 1) return greetBirthday(who, m.from, m)?.reply;
+  return 'Old enough that you shouldn’t ask.';
+};
+function expireBirthdays() {
+  if (!live('you')) return;
+  for (const m of mine('you').phone?.msgs || []) {
+    if (m.k === 'birthday' && m.opts && T.day(m.t) !== today()) delete m.opts;
+  }
+}
+Bus.on('ownday', expireBirthdays);
+export const begin = () => { With.clear(); expireBirthdays(); };
 export { DO, placeFor, invite, inv, has, opt, body, unplan, taskOf, isOpen, TRADES, HOBBY, At, City, Street, nameFor, knowsName, isMine, priceOf, icon, win, esc, ringUp, Bus, onStep, rng };

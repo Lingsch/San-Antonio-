@@ -7,20 +7,16 @@ import { rng } from '../../people/rng.js';
 import { offWork } from '../../people/data/calendar.js';
 import { mine, now, today } from './state.js';
 import { homeOf } from './homes.js';
-import { OUTINGS, OCCASIONS } from './outingdata.js';
-import { allowed, roleFor, bondSummary } from './circles.js';
+import { celebrations } from './celebrations.js';
+import { neighborFor, neighborhoodSpot, introductionFor, canConnect } from './neighbors.js';
+import { OUTINGS, OCCASIONS, visitName } from './outingdata.js';
+import { muted, candidates } from './socialcontacts.js';
+export { muted, candidates };
+import { allowed, roleFor } from './circles.js';
 export { allowed, roleFor };
 
 export const paceNames = { often: 'Often', normal: 'Regular', quiet: 'Occasional', off: 'Off' };
 const DAY = 1440;
-// Already acquainted through the opening story. Do not treat the entire cast
-// as friends just because some of them have appeared in the backstory.
-const familiar = {
-  airforce: ['mrs_alderete'], newintown: ['cousin_beto', 'mrs_zepeda'],
-  college: ['mom_celia', 'dad_arturo'], heir: ['brother_rene', 'chole'],
-  rookie: ['partner_vic'], doctor: ['nurse_gloria'], musician: ['chema', 'tia_connie'],
-  rancher: ['sister_ruth'], organizer: ['sister_pilar'], pilot: ['old_betty'], driver: ['suzy']
-};
 // Leave some space after a breakup, including for older couples whose kin
 // entry remains in their save. Other friends can still extend invitations.
 host.on('parted', ({ who, id }) => {
@@ -41,25 +37,9 @@ for (const event of ['hired', 'promoted', 'leased', 'bought', 'retired', 'fired'
     social(w).occasion = { type, until: now() + 3 * DAY, exclude: event === 'parted' ? e.id : null };
   });
 }
-const player = who => host.S.players.find(p => p.id === who)?.person;
-const cast = who => (familiar[mine(who).bg] || []).map(k => 'w:' + k);
 export const social = who => mine(who).social ||= { pace: 'normal', count: 0, asked: {}, muted: [], recent: [] };
 export const firstName = id => People.get(id)?.first || 'Someone';
 export const whenText = t => (T.day(t) === today() ? 'Today' : T.day(t) === today() + 1 ? 'Tomorrow' : T.date(t)) + ' at ' + T.clock(t);
-export const muted = (who, id) => !!mine(who).social?.muted?.includes(id);
-export function candidates(who) {
-  const state = People.state(), k = player(who)?.kin || {}, saved = state.numbers?.[who] || {}, ties = state.ties?.[who] || {};
-  const kin = [k.spouse, ...(k.parents || []), ...(k.kids || []), ...(k.sibs || []), ...Object.keys(state.love?.[who] || {}).filter(id => roleFor(who, id) === 'partner')];
-  const family = new Set(kin.filter(Boolean)), starter = cast(who), out = [], favorites = mine(who).phone?.favorites || [];
-  for (const id of new Set([...family, ...starter, ...Object.keys(saved), ...Object.keys(ties)])) {
-    if (muted(who, id) || !allowed(who, id)) continue;
-    const m = People.mind(id, who), role = roleFor(who, id), favorite = favorites.includes(id);
-    const bond = bondSummary(who, id), established = starter.includes(id) && m.met && m.like >= 35;
-    if (!family.has(id) && !established && !(m.like >= 40 && (bond.visits || ties[id] || favorite || m.like >= 55))) continue;
-    out.push({ id, role, bond, favorite, like: m.like });
-  }
-  return out;
-}
 const freeFor = (id, start, end) => {
   const b = People.state().busy?.[id];
   if (b && b.a < end && b.b > start) return false;
@@ -97,6 +77,9 @@ const publicSpots = {
   river: [{ x: -221, z: 432, n: 'the river theater' }, { x: -300, z: 150, n: 'the River Walk' }],
   park: [{ x: -291, z: -224, n: 'Travis Park' }, { x: -1487, z: -2284, n: 'San Pedro Springs' }]
 };
+// A birthday is a short window, not a new weekly activity. A reunion can
+// move to the next free evening if everyone works on the Sunday.
+const dateFits = (q, t) => !q.social?.day || T.day(t) >= q.social.day && T.day(t) <= q.social.day + 2;
 const hours = {
   breakfast: [9, 10, 8.5], supper: [18.5, 19, 17.5], workshop: [15, 10, 17.5], game: [19, 16, 13],
   stroll: [17.5, 10.5, 14, 19], music: [18, 19.5, 16], photos: [17, 10, 15.5],
@@ -123,7 +106,8 @@ export const timesFor = (who, q, from = now() + 120, days = 4) => {
   const out = [];
   for (let d = T.day(from); d < T.day(from) + days; d++) for (const h of hours[q.do]) {
     const t = T.at(d, h);
-    if (t >= from && t !== q.when && canTake(who, q.pal, t, q.do, q.id)) out.push(t);
+    if (t >= from && t !== q.when && dateFits(q, t) && canTake(who, q.pal, t, q.do, q.id) &&
+        (q.social?.event !== 'meet' || online(who, q, t).includes(q.social.newcomer))) out.push(t);
   }
   return out.sort((a, b) => a - b);
 };
@@ -139,6 +123,12 @@ const invitation = {
   photos: ['The light’s been pretty down by the river. Want to take pictures?', 'Will you come take some pictures with me? You pick the spot when we get there.']
 };
 function words(q, r) {
+  if (q.social.event === 'reunion') return 'I’ve got the big table at the park. Come to the family reunion? I found our old photo albums.';
+  if (q.social.event === 'birthday') return q.social.mine ?
+    'I’m bringing a birthday cake for you. Will you let me take you out for a picnic?' :
+    'I’d like to spend my birthday with you. Can you come have cake with me?';
+  if (q.social.event === 'block') return firstName(q.pal) + ' is hosting a neighborhood picnic. Come meet someone who lives nearby.';
+  if (q.social.event === 'meet') return 'I’d like you to meet ' + firstName(q.social.newcomer) + '. Want to have a picnic with us?';
   if (q.intro) return 'New in town? Join the neighborhood picnic. ' + firstName(q.pal) + ' is meeting new neighbors in the park.';
   if (q.social.occasion) return OCCASIONS[q.social.occasion].text;
   if (q.weekly) return q.changed ? 'Our usual time’s taken. Would this work instead?' : 'Same time this week? I’ve kept it open in case you can make it.';
@@ -151,20 +141,24 @@ export const pending = who => {
 };
 export function stillFits(who, q, t = q.when) {
   return allowed(who, q.pal) && (!q.social || q.social.role === roleFor(who, q.pal)) &&
-    currentVenue(who, q.at) && canTake(who, q.pal, t, q.do, q.id);
+    currentVenue(who, q.at) && dateFits(q, t) &&
+    (q.social?.event !== 'meet' || online(who, q, t).includes(q.social.newcomer)) && canTake(who, q.pal, t, q.do, q.id);
 }
 export function online(who, q, t) {
   return (q.social.others || []).filter(id => allowed(who, id) && !muted(who, id) && freeFor(id, t - 15, t + OUTINGS[q.do].min + 10));
 }
 export function describe(q) {
-  const extra = q.social.others?.length ? ' ' + q.social.others.map(firstName).join(' and ') + ' can come too.' : '';
-  return q.line + extra + ' ' + OUTINGS[q.do].n + ' · ' + whenText(q.when) + ' · ' + q.at.n + '.';
+  const extra = q.social.event !== 'meet' && q.social.others?.length ? ' ' + q.social.others.map(firstName).join(' and ') + ' can come too.' : '';
+  return q.line + extra + ' ' + visitName(q) + ' · ' + whenText(q.when) + ' · ' + q.at.n + '.';
 }
 export function rememberReply(who, q, reply) {
   const s = social(who);
   if (s.pending?.id !== q.id) return false;
   delete s.pending;
-  if (reply === 'pass') s.asked[q.pal] = today() + 1;
+  if (reply === 'pass') {
+    s.asked[q.pal] = today() + 1;
+    if (q.social.newcomer) s.nextNew = today() + 7;
+  }
   return true;
 }
 export function setPace(who, pace) {
@@ -175,20 +169,93 @@ export function setPace(who, pace) {
   if (pace === 'off') delete s.pending;
   else if (s.last) s.tryAt = Math.max(s.tryAt, s.last + ({ often: 7, normal: 24, quiet: 72 })[pace] * 60);
 }
+// Use the same pacing and one unanswered invitation across all events.
+function send(who, s, r, person, key, at, when, others, data = {}, flags = {}) {
+  const { id, role, bond } = person, t = now();
+  const q = { id: 'out-' + Math.floor(t) + '-' + ++s.count, pal: id, at, when, do: key, sent: t, ...flags,
+    social: { role, visits: bond.visits, round: bond.rounds?.[key] || 0, regular: !!bond.regular, others, ...data } };
+  q.line = words(q, r);
+  s.pending = q;
+  s.asked[id] = today();
+  s.recent = [key, ...s.recent.slice(0, 2)];
+  s.last = t;
+  s.tryAt = t + 60 * ({ often: 7, normal: 24, quiet: 72 }[s.pace] + r.int(4));
+  return q;
+}
+const booked = (plans, id) => plans.some(q => q.pal === id || q.social?.others?.includes(id));
+function parties(who, s, r, people, plans) {
+  const day = today(), t = now(), cal = celebrations(who, day, day + 2, people);
+  const days = cal.filter(d => !d.child && !s.festivals?.some(f => f.day === d.day && f.kind === d.kind && f.id === d.id));
+  if (!days.length) return;
+  const team = r.shuffle(people.filter(o => !o.intro && !booked(plans, o.id) && !(s.asked[o.id] > day)));
+  for (const e of days) {
+    const family = e.kind === 'reunion', mine = e.id === who;
+    const guests = family ? team.filter(p => p.role !== 'friend') : team;
+    const leaders = guests.filter(p => (family || mine || p.id === e.id) && freeFor(p.id, t, t + 1));
+    const slots = [];
+    for (const p of leaders.slice(0, 8)) {
+      const from = Math.max(t + 145, T.at(e.day, 0));
+      for (const at of timesFor(who, { pal: p.id, do: 'picnic' }, from, 2)) {
+        if (T.day(at) > e.day + 1) continue;
+        const others = guests.filter(o => o.id !== p.id && (family || (p.role === 'friend') === (o.role === 'friend')) &&
+          freeFor(o.id, at - 15, at + OUTINGS.picnic.min + 10)).slice(0, 2).map(o => o.id);
+        slots.push({ p, at, others });
+      }
+    }
+    const slot = slots.sort((a, b) => T.day(a.at) - T.day(b.at) || b.others.length - a.others.length || a.at - b.at)[0];
+    if (!slot) continue;
+    const { p, at, others } = slot;
+    (s.festivals ||= []).unshift({ kind: e.kind, id: e.id, day: e.day });
+    s.festivals.length = Math.min(s.festivals.length, 12);
+    return send(who, s, r, p, 'picnic', venue(who, 'picnic', r), at, others,
+      { event: e.kind, day: e.day, mine, honoree: e.id, round: family ? Math.floor(e.day / 28) : Math.floor(e.day / 112) });
+  }
+}
+function aroundTown(who, s, r, people, plans) {
+  const day = today(), t = now();
+  if (s.introductions === false || day < (s.nextNew || 0) || plans.some(p => p.social?.newcomer)) return;
+  const local = () => {
+    if (homeOf(who)?.bld == null) return;
+    const id = neighborFor(who);
+    if (!id) return;
+    const when = timesFor(who, { pal: id, do: 'picnic' }, t + 150, 3)[0];
+    if (!when) return;
+    return send(who, s, r, { id, role: 'friend', bond: { visits: 0 } }, 'picnic',
+      neighborhoodSpot(who) || venue(who, 'picnic', r), when, [],
+      { event: 'block', newcomer: id, via: 'neighbor', round: s.count }, { intro: 1 });
+  };
+  const mutual = () => {
+    const friends = people.filter(p => !p.intro && !booked(plans, p.id) && p.role === 'friend' &&
+      (p.bond.visits || p.like >= 55) && !(s.asked[p.id] >= day) && freeFor(p.id, t, t + 1));
+    for (const p of r.shuffle(friends).slice(0, 3)) {
+      const id = introductionFor(who, p.id);
+      if (!id || !canConnect(who, id, p.id)) continue;
+      const when = timesFor(who, { pal: p.id, do: 'picnic' }, t + 150, 3)
+        .find(at => freeFor(id, at - 15, at + OUTINGS.picnic.min + 10));
+      if (!when) continue;
+      return send(who, s, r, p, 'picnic', venue(who, 'picnic', r), when, [id],
+        { event: 'meet', newcomer: id, via: p.id, round: s.count });
+    }
+  };
+  const q = s.tryLocal ? local() || mutual() : mutual() || local();
+  s.nextNew = day + (q ? 7 : 2);
+  if (q) s.tryLocal = q.social.event === 'meet';
+  return q;
+}
 export function nextOffer(who) {
   const m = mine(who), s = social(who), t = now(), h = T.hour(t), day = today();
   if (s.pending && !pending(who)) {
-    if (s.pending.intro && !s.welcomeRetry) s.welcomeRetry = day + 5;
+    if (s.pending.intro && !s.pending.social?.event && !s.welcomeRetry) s.welcomeRetry = day + 5;
     delete s.pending;
   }
-  if (!m.bg || !m.phone?.have || !(m.phone.bat > 0) || s.pace === 'off' || s.pending || t < s.tryAt ||
-      h < 8.5 || h >= 20.75 || m.shift || (s.pauseUntil || 0) > t) return null;
+  if (!m.bg || m.jail || !m.phone?.have || !(m.phone.bat > 0) || s.pace === 'off' || s.pending || t < s.tryAt ||
+      h < 8.5 || h >= 20.75 || m.shift || (m.doorVisit?.until > t && s.dropins !== false) || (s.pauseUntil || 0) > t) return null;
   s.tryAt = t + 45;
   const plans = Object.values(m.meets || {}).filter(q => !q.over);
   if (plans.length >= 2 || plans.some(q => q.when < t + 120)) return null;
   const r = rng(host.S.seed, who, 'social', day, s.count);
   const people = candidates(who);
-  if (!people.length && ['own','prison'].includes(m.bg) && (!s.welcomed && !s.count || s.count === 1 && day >= s.welcomeRetry)) {
+  if (s.introductions !== false && !people.length && ['own','prison'].includes(m.bg) && (!s.welcomed && !s.count || s.count === 1 && day >= s.welcomeRetry)) {
     // The optional public welcome picnic gives a custom life a place to meet
     // somebody without inventing a relative or an existing friendship.
     const id = 'x:welcome.' + who + '.' + (m.since || 0);
@@ -199,6 +266,17 @@ export function nextOffer(who) {
   if (s.occasion && s.occasion.until < t) delete s.occasion;
   if (weekly && (!allowed(who, weekly.id) || muted(who, weekly.id))) { delete s.weekly; weekly = null; }
   if (weekly && weekly.next <= t + 90) weekly.next += (Math.floor((t + 90 - weekly.next) / (DAY * 7)) + 1) * DAY * 7;
+  const reserve = weekly && weekly.next <= t + 2 * DAY && people.some(p => p.id === weekly.id && p.bond.regular);
+  if (!reserve && !s.occasion && !people.some(p => p.intro)) {
+    const offer = parties(who, s, r, people, plans);
+    if (offer) return offer;
+    // Leave the opening to established family. Introductions rotate with
+    // neighborhood events, at most once per week and only with room to meet.
+    if (day >= (m.since || 1) + (people.length ? 3 : 1)) {
+      const q = aroundTown(who, s, r, people, plans);
+      if (q) return q;
+    }
+  }
   const priority = p => {
     const last = s.asked[p.id] ?? day - 10;
     const turn = p.role === 'friend' ? 0 : 1;
@@ -237,18 +315,17 @@ export function nextOffer(who) {
     const { key, at, when } = options.find(q => q.when <= t + 28 * 60) || options[0];
     const others = !intro && !OCCASIONS[occasion]?.private && group.length && (s.count % 3 === 1 || key === 'picnic') ?
       r.shuffle(group).filter(o => (at.bld == null || o.role !== 'friend' || o.bond.visits) && freeFor(o.id, when - 15, when + OUTINGS[key].min + 10)).slice(0, 2).map(o => o.id) : [];
-    const q = { id: 'out-' + Math.floor(t) + '-' + ++s.count, pal: id, at, when, do: key, sent: t,
-      social: { role, visits: bond.visits, round: bond.rounds?.[key] || 0, regular: !!bond.regular, others } };
-    if (intro) { q.intro = 1; s.welcomed = 1; }
-    if (routine) { q.weekly = 1; q.changed = when !== weekly.next; weekly.next += 7 * DAY; }
-    if (occasion) { q.social.occasion = occasion; delete s.occasion; }
-    q.line = words(q, r);
-    s.pending = q;
-    s.asked[id] = day;
-    s.recent = [key, ...s.recent.slice(0, 2)];
-    s.last = t;
-    s.tryAt = t + 60 * ({ often: 7, normal: 24, quiet: 72 }[s.pace] + r.int(4));
-    return q;
+    const flags = {}, data = {};
+    if (intro) {
+      flags.intro = 1;
+      s.welcomed = 1;
+      s.nextNew = day + 7;
+      data.newcomer = id;
+      data.via = 'neighbor';
+    }
+    if (routine) { flags.weekly = 1; flags.changed = when !== weekly.next; weekly.next += 7 * DAY; }
+    if (occasion) { data.occasion = occasion; delete s.occasion; }
+    return send(who, s, r, person, key, at, when, others, data, flags);
   }
   return null;
 }

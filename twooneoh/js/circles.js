@@ -165,7 +165,7 @@ export function recordOuting(who, q, result) {
   const summary = bondSummary(who, id);
   // An ordinary outing still counts. Save the first weekly invitation for
   // the host’s next follow-up, which has the actual calendar choices.
-  const unlocked = summary.regular && !result.legacy && !b.began, close = summary.close && !b.close;
+  const unlocked = summary.regular && !q.social?.dropin && !result.legacy && !b.began, close = summary.close && !b.close;
   if (unlocked) b.began = true;
   if (close) b.close = true;
   const help = summary.close && !result.legacy ? lendHand(who, book, p.first) : '';

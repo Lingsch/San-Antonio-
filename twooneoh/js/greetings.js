@@ -1,6 +1,6 @@
 // The days when people write to each other: Christmas, midnight on New Year's, Thanksgiving, Mother's Day, Valentine's Day, and your own birthday. Who writes is who really likes you, what you say back
 // matters a little, and in the morning there may be a box by the door. The words: people/data/greetings.js
-import { G, S, X, Bus, onStep, hyp, hashOf } from '../../engine/core.js';
+import { G, S, X, Bus, onStep, hyp } from '../../engine/core.js';
 import { P } from '../../engine/walk.js';
 import { City } from '../../engine/contracts.js';
 import { People } from '../../people/index.js';
@@ -15,10 +15,10 @@ import { partner } from './family.js';
 import { shift as needShift } from './needs.js';
 import { choose } from './ui.js';
 import { homeOf } from './homes.js';
+import { ownBirthday, birthdayMail } from './celebrations.js';
 import { sfx } from './sfx.js';
 const who = 'you', live = () => X.live && S.two?.p?.you?.bg, pick = l => l[Math.floor(Math.random() * l.length)], isDay = (id, d = today()) => daysOf(d).some(q => q.id === id), SETS = { XMAS, YEAR, THANKS, MOM, LOVE, CRUSH, BORN };
-// the day you were born, somewhere in the year; never in the first four days of a life
-export const birthday = () => { const m = mine(who); return m.born ??= ((m.since || 1) + 3 + hashOf(S.seed, m.bg, S.players?.find(p => p.id === who)?.name || '') % 104) % 112; };
+export const birthday = () => mine(who).birthDay ??= ownBirthday(who);
 const friends = (min = 44, grown = 18) => known(who).filter(q => q.p.age >= grown && q.m.like > min).sort((a, b) => b.m.like - a.m.like);
 // and if you're new in town, the first one you knew here
 const circle = min => { const L = friends(min); if (L.length) return L; const w0 = FIRST[mine(who).bg]?.[0], p = w0 && People.get(w0); return p && !p.dead ? [{ id: w0, p, m: People.mind(w0, who) }] : []; }, mom = () => { const K = S.players?.find(p => p.id === who)?.person?.kin; return (K?.parents || []).map(id => People.get(id)).find(p => p && !p.dead && p.sex === 'f') || null; };
@@ -34,7 +34,15 @@ Bus.on('ownhour', () => { if (!live()) return; const m = mine(who), h = Math.flo
   else if (h === 18 && isDay('thanks', d + 1) && once('thanks')) { const q = circle(46)[0]; if (q) write('THANKS', q.id); }
   else if (h === 10 && isDay('mothers') && once('mom')) { const p = mom(); if (p) write('MOM', p.id); }
   else if (h === 11 && isDay('hearts') && once('hearts')) { const p = partner(who); if (p) write('LOVE', p); else { const q = known(who).filter(q => q.p.age > 17 && (q.m.love || 0) > 18)[0]; if (q) write('CRUSH', q.id); } }
-  else if (h === 9 && (d - 1) % 112 === birthday() && d - (m.since || 0) > 2 && once('born')) { const L = friends(30).slice(0, 3); L.forEach((q, i) => write('BORN', q.id, i % BORN.length)); if (L[0]) boxFrom(L[0].id, L[0].m.like); if (!L.length) tell('It\'s your birthday. You tell the mirror, and the mirror takes it well.'); } });
+  else if (h >= 9 && h < 21 && (d - 1) % 112 === birthday() && D.born !== d) {
+    const contacts = birthdayMail(who);
+    contacts.forEach((p, i) => write('BORN', p.id, i));
+    if (contacts[0]) boxFrom(contacts[0].id, contacts[0].like);
+    else if (h === 9 && !m.shift && !(m.social?.pauseUntil > now()) && m.social?.pace !== 'off' && m.phone.bat > 0 && once('mirror')) {
+      tell('It’s your birthday. You tell the mirror, and the mirror takes it well.');
+    }
+  }
+});
 // it stands on the step until you find it
 let t = 0; onStep(dt => { if ((t -= dt) > 0) return; t = .6; const b = live() && mine(who).box, H = b && homeOf(who); if (!H || G.menu) { X.prompts?.delete('box'); return; } const at = H.bld != null ? City.door?.(H.bld) : H, d = at ? hyp(P.x - at.x, P.z - at.z) : 1e9; if (d < 4.2 && !P.car && !(P.frozen > 0)) X.prompts?.set('box', [{ label: 'A box with your name on it', icon: 'gift', top: 5, act: open }]); else X.prompts?.delete('box'); }, 57);
 X.greet = { write, birthday, boxFrom, open };

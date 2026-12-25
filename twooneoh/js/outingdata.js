@@ -278,7 +278,79 @@ export const OCCASIONS = {
 
 // The saved line comes from this person's own history. Never invent an
 // earlier visit when a legacy record or an invitation is all we have.
+// These gatherings keep the park picnic's costs and duration. They have
+// their own choices, callbacks and stories, separate from a regular lunch.
+const specials = {
+  mine: [
+    scene('There’s a bakery box tied shut with green yarn. Your name barely fits on the lid.',
+      'The icing got a little warm on the way over. Want to see what it says?',
+      take('Open it in front of everyone', 'charm', 'My birthday cake wished me a happy bird day.', 'I showed the baker the picture. She asked if I wanted the same thing next year.', 'the bird day cake'),
+      take('Write a new message with the spare icing', 'design', 'We put a great big question mark where my age should have been.', 'I kept a picture of that question mark for my birthday.', 'the icing question mark')),
+    scene('Someone has tucked a tiny disposable camera under your napkin.',
+      'You get the whole roll today. Where do we start?',
+      take('Take a picture of the person who planned all this', 'photography', 'I caught my birthday host trying to get a smear of icing off one sleeve.', 'You could have told me about my sleeve before you took it.', 'the icing on your sleeve'),
+      take('Hand the camera around the table', 'talking', 'Everyone took a picture of the birthday picnic from their own seat.', 'I had an extra set made. You get the ones with my thumb in them too.', 'the pictures from our seats'))
+  ],
+  birthday: [
+    scene('Two paper plates keep lifting in the breeze. A single candle sticks out of a slice of tres leches.',
+      'Give me a hand before the wind makes my wish for me?',
+      take('Cup your hands around the candle', 'listening', 'I kept the wind off the birthday candle long enough for a wish.', 'The wish might be working. I’ll tell you next week.', 'the candle in the wind'),
+      take('Make a windbreak with the cake box', 'design', 'We built a little fort around a birthday candle.', 'That box is going in my picnic basket for good.', 'our cake box fort')),
+    scene('A bright paper bag sits in the middle of the table. Inside are marbles, an old whistle and a blue spinning top.',
+      'These were my birthday presents one year. Guess which one I played with the most.',
+      take('Try to spin the top', 'talking', 'I spun the birthday top right into a plate of beans.', 'The top still works. It just smells like lunch.', 'the blue top in the beans'),
+      take('Ask about the marbles', 'listening', 'I heard how a single green marble used to be worth a whole bag of the others.', 'Found another green one. That makes me rich twice over.', 'the lucky green marble'))
+  ],
+  reunion: [
+    scene('The oldest picture in the album has a strip of masking tape across the bottom. The names have faded.',
+      'We’ve got three versions of who that is in the middle. Want to hear them?',
+      take('Write all three versions on the back', 'writing', 'I put three different names on the same family photograph.', 'Called around. We were wrong all three times.', 'the relative with three names'),
+      take('Recreate the picture at the picnic table', 'photography', 'We posed like the people in the old reunion photograph, down to the crooked hat.', 'Look at the two pictures side by side. You’ve got that same grin.', 'the old photograph and the crooked hat')),
+    scene('Six little bowls of potato salad line the table. Somebody has numbered them with a marker.',
+      'Nobody will admit which one has the apples in it. Want to be the judge?',
+      take('Taste each one and announce a winner', 'tasting', 'I gave the blue ribbon to the potato salad with apples.', 'We finally got the recipe. The secret was a little juice out of the pickle jar.', 'the blue ribbon potato salad'),
+      take('Give every bowl a different prize', 'charm', 'Our family reunion had a prize for the most adventurous use of mustard.', 'They’re asking you to judge again. I warned them you’d run out of prizes.', 'the mustard prize'))
+  ],
+  block: [
+    scene('There’s a stack of mismatched dominoes on the picnic table. One of them has six dots drawn on in pen.',
+      'That’s our traveling set. Think you can spot the ones that belong together?',
+      take('Sort them by the marks on the backs', 'reading_people', 'We sorted three sets of dominoes before the ice in my tea melted.', 'I found the missing double six in the cooler.', 'the three sets of dominoes'),
+      take('Make up a rule for the odd pieces', 'talking', 'We made the hand-drawn double six worth a second helping.', 'Someone drew six dots on a napkin and got away with it.', 'the double six rule')),
+    scene('A hand-drawn map of the neighborhood is spread across two coolers.',
+      'I’m marking the best places to sit outdoors when it’s hot. What should I put on it?',
+      take('Mark the shady side of the pavilion', 'design', 'We drew a sun on the neighborhood map and crossed it out wherever we found shade.', 'That shady spot stayed cool all afternoon.', 'our map of the shade'),
+      take('Ask for the story behind the big oak', 'listening', 'I learned why everybody in the neighborhood calls the oak the meeting tree.', 'See you under the meeting tree next time.', 'the story of the meeting tree'))
+  ],
+  meet: [
+    scene('A folded paper football lands between the cups before anyone can finish making introductions.',
+      'I told you two you’d get along. Will you show us how you fold one?',
+      take('Fold a couple more from spare napkins', 'design', 'We made a whole team of paper footballs at the picnic.', 'I just found one in my pocket. Want a rematch?', 'our paper football team'),
+      take('Ask the newcomer to demonstrate', 'listening', 'I learned a paper football trick from someone I’d just met.', 'Now you know why I never win at that game.', 'the paper football trick')),
+    scene('Everybody brought a bag of the same brand of chips. It takes a moment for all three of you to notice.',
+      'Looks like I picked the right people for lunch. Anybody bring dip?',
+      take('Mash the avocado with a fork', 'tasting', 'Three bags of chips met one very small avocado.', 'I’m bringing two avocados next time.', 'the tiny avocado and all those chips'),
+      take('Propose a blind taste test', 'charm', 'We ranked three identical bags of chips and somehow agreed on a winner.', 'We’re still arguing about the runner-up.', 'the three identical bags of chips'))
+  ]
+};
+const specialTalk = {
+  mine: talk('What’s one thing you’d like to do before the next one?',
+    reply('“See more of the people I miss.”', 'We could start with another lunch. I don’t need a reason.', 'talking', 6, 9),
+    reply('“Learn something I’m terrible at.”', 'You ought to see me try to dance. We could look foolish together.', 'charm', 8, 5)),
+  birthday: talk('I used to think I’d have everything figured out by this age.',
+    reply('“What surprised you most?”', 'How much I’d like a quiet afternoon with somebody I know.', 'listening', 6, 9),
+    reply('“Let me know if you ever do.”', 'You’ll be the first to hear. Don’t wait up.', 'charm', 9, 4)),
+  reunion: talk('Who’s going to hang on to all these family stories?',
+    reply('“I’d like a copy of the album.”', 'I’ll start with the ones that have dates on them. That ought to take five minutes.', 'writing', 6, 9),
+    reply('“Tell me one I haven’t heard.”', 'Have I ever told you how we came home from the lake with the wrong dog?', 'storytelling', 8, 6)),
+  block: talk('How’s the neighborhood treating you so far?',
+    reply('“I could use a few more familiar faces.”', 'I’ll say hello next time I see you out.', 'talking', 7, 8),
+    reply('“I like having a quiet place to come home to.”', 'Me too. I’m usually out early before it gets busy.', 'listening', 6, 6)),
+  meet: talk('You both do that thing where you start telling a story and laugh before you get to the end.',
+    reply('“Have you been comparing notes?”', 'Only the good ones. There are plenty.', 'charm', 9, 5),
+    reply('“Go on, tell us the one about the bus.”', 'All right. First you need to know that my glasses were still on the kitchen table.', 'storytelling', 7, 7))
+};
 const moments = new Map();
+for (const scenes of Object.values(specials)) for (const s of scenes) for (const c of s.choices) moments.set(c.line, c.memory);
 for (const d of Object.values(OUTINGS)) {
   for (const s of d.scenes) for (const c of s.choices) moments.set(c.line, c.memory);
 }
@@ -308,6 +380,11 @@ export function outingFor(k, social, lastLine) {
   const activity = OUTINGS[k], questions = Object.hasOwn(topics, social.role) ? topics[social.role] : topics.friend;
   const visits = Number.isSafeInteger(social.visits) && social.visits > 0 ? social.visits : 0;
   const round = Number.isSafeInteger(social.round) && social.round >= 0 ? social.round : visits;
+  const key = social.event === 'birthday' && social.mine ? 'mine' : social.event;
+  if (k === 'picnic' && Object.hasOwn(specials, key)) {
+    const scenes = specials[key];
+    return { activity: { ...activity, n: visitName({ do: k, social }) }, scene: scenes[round % scenes.length], talk: specialTalk[key] };
+  }
   const occasion = OCCASIONS[social.occasion];
   const memory = social.regular && visits % 3 === 2 && moments.get(lastLine);
   return {
@@ -316,3 +393,5 @@ export function outingFor(k, social, lastLine) {
     talk: occasion?.topic || (memory ? remember(social.role, memory, Math.floor(visits / 3)) : questions[visits % questions.length])
   };
 }
+
+export const visitName = q => ({ birthday: 'Birthday picnic', reunion: 'Family reunion', block: 'Neighborhood picnic', meet: 'Meet a friend' }[q.social?.event] || OUTINGS[q.do].n);

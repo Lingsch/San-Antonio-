@@ -6,6 +6,9 @@ import { areaNamed } from '../../people/area.js';
 import { mine, now, today } from './state.js';
 import { nextStart, lengthOf } from './work.js';
 import { yardOffer } from './yardwork.js';
+import { celebrations, birthdaySent } from './celebrations.js';
+import { pending } from './socialdata.js';
+import { visitName } from './outingdata.js';
 import { money } from './money.js';
 
 const DAY = 1440;
@@ -108,8 +111,13 @@ export function agenda(who, next = false, chapter = null) {
   });
   // A meeting's timer rings half an hour early. Keep showing the actual appointment
   // even after that timer is removed, until the meeting is resolved.
-  const offer = m.social?.pending;
-  if (offer && offer.when > c) add(offer.when, { kind: 'invitation', title: 'Invitation · Awaiting reply',
+  for (const e of celebrations(who, first, first + 6)) {
+    const action = e.kind === 'reunion' ? 'The second Sunday of the season' : e.id === who ? 'Your day' :
+      e.day !== today() ? 'Send a card on the day' : birthdaySent(who, e.id) ? 'Card sent' : 'Send a birthday card';
+    add(T.at(e.day, 0), { kind: e.kind, title: e.title, allDay: true, detail: action, celebration: e });
+  }
+  const offer = pending(who);
+  if (offer && offer.when > c) add(offer.when, { kind: 'invitation', title: visitName(offer) + ' · Awaiting reply',
     detail: offer.at.n + ' · No commitment yet', visit: true });
   const plans = new Map(m.plans.map(p => [p.id, p]));
   for (const p of Object.values(m.meets || {})) plans.set(p.id, p);

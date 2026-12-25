@@ -3,7 +3,8 @@
 import { T, host } from '../../people/host.js';
 import { People } from '../../people/maker.js';
 import { mine, now, today, plan, task, finish, tell } from './state.js';
-import { OUTINGS } from './outingdata.js';
+import { OUTINGS, visitName } from './outingdata.js';
+import { connect, decline } from './neighbors.js';
 import { bondSummary, recordOuting, recordCancel, recordMiss } from './circles.js';
 import { social, pending, firstName, roleFor, online, allowed, stillFits, currentVenue, rememberReply, whenText } from './socialdata.js';
 
@@ -36,7 +37,7 @@ function book(who, invite, t, version) {
   const m = mine(who), pal = invite.pal, k = invite.do, social = { ...invite.social, others: online(who, invite, t) };
   const q = { id: (invite.origin || invite.id) + '.' + version, origin: invite.origin || invite.id, version,
     k: 'meet', t: t - 30, pal, do: k, at: { ...invite.at }, when: t, date: 0, social,
-    title: OUTINGS[k].n + ' with ' + firstName(pal), place: invite.at.n };
+    title: visitName(invite) + ' with ' + firstName(pal), place: invite.at.n };
   (m.meets ||= {})[q.id] = q;
   if (q.t <= now()) remind(who, q.id);
   else plan(who, q);
@@ -46,7 +47,7 @@ function book(who, invite, t, version) {
 export function accept(who, offer, t = offer?.when) {
   if (!offer || pending(who)?.id !== offer.id || !stillFits(who, offer, t)) return null;
   if (!rememberReply(who, offer, 'accept')) return null;
-  rememberNumber(who, offer.pal);
+  if (offer.pal !== offer.social.newcomer) rememberNumber(who, offer.pal);
   return book(who, offer, t, 1);
 }
 export function reschedule(who, q, t) {
@@ -56,23 +57,37 @@ export function reschedule(who, q, t) {
 }
 export function cancel(who, q, unavailable = false) {
   if (q?.busy || !remove(who, q, 'off')) return false;
-  if (!unavailable) recordCancel(who, q);
+  if (!unavailable && q.pal !== q.social.newcomer) recordCancel(who, q);
   return true;
 }
 export function noShow(who, id) {
   const q = mine(who).meets?.[id];
   if (!valid(who, q) || q.busy || now() < q.when + 55) return null;
   if (!hostAvailable(who, q)) { cancel(who, q, true); return null; }
-  if (!remove(who, q, 'missed') || !recordMiss(who, q)) return null;
+  if (!remove(who, q, 'missed')) return null;
+  if (q.pal !== q.social.newcomer && !recordMiss(who, q)) return null;
   return q;
 }
 export function complete(who, q, result) {
   if (!result || !remove(who, q, 1)) return null;
+  const { newcomer, via } = q.social;
+  const traded = newcomer && result.trade && connect(who, newcomer, via);
+  if (newcomer && !traded) {
+    if (result.trade === false) decline(who, newcomer, via);
+    // A public gathering can end at the park. Never start a message thread
+    // with someone the player chose not to add to the address book.
+    if (q.pal === newcomer) {
+      host.emit('socialvisit', { who, id: q.id, family: false, title: 'Neighborhood picnic', line: result.line });
+      return { recorded: true, visits: 1, level: 'Neighbor', traded: false };
+    }
+    q.social.others = q.social.others.filter(id => id !== newcomer);
+  }
   const record = recordOuting(who, q, result);
+  record.traded = !!traded;
   if (!record.recorded) return null;
   const s = social(who);
   s.lastVisit = { id: q.pal, do: q.do, when: q.when };
-  for (const id of q.social.others) rememberNumber(who, id);
+  for (const id of q.social.others) if (id !== newcomer) rememberNumber(who, id);
   if (record.follow) {
     const t = now() + 50;
     plan(who, { k: 'outThanks', pal: q.pal, t: T.hour(t) < 8 || T.hour(t) >= 21 ? T.at(today() + 1, 9) : t,
