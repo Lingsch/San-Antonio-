@@ -30,7 +30,11 @@ export const Later = {
     for (const r of folk) { r.st = 'home'; S.lf.folk.push(r); } for (const r of folk) { Crew.plan(r); if (r.now === 'scavenge') r.now = ['courier', 'hunter'].includes(r.role) ? 'guard' : ROLES[r.role].best === 'scavenge' ? 'rest' : ROLES[r.role].best; } P.hp = max(P.hp, 70); Game.stop(); await this.stand(H.guess('front')); if (S.lf.defenseRun) Game.startDefense(); else this.word(); Game.save('after'); return true;
   },
   // stands you in the world without a story
-  async stand(at) { L.world = { past: -1 }; await Game.world({ past: 0, stage: 4 }, at.x, at.z, at.yaw || 0); const st = L.stage = new Stage(); st.site = L.home; L.home.got = {}; L.home.anchor = { x: P.x, z: P.z }; L.place = 'home'; L.teller = null; L.tell2 = null; L.free = 1; After.reset(); Game.on(); return st; },
+  async stand(at) { L.world = { past: -1 }; await Game.world({ past: 0, stage: 4 }, at.x, at.z, at.yaw || 0); const st = L.stage = new Stage(); st.site = L.home; L.home.got = {}; L.home.anchor = { x: P.x, z: P.z }; L.place = 'home'; L.teller = null; L.tell2 = null; L.free = 1; After.reset();
+    // The title camera can freeze the player again while the street loads.
+    // A fresh free-roam stage has no scene or pending action to release it.
+    L.title = false; P.frozen = 0;
+    Game.on(); return st; },
   word() { L.stage.run(function* () { yield 3; HUD.card('The days after', 'No more schedule. Eat, sleep, keep the wall up. P shows your people, B builds, M shows the map with whatever the radio said.', 'home'); yield 7; radio(pick(NEWS.first)); }()); },
   // you are somebody else now. old: what became of the one you were
   shoes(r, old) {
