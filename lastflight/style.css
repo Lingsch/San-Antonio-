@@ -100,3 +100,51 @@ body:has(#fbar) #hSay.sub{bottom:calc(var(--sb) + 172px)}body:has(#fbar) #hSay.s
 .touch #hTally,.touch #hSide:not(:empty)~#hTally{top:calc(var(--st) + 112px);right:calc(var(--sr) + 172px)}
 /* a phone held upright: the small map, the place and the round buttons on top; then the task over the whole width, then the turn on the left and a button on the right, then cards, the weapon, what you found and the radio */
 @media (max-width:620px){.touch #hObj{left:var(--sl);top:calc(var(--st) + 118px);max-width:calc(100vw - var(--sl) - var(--sr))}.touch #unext{left:var(--sl)!important;top:calc(var(--st) + 220px)!important;max-width:50vw}.touch #hSide{top:calc(var(--st) + 216px)}.touch #hHand{top:calc(var(--st) + 276px)}.touch #hCard{top:calc(var(--st) + 306px);width:min(290px,68vw)}.touch #hTally,.touch #hSide:not(:empty)~#hTally{top:calc(var(--st) + 336px);right:var(--sr)}.touch #hRadio{top:calc(var(--st) + 410px);max-width:62vw}.touch #hMedal{top:calc(var(--st) + 306px)!important}body.touch #ucar{left:var(--sl)!important;right:auto!important;transform:none!important;bottom:calc(var(--sb) + 186px)!important}}
+
+/* Neighborhood watch uses the same enamel sign palette as the title. */
+#mTitle .bt [data-a=district]{grid-column:span 6;border-color:var(--y)}
+#mTitle:has([data-a=district]){overflow:auto;padding:6px;max-height:94dvh;touch-action:pan-y}
+#fbar .fl .watch{width:76px;font:800 14px var(--font);background:#f8c649;color:#14261e;position:sticky;left:0;z-index:1}
+#district{position:fixed;inset:0;z-index:45;background:rgba(3,15,11,.71);display:grid;place-items:center;pointer-events:auto;touch-action:pan-y;color:var(--w);font:600 16px/1.35 var(--font);padding:calc(var(--st,0px) + 6px) 10px calc(var(--sb,0px) + 6px);box-sizing:border-box}
+#district *{box-sizing:border-box}
+#district section{width:min(850px,100%);max-height:100%;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 clamp(14px,3vw,28px) 24px;background:#092c22;border:1px solid #638677;border-radius:16px;box-shadow:0 18px 60px #0007;touch-action:pan-y}
+#district{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+#district header{position:sticky;top:0;background:#092c22;padding:18px 0 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);z-index:1}
+#district header small{color:var(--y);font-weight:900;letter-spacing:1.2px;font-size:12px}
+#district h2,#district h3,#district p{margin:0}
+#district h2{font-size:clamp(22px,4vw,34px);line-height:1.1;margin-top:3px}
+#district h3{margin:18px 0 9px;font-size:19px}
+#district p{font-size:15px;color:#dae8de;margin:10px 0}
+#district button,#lf #watchStatus{font:800 15px/1.25 var(--font);color:inherit;border:1px solid #719080;border-radius:9px;cursor:pointer;background:#153d30;padding:11px 14px;min-height:44px;touch-action:manipulation}
+#district header button{font-size:26px;line-height:1;padding:6px;min-width:44px}
+#district .actions,#district .score{display:flex;gap:8px;flex-wrap:wrap}
+#district .score{padding:2px 0 14px;gap:6px 16px;font-size:14px;color:#bce9cf}
+#district [data-begin]{color:#14261e;background:#fac847;border-color:#fdde82}
+#district [data-retreat]{background:#862e24}
+#district .choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#district .choices button{display:flex;align-items:flex-start;gap:10px;padding:13px;text-align:left}
+#district .choices span{display:grid;gap:4px}
+#district .choices b{font-size:16px}
+#district .choices .ic{font-size:24px;flex:none;color:#f6c64a}
+#district .choices small,#district .choices em{font-size:13px;font-style:normal;font-weight:600;color:#c1d9ca}
+#district .choices em{color:#ffda78;font-weight:800}
+#district .repairs>div{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+#district button:disabled{opacity:.55;cursor:default}
+#district button:enabled:hover,#district button:focus-visible{outline:2px solid var(--y);outline-offset:-2px}
+#lf #watchStatus{position:absolute;right:var(--sr);top:calc(var(--st) + 56px);background:var(--plate2);border-left:4px solid var(--y);text-align:left;max-width:min(320px,50vw);padding:8px 12px}
+#watchStatus span,#watchStatus meter{display:block;width:100%}
+#watchStatus span{color:var(--dim);font-weight:600;font-size:13px}
+#watchStatus b{color:#ffdc82}
+#watchStatus.danger b{color:#ff8862}
+#watchStatus meter{height:9px;margin-top:4px}
+#lf.under #watchStatus,#lf #watchStatus[hidden]{display:none}
+@media(max-width:720px){#district .choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+#district .choices button{padding:10px;gap:6px}
+#district .choices .ic{display:none}
+#district .choices b{font-size:15px}
+#district .score{font-size:13px}
+#district .repairs button{font-size:13px;padding:7px}
+#lf #watchStatus{padding:6px 8px;font-size:13px;top:calc(var(--st) + 53px)}
+#watchStatus span{font-size:12px}}
+@media(max-height:480px){#district header{padding:7px 0}#district h2{font-size:21px}#district header small{font-size:10px}#lf #watchStatus{top:calc(var(--st) + 48px);font-size:12px;padding:5px 7px}}
+
