@@ -148,3 +148,7 @@ body:has(#fbar) #hSay.sub{bottom:calc(var(--sb) + 172px)}body:has(#fbar) #hSay.s
 #watchStatus span{font-size:12px}}
 @media(max-height:480px){#district header{padding:7px 0}#district h2{font-size:21px}#district header small{font-size:10px}#lf #watchStatus{top:calc(var(--st) + 48px);font-size:12px;padding:5px 7px}}
 
+
+#fbar .ft .blocked{color:#ffbe9f;font-weight:800}
+#fbar .fh button[data-a=put]{color:#14261e;background:var(--y);border-color:#ffe1a1}
+@media(max-width:640px){#fbar .fh{max-width:94vw;gap:6px;flex-wrap:wrap;justify-content:center}#fbar .fh button{font-size:14px;min-height:42px;padding:7px 11px}#fbar .ft{grid-template-columns:1fr auto;gap:3px 10px}#fbar .ft span{grid-column:1/-1;grid-row:2}#fbar .ft em{font-size:14px}}
