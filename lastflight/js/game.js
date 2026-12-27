@@ -28,8 +28,9 @@ export const Game = {
   // o: { job, g, first, last, look, store, home: a building record, base, lives: 'load' | 'one' }
   async begin(o) {
     await this.setup(o); const J = L.job, at = L.site.at(this.first()) || { x: L.site.x, z: L.site.z, yaw: 0 }; S.clock = J.hour * 60; S.lf = { v: 1, kind: 'story', run: Date.now().toString(36) + L.seed, seed: L.seed, job: J.id, hero: L.hero, kin: L.kin, base: L.base, store: o.store, home: this.homeRec, lives: o.lives || 'load', part: 'job', scene: null, checks: 0, F: L.F, stats: { killed: 0, time: 0 }, medals: [], ...(o.known ? { known: o.known } : {}), ...(o.stock ? { stock: o.stock } : {}) };
-    Object.assign(P, { hp: 100, sta: 100, inv: {}, arms: [], hand: { id: 'fists' }, wear: {}, needs: { food: 82, water: 78, sleep: 92, joy: 74 }, wounds: [], torchOn: false }); if (o.defense) {
-      S.lf.defenseRun = 1; P.sick = P.anti = 0;
+    Object.assign(P, { hp: 100, sta: 100, inv: {}, arms: [], hand: { id: 'fists' }, wear: {}, needs: { food: 82, water: 78, sleep: 92, joy: 74 }, wounds: [], torchOn: false }); if (o.defense || o.outing) {
+      if(o.defense) S.lf.defenseRun=1;
+      else S.lf.outingRun=1; P.sick = P.anti = 0;
       return Game.later.endless('stayed');
     }
     if (J.site.floor && !L.floors) { L.site.floor = null; PLACES[L.site.set]?.(L.site, null); } await this.world({ past: 1, stage: J.stage || 0, floor: L.floors ? J.site.floor || null : null }, at.x, at.z, at.yaw); L.site.got = {}; const a = L.site.at(this.first()); if (a) teleport(a.x, a.z, a.yaw, a.y); War.field.fill(P.x, P.z); L.site.open?.(null); L.site.anchor = { x: P.x, z: P.z }; this.tell('job'); this.on();
@@ -44,7 +45,7 @@ export const Game = {
   // another floor of the same building: the maker in the worker hears of it through setWorld, the one in the page, from which things/ takes its rooms, here. what it keeps of the old floor is pushed out by empty squares at the edge of the map
   async storey(f) { const W = X.K?.World; if (!W || (W.floor || null) === f) return; W.floor = f; try { const T = await import('../../things/plans/index.js'); T.useMaker(X.K); for (let i = 0; i < 62; i++) T.raw({ id: -9000 - i, x: -29900 + (i % 31) * 48, z: -29900 + Math.floor(i / 31) * 48 }); T.floorsOf.forget(); (await import('../../things/index.js')).reset?.(); } catch (e) { console.error('storey', e); } },
   async world(w, x, z, yaw) { await this.storey(w.floor || null); const n = w.past !== L.world.past || w.stage !== L.world.stage || (w.floor || null) !== (L.world.floor || null); L.world = { ...w }; if (n) setWorld({ ...w, floor: w.floor || null }); Traffic.mode = w.past ? 'calm' : 'dead'; teleport(x, z, yaw || 0); await arrive(x, z, yaw || 0); War.field.fill(P.x, P.z); },
-  on() { if (S.lf?.defenseRun) Save.hold?.add('lf-defense'); Fort.stand(); L.on = true; L.title = false; G.menu = null; HUD.show(true); Cam.mode('third'); cam.want = Slider.get('camdist') ?? 4.1; HUD.fade(0); X.touchButtons?.(); },
+  on() { if (S.lf?.defenseRun || S.lf?.outingRun) Save.hold?.add('lf-defense'); Fort.stand(); L.on = true; L.title = false; G.menu = null; HUD.show(true); Cam.mode('third'); cam.want = Slider.get('camdist') ?? 4.1; HUD.fade(0); X.touchButtons?.(); },
   // ---------- telling it ----------
   tell(part, from) { const st = L.stage = new Stage(), T = L.teller = new Teller({ job: L.job, weekend, others: L.others, F: L.F, stage: st, seed: L.seed }), me = this; st.run(function* () { let p = part, f = from; if (p === 'job') { yield* T.tell('job', f); f = null; yield* me.after(); p = 'weekend'; } const e = yield* T.tell('weekend', f); yield* me.last(e); }(), { main: 1 }); return st; },
   // between the job and the way home: what you carry out of there
@@ -57,7 +58,7 @@ export const Game = {
   // who else is here: the named ones where they stand, and how many of the rest
   around() { const st = L.stage, cast = [], n = v => +v.toFixed(2); if (!st?.who) return {}; for (const [id, e] of st.who) if (e && e.alive && !e.dead && !e.gone && !e.follow && !e.hidden && !e.deck && !e.folk && hyp(e.x - P.x, e.z - P.z) < 170) cast.push([id, n(e.x), n(e.z), n(e.face ?? e.yaw), n(e.y), e.act || '', e.fixed ? 1 : 0]); const q = st.folks_, k = q && q.place === (L.place || 'work') ? Crowd.L.filter(e => e.alive && !e.dead && !e.key && !e.follow && !e.folk).length : 0; return { cast, folks: k > 3 ? { ...q.s, n: k, n0: q.s.n } : null }; },
   // slot 'auto' by itself; without a slot a new one
-  async save(why, slot = 'auto', name) { if (!S.lf || !L.on) return; if (why !== 'keep') this.mark(); if (G.test && !this.reallySave && slot === 'auto') return; if (slot === 'auto' && S.lf.defenseRun) { slot = 'district-' + S.lf.run; name = 'Neighborhood defense / ' + this.where(); }
+  async save(why, slot = 'auto', name) { if (!S.lf || !L.on) return; if (why !== 'keep') this.mark(); if (G.test && !this.reallySave && slot === 'auto') return; if (slot === 'auto' && S.lf.outingRun) { slot = 'panther-' + S.lf.run; name = 'Wilderness Oak / ' + this.where(); } if (slot === 'auto' && S.lf.defenseRun) { slot = 'district-' + S.lf.run; name = 'Neighborhood defense / ' + this.where(); }
     return Saves.put(slot, name || S.lf.name || this.where(), L.job.n + ' ' + L.hero.first + ' ' + L.hero.last); },
   where() { const d = ['', 'Thursday', 'Friday', 'Saturday', 'Sunday'][day()] || 'Day ' + day(), p = { work: L.job.site.set === 'store' ? words('{store}') : L.site.name, home: 'home', heb: 'H-E-B', hebin: 'H-E-B', dome: 'the Alamodome', church: 'San Fernando', pad: BASE[L.base] }[L.place || 'work'] || City.where(P.x, P.z).area; return d + ', ' + p; },
   async load(row) { HUD.fade(1, row.name, ''); this.stop(); if (!await Saves.load(row.id)) { HUD.fade(0); return false; } if (S.lf?.run && Saves.bit('over.' + S.lf.run)) { HUD.fade(1, 'That life is over', 'One life, you said.'); await new Promise(r => setTimeout(r, 2600)); HUD.fade(0); return false; } await this.resume(); this.peace(); return true; },

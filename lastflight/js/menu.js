@@ -30,14 +30,14 @@ export const Menu = {
   // ---------- the title ----------
   async title() {
     G.menu = 'title'; G.menuRuns = 1; L.title = true; HUD.show(false); P.unseen = true; P.frozen = 1; const last = (await Saves.list())[0]; this.view('title');
-    const m = this.open(`<div id="mTitle"><div class="gs big"><h1>Last Flight<br>Out</h1>${ico('heli')}<span>San Antonio, Fiesta week</span></div><div class="bt">${last ? `<button class="mb pri" data-a="go">${ico('play')}<span>Continue<small>${esc(last.name)}</small></span></button>` : ''}<button class="mb ${last ? '' : 'pri'}" data-a="new">${ico('person')}<span>New game<small>Fourteen jobs, and somebody to go home to</small></span></button><button class="mb" data-a="district">${ico('fort')}<span>Neighborhood defense<small>Fortify your street. Hold the gates.</small></span></button><button class="mb" data-a="load" ${last ? '' : 'disabled'}>${ico('folder')}<span>Load</span></button><button class="mb" data-a="med">${ico('medal')}<span>Medals</span></button><button class="mb" data-a="set">${ico('gear')}<span>Settings</span></button></div></div><div id="mCred">Map © OpenStreetMap contributors, Microsoft, City of San Antonio, Texas Geographic Information Office. Elevation: U.S. Geological Survey (Terrain Tiles). An invented story. The people in it never lived.</div>`);
-    m.querySelectorAll('[data-a]').forEach(b => { b.onclick = () => { Snd.init(); Snd.play('click', { v: .5 }); ({ go: () => this.load(last), new: () => this.fresh(), district: () => this.defense(), load: () => this.saves(() => this.title()), set: () => this.settings(() => this.title()), med: () => Medals.page('title') })[b.dataset.a](); }; });
+    const m = this.open(`<div id="mTitle"><div class="gs big"><h1>Last Flight<br>Out</h1>${ico('heli')}<span>San Antonio, Fiesta week</span></div><div class="bt">${last ? `<button class="mb pri" data-a="go">${ico('play')}<span>Continue<small>${esc(last.name)}</small></span></button>` : ''}<button class="mb ${last ? '' : 'pri'}" data-a="new">${ico('person')}<span>New game<small>Fourteen jobs, and somebody to go home to</small></span></button><button class="mb" data-a="district">${ico('fort')}<span>Neighborhood defense<small>Fortify your street. Hold the gates.</small></span></button><button class="mb" data-a="outing">${ico('bag')}<span>Wilderness Oak<small>Monday at Panther Creek</small></span></button><button class="mb" data-a="load" ${last ? '' : 'disabled'}>${ico('folder')}<span>Load</span></button><button class="mb" data-a="med">${ico('medal')}<span>Medals</span></button><button class="mb" data-a="set">${ico('gear')}<span>Settings</span></button></div></div><div id="mCred">Map © OpenStreetMap contributors, Microsoft, City of San Antonio, Texas Geographic Information Office. Elevation: U.S. Geological Survey (Terrain Tiles). An invented story. The people in it never lived.</div>`);
+    m.querySelectorAll('[data-a]').forEach(b => { b.onclick = () => { Snd.init(); Snd.play('click', { v: .5 }); ({ go: () => this.load(last), new: () => this.fresh(), district: () => this.defense(), outing: () => this.defense(true), load: () => this.saves(() => this.title()), set: () => this.settings(() => this.title()), med: () => Medals.page('title') })[b.dataset.a](); }; });
   },
-  async defense() {
+  async defense(outing=false) {
     this.close(); this.pair_(); G.menu = 'loading'; G.menuRuns = 0;
-    HUD.show(true); HUD.fade(1, 'Neighborhood defense', 'Monday morning');
+    HUD.show(true); HUD.fade(1, outing?'Wilderness Oak':'Neighborhood defense', outing?'Panther Creek / Monday morning':'Monday morning');
     try {
-      await Game.begin({job:'store', g:'m', defense:true});
+      await Game.begin(outing ? Game.outingOptions() : {job:'store', g:'m', defense:true});
       P.unseen = false; G.menu = null; HUD.fade(0);
     } catch (err) {
       console.error(err); Game.stop(); HUD.fade(0); await this.title(); UI.tell('Could not open the neighborhood. Try another block.');

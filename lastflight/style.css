@@ -102,7 +102,9 @@ body:has(#fbar) #hSay.sub{bottom:calc(var(--sb) + 172px)}body:has(#fbar) #hSay.s
 @media (max-width:620px){.touch #hObj{left:var(--sl);top:calc(var(--st) + 118px);max-width:calc(100vw - var(--sl) - var(--sr))}.touch #unext{left:var(--sl)!important;top:calc(var(--st) + 220px)!important;max-width:50vw}.touch #hSide{top:calc(var(--st) + 216px)}.touch #hHand{top:calc(var(--st) + 276px)}.touch #hCard{top:calc(var(--st) + 306px);width:min(290px,68vw)}.touch #hTally,.touch #hSide:not(:empty)~#hTally{top:calc(var(--st) + 336px);right:var(--sr)}.touch #hRadio{top:calc(var(--st) + 410px);max-width:62vw}.touch #hMedal{top:calc(var(--st) + 306px)!important}body.touch #ucar{left:var(--sl)!important;right:auto!important;transform:none!important;bottom:calc(var(--sb) + 186px)!important}}
 
 /* Neighborhood watch uses the same enamel sign palette as the title. */
-#mTitle .bt [data-a=district]{grid-column:span 6;border-color:var(--y)}
+#mTitle .bt [data-a=district],#mTitle .bt [data-a=outing]{grid-column:span 3;border-color:var(--y);gap:10px;padding:12px;font-size:17px}
+#mTitle .bt [data-a=outing]{border-color:#75d4b5}
+@media(max-width:540px){#mTitle .bt [data-a=district],#mTitle .bt [data-a=outing]{grid-column:span 6}}
 #mTitle:has([data-a=district]){overflow:auto;padding:6px;max-height:94dvh;touch-action:pan-y}
 #fbar .fl .watch{width:76px;font:800 14px var(--font);background:#f8c649;color:#14261e;position:sticky;left:0;z-index:1}
 #district{position:fixed;inset:0;z-index:45;background:rgba(3,15,11,.71);display:grid;place-items:center;pointer-events:auto;touch-action:pan-y;color:var(--w);font:600 16px/1.35 var(--font);padding:calc(var(--st,0px) + 6px) 10px calc(var(--sb,0px) + 6px);box-sizing:border-box}
@@ -152,3 +154,18 @@ body:has(#fbar) #hSay.sub{bottom:calc(var(--sb) + 172px)}body:has(#fbar) #hSay.s
 #fbar .ft .blocked{color:#ffbe9f;font-weight:800}
 #fbar .fh button[data-a=put]{color:#14261e;background:var(--y);border-color:#ffe1a1}
 @media(max-width:640px){#fbar .fh{max-width:94vw;gap:6px;flex-wrap:wrap;justify-content:center}#fbar .fh button{font-size:14px;min-height:42px;padding:7px 11px}#fbar .ft{grid-template-columns:1fr auto;gap:3px 10px}#fbar .ft span{grid-column:1/-1;grid-row:2}#fbar .ft em{font-size:14px}}
+
+#district .outing{margin:14px 0;border-bottom:1px solid var(--line);padding-bottom:7px}
+#district .brief{background:#0c201b;padding:14px;border-radius:10px;border-left:4px solid #6ec8aa}
+#district .brief.hot{border-left-color:#ef905e}
+#district .brief strong,#district .job strong{color:#a8f3cc;font-size:16px}
+#district .hot strong,#district .job strong.dangerText{color:#ffb997}
+#district select{font:inherit;width:100%;min-height:44px;padding:8px;border:1px solid #719080;border-radius:8px;background:#143e32;color:inherit;cursor:pointer}
+#district .job{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;padding:10px 0;color:#c4dbcd;font-size:14px}
+#district .priorities{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#district .outing button span{font-size:14px;font-weight:600;display:block;color:#c3dacb}
+#district .outing button[aria-pressed=true]{background:#13513d;border-color:#a0f4c2;box-shadow:inset 0 0 0 1px #a0f4c2;color:white}
+#district button.gold:enabled{color:#14261e;background:#fac847;border-color:#fdde82}
+#district summary{cursor:pointer;color:var(--y);padding:9px 0}
+#district #fortChoices{scroll-margin-top:108px}
+@media(max-width:680px){#district .priorities{grid-template-columns:repeat(2,minmax(0,1fr))}#district .outing button{font-size:14px;padding:9px 10px}}

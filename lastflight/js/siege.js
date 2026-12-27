@@ -50,8 +50,8 @@ const scale = () => Slider.get('blocksize') ?? 1;
 
 // Use the real street nearest home. Validate the approaches and place only
 // panels that fit. On crowded streets the field kit allows manual placement.
-function streetKit() {
-  const raw=X.K?.Map_?.raw, r=City.road(P.x,P.z,33,e=>e.k>0 && e.hw<10) || City.road(P.x,P.z,30);
+function streetKit(anchor=P) {
+  const raw=X.K?.Map_?.raw, r=City.road(anchor.x,anchor.z,33,e=>e.k>0 && e.hw<10) || City.road(anchor.x,anchor.z,30);
   const s=box();
   if (!r || !raw) return false;
   const {a,b}=r.e, yaw=Math.atan2(raw.nx[b]-raw.nx[a],raw.nz[b]-raw.nz[a]);
@@ -67,10 +67,10 @@ function streetKit() {
     const dirs=[-1,1].map(t=>[14,11,17,9].map(n=>offset+t*n).find(v=>fits(pos(0,v)) && fits(pos(0,v+t*7),.48)));
     const player=[pos(2.6,offset),pos(-2.6,offset),pos(0,offset+3)].find(q=>fits(q,.52));
     if (!player || dirs.some(v=>v===undefined)) continue;
-    Fort.install('rally',center,1);
+    Fort.install('rally',center,s.quick?1:0);
     for (const v of dirs) {
-      Fort.install('gate',pos(0,v),1);
-      for (const u of [-6,-4,-2,2,4,6]) { const q=pos(u,v); if (fits(q,.84)) Fort.install('wall',q,1); }
+      Fort.install('gate',pos(0,v),s.quick?1:0);
+      for (const u of [-6,-4,-2,2,4,6]) { const q=pos(u,v); if (fits(q,.84)) Fort.install('wall',q,s.quick?1:0); }
     }
     teleport(player.x,player.z,yaw,player.y);
     s.street=r.e.name || 'Home block'; War.field.fill(P.x,P.z); return true;
@@ -115,7 +115,7 @@ const occupied = () => !!((L.stage?.eventOn && L.stage.eventOn !== 'district') |
 function reserve() { if (L.stage && !L.stage.eventOn) L.stage.eventOn='district'; }
 function unreserve() { if (L.stage?.eventOn==='district') L.stage.eventOn=0; }
 function reset() {
-  unreserve();
+  Siege.campaign?.reset(); unreserve();
   closePanel(); release(); clearMarks(); badge?.remove(); badge=null; last=null; changed='';
 }
 Fort.stopDefense=reset;
@@ -125,6 +125,7 @@ function engage(s,post) {
   refreshMarks(s,post);
 }
 function begin() {
+  if (!S.lf?.defenseRun) return false;
   const p=here();
   if (!p || !S.lf.endless || dist(p.o,P)>35 || Raids.now || L.hot || occupied() || P.car) return false;
   const s=box();
@@ -135,26 +136,60 @@ function begin() {
 }
 function finish(lost) {
   const s=state(); if (!active(s)) return;
-  release(); unreserve(); clearMarks(); end(s,lost);
+  const hunt=s.hunt, survivors=hunt?party.map(a=>a.e).filter(e=>e.alive&&!e.gone):[];
+  release(); unreserve(); clearMarks();
+  if(hunt) Siege.campaign?.settleStand(s,false,survivors);
+  end(s,lost);
   if (lost) {
     const p=here(); if (p) p.fall();
     if (s.quick) s.credit=max(22,s.credit);
     Snd.play('breakw',{v:.8});
-    HUD.ban('The block is overrun',s.held+' waves held. Get out or make a stand on another street.',6);
+    HUD.ban('The block is overrun',hunt?'The horde is still here. Escape or fight on foot.':s.held+' waves held. Get out or make a stand on another street.',6);
   } else { HUD.ban('Watch ended','Gates open. Your defenses stay in place.',3); }
   L.save('defense');
 }
 function victory(s,p) {
   release(); const reward=held(s);
-  if (!s.quick) { give(P,'scrap',2); give(P,'parts',1); give(P,'a9',12); }
-  else give(P,'a9',10);
+  if(!s.quick) {
+    unreserve(); clearMarks();
+    if(s.hunt) Siege.campaign?.settleStand(s,true,[]);
+    else HUD.ban('The block held','Gates open. Your defenses stay in place.',4);
+    end(s,false); Snd.play('chime',{v:.7}); L.save('held'); return;
+  }
+  give(P,'a9',10);
   refreshMarks(s,p.o); Snd.play('chime',{v:.7});
-  HUD.ban('Wave '+s.held+' held',(s.quick?'+'+reward+' supply points':'Salvaged parts, scrap and ammo')+' / 45 seconds to rebuild',4);
+  HUD.ban('Wave '+s.held+' held',('+'+reward+' supply points')+' / 45 seconds to rebuild',4);
   L.save('held');
 }
 
 // Aim a group at the outside of a closed gate, then let the combat engine
 // handle pressure, damage, openings, walls, melee and alternate paths.
+function assign(e,lane,gate,s,index) {
+    const visit=gate?.g?.shut && !(s.wave>=3 && index%5===4);
+    const sign=gate && gate.s*lane.ux+gate.c*lane.uz<0 ? -1 : 1;
+    const nx=gate ? gate.s*sign : lane.ux, nz=gate ? gate.c*sign : lane.uz;
+    const goal=visit ? {...target,id:'front'+lane.id,x:lane.x+nx*1.05,z:lane.z+nz*1.05,y:lane.y} : null;
+    e.horde=goal || target; e.siege=true; e.think=0;
+    if (!s.hunt) e.hp *= 1+max(0,s.wave-5)*.07;
+    else e.market=s.hunt;
+    party.push({e,lane,nx,nz,gateGoal:goal,time:0,hit:0,progress:0,since:0});
+}
+// Transfer living pursuers into the encounter. Streamed-out members stay
+// in the count until they reach the gate or are killed.
+function receive(h,arrivals,post,gate) {
+  if (!post || !gate || S.lf.defenseRun || !S.lf.endless || active(state()) || Raids.now || occupied()) return false;
+  const s=box();
+  if (last!==s) { release(); clearMarks(); last=s; changed=''; }
+  s.lanes=[];
+  if (!prepare(s,post.o,[gate],1)) return false;
+  s.phase='fight'; s.hunt=h.id; s.left=s.size=h.left; s.eta=0;
+  s.wave=min(6,1+floor(h.size/14)); s.first=0; s.fronts=1; s.blocked=0;
+  reserve(); engage(s,post.o);
+  for (const e of arrivals) if(e.alive && !e.gone && party.length<s.left) {
+    e.wx=undefined; assign(e,s.lanes[0],Fort.live.get(gate.id),s,party.length);
+  }
+  return true;
+}
 function spawn(s) {
   const index=s.size-s.left+party.length;
   const lane=s.lanes[(s.first+index%s.fronts)%s.lanes.length];
@@ -165,13 +200,7 @@ function spawn(s) {
     if (!f.inside(x,z,1) || (f.flag(x,z)&11) || f.gateAt(x,z,0) || City.inside(x,z) || hyp(x-P.x,z-P.z)<5 || X.depth?.(x,z)>.2) continue;
     const e=Crowd.one(enemy(s.wave,index),x,z,.15,{day:day()});
     if (!e) continue;
-    const visit=gate?.g?.shut && !(s.wave>=3 && index%5===4);
-    const sign=gate && gate.s*lane.ux+gate.c*lane.uz<0 ? -1 : 1;
-    const nx=gate ? gate.s*sign : lane.ux, nz=gate ? gate.c*sign : lane.uz;
-    const goal=visit ? {...target,id:'front'+lane.id,x:lane.x+nx*1.05,z:lane.z+nz*1.05,y:lane.y} : null;
-    e.horde=goal || target; e.siege=true; e.think=0;
-    e.hp *= 1+max(0,s.wave-5)*.07;
-    party.push({e,lane,nx,nz,gateGoal:goal,time:0,hit:0,progress:0,since:0});
+    assign(e,lane,gate,s,index);
     return true;
   }
   return false;
@@ -179,9 +208,9 @@ function spawn(s) {
 function advance(s,p,dt) {
   for (let i=party.length-1;i>=0;i--) {
     const a=party[i], e=a.e, l=a.lane;
-    if (!e.alive || e.gone) {
+    if (!e.alive || e.gone || !Crowd.L.includes(e)) {
       party.splice(i,1);
-      if (!e.gone || e.state==='dying' || e.state==='corpse') { s.left--; s.kills++; }
+      if ((!e.alive && !e.gone) || e.state==='dying' || e.state==='corpse') { s.left--; s.kills++; }
       continue;
     }
     const gate=Fort.live.get(l.id)?.g, d=dist(e,p.o);
@@ -221,7 +250,7 @@ function tick(dt) {
   reserve();
   const post=Fort.live.get(s.post);
   if (!post || post.o.hp<=0) return finish(true);
-  if (dist(post.o,P)>46) {
+  if (dist(post.o,P)>(s.hunt?64:46)) {
     if (s.phase==='rest') return finish(false);
     if (!s.away) HUD.ban('Fall back or return','The block falls in 12 seconds if you leave.',4);
     if ((s.away+=dt)>=12) return finish(true);
@@ -240,6 +269,7 @@ function tick(dt) {
   }
   pressure-=dt;
   advance(s,post,dt);
+  if(s.hunt) Siege.campaign?.sync(s);
   if (post.o.hp<=0) return finish(true);
   if (s.left<=0) return victory(s,post);
   const cap=min(G.low?22:46,max(8,floor((Slider.get('zmax')||110)*.6)));
@@ -254,7 +284,8 @@ function tick(dt) {
         if (!party.length) HUD.tally('Return to your post to draw the horde','fort');
         s.blocked=(s.blocked||0)+1;
         if (s.blocked>max(3,s.lanes.length) && !party.length) {
-          finish(false); HUD.ban('No clear approach','Move a gate to open ground and restart the wave.',5);
+          const msg=s.hunt?'The crowd is still nearby. Lead it to a gate on open ground.':'Move a gate to open ground and restart the wave.';
+          finish(false); HUD.ban('No clear approach',msg,5);
         }
       }
     }
@@ -264,7 +295,7 @@ onStep(tick,61);
 function upkeep(p) {
   const d=p.d, o=p.o, ammo=d.ammoKey || (d.turret?'a9':null);
   const cap=d.capacity || 45, lack=ammo ? max(0,cap-(o.ammo||0)) : 0;
-  const charge=state().quick;
+  const charge=state()?.quick;
   const price=ceil((d.hp-o.hp)/d.hp*4) + (lack?ceil(4*lack/cap):0);
   return {ammo,cap,lack,price,charge};
 }
@@ -291,11 +322,13 @@ function openPanel(redraw=false) {
   if (!L.on || P.hp<=0 || (G.menu && G.menu!=='district')) return;
   if (Fort.on) Fort.mode(false);
   const free=S.lf.endless, p=here(), s=state(), quick=s?.quick;
+  const campaign=!quick && Siege.campaign?.available() && Siege.campaign;
+  if(campaign)campaign.scan();
   const risk=defending(s), rest=s?.phase==='rest', cost=Slider.get('lfcheap')??1;
   const near=p && dist(p.o,P)<=35;
   const installed=p ? gates(p.o).length : 0;
   const eligible=near && (installed || s?.lanes.length) && !L.hot && !Raids.now && !occupied() && !P.car;
-  const where=p ? (s.street || City.where(p.o.x,p.o.z)?.street || 'Home block') : 'Neighborhood defense';
+  const where=p ? (s?.street || City.where(p.o.x,p.o.z)?.street || 'Home block') : campaign?'Supply runs & defenses':'Neighborhood defense';
   const next=(s?.held||0)+1;
   const tip=!free ? 'After Sunday, place a command post outside near homes. You can build traps and turrets now.' :
     !p ? (s?.phase==='lost'?'The block fell. Escape, then rebuild on another street. ':'')+'Build a command post outdoors near homes. Add one to six gates, 6 to 30 meters from the post.' :
@@ -322,36 +355,39 @@ function openPanel(redraw=false) {
   }
   const old=redraw ? panel.querySelector('section')?.scrollTop || 0 : 0;
   panel.innerHTML='<section><header><div><small>'+ (quick ? 'STREET WATCH   /   '+s.credit+' SUPPLY POINTS' : 'NEIGHBORHOOD DEFENSE')+'</small><h2>'+esc(where)+'</h2></div><button data-close aria-label="Close">×</button></header>'+
-    '<p>'+esc(tip)+(G.touch?' Tap the wave counter to return.':' Press U to reopen this panel.')+'</p>'+(free?'<div class="score"><b>'+ (p?'Post '+pct(p)+'%':'No post')+'</b><b>Gates '+installed+'</b><b>Held '+(s?.held||0)+'</b><b>Best '+(s?.best||0)+'</b><b>Kills '+(s?.kills||0)+'</b></div>':'')+
-    '<div class="actions">'+(free && !risk?'<button data-begin '+(eligible?'':'disabled')+'>Start wave '+next+' / '+waveSize(next,scale())+' dead</button>':'')+
-    (rest?'<button data-stop>Stand down</button>':'')+(risk?'<button data-retreat>Abandon block</button>':'')+'<button data-close>Back to street</button></div>'+
-    '<h3>Build defenses</h3><div class="choices">'+nav+'</div>'+
-    (rows?'<h3>Nearby defenses</h3><p>'+(risk?'Service these defenses between waves.':quick?'Spend supply points to repair and reload.':'Repairs use materials and reloads use ammo from your pack.')+'</p><div class="repairs">'+rows+'</div>':'')+'</section>';
+    (campaign?campaign.panel(p,installed):'<p>'+esc(tip)+(G.touch?' Tap the wave counter to return.':' Press U to reopen this panel.')+'</p>'+(free?'<div class="score"><b>'+ (p?'Post '+pct(p)+'%':'No post')+'</b><b>Gates '+installed+'</b><b>Held '+(s?.held||0)+'</b><b>Best '+(s?.best||0)+'</b><b>Kills '+(s?.kills||0)+'</b></div>':'')+
+    '<div class="actions">'+(quick && !risk?'<button data-begin '+(eligible?'':'disabled')+'>Start wave '+next+' / '+waveSize(next,scale())+' dead</button>':'')+
+    (rest?'<button data-stop>Stand down</button>':'')+(risk?'<button data-retreat>Abandon block</button>':'')+'<button data-close>Back to street</button></div>')+
+    '<h3 id="fortChoices">Build defenses</h3><div class="choices">'+nav+'</div>'+
+    (rows?'<h3>Nearby defenses</h3><p>'+(risk?'Service is locked during the attack.':quick?'Spend supply points to repair and reload.':'Repairs use materials and reloads use ammo from your pack.')+'</p><div class="repairs">'+rows+'</div>':'')+'</section>';
   panel.querySelector('section').scrollTop=old;
   panel.querySelectorAll('[data-close]').forEach(b=>b.onclick=closePanel);
   for (const b of panel.querySelectorAll('[data-item]')) b.onclick=()=>{closePanel();Fort.k=b.dataset.item;Fort.mode(true);};
   for (const b of panel.querySelectorAll('[data-fix]')) b.onclick=()=>service(Fort.live.get(+b.dataset.fix));
+  if(campaign)campaign.bind(panel,()=>openPanel(true),closePanel);
   const start=panel.querySelector('[data-begin]'),stop=panel.querySelector('[data-stop]'),exit=panel.querySelector('[data-retreat]');
   if (start) start.onclick=begin;
   if (stop) stop.onclick=()=>{closePanel();finish(false);};
   if (exit) exit.onclick=()=>{exit.textContent='Confirm loss of post';exit.onclick=()=>{closePanel();finish(true);};};
 }
 function display(dt) {
-  if (L.on && L.world.past!==1 && !G.menu && !P.car && !HUD.asking && Input.hit('district')) openPanel();
+  const campaign=Siege.campaign?.available() && Siege.campaign;
+  if (L.on && L.world.past!==1 && !G.menu && (!P.car||campaign) && !HUD.asking && Input.hit('district')) openPanel();
   const s=state();
-  if (!s || !S.lf?.endless || !L.on || G.menu || Fort.on || L.stage?.locks || HUD.asking || P.hp<=0) { if (badge) badge.hidden=true; return; }
+  if ((!campaign && (!s || !S.lf?.endless)) || !L.on || G.menu || Fort.on || L.stage?.locks || HUD.asking || P.hp<=0) { if (badge) badge.hidden=true; return; }
   if (!badge) { badge=el('<button id="watchStatus" class="live"></button>',document.getElementById('lf')); badge.onclick=()=>openPanel(); }
   badge.hidden=false;
   if ((lastDraw-=dt)>0) return;
   lastDraw=.2;
   const post=here(), hp=pct(post), incoming=defending(s);
-  const a=s.phase==='warning' ? 'Wave '+s.wave+' in '+ceil(s.eta)+'s' : s.phase==='fight'?'Wave '+s.wave+' / '+s.left+' left':s.phase==='rest'?'Rebuild / '+ceil(s.eta)+'s':s.phase==='lost'?'Overrun / '+s.held+' held':'Defend block';
-  const b=s.away>0?'Return in '+ceil(12-s.away)+'s':incoming ? directions(s)+' / '+s.breaches+' breached' : (s.quick?s.credit+' points':'View defenses')+' / Best '+s.best;
+  const info=campaign?.badge?.(post);
+  const a=info?info[0]:s?.phase==='warning' ? 'Wave '+s.wave+' in '+ceil(s.eta)+'s' : s.phase==='fight'?'Wave '+s.wave+' / '+s.left+' left':s.phase==='rest'?'Rebuild / '+ceil(s.eta)+'s':s.phase==='lost'?'Overrun / '+s.held+' held':'Defend block';
+  const b=s?.away>0?'Return in '+ceil(12-s.away)+'s':info?info[1]:incoming ? directions(s)+' / '+s.breaches+' breached' : (s.quick?s.credit+' points':'View defenses')+' / Best '+s.best;
   const label=a+b+hp;
   if (label!==changed) {
     changed=label; badge.innerHTML='<b>'+(G.touch?'':'[U] ')+esc(a)+'</b><span>'+esc(b)+'</span>'+(post?'<meter aria-label="Command post health" min="0" max="100" value="'+hp+'"></meter>':'');
-    badge.classList.toggle('danger',!!s.away || incoming && hp<35);
+    badge.classList.toggle('danger',!!s?.away || !!info?.[2] || incoming && hp<35);
   }
 }
 onFrame(display,76);
-export const Siege={open:openPanel,begin,tick,finish,reset};
+export const Siege={open:openPanel,begin,tick,finish,reset,receive,streetKit,here,gates};
