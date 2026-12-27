@@ -109,7 +109,13 @@ function release() {
   for (const p of Fort.live.values()) p.lockdown=false;
   party=[]; target=null; pressure=wait=cooldown=0;
 }
+// Reserve the stage for the watch so random household scenes cannot freeze
+// the player while the horde is moving. Keep it reserved through repairs.
+const occupied = () => !!((L.stage?.eventOn && L.stage.eventOn !== 'district') || L.stage?.doing || L.stage?.locks || HUD.asking);
+function reserve() { if (L.stage && !L.stage.eventOn) L.stage.eventOn='district'; }
+function unreserve() { if (L.stage?.eventOn==='district') L.stage.eventOn=0; }
 function reset() {
+  unreserve();
   closePanel(); release(); clearMarks(); badge?.remove(); badge=null; last=null; changed='';
 }
 Fort.stopDefense=reset;
@@ -120,16 +126,16 @@ function engage(s,post) {
 }
 function begin() {
   const p=here();
-  if (!p || !S.lf.endless || dist(p.o,P)>35 || Raids.now || L.hot || L.stage?.eventOn || P.car) return false;
+  if (!p || !S.lf.endless || dist(p.o,P)>35 || Raids.now || L.hot || occupied() || P.car) return false;
   const s=box();
   if (defending(s) || !prepare(s,p.o,gates(p.o),scale())) return false;
-  closePanel(); s.blocked=0; engage(s,p.o);
+  closePanel(); reserve(); s.blocked=0; engage(s,p.o);
   HUD.ban('Wave '+s.wave+'  /  '+s.left+' incoming',directions(s)+' / Gates locked',3.5);
   Snd.play('crowdfar',{r:80,v:.85}); L.save('defense'); return true;
 }
 function finish(lost) {
   const s=state(); if (!active(s)) return;
-  release(); clearMarks(); end(s,lost);
+  release(); unreserve(); clearMarks(); end(s,lost);
   if (lost) {
     const p=here(); if (p) p.fall();
     if (s.quick) s.credit=max(22,s.credit);
@@ -212,6 +218,7 @@ function tick(dt) {
   if (last!==s) { release(); clearMarks(); last=s; changed=''; }
   if (s.intro) { delete s.intro; openPanel(); return; }
   if (!active(s)) return;
+  reserve();
   const post=Fort.live.get(s.post);
   if (!post || post.o.hp<=0) return finish(true);
   if (dist(post.o,P)>46) {
@@ -287,7 +294,7 @@ function openPanel(redraw=false) {
   const risk=defending(s), rest=s?.phase==='rest', cost=Slider.get('lfcheap')??1;
   const near=p && dist(p.o,P)<=35;
   const installed=p ? gates(p.o).length : 0;
-  const eligible=near && (installed || s?.lanes.length) && !L.hot && !Raids.now && !L.stage?.eventOn && !P.car;
+  const eligible=near && (installed || s?.lanes.length) && !L.hot && !Raids.now && !occupied() && !P.car;
   const where=p ? (s.street || City.where(p.o.x,p.o.z)?.street || 'Home block') : 'Neighborhood defense';
   const next=(s?.held||0)+1;
   const tip=!free ? 'After Sunday, place a command post outside near homes. You can build traps and turrets now.' :
