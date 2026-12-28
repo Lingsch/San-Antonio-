@@ -243,3 +243,22 @@ body:has(#fbar) #hSay.sub{bottom:calc(var(--sb) + 172px)}body:has(#fbar) #hSay.s
   .touch.ringing #hTill{width:min(224px,calc(100vw - var(--sl) - var(--sr) - 100px))}
   .touch.ringing #uprompt{left:auto;right:var(--sr);bottom:calc(var(--sb) + 7px)}
 }
+
+/* One step at a time. The route controls open below the sign and its separate Auto button. */
+#hObj .taskLine{display:flex;align-items:center;gap:5px;min-width:0;max-width:100%}
+#hObj .taskLine .t,#hObj .taskLine .t span{min-width:0;overflow-wrap:anywhere}
+#hObj #hStep{position:relative;flex:none;width:62px;min-height:34px;background:var(--y);color:#1b1408;border:1px solid #fff6;border-radius:8px;box-shadow:0 2px 6px #0005;padding:2px 0 0;font:800 14px/1 var(--font)}
+#hObj #hStep:not([hidden]){display:flex;justify-content:center;align-items:center;gap:5px}
+#hObj #hStep::before{content:"";width:0;height:0;border:5px solid transparent;border-left:7px solid currentColor;border-right:0;margin-top:-2px}
+#hObj #hStep.running{background:#922d24;color:var(--w)}
+#hObj #hStep.running::before{width:8px;height:8px;background:currentColor;border:0;border-radius:1px}
+.touch #hObj #hStep{width:56px;min-height:30px;font-size:13px}
+/* Preserve a 44px touch target without enlarging the painted button. */
+.touch #hObj #hStep::after{content:"";position:absolute;inset:-7px 0}
+@media (orientation:landscape) and (max-height:540px){
+  .touch.ringing #hObj:has(#hStep:not([hidden])){max-width:min(280px,calc(100vw - var(--sl) - var(--sr) - 155px))}
+}
+@media (orientation:portrait) and (max-width:410px){
+  .touch.ringing #hObj .taskLine:has(#hStep:not([hidden])) .ic{display:none}
+  .touch.ringing #hObj .taskLine .t:not(:has(.navToggle)){padding-inline:6px}
+}

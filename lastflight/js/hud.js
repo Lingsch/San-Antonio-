@@ -11,7 +11,7 @@ const v3 = new THREE.Vector3(); let root = null;
 // on a phone there are no keys to name
 const thumbs = t => document.body.classList.contains('touch') ? String(t).replace(/hold Use\b/g, 'hold the button').replace(/P shows your people, B builds, M shows the map with whatever the radio said\./, 'The signs at the top show your people and what to build, and the map has whatever the radio said.') : t;
 // what must stay readable: the sign with the goal, the time, the buttons at the edge, a card, the offers
-let busyT = 0, BUSY = []; const busy = dt => { if ((busyT -= dt) > 0) return BUSY; busyT = .25; BUSY = [...document.querySelectorAll('#hObj .t,#hObj .r,#hTill,#hHold,#uwhere,#unext,#umini,#utouch button,#hSide .side,#hCard:not(.off),#hVit .v:not(.off),#uprompt button,#hSay:not(.hide),#hAsk:not(.hide),#ucar,#fbar')].map(e => e.getBoundingClientRect()).filter(r => r.width > 4); return BUSY; };
+let busyT = 0, BUSY = []; const busy = dt => { if ((busyT -= dt) > 0) return BUSY; busyT = .25; BUSY = [...document.querySelectorAll('#hObj .taskLine,#hObj .r,#hTill,#hHold,#uwhere,#unext,#umini,#utouch button,#hSide .side,#hCard:not(.off),#hVit .v:not(.off),#uprompt button,#hSay:not(.hide),#hAsk:not(.hide),#ucar,#fbar')].map(e => e.getBoundingClientRect()).filter(r => r.width > 4); return BUSY; };
 const hits = (x, y, w, h) => { let a = 0; for (const r of BUSY) a += Math.max(0, Math.min(r.right + 5, x + w) - Math.max(r.left - 5, x)) * Math.max(0, Math.min(r.bottom + 5, y + h) - Math.max(r.top - 5, y)); return a; }, TRY = [[0, 0], [0, 30], [0, -34], [0, 60], [0, -70], [-70, 0], [70, 0], [-70, 40], [70, 40], [0, 95], [-140, 20], [140, 20], [-140, 80], [140, 80], [0, 135], [-200, 60], [200, 60], [0, 180]];
 // where a place in the world is on the glass: [x, y, in front, meters]
 export function onGlass(x, y, z) { v3.set(x - G.org.x, y, z - G.org.z).project(G.cam); return [(v3.x * .5 + .5) * innerWidth, (.5 - v3.y * .5) * innerHeight, v3.z < 1, Math.hypot(x - cam.x, y - cam.y, z - cam.z)]; }
@@ -19,6 +19,13 @@ const KIND = { pa: ['blue', 'speaker'], radio: ['brown', 'radio'], tv: ['blue', 
 export const HUD = {
   $, make() {
     if (root) return this; root = el('<div id="lf"></div>', document.body); const add = (id, h = '') => $[id] = el(`<div id="${id}">${h}</div>`, root); add('hHurt'); add('hMarks'); add('hBub'); add('hObj'); add('hComp'); add('hVit', `<div class="v off" id="vHp">${ico('heart')}<div></div></div><div class="v off" id="vSta">${ico('run')}<div></div></div><div class="v off" id="vInf">${ico('bio')}<div></div></div><div id="hNeed"></div>`); add('hNoise', '<i></i><i></i><i></i><i></i><i></i>'); add('hHand'); add('hTally'); add('hDot'); add('hSide'); add('hCard').className = 'off'; add('hBan').className = 'off'; add('hHold').className = 'hide'; add('hSay').className = 'hide'; add('hAsk').className = 'hide'; add('hFade'); $.vHp = $.hVit.querySelector('#vHp'); $.vSta = $.hVit.querySelector('#vSta'); $.vInf = $.hVit.querySelector('#vInf'); $.hNeed = $.hVit.querySelector('#hNeed'); [...$.hNoise.children].forEach((e, i) => { e.style.height = 5 + i * 3.4 + 'px'; });
+    // The same control follows the task through route updates. It never toggles directions.
+    $.hStep = el('<button type="button" id="hStep" aria-keyshortcuts="`" hidden></button>');
+    $.hStep.onclick = () => {
+      if ($.hStep.hidden || G.menu) return;
+      $.hObj.querySelector('.navToggle')?.setAttribute('aria-expanded', 'false');
+      this.onAuto?.();
+    };
     // A tap outside the sign returns the space to the game, without swallowing a move.
     document.addEventListener('pointerdown', e => {
       if (!$.hObj.contains(e.target)) $.hObj.querySelector('[aria-expanded="true"]')?.setAttribute('aria-expanded', 'false');
@@ -31,6 +38,19 @@ export const HUD = {
   },
   show(on) { document.body.classList.toggle('quiet', !on); },
   // ---------- the task ----------
+  stepButton(show, active) {
+    const b = $.hStep, state = show && this.last?.[0] ? active ? 2 : 1 : 0;
+    if (!b || this.stepState === state) return;
+    this.stepState = state;
+    busyT = 0;
+    b.hidden = !state;
+    if (!state) return;
+    b.classList.toggle('running', state === 2);
+    b.textContent = state === 2 ? 'Stop' : 'Auto';
+    const label = state === 2 ? 'Stop Auto' : 'Auto for this step only';
+    b.title = G.touch ? label : label + ' (`)';
+    b.setAttribute('aria-label', label);
+  },
   // t: words. at: { x, z, y } a place, or nothing. ic: which sign
   obj(t, at, ic = 'pin') {
     this.last = [t, at, ic];
@@ -39,10 +59,12 @@ export const HUD = {
     if (k === this.objK && k2 === this.objK2) return;
     const fresh = (this.objK || '').split('|')[0] !== (t || '');
     this.objK = k; this.objK2 = k2;
+    if (fresh) this.stepButton(false);
     if (!t) { $.hObj.innerHTML = ''; return; }
     const nav = at || au;
-    $.hObj.innerHTML = `<div class="t">${ico(ic)}<span>${esc(t)}</span>${nav ? '<button class="navToggle" aria-label="Task directions" aria-controls="hRoute" aria-expanded="false"></button>' : ''}</div>` +
+    $.hObj.innerHTML = `<div class="taskLine"><div class="t">${ico(ic)}<span>${esc(t)}</span>${nav ? '<button class="navToggle" aria-label="Task directions" aria-controls="hRoute" aria-expanded="false"></button>' : ''}</div></div>` +
       (nav ? `<div class="r" id="hRoute"><button data-f class="${this.follow ? 'on' : ''}" aria-pressed="${!!this.follow}">${ico('follow')}Follow this</button><button data-m>${ico('map')}Show on map</button><span class="d"></span></div>` : '');
+    $.hObj.querySelector('.taskLine').append($.hStep);
     if (nav) {
       const toggle = $.hObj.querySelector('.navToggle');
       toggle.onclick = () => {

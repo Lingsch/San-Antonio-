@@ -19,10 +19,18 @@ function ledge() { const s = Math.sin(P.yaw), c = Math.cos(P.yaw), h = Solid.ray
 // pushed against the edge of a doorway, a shelf or a car, you take a step to the side by yourself, if there is a way through within a meter
 const T = { x: 0, y: 0, z: 0 }, room = (x, z, h) => { T.x = x; T.y = P.y; T.z = z; Solid.push(T, P.r, h, WALK.step); return hyp(T.x - x, T.z - z) < .04; };
 function slip(dx, dz, dt) { const h = P.duck > .5 ? 1.15 : 1.72; let way = 0, far = 9; for (const s of [1, -1]) for (const d of [.25, .5, .75, 1, 1.25, 1.5]) { if (d >= far) break; const x = P.x - dz * s * d, z = P.z + dx * s * d; if (!room(x, z, h)) break; if (room(x + dx * .4, z + dz * .4, h) && room(x + dx * .8, z + dz * .8, h)) { way = s; far = d; break; } } if (way) { const q = Math.min(far, 2.4 * dt); P.x -= dz * way * q; P.z += dx * way * q; } }
+// One world-space direction for the next physics tick. It cannot latch,
+// override a thumbstick, or become input for a vehicle or another action.
+let guidance = null;
+export function guideStep(direction = null) { guidance = direction; }
 function move(dt) {
+  const guide = guidance; guidance = null;
   P.px = P.x; P.py = P.y; P.pz = P.z; P.pyaw = P.yaw; if (P.car) return; if (P.act) { const a = P.act; a.t += dt; const u = clamp(a.t / a.d, 0, 1); a.fn(u, dt); if (u >= 1) { P.act = null; a.end?.(); } return; }
-  const locked = P.frozen > 0 || G.menu || cam.scene; let mx = locked ? 0 : In.mx, mz = locked ? 0 : In.mz; const l = Math.min(1, hyp(mx, mz)), cs = Math.cos(cam.yaw), sn = Math.sin(cam.yaw), wx = -mx * cs - mz * sn, wz = mx * sn - mz * cs; const hot = l > .05;
-  if (!locked && Input.hit('duck')) P.ducked = !P.ducked; const run = !locked && (Input.held('run') || P.autorun) && l > .5 && !(P.tired > 0), lv = X.waterLevel ? X.waterLevel(P.x, P.z) : null, depth = lv === null || lv === undefined ? 0 : Math.max(0, lv - floorAt(P.x, P.z, P.y)); P.swim = depth > 1.25; const duck = P.ducked && !P.swim; if (run && duck) P.ducked = false; P.duck = damp(P.duck, P.ducked ? 1 : 0, 10, dt);
+  const locked = P.frozen > 0 || G.menu || cam.scene, mx = locked ? 0 : In.mx, mz = locked ? 0 : In.mz;
+  const guided = guide && !locked && hyp(mx, mz) <= .05, cs = Math.cos(cam.yaw), sn = Math.sin(cam.yaw);
+  const wx = guided ? guide.x : -mx * cs - mz * sn, wz = guided ? guide.z : mx * sn - mz * cs;
+  const l = Math.min(1, guided ? hyp(wx, wz) : hyp(mx, mz)), hot = l > .05;
+  if (!locked && Input.hit('duck')) P.ducked = !P.ducked; const run = !locked && !guided && (Input.held('run') || P.autorun) && l > .5 && !(P.tired > 0), lv = X.waterLevel ? X.waterLevel(P.x, P.z) : null, depth = lv === null || lv === undefined ? 0 : Math.max(0, lv - floorAt(P.x, P.z, P.y)); P.swim = depth > 1.25; const duck = P.ducked && !P.swim; if (run && duck) P.ducked = false; P.duck = damp(P.duck, P.ducked ? 1 : 0, 10, dt);
   let v = P.swim ? WALK.swim : duck ? WALK.duck : run ? WALK.run : l < .55 ? WALK.stroll : WALK.walk; v *= hot ? Math.max(l, .5) : 0; if (P.slow) v *= P.slow; if (depth > .3 && !P.swim) v *= .6; P.running = run && hot;
   const k = P.ground ? (hot ? 11 : 14) : 2.2, tx = hot ? wx / (l || 1) * v : 0, tz = hot ? wz / (l || 1) * v : 0; P.vx = damp(P.vx, tx, k, dt); P.vz = damp(P.vz, tz, k, dt);
   if (cam.first) P.yaw = cam.yaw; else if (cam.tight && !P.car && !cam.scene) P.yaw = turnTo(P.yaw, cam.yaw, dt * 14); else if (P.face !== undefined && P.face !== null) P.yaw = turnTo(P.yaw, P.face, dt * 12); else if (hot) P.yaw = turnTo(P.yaw, Math.atan2(wx, wz), dt * (P.ground ? 11 : 4));
