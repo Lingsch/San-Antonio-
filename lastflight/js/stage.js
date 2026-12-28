@@ -34,7 +34,12 @@ export class Stage {
     if (this.talkT > 0 && (this.talkT -= dt) <= 0) this.release(); this.doing_(dt); this.ask_(); this.outOfBed(); for (const f of this.effects.slice()) if (f(dt) === false) this.effects.splice(this.effects.indexOf(f), 1); this.watch(dt); this.site?.tick?.(dt);
   }
   // everything that belongs to one scene is put away
-  clear() { this.tasks = []; this.offers.clear(); this.opts.clear(); for (const id of [...HUD.marks.keys()]) HUD.mark(id, null); HUD.obj(''); HUD.hush(); HUD.asking = null; HUD.$.hAsk.className = 'hide'; this.doing = null; HUD.hold(null); Time.scale = 1; this.free_(); }
+  clear() {
+    if (this.tillE) {
+      clearTimeout(this.tillT); this.tillE.remove(); this.tillE = null; this.atReg = 0;
+      document.body.classList.remove('ringing');
+    }
+    this.tasks = []; this.offers.clear(); this.opts.clear(); for (const id of [...HUD.marks.keys()]) HUD.mark(id, null); HUD.obj(''); HUD.hush(); HUD.asking = null; HUD.$.hAsk.className = 'hide'; this.doing = null; HUD.hold(null); Time.scale = 1; this.free_(); }
   strike() { for (const f of this.effects) f.end?.(); this.effects = []; Crowd.clear(); Crowd.living = []; this.who.clear(); this.groups = []; if (Crowd.pan) Crowd.pan.off = 1; Crowd.pan = null; this.hot = false; FXS.clear(); Bus.emit('strike', {}); for (const d of decks) d.end(); }
 
   // ---------- who ----------

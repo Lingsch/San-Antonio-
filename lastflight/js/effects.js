@@ -9,6 +9,7 @@ import { cam } from '../../engine/cam.js';
 import { FX, Crowd } from '../../combat/index.js';
 import { Snd } from './snd.js';
 import { L } from './state.js';
+import { cleanup } from './cleanup.js';
 const { sin, cos, PI, random } = Math, rnd = (a, b) => a + random() * (b - a);
 export const props = [], solids = [], cars = [];
 // put a thing into the world. o: { size: [w, h, d], tint, yaw, y, solid: height or 0 }
@@ -22,6 +23,7 @@ export function heli() { const id = ['veh_heli_army', 'veh_heli'].find(k => Art.
 const smokeAt = (st, x, z, s = 1, c = [.10, .095, .09], fire = 1, secs = 1e9, y = X.hgt(x, z)) => { let t = 0, T = 0; return dt => { T += dt; t -= dt; if (T > secs) return false; if (t > 0 || hyp(x - cam.x, z - cam.z) > 190) return; t = .13; FX.add({ x: x + rnd(-1, 1) * s, y: y + .6 * s, z: z + rnd(-1, 1) * s, vx: 1.1, vy: 3.2 * s, vz: -.5, g: 0, life: 5.5, s: 1.1 * s, s1: 5.4 * s, c, a: .55, k: 1 }); if (fire) FX.flame(x + rnd(-1, 1) * s, y + .2, z + rnd(-1, 1) * s, s, .13, 24); }; };
 const wreckCar = (x, z, yaw, o = {}) => { const id = Cars.spawn(o.model || ['sedan', 'suv', 'pickup', 'hatch', 'van'][Math.floor(rnd(0, 5))], x, z, yaw, { own: 'story', fuel: 3 }); const c = Cars.get(id); if (c) { c.parts.body = 20; c.dents = .8; c.parts.engine = o.runs ? 60 : 0; c.fixed = !o.runs; if (o.side) { c.roll = c.proll = 1.45; c.y += .7; c.py = c.y; c.sleep = 9; } cars.push(id); } return c; };
 export const FXS = {
+  cleanup_: cleanup,
   clear() { while (props.length) unprop(props[0]); for (const id of cars.splice(0)) { const c = Cars.get(id); if (c && P.car !== c) Cars.remove(id); } this.hel = null; },
   run(st, s) { const f = this[s.n + '_']; if (!f || st.skip) return; const q = st.at(s.at) || P; return f.call(this, st, q, s); },
   // smoke in the distance

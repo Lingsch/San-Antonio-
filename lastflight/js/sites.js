@@ -9,6 +9,7 @@ import { Squares } from '../../engine/stream.js';
 import { K } from '../../engine/city.js';
 import { floorAt, P } from '../../engine/walk.js';
 import { War } from '../../combat/index.js';
+import { Solid } from '../../engine/solid.js';
 import { PLACES } from './places.js';
 const PI = Math.PI, H = PI / 2;
 export class Site {
@@ -31,7 +32,12 @@ export class Site {
   by(f, out = .75) { const a = f.a || 0, k = (f.d || .6) / 2 + out; return [f.x + Math.sin(a) * k, f.z + Math.cos(a) * k, a + PI]; }
   has(name) { return !!this.spots[name]; }
   at(name) {
-    if (!name) return null; if (typeof name === 'object') return name; if (name === 'you') return P; if (this.spots[name]?.fn) { const q = this.spots[name].fn(); if (q) return q; } if (this.got[name]) return this.got[name]; let q = this.spots[name] || this.guess(name); if (!q || !isFinite(q.x) || !isFinite(q.z)) return null; const F = War.field; if (!q.raw && F && F.inside(q.x, q.z, 2)) { const p = snap(q.x, q.z, this.anchor || P); if (p) q = { ...q, x: p[0], z: p[1] }; } q = { ...q, y: q.y ?? floorAt(q.x, q.z, X.hgt(q.x, q.z) + (q.up || 0) + .4) }; if (F && F.inside(q.x, q.z, 2) || q.raw) this.got[name] = q; return q;
+    if (!name) return null; if (typeof name === 'object') return name; if (name === 'you') return P; if (this.spots[name]?.fn) { const q = this.spots[name].fn(); if (q) return q; } if (this.got[name]) return this.got[name]; let q = this.spots[name] || this.guess(name); if (!q || !isFinite(q.x) || !isFinite(q.z)) return null; const F = War.field; if (!q.raw && F && F.inside(q.x, q.z, 2)) { const p = snap(q.x, q.z, this.anchor || P); if (p) q = { ...q, x: p[0], z: p[1] }; } q = { ...q, y: q.y ?? floorAt(q.x, q.z, X.hgt(q.x, q.z) + (q.up || 0) + .4) };
+    // The half-meter navigation cell can still touch a shelf. Leave room for the whole spill.
+    if (name === 'spill' && this.set === 'store') Solid.push(q, .65, 1.7, .45);
+    const fixed = this.set === 'store' && (name === 'spill' || name === 'mop' || name === 'pharmacy');
+    if (fixed || F && F.inside(q.x, q.z, 2) || q.raw) this.got[name] = q;
+    return q;
   }
   // words every building can answer to
   guess(name) {
@@ -78,7 +84,7 @@ export const stores = () => K.Stores.real().map(l => ({ key: l.key, name: l.name
 function store(s, l) {
   const g = K.Stores.frame(l), rows = []; for (const q of g.lanes) if (Math.abs(q.a) > 3) { let r = rows.find(m => Math.abs(m[0].z - q.z) < 2.5); if (!r) rows.push(r = []); r.push(q); } rows.sort((a, b) => b.length - a.length || b[0].z - a[0].z); const row = (rows[0] || [{ x: 0, z: g.zf - 8 }, { x: 3, z: g.zf - 8 }]).slice().sort((a, b) => a.x - b.x), me = clamp(2, 0, Math.max(0, row.length - 2)), X0 = row[me].x, Z = row[me].z, R4 = row[me + 1] || { x: X0 + 4, z: Z }, by = (A, v) => A.slice().sort((a, b) => Math.abs(a - v) - Math.abs(b - v)), D = by(g.doors, X0), gt = by(g.gates, X0)[0], w = l.w, d = l.d, dep = n => g.dept(n);
   s.row = row; s.me = me; s.frame = g; s.lane = { X: X0, Z }; const line = k => [X0 - .85, Z - .2 - k * 1.35, k ? 0 : H * .9], dairy = dep('Dairy') || [gt - 6, g.zb + 5], d1 = D[1] ?? D[0] + 2.4, dock = [w / 2 - w * .24, w / 2 - w * .8].sort((a, b) => Math.abs(a - gt) - Math.abs(b - gt))[0], raw = { raw: 1 };
-  s.many({ reg: [X0 + .85, Z + .5, -H, raw], reg4: [R4.x + .85, R4.z + .5, -H, raw], bag: [X0 + .1, Z + 2.3, PI, raw], aisle9: [X0 + 12, Z - 12], spill: [X0 + 5, Z - 6.5], mop: [X0 + 7.5, Z + 2.5], aisle: [X0 + 9, Z - 13], dairy: [dairy[0], dairy[1]], office: [X0 + 9.5, Z + 3.5, -H], swing: [gt, g.zb + 1.6, PI], stock: [gt, g.zb - 1.7, 0], dock: [dock, -d / 2 + 1.5, PI], doorA: [D[0], g.zf - 1.5, 0], doorB: [d1, g.zf - 1.5, 0], carts: [D[0] + 2.6, g.zf - 2.6, 0], lot: [D[0], g.zf + 9, 0], front: [D[0], g.zf + 2.5, 0], doorl: [D[0] - 1.9, g.zf + 1.6, 0], doorr: [D[0] + 1.9, g.zf + 1.6, 0], doorin: [D[0] + 1.6, g.zf - 2.2, 0], dockyard: [dock, -d / 2 - 7, 0], hebin: [X0 + 2, Z - 8, 0], home: [X0, Z - 9, 0], aisle3: [X0 - 6, Z - 13, 0], aisle5: [X0 + 3, Z - 13, 0] });
+  s.many({ reg: [X0 + .85, Z + .5, -H, raw], reg4: [R4.x + .85, R4.z + .5, -H, raw], bag: [X0 + .1, Z + 2.3, PI, raw], aisle9: [X0 + 12, Z - 12], spill: [X0 + 5, Z - 6.5], mop: [X0 + 7.5, Z + 2.5], aisle: [X0 + 9, Z - 13], dairy: [dairy[0], dairy[1]], pharmacy: dep('Pharmacy') || dairy, office: [X0 + 9.5, Z + 3.5, -H], swing: [gt, g.zb + 1.6, PI], stock: [gt, g.zb - 1.7, 0], dock: [dock, -d / 2 + 1.5, PI], doorA: [D[0], g.zf - 1.5, 0], doorB: [d1, g.zf - 1.5, 0], carts: [D[0] + 2.6, g.zf - 2.6, 0], lot: [D[0], g.zf + 9, 0], front: [D[0], g.zf + 2.5, 0], doorl: [D[0] - 1.9, g.zf + 1.6, 0], doorr: [D[0] + 1.9, g.zf + 1.6, 0], doorin: [D[0] + 1.6, g.zf - 2.2, 0], dockyard: [dock, -d / 2 - 7, 0], hebin: [X0 + 2, Z - 8, 0], home: [X0, Z - 9, 0], aisle3: [X0 - 6, Z - 13, 0], aisle5: [X0 + 3, Z - 13, 0] });
   for (let i = 0; i < 10; i++) { s.spot('line' + i, ...line(Math.min(i, 5)), raw); if (i > 5) s.spot('line' + i, D[0] + (i - 5) * 1.5, g.zf + 3.2, -H); } s.dockU = dock; s.D_ = d; s.gates = g.gates; s.zb = g.zb; s.zf = g.zf; s.fronts = D; s.out = { doorA: [[D[0], g.zf + 1.6], [D[0], g.zf + 8]], doorB: [[d1, g.zf + 1.6], [d1, g.zf + 8]], dock: [[dock, -d / 2 - 2], [dock, -d / 2 - 9]] }; s.depts = ['Produce', 'Bakery', 'Dairy', 'Market', 'Deli', 'Frozen', 'Pharmacy', 'Floral'].map(dep).filter(Boolean); return s;
 }
 // the line outside, Friday morning

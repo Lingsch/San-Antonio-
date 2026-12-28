@@ -2,6 +2,8 @@
 import { FLAGS } from '../../engine/flags.js';
 const q = new URLSearchParams(location.search); if (q.has('norooms')) FLAGS.rooms = false; FLAGS.combat = false; const OLDSHOPS = q.has('oldshops');
 import { start } from '../../engine/boot.js';
+import { Work } from '../../engine/work.js';
+import { phoneGraphics } from './mobile.js';
 import { G, S, X, Bus, onFrame } from '../../engine/core.js';
 import { Slider } from '../../engine/contracts.js';
 import { P } from '../../engine/walk.js';
@@ -27,6 +29,7 @@ async function ids() { let known = false; try { known = /pub\s*\(|2e8|200000000/
 if (FLAGS.rooms && OLDSHOPS) { Bus.on('square', q => { if (q.blds.some(B => HOME.test(B.kind))) q.inn = 3; }); setInterval(() => { if (Stream.rooms === -1) Stream.rooms = G.low ? 48 : 72; }, 300); }
 const early = setInterval(() => { if (X.K) { clearInterval(early); ids(); } }, 5);
 X.warByGame = 1; try { L.floors = /World\.floor/.test(await (await fetch(new URL('../../engine/worker.js', import.meta.url))).text()); } catch (e) { } const n = (k, d) => q.has(k) ? +q.get(k) : d, test = q.has('test');
+phoneGraphics(G, X, Slider, Work, navigator.userAgent, devicePixelRatio);
 await start({ at: { x: n('x', -40.7), z: n('z', 1.7), yaw: n('yaw', 1.63) }, clock: n('h', 19.2) * 60, past: 1, stage: 0, still: test, test, keep: !test, tex: n('tex', test ? 512 : undefined) });
 War.start({}); X.menuKey2 = () => { if (L.on) Menu.pause(); }; HUD.make(); await Saves.open(); HUD.show(false); if (!test) UI.loaded(); Object.assign(window, { War, Crowd, Combat, FX, HUD, Game, Menu, Pack, Fort, Raids, Crew, Folk, Chest, folkLive, makeFolk, happen, After, Later, Medals, ...Parts, L, Saves, P, cam, G, S, X });
 window.run = (k = 30, dt = 1 / 30) => { for (let i = 0; i < k; i++) sa.frame(dt); };

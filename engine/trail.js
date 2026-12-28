@@ -30,6 +30,11 @@ const open = (f, ax, az, bx, bz) => { const L = hyp(bx - ax, bz - az), m = Math.
 // downhill through the field, then pulled tight round the corners
 function trace(f, x, z) { let o = f.free(x, z, 3); if (o < 0 || f.D[o] >= 1e9) return null; const N = f.N, L = [[x, z]]; for (let g = 0; g < 900 && f.D[o] > 0; g++) { let b = o, bd = f.D[o]; for (const st of [1, -1, N, -N, N + 1, N - 1, -N + 1, -N - 1]) { const t = o + st; if (f.D[t] < bd && !f.B[t]) { if (Math.abs(st) > 1 && Math.abs(st) !== N) { const a = st > 0 ? N : -N; if (f.B[o + a] || f.B[o + st - a]) continue; } bd = f.D[t]; b = t; } } if (b === o) break; o = b; L.push([f.x0 + (o % N + .5) * C, f.z0 + (Math.floor(o / N) + .5) * C]); } L.push([f.gx, f.gz]);
   const R = [L[0]]; let a = 0; while (a < L.length - 1) { let b = Math.min(L.length - 1, a + 60); while (b > a + 1 && !open(f, L[a][0], L[a][1], L[b][0], L[b][1])) b--; R.push(L[b]); a = b; } return R; }
+// Calculate a separate walkable trail for a scene without changing the player's navigation.
+export function* floorRoute(from, to) {
+  const f = yield* field(to.x, to.z, to.y, from.x, from.z, from.y);
+  return f ? trace(f, from.x, from.z) : null;
+}
 // ---------- which way it is just now ----------
 function aim() { const M = X.map, g = hand || M?.goal; if (!g) return null; const d = hyp(g.x - P.x, g.z - P.z), home = G.indoors && d < 180 && X.sameHouse(g.x, g.z); /* across a big store the way stays inside */ if (G.indoors && d > REACH && !home) { const q = City.door(G.indoors.id); return q && Math.abs((q.y ?? P.y) - P.y) < 1.6 ? { x: q.x + Math.sin(q.yaw || 0) * 1.2, z: q.z + Math.cos(q.yaw || 0) * 1.2, y: q.y ?? P.y, walk: 1 } : null; } if (P.car || d > REACH && !home) return null; if (g.y !== undefined && Math.abs(g.y - P.y) > 1.7) return null; return { x: g.x, z: g.z, y: g.y ?? P.y, walk: 1 }; }
 onStep(dt => {

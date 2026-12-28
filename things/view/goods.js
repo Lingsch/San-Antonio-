@@ -38,20 +38,105 @@ export class Goods {
     if (lvl === 2) { for (const r of L) if (!r.hid) this.bands(a, W, r, undefined, undefined, 1); return; }
     const run = new Map(); for (const r of L) { if (r.hid) continue; const key = r.e.k + '|' + r.back + '|' + Math.round(r.y0 * 25); (run.get(key) || run.set(key, []).get(key)).push(r); } for (const R of run.values()) { R.sort((p, q) => p.x0 - q.x0); let i = 0; while (i < R.length) { let j = i, x1 = R[i].x1; while (j + 1 < R.length && R[j + 1].x0 - x1 < .06 && abs(R[j + 1].z - R[i].z) < .05) { j++; x1 = max(x1, R[j].x1); } this.bands(a, W, R[i], R[i].x0, x1, i === j ? 1 : .93); i = j + 1; } } }
   full(u) { const a = new Pile(9000), b = new Pile(900); this.draw(a, b, u, 0); u.m = [this.mesh(a, 0), this.mesh(b, 1)]; }
-  tile(c, lvl) { this.free(c.mesh); const a = new Pile([0, 16000, 9000, 6000][lvl]); c.parts.clear(); for (const u of c.L) { const k = a.k; this.draw(a, a, u, lvl); c.parts.set(u, [k, a.k - k]); } c.mesh = this.mesh(a, 0); c.stale = 0; c.key = ''; if (c.mesh) c.ix = c.mesh.geometry.index.array.slice(); }
-  // leaves out of a field what is drawn at another level
-  cut(c, lvl) { if (!c?.mesh) return; const key = c.L.map(u => u.lvl === lvl ? 1 : 0).join(''); if (key === c.key) return; c.key = key; const A = c.mesh.geometry.index.array; let left = 0; for (const u of c.L) { const [k, n] = c.parts.get(u) || [0, 0]; if (!n) continue; if (u.lvl === lvl) { A.set(c.ix.subarray(k, k + n), k); left++; } else A.fill(0, k, k + n); } c.mesh.geometry.index.needsUpdate = true; c.mesh.visible = left > 0; }
+  // On phones a dense section may take several frames. Build off scene and
+  // keep its old mesh until every shelf in the new one is ready.
+  tile(c, lvl, until) {
+    const job = c.job ||= { a: new Pile([0, 16000, 9000, 6000][lvl]), parts: new Map(), i: 0 };
+    const { a, parts } = job;
+    while (job.i < c.L.length) {
+      const u = c.L[job.i++], k = a.k;
+      this.draw(a, a, u, lvl); parts.set(u, [k, a.k - k]);
+      if (G.low && job.i < c.L.length && performance.now() >= until) return false;
+    }
+    const next = this.mesh(a, 0);
+    this.free(c.mesh);
+    c.mesh = next; c.empty = !next; c.parts = parts; c.stale = 0; c.key = ''; c.job = null;
+    c.ix = next?.geometry.index.array.slice();
+    return true;
+  }
+  // Submit only active shelf indices. Zero-area triangles still cost vertex
+  // work, especially when just one unit in a large tile changes level.
+  cut(c, lvl) {
+    if (!c?.mesh) return;
+    const key = c.L.map(u => u.lvl === lvl ? 1 : 0).join('');
+    if (key === c.key) return;
+    c.key = key;
+    const { index } = c.mesh.geometry;
+    let left = 0;
+    for (const u of c.L) if (u.lvl === lvl) {
+      const [k, n] = c.parts.get(u);
+      if (n) { index.array.set(c.ix.subarray(k, k + n), left); left += n; }
+    }
+    c.mesh.visible = left > 0;
+    c.mesh.geometry.setDrawRange(0, left);
+    if (left) {
+      index.clearUpdateRanges(); index.addUpdateRange(0, left); index.needsUpdate = true;
+    }
+  }
   free(m) { if (!m) return; m.removeFromParent(); m.geometry.dispose(); }
   // (u, v) where you are in the building. Does at most a little each picture and says whether there is more
-  step(u, v, dy, until) { if (!this.h.glow[this.f]) return 0; let more = 0; const now = () => performance.now(), R = GOODS.R, hot = [], ready = (q, l) => { const c = this.T[l].get(q.key[l]); if (c.mesh && !c.stale) return true; if (now() > until + (l === 3 ? 3 : 0)) { more = 1; return false; } this.tile(c, l); return true; };
-    for (const q of this.units) { q.d = Math.hypot(q.t.x - u, q.t.z - v) - q.r + dy; let w = 0; while (w < 4 && q.d > R[w] + (q.lvl === w ? STAY[w] : 0)) w++; q.want = w; if (w !== q.lvl) hot.push(q); } hot.sort((a, b) => a.d - b.d); for (const q of hot) { const was = q.lvl; let w = q.want; if (w === 0) { if (!q.m) { if (now() > until) { more = 1; if (was >= 0) continue; w = 3; } else this.full(q); } } if (w > 0 && w < 4 && !ready(q, w)) { if (was >= 0) continue; if (w === 3 || !ready(q, 3)) continue; w = 3; } if (w === was) continue; q.lvl = w; if (was === 0 && q.m) { for (const m of q.m) this.free(m); q.m = null; } for (const l of [was, w]) if (l > 0 && l < 4) (this.dirty ||= []).push([l, q.key[l]]); }
-    if (this.dirty) { for (const [l, k] of this.dirty) this.cut(this.T[l].get(k), l); this.dirty = null; }
-    for (let l = 1; l < 4; l++) for (const c of this.T[l].values()) { if (!c.mesh) continue; if (l < 3 && c.L.every(q => q.d > R[l] + 9)) { this.free(c.mesh); c.mesh = null; c.key = ''; } else if (c.stale && c.L.some(q => q.lvl === l)) { if (now() > until) more = 1; else { this.tile(c, l); this.cut(c, l); } } } return more; }
-  old(u) { u.rows = null; for (let l = 1; l < 4; l++) this.T[l].get(u.key[l]).stale = 1; }
+  step(u, v, dy, until) {
+    if (!this.h.glow[this.f]) return 0;
+    let more = 0, changed = false, first = G.low;
+    // A busy frame may have spent its budget in the room pass. Always allow
+    // one shelf to progress, then observe the remaining frame allowance.
+    const canStart = limit => {
+      if (first) { first = false; return true; }
+      return performance.now() < limit;
+    };
+    const R = GOODS.R, hot = [], dirty = new Map();
+    const ready = (q, l) => {
+      const c = this.T[l].get(q.key[l]);
+      if ((c.mesh || c.empty) && !c.stale) return true;
+      const limit = until + (!G.low && l === 3 ? 3 : 0);
+      if (!canStart(limit) || !this.tile(c, l, limit)) { more = 1; return false; }
+      return true;
+    };
+    for (const q of this.units) {
+      q.d = Math.hypot(q.t.x - u, q.t.z - v) - q.r + dy;
+      let w = 0;
+      while (w < 4 && q.d > R[w] + (q.lvl === w ? STAY[w] : 0)) w++;
+      q.want = w;
+      if (w !== q.lvl) hot.push(q);
+    }
+    hot.sort((a, b) => a.d - b.d);
+    for (const q of hot) {
+      const was = q.lvl, w = q.want;
+      if (w === 0 && !q.m) {
+        if (!canStart(until)) { more = 1; continue; }
+        this.full(q);
+      }
+      if (w > 0 && w < 4 && !ready(q, w)) continue;
+      if ((was >= 0 && was < 4) !== (w < 4)) changed = true;
+      q.lvl = w;
+      if (was === 0 && q.m) { for (const m of q.m) this.free(m); q.m = null; }
+      for (const l of [was, w]) if (l > 0 && l < 4) dirty.set(this.T[l].get(q.key[l]), l);
+    }
+    for (const [c, l] of dirty) this.cut(c, l);
+    if (changed) this.tools.updateShelves(this.f);
+    for (let l = 1; l < 4; l++) for (const c of this.T[l].values()) {
+      if (c.job && c.L.every(q => q.lvl !== l && q.want !== l)) c.job = null;
+      if (!c.mesh && !c.empty && !c.job) continue;
+      // A late replacement must never evict the tile still being displayed.
+      if (l < 3 && c.L.every(q => q.lvl !== l && q.d > R[l] + 9)) {
+        this.free(c.mesh); c.mesh = c.ix = c.job = null; c.empty = false; c.key = '';
+      } else if (c.stale && c.L.some(q => q.lvl === l)) {
+        if (!canStart(until) || !this.tile(c, l, until)) more = 1;
+        else this.cut(c, l);
+      }
+    }
+    return more;
+  }
+  old(u) {
+    u.rows = null;
+    for (let l = 1; l < 4; l++) {
+      const c = this.T[l].get(u.key[l]); c.stale = 1; c.job = null;
+    }
+  }
   // the shelf unit itself is drawn elsewhere (its door is open, somebody moves it), or is back
-  hide(t, on) { const u = this.byId.get(t.id); if (!u || !!u.off === !!on) return; u.off = on ? 1 : 0; this.old(u); if (on && u.m) { for (const m of u.m) if (m) takeOut(m.geometry, t.id); } else this.again(t); }
+  hide(t, on) { const u = this.byId.get(t.id); if (!u || !!u.off === !!on) return; u.off = on ? 1 : 0; this.old(u); if (u.lvl < 0 || u.lvl === 4) this.tools.updateShelves(this.f); if (on && u.m) { for (const m of u.m) if (m) takeOut(m.geometry, t.id); } else this.again(t); }
   // one thing is gone from a shelf, or there is a new one
   lose(t, id) { const u = this.byId.get(t.id); if (!u) return; if (u.m) for (const m of u.m) if (m) takeOut(m.geometry, id); this.old(u); }
   again(t) { const u = this.byId.get(t.id); if (!u) return; this.old(u); if (u.m) { for (const m of u.m) this.free(m); u.m = null; this.full(u); } }
-  drop() { for (const u of this.units) { if (u.m) for (const m of u.m) this.free(m); u.m = null; u.lvl = -1; u.rows = null; } for (const T of this.T) for (const c of T.values()) { this.free(c.mesh); c.mesh = null; c.key = ''; } }
+  drop() { for (const u of this.units) { if (u.m) for (const m of u.m) this.free(m); u.m = null; u.lvl = -1; u.rows = null; } for (const T of this.T) for (const c of T.values()) { this.free(c.mesh); c.mesh = c.ix = c.job = null; c.empty = false; c.key = ''; } this.tools.updateShelves(this.f); }
 }

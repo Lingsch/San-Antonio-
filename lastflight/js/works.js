@@ -29,7 +29,27 @@ WORK.checkout = function* (s) {
   }
   this.offer('scan'); for (let t = 0; t < .8; t += this.dt) { for (const q of it) if (q.k < 1) { q.k += this.dt * 1.4; q.z = lerp(Z + .34, Z + 1.75, min(1, q.k)); put(q); if (q.k >= 1) q.m.visible = false; } yield; } P.scenePose = null; for (const q of it) q.m.removeFromParent(); T.done(); this.atReg = 0; P.load = ld; L.F.rung = (L.F.rung || 0) + N;
 };
-function till(st) { const e = st.tillE || (st.tillE = el('<div id="hTill"></div>', document.getElementById('lf'))); clearTimeout(st.tillT); e.innerHTML = `<h4>${words('{store}')}</h4><section></section><div class="sum"><span>TOTAL</span><b>0.00</b></div>`; e.style.display = ''; const b = e.querySelector('section'), t = e.querySelector('.sum b'); return { add(n, p, s) { const d = el('<div><span></span><b></b></div>', b); d.firstChild.textContent = n; d.lastChild.textContent = p.toFixed(2); t.textContent = s.toFixed(2); while (b.children.length > 6) b.firstChild.remove(); }, done() { st.tillT = setTimeout(() => { e.style.display = 'none'; }, 2600); } }; }
+function till(st) {
+  const e = st.tillE || (st.tillE = el('<div id="hTill"></div>', document.getElementById('lf')));
+  clearTimeout(st.tillT);
+  e.innerHTML = `<h4></h4><section></section><div class="sum"><span>TOTAL</span><b>0.00</b></div><button class="tillToggle" aria-label="Itemized receipt" aria-expanded="false"></button>`;
+  e.querySelector('h4').textContent = words('{store}');
+  e.hidden = false;
+  document.body.classList.add('ringing');
+  const b = e.querySelector('section'), t = e.querySelector('.sum b'), toggle = e.querySelector('.tillToggle');
+  toggle.onclick = () => toggle.setAttribute('aria-expanded', String(toggle.getAttribute('aria-expanded') !== 'true'));
+  return {
+    add(n, p, s) {
+      const d = el('<div><span></span><b></b></div>', b);
+      d.firstChild.textContent = n; d.lastChild.textContent = p.toFixed(2); t.textContent = s.toFixed(2);
+      while (b.children.length > 6) b.firstChild.remove();
+    },
+    done() {
+      document.body.classList.remove('ringing');
+      st.tillT = setTimeout(() => { e.hidden = true; }, 2600);
+    }
+  };
+}
 
 // ---------- several things in any order ----------
 // stops: [{ at | w, label, time, snd, ic, s }]

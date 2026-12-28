@@ -13,13 +13,29 @@ export function geoOf(m, keep) { const g = new THREE.BufferGeometry(), A = keep 
 export const SheetsDbg = {}; const Sheets = SheetsDbg; function sheets(S2) { const gl = G.renderer.getContext(); for (const [n, w, h, u] of [['sign', S2, S2 * 2, 'uSign'], ['name', S2, S2 * 1.25, 'uName']]) { const t = gl.createTexture(), x = new THREE.DataTexture(null, w, h); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 7, gl.RGBA8, w, h); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); const e = gl.getExtension('EXT_texture_filter_anisotropic'); if (e) gl.texParameterf(gl.TEXTURE_2D, e.TEXTURE_MAX_ANISOTROPY_EXT, 8); const p = G.renderer.properties.get(x); p.__webglTexture = t; p.__webglInit = true; CU[u].value = x; Sheets[n] = { t, q: [], mip: 0 }; } G.renderer.resetState(); }
 export function patch() { let did = false; const gl = G.renderer.getContext(), now = performance.now(); for (const n in Sheets) { const s = Sheets[n]; if (!s.q.length && !(s.mip && now > s.mip)) continue; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, s.t); if (!did) { gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, null); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); gl.pixelStorei(gl.UNPACK_ROW_LENGTH, 0); } did = true; for (let k = 0; k < 40 && s.q.length; k++) { const m = s.q.shift(); gl.texSubImage2D(gl.TEXTURE_2D, 0, m.x, m.y, m.w, m.h, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(m.data.buffer)); s.mip = s.mip || now + 160; s.n = (s.n || 0) + 1; } if (s.mip && now > s.mip && !s.q.length) { gl.generateMipmap(gl.TEXTURE_2D); s.mip = 0; } } if (did) G.renderer.resetState(); }
 // ---------- many copies of a few models ----------
-const Inst = new Map(); let instDirty = true, instAt = [1e9, 0, 0, 0]; export const dirtyProps = () => { instDirty = true; };
+const Inst = new Map(); let instDirty = true;
+const instAt = new THREE.Vector3(1e9, 0, 0), instLook = new THREE.Quaternion();
+let instFov = 0, instAspect = 0; export const dirtyProps = () => { instDirty = true; };
 function instOf(n) { let i = Inst.get(n); if (i) return i; const m = Models.get(n); if (!m) return null; i = { n, mesh: null, cap: 0, k: 0, geo: m.geo, leaf: /\dL$/.test(n) }; Inst.set(n, i); return i; }
 function grow(i, need) { const cap = Math.max(16, Math.ceil(need * 1.5)); if (i.mesh) { i.mesh.removeFromParent(); i.mesh.dispose(); } const o = i.mesh = new THREE.InstancedMesh(i.geo, i.leaf ? leafMat : cityMat, cap); o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3); o.instanceColor.setUsage(THREE.DynamicDrawUsage); o.frustumCulled = false; o.matrixAutoUpdate = false; o.userData.depth = i.leaf ? depthLeaf : depthCity; i.cap = cap; G.props.add(o); }
 const fr = new THREE.Frustum(), pm = new THREE.Matrix4(), bx = new THREE.Box3(), extra = []; export const moreProps = fn => extra.push(fn);
 // fill the copies for what the lens sees (all: everything round you, for the shadow maps)
 export function fillProps(all, reach) {
-  for (const i of Inst.values()) i.k = 0; const cam = G.cam, ox = G.org.x, oz = G.org.z; if (!all) { cam.updateMatrixWorld(); pm.multiplyMatrices(cam.projectionMatrix, pm.copy(cam.matrixWorld).invert()); fr.setFromProjectionMatrix(pm); } const cx = G.eye.x, cz = G.eye.z, far = reach || Stream.propFar || 260, list = [];
+  for (const i of Inst.values()) i.k = 0;
+  const cam = G.cam, ox = G.org.x, oz = G.org.z;
+  if (!all) {
+    instDirty = false;
+    instAt.copy(cam.position); instLook.copy(cam.quaternion);
+    instFov = cam.fov; instAspect = cam.aspect;
+    cam.updateMatrixWorld();
+    // A conservative border covers small turns and steps between refills.
+    // Use a scratch projection, leaving the actual camera unchanged.
+    pm.copy(cam.projectionMatrix);
+    pm.elements[0] *= .84;
+    pm.elements[5] *= .84;
+    fr.setFromProjectionMatrix(pm.multiply(cam.matrixWorldInverse));
+  }
+  const cx = G.eye.x, cz = G.eye.z, far = reach || Stream.propFar || 260, list = [];
   for (const q of Squares.values()) { const dx = q.x + 24 - cx, dz = q.z + 24 - cz, d = Math.sqrt(dx * dx + dz * dz); if (d > far + 34) continue; if (!all) { const gy = q.gy ??= X.hill(q.x + 24, q.z + 24); bx.min.set(q.x - ox - 6, gy - 14, q.z - oz - 6); bx.max.set(q.x - ox + 54, gy + 34, q.z - oz + 54); if (d > 60 && !fr.intersectsBox(bx)) continue; } list.push(q); q.d = d; for (const p of q.props) { const i = instOf(p.n); if (i && i.geo && !(d > 130 && small(i))) i.k += p.d.length / 16; } }
   for (const q of list) if (q.d < 170) for (const d of q.doors) if (!d.gone && !d.leaf) { const i = instOf(d.glass ? 'doorglass' : 'door'); if (i && i.geo) i.k++; }
   for (const i of Inst.values()) { if (i.k > i.cap) grow(i, i.k); if (i.mesh) { i.mesh.count = i.k; i.mesh.visible = i.k > 0; } i.k = 0; }
@@ -97,4 +113,19 @@ export function landSquares(max = Stream.up) { let n = 0; while (ready.length &&
 // Snapshot on a slow trip only. No extra allocations during ordinary streaming.
 Stream.pending = () => ({ asked: [...asked.keys()], want: want.map(q => q[0]), ready: ready.map(q => q.ci) });
 export const settled = () => !want.length && !asked.size && !ready.length;
-onFrame(dt => { if (!W || !G.renderer) return; patch(); landSquares(); roomsTick(dt); shellTick(dt); leafTick(dt); const c = G.cam, e = G.eye, yaw = G.camYaw; if (instDirty || Math.abs(e.x - instAt[0]) + Math.abs(e.z - instAt[1]) > 5 || Math.abs(yaw - instAt[2]) > .09 || Math.abs(c.fov - instAt[3]) > 3) { instDirty = false; instAt = [e.x, e.z, yaw, c.fov]; fillProps(false); } }, 80);
+// Instanced props are outside the moving root. Rebase them in the same frame
+// even with shadows disabled and a stationary camera.
+X.refill = () => { if (G.cam && G.props && G.eye) fillProps(false); };
+export function refreshView() {
+  const c = G.cam;
+  // Look up/down, zoom, and rotation of a phone also change the visible city.
+  // A quaternion dot product measures both yaw and pitch without angle wrap.
+  if (instDirty || instAt.distanceToSquared(c.position) > 16 ||
+      Math.abs(instLook.dot(c.quaternion)) < .9994 ||
+      Math.abs(c.fov - instFov) > 2 || c.aspect !== instAspect) fillProps(false);
+}
+onFrame(dt => {
+  if (!W || !G.renderer) return;
+  patch(); landSquares(); roomsTick(dt); shellTick(dt); leafTick(dt);
+  refreshView();
+}, 80);

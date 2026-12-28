@@ -52,7 +52,7 @@ async function begin() { if (on || !FLAGS.rooms) return; await fetchModels(); aw
 Bus.on('ready', begin); if (G.ready) begin();
 // while a place is being loaded: the house around you is finished before the curtain goes up (engine/boot.js, arrive)
 (X.hurry ||= []).push(ms => { if (!on) return FLAGS.rooms && !!models && !Fell; plan(); build(ms); return here(); });
-onFrame(dt => { if (!on) return; if ((t -= dt) <= 0) { t = .3; plan(); } if ((lt -= dt) <= 0) { lt = 1.1; for (const h of Houses.values()) h.ask = 1; } const t0 = performance.now(), n = build(G.test ? 60 : here() ? 11 : 5); if (n) { stats.ms = performance.now() - t0; stats.list++; } }, 72);
+onFrame(dt => { if (!on) return; if ((t -= dt) <= 0) { t = .3; plan(); } if ((lt -= dt) <= 0) { lt = 1.1; for (const h of Houses.values()) h.ask = 1; } const t0 = performance.now(), n = build(G.test ? 60 : here() ? 11 : (X.roomBudget ?? 5)); if (n) { stats.ms = performance.now() - t0; stats.list++; } }, 72);
 export { Houses, houseAt, stats, begin, plan, build, lookIn, KIND };
 export { aim } from './use/act.js';
 // another save, or a new game: everything is read again from the seed and what has changed

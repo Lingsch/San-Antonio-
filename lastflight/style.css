@@ -169,3 +169,77 @@ body:has(#fbar) #hSay.sub{bottom:calc(var(--sb) + 172px)}body:has(#fbar) #hSay.s
 #district summary{cursor:pointer;color:var(--y);padding:9px 0}
 #district #fortChoices{scroll-margin-top:108px}
 @media(max-width:680px){#district .priorities{grid-template-columns:repeat(2,minmax(0,1fr))}#district .outing button{font-size:14px;padding:9px 10px}}
+
+/* A phone needs most of the glass for the store, especially the floor just ahead. */
+#hObj .navToggle,#hTill .tillToggle{display:none}
+#lf.under>#hTill{visibility:hidden}
+@media (max-height:540px),(max-width:620px){
+  body.touch{--mapSize:clamp(70px,18vh,84px)}
+  body.touch #umini{--mini:var(--mapSize);border-width:2px}
+  .touch #uwhere{max-width:max(146px,38vw);font-size:12px}
+  .touch #uwhere b{font-size:15px}
+  .touch #uwhere span{font-size:12px}
+  /* Narrower painted disks keep the original thumb targets. */
+  .touch #utouch button.thumb.top{top:calc(var(--st) + 37px)!important;border:4px solid transparent;background-clip:padding-box;box-shadow:inset 0 0 0 1px #fff6}
+  .touch #uprompt button{min-height:44px;font-size:14px;border-radius:9px;padding:7px 12px;gap:6px}
+  .touch #hObj{gap:7px}
+  .touch #hObj .t{position:relative;min-height:30px;gap:6px;font-size:14px;line-height:1.15;padding:6px 9px 4px;border-width:1.5px;border-radius:7px;box-shadow:0 0 0 2px var(--g),0 2px 7px #0006}
+  .touch #hObj .t .ic{font-size:16px}
+  .touch #hObj .t:has(.navToggle){padding-right:26px}
+  .touch #hObj .navToggle,.touch #hTill .tillToggle{display:block;position:absolute;inset:0;padding:0;border:0;background:none;border-radius:inherit}
+  .touch #hObj .navToggle{inset:-7px -2px;min-height:44px}
+  .touch #hObj .navToggle::after,.touch #hTill .tillToggle::after{content:"";position:absolute;right:12px;top:50%;height:6px;width:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg)}
+  .touch #hObj [aria-expanded=true]::after,.touch #hTill .tillToggle::after{transform:translateY(-30%) rotate(225deg)}
+  .touch #hObj .r{display:none;gap:5px;max-width:100%}
+  .touch #hObj:has([aria-expanded=true]) .r{display:flex}
+  .touch #hObj .r button{font-size:13px;min-height:44px;padding:5px 9px 4px;background:var(--plate2)}
+  .touch #hObj .r button.on{background:var(--y)}
+  .touch #hObj .r .d{display:none}
+  .touch:has(#hObj [aria-expanded=true]) :is(#unext,#hCard){visibility:hidden}
+  .touch #unext{gap:5px;padding:5px 9px}
+  .touch #unext .ico{width:22px;height:22px}
+  .touch #unext b{font-size:14px}
+  .touch #unext span{font-size:12px}
+  .touch #hVit{width:min(142px,35vw);gap:4px}
+  .touch #hVit .v{font-size:15px;grid-template-columns:16px 1fr;gap:5px}
+  .touch #hVit .v>div{height:7px}
+  .touch #hNoise{left:calc(var(--sl) + min(142px,35vw) + 9px)}
+  .touch #hHold{top:auto;bottom:calc(var(--sb) + 10px);margin:0 0 0 -21px;width:42px;height:42px;font-size:18px}
+  .touch.saying #hHold,.touch:has(#uprompt:not(:empty)) #hHold{bottom:calc(var(--sb) + 64px + var(--said,0px))}
+  .touch #hBub .bub{font-size:13px;padding:5px 8px;line-height:1.2;max-width:min(212px,64vw)}
+  .touch #hBub .bub b{font-size:11px}
+  /* Movement is locked to the register. Keep the menu, camera and pack available. */
+  .touch.ringing #umini,.touch.ringing #utouch button.thumb:not(.top),.touch.ringing #hVit,.touch.ringing #unext{display:none}
+  .touch.ringing #hObj{left:var(--sl);top:var(--st)}
+  .touch.ringing #hBub .bub:last-child{left:50%;top:calc(var(--st) + 44px);transform:translateX(-50%)!important;max-width:min(320px,46vw,calc(100vw - 2 * (var(--sr) + 154px)));border-radius:9px}
+  .touch.ringing #hBub .bub::after{display:none}
+  .touch:not(.ringing) #hTill{display:none}
+  .touch #hTill{left:var(--sl);right:auto;top:auto;bottom:calc(var(--sb) + 7px);width:min(200px,calc(50vw - var(--sl) - 60px));min-height:46px;line-height:1.2;font-size:12px;padding:6px 9px 5px;box-shadow:0 2px 9px #0005;border-radius:6px}
+  .touch #hTill h4{font-size:13px;margin:0 0 4px}
+  .touch #hTill div{gap:6px}
+  .touch #hTill section span{font-family:var(--font)}
+  .touch #hTill .sum{font-size:14px;border-width:1px;margin-top:3px;padding:3px 0 0 17px}
+  .touch #hTill .tillToggle::after{right:auto;left:10px;top:auto;bottom:11px;transform:rotate(225deg)}
+  .touch #hTill .tillToggle[aria-expanded=true]::after{transform:translateY(-3px) rotate(45deg)}
+  .touch #hTill:not(:has([aria-expanded=true])) :is(h4,section>div:not(:last-child)){display:none}
+  .touch #hTill:not(:has([aria-expanded=true])) section span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .touch #hTill section:empty+.sum{border:0;margin:0;padding-top:14px}
+}
+@media (orientation:landscape) and (max-height:540px){
+  .touch #hObj,.touch #hCard,.touch #unext{left:calc(var(--sl) + var(--mapSize) + 11px)!important;max-width:min(42vw,340px)}
+  .touch #hObj{top:var(--st)}
+  .touch #unext{top:calc(var(--st) + 54px)!important}
+  .touch #hCard{width:min(290px,38vw)}
+  .touch.ringing #hObj{left:var(--sl)!important;max-width:30vw}
+  .touch.ringing #uprompt{left:35vw;right:35vw}
+}
+@media (orientation:portrait) and (max-width:620px){
+  .touch #hObj{top:calc(var(--st) + 89px)}
+  .touch #unext,.touch #hSide{top:calc(var(--st) + 148px)!important}
+  .touch #hHand{top:calc(var(--st) + 210px)}
+  .touch #hCard{top:calc(var(--st) + 240px)}
+  .touch.ringing #hObj{max-width:calc(100vw - var(--sl) - var(--sr) - 155px)}
+  .touch.ringing #hBub .bub:last-child{top:calc(var(--st) + 92px);max-width:80vw;width:max-content}
+  .touch.ringing #hTill{width:min(224px,calc(100vw - var(--sl) - var(--sr) - 100px))}
+  .touch.ringing #uprompt{left:auto;right:var(--sr);bottom:calc(var(--sb) + 7px)}
+}

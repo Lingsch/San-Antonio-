@@ -50,16 +50,52 @@ class House {
   wanted(yy, d) { if (!this.tall) return this.parts; if (d > 1.5) return yy < 5 ? [this.parts[0]] : this.parts.filter(p => Math.abs(this.floors[p.idx[0]].y - yy) < 5).slice(0, 2); return this.parts.filter(p => { const P = this.floors[p.idx[0]]; return P.y - yy - 1.8 < 2.6 && yy - (P.y + P.h) < 1.2; }); }
   // everything in one simple mesh, for looking in through the windows. thin: only the stairwell, for the floors above and below you
   drawFar(p, thin = 0) { run(this.farSteps(p, thin)); }
-  *farSteps(p, thin = 0) { if (p.far || p.farGlass || p.none) return; yield* this.shineSteps(0, p); yield 'light'; if (this.gone) return; const g = new Pile(6000), gl = new Pile(400), R = new Map(); let bit = 0; for (const f of p.idx) { const P = this.floors[f], by = new Map(); for (const t of P.things) if (!t.gone && big(t)) (by.get(t.room) || by.set(t.room, []).get(t.room)).push(t); for (const q of P.rooms) { if (thin && !q.well) continue; const a = g.k, b = gl.k; drawFloor(g, P, { y: P.y, h: P.h, own: this.own, lite: 1, slot: r => this.slot(r, f), above: this.above(f), only: r => r === q }); for (const t of by.get(q.id) || []) add(g, gl, { ...t, y: t.y + P.y }, 1, this.slot(q, f)); inner.extra?.(this, f, q, g, gl, this.slot(q, f), 1); R.set(f * 1000 + q.id, [a, g.k - a, b, gl.k - b]); if (g.k - bit > 9000) { bit = g.k; yield 'far'; if (this.gone) return; } } } yield 'far'; if (this.gone || p.far) return; p.spans = R; p.thin = thin; p.far = mesh(g, 0, this, p.light, 1); yield 'mesh'; if (this.gone) return; p.farGlass = mesh(gl, 1, this, p.light, 1); p.none = !p.far && !p.farGlass; for (const o of [p.far, p.farGlass]) if (o) o.userData.ix = o.geometry.index.array.slice(); p.cutKey = ''; G.built++; }
+  *farSteps(p, thin = 0) {
+    if (p.far || p.farGlass || p.none) return;
+    yield* this.shineSteps(0, p); yield 'light'; if (this.gone) return;
+    const g = new Pile(6000), gl = new Pile(400), R = new Map();
+    let bit = 0;
+    for (const f of p.idx) {
+      const P = this.floors[f], by = new Map();
+      for (const t of P.things) if (!t.gone && big(t)) (by.get(t.room) || by.set(t.room, []).get(t.room)).push(t);
+      for (const q of P.rooms) {
+        if (thin && !q.well) continue;
+        const a = g.k, b = gl.k, shelves = [];
+        drawFloor(g, P, { y: P.y, h: P.h, own: this.own, lite: 1, slot: r => this.slot(r, f), above: this.above(f), only: r => r === q });
+        for (const t of by.get(q.id) || []) {
+          if (inner.put && isStock(t)) shelves.push(t);
+          else add(g, gl, { ...t, y: t.y + P.y }, 1, this.slot(q, f));
+        }
+        inner.extra?.(this, f, q, g, gl, this.slot(q, f), 1);
+        R.set(f * 1000 + q.id, [a, g.k - a, b, gl.k - b]);
+        // The detailed room excludes all stock. Retain each existing low-detail
+        // fixture independently until its own stocked mesh takes over.
+        for (const t of shelves) {
+          const x = g.k, y = gl.k;
+          add(g, gl, { ...t, y: t.y + P.y }, 1, this.slot(q, f));
+          R.set(t, [x, g.k - x, y, gl.k - y]);
+          if (g.k - bit > 9000) { bit = g.k; yield 'far'; if (this.gone) return; }
+        }
+        if (g.k - bit > 9000) { bit = g.k; yield 'far'; if (this.gone) return; }
+      }
+    }
+    yield 'far'; if (this.gone || p.far) return;
+    p.spans = R; p.thin = thin;
+    p.far = mesh(g, 0, this, p.light, 1); p.farGlass = mesh(gl, 1, this, p.light, 1);
+    p.none = !p.far && !p.farGlass;
+    for (const o of [p.far, p.farGlass]) if (o) o.userData.ix = o.geometry.index.array.slice();
+    p.cutKey = ''; if (this.near.size || this.goods?.length) cutFar(this, p, true);
+    G.built++;
+  }
   above(f) { const P = this.floors[f]; return P.lidholes || (this.tall ? null : this.floors[f + 1]?.holes); }
   // which lamps burn, and what that does to every room. Cheap when nothing has changed
   shine(force, only) { run(this.shineSteps(force, only)); }
   *shineSteps(force, only) { if (!this.floors.length) return; for (const p of only ? [only] : this.parts) { if (this.tall && !only && !p.hard && !p.far) continue; for (const f of p.idx) { const P = this.floors[f], L = P.lamps && P.lamps.n === P.things.length ? P.lamps : (P.lamps = Object.assign(P.things.filter(t => KIND[t.k].lamp), { n: P.things.length })); let key = ''; for (const t of L) if (!t.gone) { t.lit = lamps.on(this, P, t); if (t.lit) key += t.id.slice(-6) + (t.lit < 1 ? t.lit : '') + ','; } if (key === this.lit[f] && !force) continue; const was = this.lit[f]; this.lit[f] = key; const g = this.glow[f] ||= new Glow(P, this.tall); yield* g.steps(L.filter(t => t.lit && !t.gone).map(t => [t, t.lit]), this.tall ? r => this.near.has(f * 1000 + r.q.id) : null); if (this.gone || this.glow[f] !== g) return; for (const r of g.R) p.light.list[this.slot(r.q, f)].set(...r.avg); if (was !== undefined) for (const m of this.near.values()) if (m.f === f) for (const t of L) if (t.room === m.q.id) { m.solid && setLit(m.solid.geometry, t.id, t.lit ? 1 : 0); m.glass && setLit(m.glass.geometry, t.id, t.lit ? 1 : 0); } } } }
   // one room with every last thing in it
   drawRoom(f, q) { run(this.roomSteps(f, q)); return this.near.get(f * 1000 + q.id); }
-  *roomSteps(f, q) { const key = f * 1000 + q.id, P = this.floors[f], g = new Pile(12000), gl = new Pile(1200), only = r => r === q; let bit = 0; yield* this.shineSteps(0, this.part(f)); if (this.gone) return; if (this.tall) this.glow[f].one(q); drawFloor(g, P, { y: P.y, h: P.h, own: this.own, slot: r => this.slot(r, f), above: this.above(f), only }); for (const t of P.things) if (t.room === q.id && !t.gone && !t.live && !(inner.put && isStock(t))) { add(g, gl, t.y || P.y ? { ...t, y: t.y + P.y } : t, 0, this.slot(q, f)); if (inner.put && (seen(t.k) || t.st?.liq) && !isStock(t)) for (const e of inner.list(t)) inner.put(g, gl, t, e, P.y, this.slot(q, f)); if (g.k - bit > 14000) { bit = g.k; yield 'room'; if (this.gone) return; } } inner.extra?.(this, f, q, g, gl, this.slot(q, f), 0); yield 'room'; if (this.gone || !this.glow[f]) return; this.dropRoom(key); const L = { tex: this.glow[f].tex, map: this.glow[f].map(q) }, m = { key, f, q, solid: mesh(g, 0, this, L), glass: mesh(gl, 1, this, L) }; this.near.set(key, m); return m; }
+  *roomSteps(f, q) { const key = f * 1000 + q.id, P = this.floors[f], g = new Pile(12000), gl = new Pile(1200), only = r => r === q; let bit = 0; yield* this.shineSteps(0, this.part(f)); if (this.gone) return; if (this.tall) this.glow[f].one(q); drawFloor(g, P, { y: P.y, h: P.h, own: this.own, slot: r => this.slot(r, f), above: this.above(f), only }); for (const t of P.things) if (t.room === q.id && !t.gone && !t.live && !(inner.put && isStock(t))) { add(g, gl, t.y || P.y ? { ...t, y: t.y + P.y } : t, 0, this.slot(q, f)); if (inner.put && (seen(t.k) || t.st?.liq) && !isStock(t)) for (const e of inner.list(t)) inner.put(g, gl, t, e, P.y, this.slot(q, f)); if (g.k - bit > 14000) { bit = g.k; yield 'room'; if (this.gone) return; } } inner.extra?.(this, f, q, g, gl, this.slot(q, f), 0); yield 'room'; if (this.gone || !this.glow[f]) return; this.dropRoom(key); const L = { tex: this.glow[f].tex, map: this.glow[f].map(q) }, m = { key, f, q, solid: mesh(g, 0, this, L), glass: mesh(gl, 1, this, L) }; this.near.set(key, m); cutFar(this, this.part(f)); return m; }
   // the shelves of a store have their own keeper
-  stockUp() { if (this.goods) return; this.goods = []; if (!inner.put) return; const tools = { list: inner.list, put: inner.put, shapeOf, tintOf, add }; this.floors.forEach((P, f) => { if (this.tall && f) return; for (const q of P.rooms) if (P.things.some(t => t.room === q.id && !t.gone && isStock(t))) { if (!this.glow[f]) this.shine(1, this.part(f)); this.goods.push(new Goods(this, f, P, q, tools)); } }); }
+  stockUp() { if (this.goods) return; this.goods = []; if (!inner.put) return; const tools = { list: inner.list, put: inner.put, shapeOf, tintOf, add, updateShelves: f => { if (!this.gone) cutFar(this, this.part(f), true); } }; this.floors.forEach((P, f) => { if (this.tall && f) return; for (const q of P.rooms) if (P.things.some(t => t.room === q.id && !t.gone && isStock(t))) { if (!this.glow[f]) this.shine(1, this.part(f)); this.goods.push(new Goods(this, f, P, q, tools)); } }); }
   goodsOf(t) { return this.goods?.find(g => g.byId.has(t.id)); }
   // one thing out of its room's picture, at once; and a room's picture made anew, a moment later
   lose(t) { const s = this.goodsOf(t); if (s) { s.hide(t, true); return; } const m = this.near.get((t.f || 0) * 1000 + t.room); if (m) for (const o of [m.solid, m.glass]) if (o) takeOut(o.geometry, t.id); this.stale = 1; }
@@ -106,11 +142,38 @@ let started = false; export function startRooms() {
 export const focus = { on: 0, x: 0, y: 0, z: 0 };
 const wants = []; export const stats = { house: 0, room: 0, ms: 0, list: 0 };
 // decides what ought to stand, then builds a little of it every picture
-export function plan() { const e = focus.on ? focus : G.eye, fx = Math.sin(cam.yaw), fz = Math.cos(cam.yaw); wants.length = 0; const seen = new Set(); for (const q of Squares.values()) { const dx = Math.max(q.x - e.x, e.x - q.x - 48, 0), dz = Math.max(q.z - e.z, e.z - q.z - 48, 0); if (dx * dx + dz * dz > (FAR.d + 6) ** 2) continue; for (const B of q.blds) { if (!B.enter || !B.units.length && !B.took) continue; const h = Houses.get(B.id); let d; if (h) d = h.away(e.x, e.z); else { const r = Math.max(B.w, B.d) / 2; d = Math.max(0, Math.hypot(B.x - e.x, B.z - e.z) - r); } if (d < FAR.d) { seen.add(B.id); /* what is behind you comes later */ const back = d > 8 && (B.x - e.x) * fx + (B.z - e.z) * fz < 0 ? 30 : 0; wants.push([d + back, B, q]); } } } wants.sort((a, b) => a[0] - b[0]); for (const h of [...Houses.values()]) if (!seen.has(h.id) && (h.away(e.x, e.z) > FAR.d + 8 || h.orphan && (performance.now() - h.orphan > 30000 || Squares.get(h.q.ci) && Squares.get(h.q.ci) !== h.q))) h.drop(); }
+export function plan() {
+  const e = focus.on ? focus : G.eye, fx = Math.sin(cam.yaw), fz = Math.cos(cam.yaw);
+  wants.length = 0;
+  const seen = new Set();
+  for (const q of Squares.values()) {
+    const dx = Math.max(q.x - e.x, e.x - q.x - 48, 0), dz = Math.max(q.z - e.z, e.z - q.z - 48, 0);
+    // A supermarket can extend well outside the square that owns it.
+    const reach = q.roomReach ??= q.blds.reduce((r, B) => B.enter ? Math.max(r, Math.hypot(B.w, B.d) / 2) : r, 6);
+    if (dx * dx + dz * dz > (FAR.d + reach) ** 2) continue;
+    for (const B of q.blds) {
+      if (!B.enter || !B.units.length && !B.took) continue;
+      const h = Houses.get(B.id), x = B.x - e.x, z = B.z - e.z;
+      let d;
+      if (h) d = h.away(e.x, e.z);
+      else {
+        const a = B.P ? 0 : B.a || 0, c = Math.cos(a), s = Math.sin(a);
+        d = Math.hypot(Math.max(0, Math.abs(x * c - z * s) - B.w / 2), Math.max(0, Math.abs(x * s + z * c) - B.d / 2));
+      }
+      if (d < FAR.d) {
+        seen.add(B.id);
+        const back = d > 8 && x * fx + z * fz < 0 ? 30 : 0;
+        wants.push([d + back, B, q]);
+      }
+    }
+  }
+  wants.sort((a, b) => a[0] - b[0]);
+  for (const h of [...Houses.values()]) if (!seen.has(h.id) && (h.away(e.x, e.z) > FAR.d + 8 || h.orphan && (performance.now() - h.orphan > 30000 || Squares.get(h.q.ci) && Squares.get(h.q.ci) !== h.q))) h.drop();
+}
 // Everything slow is cut into bites (generators): build() goes on with them for a few milliseconds of every picture and starts again from the nearest house when all is done.
 export const run = it => { let s; do s = it.next(); while (!s.done); return s.value; };
-let going = null, did = 0; export const bites = {};
-export function build(ms = 5) { const t0 = performance.now(); did = 0; if (!going) going = steps(); for (;;) { const a = performance.now(); let s; try { s = going.next(); } catch (e) { going = null; fail('rooms', e); return did; } const d = performance.now() - a; if (s.value) { const m = bites[s.value] ||= [0, 0, 0]; m[0]++; m[1] += d; if (d > m[2]) m[2] = d; } if (s.done) { going = null; return did; } if (performance.now() - t0 > ms) return did || 1; } }
+let going = null, did = 0, buildUntil = 0; export const bites = {};
+export function build(ms = 5) { const t0 = performance.now(); buildUntil = t0 + ms; did = 0; if (!going) going = steps(); for (;;) { const a = performance.now(); let s; try { s = going.next(); } catch (e) { going = null; fail('rooms', e); return did; } const d = performance.now() - a; if (s.value) { const m = bites[s.value] ||= [0, 0, 0]; m[0]++; m[1] += d; if (d > m[2]) m[2] = d; } if (s.done) { going = null; return did; } if (performance.now() - t0 > ms) return did || 1; } }
 export const busy = () => !!going;
 // the house you stand in or right before is not finished: it comes first, and gets more time
 export const here = () => { const q = wants[0]; if (!q || q[0] > 3) return false; const h = Houses.get(q[1].id); return h ? !!h.floors.length && !h.all && !h.gone : true; };
@@ -119,11 +182,34 @@ function* steps() { const e = focus.on ? focus : G.eye, fast = () => You.car && 
     if (d < 34) for (const p of W) { if (!p.hard) { h.harden(p); did++; yield 'harden'; if (h.gone) break; } if (!p.hung) { h.hang(p); did++; yield 'hang'; if (h.gone) break; } } else if (d > 46) for (const p of h.parts) { if (p.hard) h.soften(p); if (p.hung) h.unhang(p); } if (h.gone) continue;
     if (h.ask) { h.ask = 0; yield* h.shineSteps(); yield 'light'; if (h.gone) continue; }
     for (const p of W) { const thin = h.tall && d < 1 && Math.abs(h.floors[p.idx[0]].y - yy) > 1.4 ? 1 : 0; if ((p.far || p.none) && p.thin && !thin) h.dropFar(p); if (!p.far && !p.none) { did++; yield* h.farSteps(p, thin); yield 'far'; if (h.gone) break; } } if (h.gone) continue;
-    if (close) { const [u, v] = h.to(e.x, e.z); let miss = null, md = 1e9; const keep = new Set(); for (const p of W) for (const f of p.idx) { const P = h.floors[f], dy = Math.abs(P.y - yy); if (dy > 3.4 && !(h.tall && dy < 5)) continue; for (const r of P.rooms) { if (h.tall && dy > 1.4 && !r.well) continue; const a = Math.max(r.x0 - u, u - r.x1, 0), b = Math.max(r.z0 - v, v - r.z1, 0), rd = Math.hypot(a, b) + dy * .6; if (rd > (h.tall ? 9 : NEAR.d)) continue; const key = f * 1000 + r.id; keep.add(key); if (!h.near.has(key) && rd < md) { md = rd; miss = [f, r]; } } } for (const k of [...h.near.keys()]) if (!keep.has(k)) h.dropRoom(k); h.all = !miss; if (!miss && h.redo?.size) { const k = h.redo.values().next().value; h.redo.delete(k); if (h.near.has(k)) { const f = Math.floor(k / 1000), q = h.floors[f].rooms.find(r => r.id === k % 1000); if (q) { did++; yield* h.roomSteps(f, q); yield 'room'; } } } if (miss) { h.redo?.delete(miss[0] * 1000 + miss[1].id); did++; yield* h.roomSteps(...miss); yield 'room'; } if (h.gone) continue; } else if (h.near.size && d > NEAR.d + 3) { h.dropNear(); h.all = false; if (h.stale) { h.stale = 0; for (const p of W) { h.dropFar(p); did++; yield* h.farSteps(p); if (h.gone) break; } } } if (h.gone) continue;
+    if (close) { const [u, v] = h.to(e.x, e.z); let miss = null, md = 1e9; const keep = new Set(); for (const p of W) for (const f of p.idx) { const P = h.floors[f], dy = Math.abs(P.y - yy); if (dy > 3.4 && !(h.tall && dy < 5)) continue; for (const r of P.rooms) { if (h.tall && dy > 1.4 && !r.well) continue; const a = Math.max(r.x0 - u, u - r.x1, 0), b = Math.max(r.z0 - v, v - r.z1, 0), rd = Math.hypot(a, b) + dy * .6; if (rd > (h.tall ? 9 : NEAR.d)) continue; const key = f * 1000 + r.id; keep.add(key); if (!h.near.has(key) && rd < md) { md = rd; miss = [f, r]; } } } for (const k of [...h.near.keys()]) if (!keep.has(k)) { const old = h.near.get(k); h.dropRoom(k); cutFar(h, h.part(old.f)); } h.all = !miss; if (!miss && h.redo?.size) { const k = h.redo.values().next().value; h.redo.delete(k); if (h.near.has(k)) { const f = Math.floor(k / 1000), q = h.floors[f].rooms.find(r => r.id === k % 1000); if (q) { did++; yield* h.roomSteps(f, q); yield 'room'; } } } if (miss) { h.redo?.delete(miss[0] * 1000 + miss[1].id); did++; yield* h.roomSteps(...miss); yield 'room'; } if (h.gone) continue; } else if (h.near.size && d > NEAR.d + 3) { h.dropNear(); h.all = false; if (h.stale) { h.stale = 0; for (const p of W) { h.dropFar(p); did++; yield* h.farSteps(p); if (h.gone) break; } } } if (h.gone) continue;
     for (const p of W) if (p.far || p.farGlass) cutFar(h, p);
-    if (d < GOODS.far) { h.stockUp(); if (h.goods.length) { const [u, v] = h.to(e.x, e.z); for (const g of h.goods || []) { const t1 = performance.now(); if (g.step(u, v, Math.abs(g.P.y - yy) > 2 ? 4 : 0, t1 + 3)) did++; yield 'goods'; if (h.gone) break; } } } else if (h.goods && d > GOODS.far + 10) { for (const g of h.goods) g.drop(); h.goods = null; }
+    if (d < GOODS.far) { h.stockUp(); if (h.goods.length) { const [u, v] = h.to(e.x, e.z); for (const g of h.goods || []) { const limit = performance.now() + 3; if (g.step(u, v, Math.abs(g.P.y - yy) > 2 ? 4 : 0, G.low ? Math.min(buildUntil, limit) : limit)) did++; yield 'goods'; if (h.gone) break; } } } else if (h.goods && d > GOODS.far + 10) { for (const g of h.goods) g.drop(); h.goods = null; }
     yield 'look'; } }
-// where some rooms are drawn in full, the simple picture leaves them out: it is kept in stretches, room by room
-function cutFar(h, p) { const key = [...h.near.keys()].sort().join(); if (key === p.cutKey) return; p.cutKey = key; for (const [i, o] of [[0, p.far], [2, p.farGlass]]) if (o) { const A = o.geometry.index.array, B = o.userData.ix; let left = 0; for (const [k, r] of p.spans) { const a = r[i], n = r[i + 1]; if (!n) continue; if (h.near.has(k)) A.fill(0, a, a + n); else { A.set(B.subarray(a, a + n), a); left += n; } } o.geometry.index.needsUpdate = true; o.visible = left > 0; } }
+// A room can be detailed while a distant aisle is still a single simple mesh.
+// Compact the active ranges so hidden triangles never reach the GPU.
+function cutFar(h, p, stockChanged = false) {
+  if (!p?.far && !p?.farGlass) return;
+  const key = [...h.near.keys()].sort().join();
+  if (!stockChanged && key === p.cutKey) return;
+  p.cutKey = key;
+  for (const [i, o] of [[0, p.far], [2, p.farGlass]]) if (o) {
+    const { index } = o.geometry, ix = o.userData.ix;
+    let left = 0;
+    for (const [k, r] of p.spans) {
+      const a = r[i], n = r[i + 1]; if (!n) continue;
+      if (typeof k === 'object') {
+        const unit = h.goodsOf(k)?.byId.get(k.id);
+        if (k.gone || k.live || unit?.off || (unit?.lvl >= 0 && unit.lvl < 4)) continue;
+      } else if (h.near.has(k)) continue;
+      index.array.set(ix.subarray(a, a + n), left); left += n;
+    }
+    o.visible = left > 0;
+    o.geometry.setDrawRange(0, left);
+    if (left) {
+      index.clearUpdateRanges(); index.addUpdateRange(0, left); index.needsUpdate = true;
+    }
+  }
+}
 // a curtain drawn: the room gets darker, or lighter
 Bus.on('thing', e => { const t = e?.thing; if (!t || !e.changed?.includes('on') || !KIND[t.k]?.shuts) return; const h = Houses.get(t.bld), g = h?.glow[t.f || 0]; if (!g) return; for (const r of g.R) { const q = r.q; if (t.x > q.x0 - 6 && t.x < q.x1 + 6 && t.z > q.z0 - 6 && t.z < q.z1 + 6) r.day = null; } h.lit[t.f || 0] = ''; h.shine(1); });
