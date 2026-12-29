@@ -74,3 +74,38 @@ for (const low of [true, false]) {
   g.drop(); check();
 }
 console.log('Store shelf transitions passed on phone and desktop budgets.');
+
+// Count rack position reads after the last outstanding tile has settled.
+// Looking at the same stocked aisle must not repeat all distance checks.
+G.low = G.lfPhone = true;
+let reads = 0;
+for (const t of things) {
+  const x = t.x;
+  Object.defineProperty(t, 'x', {get() { reads++; return x; }});
+}
+const settle = (u = 0) => {
+  for (let i = 0; i < 100; i++) {
+    const pending = g.step(u, 0, 0, Infinity);
+    check();
+    if (!pending) return;
+  }
+  assert.fail('racks failed to settle');
+};
+settle();
+reads = 0;
+for (let i = 0; i < 300; i++) g.step(0, 0, 0, Infinity);
+assert.equal(reads, 0);
+for (const change of [
+  () => g.hide(things[40], true), () => g.hide(things[40], false),
+  () => g.lose(things[40], 'item'), () => g.again(things[40]), () => g.drop()
+]) {
+  change(); reads = 0; settle();
+  assert.ok(reads >= 80);
+}
+reads = 0; settle(.001);
+assert.ok(reads >= 80);
+G.lfPhone = false;
+reads = 0;
+for (let i = 0; i < 300; i++) g.step(.001, 0, 0, Infinity);
+assert.equal(reads, 24000);
+console.log('80 settled racks over 300 idle passes: 24000 position reads normally, 0 in lighter phone mode.');

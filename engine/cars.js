@@ -82,14 +82,20 @@ const md = c => (c.s || specOf(c.model)).as || c.model;
 // beyond near meters a car is one piece in a quarter of the triangles (cf_, from the art)
 function draw(F, list, group, near) {
   const need = {}, ex = G.eye.x, ez = G.eye.z, n2 = near * near, far = {}, one = c => { const q = md(c); if (SIMPLE.has(q)) return 'car_' + q; if (q === '_full' || ((c.dx ?? c.x) - ex) ** 2 + ((c.dz ?? c.z) - ez) ** 2 < n2 || c.siren) return null; return (far[q] ??= X.carGeo?.('cf_' + q) ? 'cf_' + q : '') || null; };
-  for (const c of list) { const q = md(c), b = 'cb_' + q, w = 'cw_' + q, o = c.one = one(c); if (o) need[o] = (need[o] || 0) + 1; else {  need[b] = (need[b] || 0) + 1; need[w] = (need[w] || 0) + 4; } } for (const o of F.m.values()) o.k = 0; for (const n in need) slot(F, n, need[n], group);
+  for (const c of list) { const q = md(c), b = 'cb_' + q, w = 'cw_' + q, o = c.one = one(c); if (o) need[o] = (need[o] || 0) + 1; else {  need[b] = (need[b] || 0) + 1; need[w] = (need[w] || 0) + 4; } } for (const o of F.m.values()) o.k = 0; // A far car can be ready without a separate body or wheel mesh.
+  let complete = true;
+  for (const n in need) if (!slot(F, n, need[n], group)) complete = false;
   for (const c of list) { const s = c.s || specOf(c.model), x = c.dx ?? c.x, y = c.dy ?? c.y, z = c.dz ?? c.z; _e.set(c.dpitch ?? c.pitch ?? 0, c.dyaw ?? c.yaw ?? c.a, c.droll ?? c.roll ?? 0); _q.setFromEuler(_e); _p.set(x - G.org.x, y, z - G.org.z); _m.compose(_p, _q, _s); const put = (n, M, col) => { const o = F.m.get(n); if (!o || o.k >= o.cap) return; M.toArray(o.mesh.instanceMatrix.array, o.k * 16); const a = o.mesh.instanceColor.array, i = o.k * 3; a[i] = col[0]; a[i + 1] = col[1]; a[i + 2] = col[2]; o.k++; }; const paint = c.paint || c.tint || PAINT[0], dirt = 1 - (c.dents || 0) * .35, col = [paint[0] * dirt, paint[1] * dirt, paint[2] * dirt];
     const q = md(c); if (c.one) { put(c.one, _m, col); continue; } put('cb_' + q, _m, col); const two = TWO.test(q), w = two ? 0 : s.W / 2 - .1, tl = c.parts?.tires; for (let i = 0; i < 4; i += two ? 2 : 1) { const left = i % 2 === 0, fz = i < 2 ? s.wb : -s.wb, sag = tl && tl[i] <= 0 ? .09 : 0; _t.makeRotationX(c.spin || 0); _w.makeRotationY((i < 2 ? c.steer || 0 : 0) + (left ? 0 : Math.PI)); if (!left) _t.makeRotationX(-(c.spin || 0)); _w.multiply(_t); _w.setPosition(left ? w : -w, s.r - sag, fz); _w.premultiply(_m); put('cw_' + q, _w, [1, 1, 1]); } }
   for (const o of F.m.values()) { o.mesh.count = o.k; o.mesh.visible = o.k > 0; if (o.k) { for (const [a, n] of [[o.mesh.instanceMatrix, 16], [o.mesh.instanceColor, 3]]) { a.clearUpdateRanges(); a.addUpdateRange(0, o.k * n); a.needsUpdate = true; } } }
+  return complete;
 }
 const SIMPLE = new Set(['ambulance', 'bus', 'humvee', 'truck', 'semi']); X.trafficCars = () => [];
 Bus.on('origin', () => { parkDirty = true; });
-onFrame((dt, a) => { if (!G.props) return; const e = G.eye; if (parkDirty || Math.abs(e.x - parkAt[0]) + Math.abs(e.z - parkAt[1]) > 24) { parkDirty = false; parkAt = [e.x, e.z]; const l = []; for (const q of Squares.values()) if (q.park) for (const k of q.park) if ((k.x - e.x) ** 2 + (k.z - e.z) ** 2 < (G.low ? 28900 : 52900)) l.push(k); draw(PK, l, G.props, G.low ? 50 : 100); if (l.some(k => !Models.has('cb_' + k.model) && !SIMPLE.has(k.model))) parkDirty = true; }
+onFrame((dt, a) => { if (!G.props) return; const e = G.eye; if (parkDirty || Math.abs(e.x - parkAt[0]) + Math.abs(e.z - parkAt[1]) > 24) { parkDirty = false; parkAt = [e.x, e.z]; const l = []; for (const q of Squares.values()) if (q.park) for (const k of q.park) if ((k.x - e.x) ** 2 + (k.z - e.z) ** 2 < (G.low ? 28900 : 52900)) l.push(k);
+    const ready = draw(PK, l, G.props, G.low ? 50 : 100);
+    parkDirty = G.lfPhone ? !ready : l.some(k => !Models.has('cb_' + k.model) && !SIMPLE.has(k.model));
+  }
   const l = []; for (const c of all.values()) if (!c.hidden) l.push(c); for (const c of X.trafficCars(a)) if (Math.abs(c.x - e.x) < 420 && Math.abs(c.z - e.z) < 420) l.push(c); if (!G.fleet) { G.fleet = new THREE.Group(); G.fleet.matrixAutoUpdate = false; G.scene.add(G.fleet); } draw(MV, l, G.fleet, G.low ? 32 : 80); headlights(l); }, 40);
 onFrame((dt, a) => { for (const c of all.values()) { c.dx = lerp(c.px, c.x, a); c.dy = lerp(c.py, c.y, a); c.dz = lerp(c.pz, c.z, a); c.dyaw = c.pyaw + wrapA(c.yaw - c.pyaw) * a; c.dpitch = lerp(c.ppitch, c.pitch, a); c.droll = lerp(c.proll, c.roll, a); } }, 10);
 // lamps: every car near you throws light on the road at night, and all of them glow

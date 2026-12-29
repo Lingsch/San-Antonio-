@@ -31,6 +31,21 @@ setLight({ vert: 'uniform mat4 uShM0, uShM1, uShMD; uniform float uShOff; varyin
 const PARENT_ = [0, 0, 0, 2, 0, 4, 0, 6, 0, 8], artC = import('../art/crowd.js').catch(() => null), CUT = [[84, 17, 20], [214, 198, 163]];
 const caps = l => { if (!l || l.cut) return l; l.cut = 1; for (const q of l) { if (!q?.tone || !q.col) continue; const n = q.tone.length / 4; for (let i = 0; i < n; i++) { const limb = q.bone[i * 4 + 3]; if (!limb || limb > 9 || q.tone[i * 4] !== 15 || q.tone[i * 4 + 2] !== 255) continue; if (CUT.some(c => c[0] === q.col[i * 3] && c[1] === q.col[i * 3 + 1] && c[2] === q.col[i * 3 + 2])) q.tone[i * 4 + 2] = 100 + PARENT_[limb]; } } return l; };
 function hideCuts() { const C = CrowdView.prototype; if (C.cuts) return; C.cuts = 1; const b0 = C.bucket; C.bucket = function (name, lod) { const k = name + '|' + lod, was = this.buckets.has(k), b = b0.call(this, name, lod); if (!was) artC.then(m => m?.has?.(name) && m.fetchShape(name).then(l => { caps(l); const a = b.g.attributes.aTone; if (a) a.needsUpdate = true; })); return b; }; }
+// The camera and crowd both use city coordinates under G.root. Its origin shift
+// cancels out, so use the camera's current local pose, even on a rebase frame.
+const crowdClip = new THREE.Frustum(), clipMatrix = new THREE.Matrix4(), bodyBounds = new THREE.Sphere(new THREE.Vector3(), 4);
+function inView(x, y, z) {
+  bodyBounds.center.set(x, y + 1, z); // pad the edges for limbs, held items and turns
+  return crowdClip.intersectsSphere(bodyBounds);
+}
+function phoneView() {
+  const c = G.cam;
+  if (G.lfPhone !== true || cam.scene || !c?.isPerspectiveCamera) return null;
+  clipMatrix.compose(c.position, c.quaternion, c.scale).invert().premultiply(c.projectionMatrix);
+  crowdClip.setFromProjectionMatrix(clipMatrix);
+  return inView;
+}
+
 export const War = {
   on: false, field: null, view: null, held: null, fighters: new Map(), allies: [], time: 0, keysOn: true, shake: 0,
   // stands everything up. o: { cap: how many bodies at most, keys: false when the game reads the buttons itself }
@@ -84,7 +99,7 @@ export const War = {
       this.level(dt);
       const slow = Combat.slow > 0 ? .12 : 1, d = dt * slow; Combat.update(d); if (Combat.slow > 0) Combat.slow -= dt * (1 - slow); Crowd.update(d); FX.step(d); this.rattle(dt); this.lights(dt);
     }
-    const a = P.at || P, ox = Math.round(P.x), oz = Math.round(P.z); this.dt = dt; this.held.group.position.set(ox, 0, oz); this.held.group.updateMatrixWorld(true); Crowd.draw({ x: cam.x, z: cam.z, fx: sin(cam.yaw), fz: cos(cam.yaw), far: this.far || 260, ox, oz }, dt); this.boards(); FX.draw();
+    const a = P.at || P, ox = Math.round(P.x), oz = Math.round(P.z); this.dt = dt; this.held.group.position.set(ox, 0, oz); this.held.group.updateMatrixWorld(true); Crowd.draw({ x: cam.x, z: cam.z, fx: sin(cam.yaw), fz: cos(cam.yaw), far: this.far || 260, ox, oz, inView: phoneView() }, dt); this.boards(); FX.draw();
   },
   drawMore(V) {
     const H = this.held, ox = V.ox, oz = V.oz; H.begin(); for (const e of Crowd.L) if (e.held && e.seen && !e.gone && !e.fig && e.f0 !== undefined) { V.boneAt(e.f0, 8, e.x - ox, e.y, e.z - oz, e.yaw, e.look.tall || 1, H.h); H.put(e.held, H.h, e.look.tall || 1); }

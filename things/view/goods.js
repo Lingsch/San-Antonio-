@@ -77,6 +77,11 @@ export class Goods {
   // (u, v) where you are in the building. Does at most a little each picture and says whether there is more
   step(u, v, dy, until) {
     if (!this.h.glow[this.f]) return 0;
+    // A stationary checkout view can revisit every rack hundreds of times.
+    // Only a finished pass can be reused. Stock edits invalidate it below.
+    if (G.lfPhone && this.settled && u === this.lastU && v === this.lastV &&
+        dy === this.lastDy && this.lastR === GOODS.R) return 0;
+    this.settled = false;
     let more = 0, changed = false, first = G.low;
     // A busy frame may have spent its budget in the room pass. Always allow
     // one shelf to progress, then observe the remaining frame allowance.
@@ -125,9 +130,14 @@ export class Goods {
         else this.cut(c, l);
       }
     }
+    if (!more && G.lfPhone) {
+      this.lastU = u; this.lastV = v; this.lastDy = dy; this.lastR = R;
+      this.settled = true;
+    }
     return more;
   }
   old(u) {
+    this.settled = false;
     u.rows = null;
     for (let l = 1; l < 4; l++) {
       const c = this.T[l].get(u.key[l]); c.stale = 1; c.job = null;
@@ -138,5 +148,5 @@ export class Goods {
   // one thing is gone from a shelf, or there is a new one
   lose(t, id) { const u = this.byId.get(t.id); if (!u) return; if (u.m) for (const m of u.m) if (m) takeOut(m.geometry, id); this.old(u); }
   again(t) { const u = this.byId.get(t.id); if (!u) return; this.old(u); if (u.m) { for (const m of u.m) this.free(m); u.m = null; this.full(u); } }
-  drop() { for (const u of this.units) { if (u.m) for (const m of u.m) this.free(m); u.m = null; u.lvl = -1; u.rows = null; } for (const T of this.T) for (const c of T.values()) { this.free(c.mesh); c.mesh = c.ix = c.job = null; c.empty = false; c.key = ''; } this.tools.updateShelves(this.f); }
+  drop() { this.settled = false; for (const u of this.units) { if (u.m) for (const m of u.m) this.free(m); u.m = null; u.lvl = -1; u.rows = null; } for (const T of this.T) for (const c of T.values()) { this.free(c.mesh); c.mesh = c.ix = c.job = null; c.empty = false; c.key = ''; } this.tools.updateShelves(this.f); }
 }

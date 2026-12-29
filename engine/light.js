@@ -31,7 +31,19 @@ function sun(p) {
   const dir = _d.copy(U.uSunDir.value).normalize(), now = G.time, [A, B, D] = maps, x = p.x - G.org.x, z = p.z - G.org.z, y = p.y, far = (m, k) => Math.hypot(m.at.x - p.x, m.at.z - p.z) > m.half * k || Math.abs(m.at.y - y) > 14, off = (m, k, w) => far(m, k) || m.dir.dot(dir) < .99996 && now - m.when > 2.4 || m.dir.dot(dir) < .9990 || G.built !== m.built && now - m.when > w;
   const due = [str && off(A, .16, .5) && A, far(roof, .2) || G.built !== roof.built && now - roof.when > 1 ? roof : null, str && off(B, .16, 1.2) && B].filter(Boolean).slice(0, first < 3 ? 3 : 1); first++;
   if (due.length) { fillProps(true, 230); G.root.updateMatrixWorld(true); for (const m of due) { const l = standing(p.x, p.z, m.half); if (m === roof) m.draw(l, x, y, z); else { m.aim(x, y, z, dir); m.draw(l); } m.when = now; m.built = G.built; } fillProps(false); }
-  if (str) { D.aim(x, y, z, dir); const l = []; for (const o of G.moving.children) if (Math.hypot(o.position.x - p.x, o.position.z - p.z) < Shadow.move[0] + 6) meshes(o, l); D.draw(l); }
+  // On lighter phones only, reuse a moving shadow for up to one simulation
+  // tick. D.at is invalidated on rebase, arrival and lighting rebuilds.
+  if (!str) { D.when = -Infinity; return; }
+  const elapsed = now - D.when;
+  if (G.lfPhone && elapsed >= 0 && elapsed < 1 / 30 - .001 &&
+      !far(D, .09) && Math.abs(D.at.y - y) < 1 && D.dir.dot(dir) > .999) return;
+  D.aim(x, y, z, dir);
+  const l = [];
+  for (const o of G.moving.children) {
+    if (Math.hypot(o.position.x - p.x, o.position.z - p.z) < Shadow.move[0] + 6) meshes(o, l);
+  }
+  D.draw(l);
+  D.when = now;
 }
 // ---------- lamps ----------
 const LV = 'attribute vec4 aP, aC, aD; uniform vec4 uL4; varying vec2 vQ; varying vec4 vP, vC, vD; void main(){ vQ = position.xy * aP.z; vP = aP; vC = aC; vD = aD; gl_Position = vec4((aP.xy + vQ - uL4.xy) * uL4.z * 2., 0., 1.); }';
