@@ -2,6 +2,7 @@
 import { flagsIn, test } from './dsl.js';
 import { allJobs, JOBS } from './jobs/index.js';
 import weekend from './weekend.js';
+import { manifest } from '../manifest.js';
 import { Teller } from './run.js';
 import { BODIES } from '../../../combat/body.js';
 import { W } from '../../../combat/weapons.js';
@@ -12,7 +13,7 @@ const PLACES = new Set('stop stopfar stopside home door front back porch kitchen
 const walk = (l, f, path) => { if (l && !Array.isArray(l)) { if (l.do) l = [l]; else { say(path, 'not a list', JSON.stringify(l).slice(0, 80)); return; } } for (const s of l || []) { if (!s || !s.do) { say(path, 'not a step:', JSON.stringify(s)); continue; } f(s, path); if (s.s) walk(s.s, f, path + '/' + (s.id || s.do)); if (s.else) walk(s.else, f, path + '/else'); if (s.do === 'ask') for (const o of s.opts) walk(o.s, f, path + '/' + s.id + '=' + o.v); if (s.stops) for (const q of s.stops) if (q.s) walk(q.s, f, path + '/' + (q.at || q[0])); if (s.calls) for (const q of s.calls) walk(q.s, f, path + '/' + q.id); } };
 const texts = []; const everyStep = (book, f, name) => { for (const k in book.scenes) walk(book.scenes[k], f, name + '.' + k); for (const b of book.back || []) walk(b.s, f, name + '.back.' + b.id); if (book.meet) walk(book.meet.s, f, name + '.meet'); };
 const SET = new Set(['stays', 'bitten', 'mate', 'mates', 'chapter', 'trainback', 'jobend', 'ending']), known = {};
-const collect = (book, name) => { const F = new Set(); everyStep(book, s => { if (['ask', 'opt', 'either'].includes(s.do)) F.add(s.id); if (s.do === 'set') Object.keys(s.f).forEach(k => F.add(k)); if (s.do === 'mate') [].concat(s.id).forEach(k => k && F.add(k)); if (s.do === 'work' && s.kind === 'gate') (s.in || []).forEach(k => F.add('in_' + k)); if (s.lateflag) F.add(s.lateflag); if (s.do === 'seats') ['gave', 'left', 'all'].forEach(k => F.add(k)); }, name); return F; };
+const collect = (book, name) => { const F = new Set(); everyStep(book, s => { if (['ask', 'opt', 'either'].includes(s.do)) F.add(s.id); if (s.do === 'set') Object.keys(s.f).forEach(k => F.add(k)); if (s.do === 'mate') [].concat(s.id).forEach(k => k && F.add(k)); if (s.do === 'work' && s.kind === 'gate') (s.in || []).forEach(k => F.add('in_' + k)); if (s.lateflag) F.add(s.lateflag); if (s.do === 'seats') ['gave', 'left', 'all', 'returnTrip'].forEach(k => F.add(k)); }, name); return F; };
 const wf = collect(weekend, 'weekend'); for (const j of jobs) known[j.id] = collect(j, j.id);
 const meets = new Set(); for (const j of jobs) collect({ scenes: {}, meet: j.meet }, j.id).forEach(k => meets.add(k)); const allFlags = new Set([...wf, ...meets, ...SET, ...jobs.flatMap(j => [...known[j.id]])]);
 const checkBook = (book, name, spots, castIds, flags) => {
@@ -34,7 +35,16 @@ class Dice { constructor(r) { this.r = r; this.bgs = []; this.opts = {}; this.se
   bg(f) { this.bgs.push(f()); } flag(k) { if (k === 'bitten') return this.bitten; } opt(s, yes, no) { this.opts[s.id] = [yes, no]; }
   *flush() { for (const b of this.bgs.splice(0)) for (const _ of b) { } } *close(s) { const q = this.opts[s.id]; if (!q) return; delete this.opts[s.id]; this.turns++; if (this.r() < .62) { this.seen.add('opt ' + s.id + ' yes'); yield* q[0](); } else { this.seen.add('opt ' + s.id + ' no'); yield* q[1](); } }
   *ask(s) { this.turns++; const o = s.opts[Math.floor(this.r() * s.opts.length)]; this.seen.add('ask ' + s.id + '=' + o.v); this.words += (s.t || '').length; return o; } *closeAll() { for (const k of Object.keys(this.opts)) yield* this.close({ id: k }); } *either(s, T) { yield* this.closeAll(); this.turns++; s = { ...s, ways: s.ways.filter(w => !w[3] || T.ok(w[3])) }; const w = s.ways[Math.floor(this.r() * s.ways.length)]; this.seen.add('way ' + s.id + '=' + w[0]); return w[0]; }
-  *travel(s, T, stops, stop) { for (const [n] of stops) if (this.r() < .7) { this.seen.add('stop ' + n); yield* stop(n); for (const k of Object.keys(this.opts)) yield* this.close({ id: k }); } } seats(s) { const v = this.r(); return v < .2 ? { gave: 1 } : v < .5 ? { left: 1 } : { all: 1 }; }
+  *travel(s, T, stops, stop) { for (const [n] of stops) if (this.r() < .7) { this.seen.add('stop ' + n); yield* stop(n); for (const k of Object.keys(this.opts)) yield* this.close({ id: k }); } } seats(s, T) {
+    const n = 1 + Math.floor(this.r() * 11), fuel = !!T.F[s.second];
+    const people = Array.from({ length: n }, (_, i) => ({ id: i ? 'p' + i : 'you' }));
+    const ids = people.map(p => p.id);
+    if (this.r() < .4) ids.push(ids.shift());
+    const trips = [ids.splice(0, s.n)];
+    if (fuel && ids.length) trips.push(ids.splice(0, s.n));
+    const { all, gave, left, returnTrip } = manifest(people, trips, fuel, s.n);
+    return { all, gave, left, returnTrip };
+  }
   *work(s, T) { const o = {}; if (s.kind === 'rounds') for (const q of s.stops) yield* T.run(q.s); if (s.kind === 'calls9') for (const q of s.calls.slice().sort(() => this.r() - .5).slice(0, s.n)) { this.seen.add('call ' + q.id); yield* T.run(q.s); } if (s.kind === 'gate') for (const k of s.in || []) if (this.r() < .6) o['in_' + k] = 1; return o; }
   *use(s) { if (s.lateflag && this.r() < .4) return { [s.lateflag]: 1 }; } mate(s) { } chapter(id) { for (const k in this.opts) delete this.opts[k]; } enter(id, part) { this.seen.add(part + '.' + id); } }
 for (const v of VERBS) if (!(v in Dice.prototype)) Dice.prototype[v] = function (s) { if (s && typeof s.t === 'string') this.words += s.t.length; };

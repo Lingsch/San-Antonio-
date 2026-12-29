@@ -7,6 +7,7 @@ export const kin = (k, x) => ({ do: 'kin', k, ...x }), hook = (id, x) => ({ do: 
 export default {
   id: 'weekend', start: 'leave',
   cast: {
+    renata: { n: 'Renata', body: 'f_tee' },
     dav: { n: 'Mr. Dávila, across the street', body: 'm_old', L: { top: 0xe9e2d2, tp: 'guayabera', hair: 0xc4beb2, skin: 0xb67c54, vest: 0x7a2f1e } }, tovar: { n: 'Mrs. Tovar', body: 'f_old', L: { top: 0xb5577a, hair: 0x8f8a80, skin: 0xc88f66 } }, ruiz: { n: 'Specialist Ruiz', body: 'f_army', L: { skin: 0xb67c54 }, hand: 'carbine' }, lott: { n: 'Private Lott', body: 'm_army', L: { skin: 0xe0b48e }, hand: 'carbine' }, ben: { n: 'Mr. Benavides, store manager', body: 'm_shirt', L: { top: 0xb8352c, skin: 0xb67c54 } },
     pruitt: { n: 'Sergeant Pruitt', body: 'm_army', L: { skin: 0x7a4c30 }, hand: 'carbine' }, priya: { n: 'Priya, at the desk', body: 'f_tee', L: { top: 0x2d6b9e, skin: 0x9a6442, hair: 0x17100d } }, okafor: { n: 'Nurse Okafor', body: 'f_scrub', L: { top: 0x2f7f7a, pants: 0x2f7f7a, skin: 0x5a3826, hair: 0x14100e } }, horn: { n: 'Trumpet player', body: 'm_charro', L: { top: 0x1c1d22, pants: 0x1c1d22, skin: 0xb67c54 }, prop: 'trumpet' }, cole: { n: 'Airman Cole', body: 'm_army', L: { skin: 0xd9a47c, hair: 0x6a4a2a }, role: 'airman', hand: 'carbine' }, father: { n: 'The priest', body: 'm_old', L: { top: 0x17181b, pants: 0x17181b, hair: 0x8f8a80, skin: 0xb67c54 } },
     runner: { n: 'A young man', body: 'm_tee', L: { top: 0xd8d2c4, skin: 0xc88f66 }, role: 'scout' }, pilot: { n: 'Crew chief', body: 'f_army', L: { skin: 0xc88f66 } }, benno: { n: 'Mr. Ogden, at the corner', body: 'm_flannel', L: { top: 0x6a2f2a, beard: 0xb8b2a4, skin: 0xe0b48e } }, tina: { n: 'Tina, two doors down', body: 'f_shirt', L: { top: 0x3f6f5a, skin: 0x9a6442, hair: 0x17100d } }
@@ -24,7 +25,8 @@ export default {
     ],
     block: [
       meet('thu.block'), fx('roadblock', 'stop'), folks(8, 'stop', { mix: 'army' }), bub('any', 'Road\'s closed! Turn around! Road\'s closed!', 4),
-      ask('block', 'any', 'There is a bus across both lanes, and soldiers who don\'t know where they are.', [o('Which way is still open?', 'ask', say('any', 'Residential. Stay off anything with a number.')), o('Turn around', 'back'), o('Drive around it, over the median', 'over', [snd('scrape'), wave(4, 'stop')])])
+      ask('block', 'any', 'There is a bus across both lanes, and soldiers who don\'t know where they are.', [o('Which way is still open?', 'ask', say('any', 'Residential. Stay off anything with a number.')), o('Turn around', 'back'), o('Drive around it, over the median', 'over', [snd('scrape'), wave(4, 'stop')])]),
+      hook('thu.road')
     ],
     smoke: [
       fx('housefire', 'stop'), meet('thu.smoke'), cast('benno', { at: 'stop', act: 'cough' }), bub('benno', 'My wife\'s chair is in there!', 3),
@@ -89,7 +91,7 @@ export default {
     ],
     parade: [
       chapter('fri.night'), day(2, 2, 22.4, 'Friday, 10:24 pm', 'It should have been a parade'), kin('hush'), task('Don\'t run. Make no noise. Stay away from the glass'), herd({ n: 220, sec: 95, quiet: 1 }), wait(14), use('{noise0}', '{noise0}', 'noisy', { time: .8, late: 20, bub: ['kin', '{noise1}'], lateflag: 'loud' }), 
-      wait(5), cast('lost', { at: 'streetnear', body: 'f_tee', n: 'A woman in the street' }), bub('lost', 'Is somebody in there? I can see a candle. Please.', 5), ask('lost', 'you', 'She is on your lawn. They are forty steps behind her and they haven\'t heard her yet.', [o('Open the door and get her in', 'in', [use('Open the front door', 'Open it', 'front', { time: .5 }), send('lost', 'front', { speed: 3 }), use('Shut it quietly', 'Shut it', 'front', { time: .9 }), set({ loudness: 1 }), say('lost', 'Thank you. I\'m Renata. Thank you. I\'ll be so quiet.'), mate('renata')]), o('Blow out the candle', 'out', [snd('breath'), wait(3), bub('lost', 'Okay. Okay.', 2), send('lost', 'streetfar', { speed: 2.4 }), say('kin', 'She went between the houses. I think she went between the houses.')])], { quick: 9 }),
+      wait(5), cast('renata', { at: 'streetnear', n: 'A woman in the street' }), bub('renata', 'Is somebody in there? I can see a candle. Please.', 5), ask('lost', 'you', 'She is on your lawn. They are forty steps behind her and they haven\'t heard her yet.', [o('Open the door and get her in', 'in', [use('Open the front door', 'Open it', 'front', { time: .5 }), send('renata', 'front', { speed: 3 }), use('Shut it quietly', 'Shut it', 'front', { time: .9 }), set({ loudness: 1 }), say('renata', 'Thank you. I\'m Renata. Thank you. I\'ll be so quiet.'), mate('renata')]), o('Blow out the candle', 'out', [snd('breath'), wait(3), bub('renata', 'Okay. Okay.', 2), send('renata', 'streetfar', { speed: 2.4 }), say('kin', 'She went between the houses. I think she went between the houses.')])], { quick: 9 }),
       { do: 'herdend' }, when('loud', [say('kin', 'They heard it. They heard it!'), beat('Keep them out of the house', { n: 6, near: 'home' }), me('That\'s the last of them. I think that\'s the last of them.')], [me('They\'re gone. All of them. They never looked up.'), medal('quiet')]), say('kin', 'We can\'t stay here, can we.'), sleep(7, 'bed'), scene('saturday')
     ],
     // ---------------------------------------------------------------- Saturday: the Dome, your own walls, or the whole street
@@ -102,7 +104,8 @@ export default {
         ['Tina', 'tina', 'I packed yesterday. I didn\'t have anywhere to say I was going.'], ['The Ogden place', 'ogden', 'I don\'t have anything to bring. That turns out to be easier.'], ['The Reyes family', '', 'We\'ve got a van. It seats eight. There are three of us.'], ['Nobody', 'dead', ''], ['Two students', '', 'Is this, like, official? No? Okay. Okay, good.'], ['Mrs. Lindqvist', '', 'I\'m ninety-one. I\'ll only slow you down. Is that a yes? Then let me get my hat.']] }), meet('sat.street'), say('kin', 'Look behind you. That\'s eleven people. When did that happen?'), set({ followers: 9 })
     ],
     bridge: [
-      fx('bridge', 'stop'), meet('sat.bridge'), bub('any', 'Bridge is out of room! Go around!', 3), opt('push', { label: 'Push the truck off the lane', at: 'stop', time: 3, hint: 'One dead truck is holding up both lanes' }, [snd('metal'), when('led', bub('kin', 'They\'re all following. They\'re all still following.', 3)), set({ openbridge: 1 })])
+      fx('bridge', 'stop'), meet('sat.bridge'), bub('any', 'Bridge is out of room! Go around!', 3), opt('push', { label: 'Push the truck off the lane', at: 'stop', time: 3, hint: 'One dead truck is holding up both lanes' }, [snd('metal'), when('led', bub('kin', 'They\'re all following. They\'re all still following.', 3)), set({ openbridge: 1 })]),
+      hook('sat.bridge')
     ],
     dome: [
       chapter('sat.dome'), stage(3), place('dome'), cast('pruitt', { at: 'gate' }), cast('priya', { at: 'desk', act: 'type' }), cast('okafor', { at: 'ward' }), cast('cole', { at: 'dock' }), cast('horn', { at: 'band', act: 'hold' }), folks(90, 'dome', { mix: 'folk', cots: 1 }), amb({ crowd: .35 }), go('Go through the gate', 'gate', { r: 2 }), say('pruitt', 'Sleeves up. Both arms. Turn around for me.'),
@@ -142,7 +145,9 @@ export default {
       beat('Hold the pad until they land', { n: 30, waves: 4, near: 'h', heli: 1, kinds: ['walk', 'walk', 'run', 'soldier', 'bloat', 'brute'] }), fx('heli', 'h'), { do: 'landed', t: 'Let them land' }, cast('pilot', { at: 'ramp' }), wave(9, 'fence', { kinds: ['walk', 'run', 'walk', 'walk'] }), go('Get to the helicopter', 'door', { r: 2.6 }), look('ramp', .5, .9), say('pilot', 'I can take five! Five! I\'m sorry! Who\'s coming?'), seats(5, { second: 'secondflight' }), scene('lift')
     ],
     lift: [
-      when('gave', [say('kin', 'No. No, no. Get on. Get on the helicopter.'), me('I\'ll be on the next one.'), say('pilot', 'There isn\'t... Okay. Okay.'), fly(), title('One more came', 'It was three days later, and it was looking for you.', { if: 'secondflight' }), medal('seat'), end('gave')]), when('left & secondflight', [say('pilot', 'You fueled it? Then I\'m coming back. Stay on the H. Stay on the H!'), fly(), title('Forty minutes', 'She comes back.'), end('all')]), fly(), when('left', end('some'), end('all'))
+      when('returnTrip', say('pilot', "You fueled it? Then I'm coming back. Stay on the H!")),
+      when('gave', [say('kin', 'No. No, no. Get on. Get on the helicopter.'), me("I'll stay. Get them out of here."), medal('seat')]),
+      fly(), when('gave', end('gave')), when('left', end('some'), end('all'))
     ]
   },
   endings: {

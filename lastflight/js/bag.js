@@ -14,8 +14,43 @@ import { L } from './state.js';
 // things with a story of their own stay as they are, unless they are something you wear, fight with or treat a wound with
 export function tidy() { adopt(P); for (const t of bagOf('you')) { const to = kindOf(t.k), it = to && ITEM[to[0]]; if (!it || !(it.slot || it.arm || it.treats || it.ammo) || t.inner && inside(t).length || S.things?.ch?.[t.id]?.at?.worn) continue; destroy(t, 'taken'); give(P, to[0], to[1]); } }
 export const own = () => bagOf('you').filter(t => !S.things?.ch?.[t.id]?.at?.worn);
-// the pocket things/ puts something into is this pocket
-let linked = null; export function link() { const you = Player('you'); if (!you) return; P.inv ||= {}; if (you.inv !== P.inv) { if (you.inv && linked === P.inv) for (const k in you.inv) P.inv[k] = (P.inv[k] || 0) + you.inv[k]; you.inv = P.inv; } linked = P.inv; }
+// Both systems write to the same bag. A restored inventory is a full snapshot.
+export function link() {
+  const you = Player('you');
+  if (you) you.inv = P.inv ||= {};
+  return you;
+}
+// The house builder counts planks and nail boxes. Checkpoints and loot always
+// count individual materials. Convert a copy without interrupting a build.
+export function bagSnapshot() {
+  const copy = { inv: { ...P.inv }, lent: P.lent };
+  if (copy.lent) lentBack(copy);
+  return copy.inv;
+}
+Bus.on('saving', () => {
+  if (!L.on || !S.lf) return;
+  const you = link();
+  if (!you) return;
+  // The live engine slot needs the remainder, even when it is zero.
+  if (P.lent) you.lfLent = { ...P.lent };
+  else delete you.lfLent;
+});
+Bus.on('loaded', () => {
+  if (!S.lf) return;
+  const you = Player('you'), me = S.lf.me;
+  if (!you) return;
+  // Older slots may only have one copy. Keep the story checkpoint independent.
+  P.inv = you.inv ??= { ...me?.inv };
+  if (you.lfLent) {
+    P.lent = you.lfLent;
+    lentBack(P);
+    delete you.lfLent;
+  }
+  if (me && !me.inv) me.inv = { ...P.inv };
+  building = false;
+  delete P.lent;
+  soon = every = 0;
+});
 let soon = 0, building = false; Bus.on('take', d => { if (L.on && (d.who === 'you' || d.who === P.id)) soon = Math.max(soon, .05); });
 let every = 0; onFrame(dt => { if (!L.on) return; link(); if (!building && (every += dt) > 2.5) { every = 0; soon = .01; } if (soon > 0 && (soon -= dt) <= 0 && !building) tidy(); const b = G.menu === 'building'; if (b !== building) { building = b; if (b) { tidy(); lend(P); } else lentBack(P); } }, 58);
 // nobody sells anything any more, and nobody asks whose wall that is

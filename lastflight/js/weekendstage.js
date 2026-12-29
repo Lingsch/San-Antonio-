@@ -1,5 +1,6 @@
 // The rest of the words of the stage: days, places, roads, nights, and the last seats.
-import { G, S, X, Bus, clamp, lerp, hyp, wrapA } from '../../engine/core.js';
+import { G, S, X, Bus, esc, clamp, lerp, hyp, wrapA } from '../../engine/core.js';
+import { cam } from '../../engine/cam.js';
 import { City, Input, Cars, Cam } from '../../engine/contracts.js';
 import { P, teleport, floorAt } from '../../engine/walk.js';
 import { Time, arrive } from '../../engine/boot.js';
@@ -9,6 +10,7 @@ import { nearestCar } from '../../engine/cars.js';
 import { War, Crowd, Combat, W as ARMS, FX } from '../../combat/index.js';
 import { Gate } from '../../combat/field.js';
 import { K } from '../../engine/city.js';
+import { passengerId, atPad, roster, manifest } from './manifest.js';
 import { Stage } from './stage.js';
 import { L, words, day, hourNow, BASE } from './state.js';
 import { HUD, el } from './hud.js';
@@ -103,30 +105,154 @@ V.herdend = function* () { if (this.skip) return; const H = this.herd_; if (!H) 
 
 // ---------- the last seats ----------
 V.seats = function* (s) {
-  if (this.skip) return L.F.seats_; const M = this.followers().map(e => ({ id: e.key || e.id, n: (e.name || 'Somebody').split(',')[0], e })); const me = { id: 'you', n: L.hero.first + ' (you)' }, all = [me, ...M]; if (all.length <= s.n) { L.F.seats_ = { all: 1 }; return { all: 1 }; } this.lock(); document.exitPointerLock?.(); Input.state && (Input.state.freeMouse = true); const on = new Set(all.slice(0, s.n).map(q => q.id)); const box = el('<div id="hSeats" class="live"></div>', document.getElementById('lf')); let done = false; const draw = () => { box.innerHTML = `<h3>${s.n} seats</h3><p>Choose who goes. The others stay with whoever stays.</p>` + all.map(q => `<button data-id="${q.id}" class="${on.has(q.id) ? 'on' : ''}">${q.n}<span>${on.has(q.id) ? 'Goes' : 'Stays'}</span></button>`).join('') + `<button class="ok" ${on.size > s.n ? 'disabled' : ''}>${on.size === all.length ? 'That\'s everybody' : on.size < s.n ? on.size + ' of ' + s.n + ' seats taken. Go' : 'All ' + s.n + ' seats taken. Go'}</button>`; for (const b of box.querySelectorAll('[data-id]')) b.onclick = () => { const id = b.dataset.id; on.has(id) ? on.delete(id) : on.size < s.n && on.add(id); draw(); }; box.querySelector('.ok').onclick = () => { done = true; }; }; draw(); yield () => done; box.remove(); Input.state && (Input.state.freeMouse = false); this.unlock(); const r = { all: 0, left: all.length - on.size, gave: on.has('you') ? 0 : 1 }; if (!r.left) r.all = 1; L.F.seats_ = r; L.F.aboard = [...on]; return r;
+  if (this.skip) return L.F.seats_;
+  // Reaching the helicopter ends the last sprint. Protect the party while
+  // the player reads the names and the pilot confirms the boarding order.
+  for (const e of Crowd.L.slice()) if (e.dead && e.alive) Crowd.drop(e);
+  this.hot = false;
+  const h = this.at('h'), fuel = !!L.F[s.second], read = () => roster(L.hero.first, this.followers(), h);
+  const people = read(), ready = people.filter(p => !p.away);
+  let result;
+  if (ready.length <= s.n) result = manifest(people, [ready.map(p => p.id)], fuel, s.n);
+  else {
+    this.lock();
+    document.exitPointerLock?.();
+    const prev = Input.state?.freeMouse;
+    if (Input.state) Input.state.freeMouse = true;
+    const box = el('<div id="hSeats" class="live" role="dialog" aria-label="Choose passengers"></div>', document.getElementById('lf'));
+    this.closeSeats = () => {
+      box.remove();
+      if (Input.state) Input.state.freeMouse = prev;
+      this.closeSeats = null;
+      this.unlock();
+    };
+    let first = null, on = new Set(ready.slice(0, s.n).map(p => p.id));
+    const draw = (notice = '') => {
+      const list = ready.filter(p => !first?.includes(p.id)), next = fuel && !first;
+      const staying = list.filter(p => !on.has(p.id)).concat(people.filter(p => p.away));
+      const prompt = next ? 'Choose the first group from ' + list.length + ' people.' :
+        staying.length === 1 ? 'Staying behind: ' + esc(staying[0].n) :
+        staying.length ? staying.length + ' people will stay behind.' : 'Everyone here has a seat.';
+      box.innerHTML = '<header><h3>' + (first ? 'Return flight' : fuel ? 'First flight' : 'Last flight') +
+        ' · ' + on.size + ' / ' + s.n + '</h3><p>' + (notice || prompt) + '</p></header>' +
+        '<div class="passengers">' + list.map((p, i) =>
+          '<button data-row="' + i + '" aria-pressed="' + on.has(p.id) + '" class="' + (on.has(p.id) ? 'on' : '') + '">' +
+          esc(p.n) + '<span>' + (on.has(p.id) ? 'Board' : next ? 'Wait' : 'Stay') + '</span></button>').join('') + '</div>' +
+        '<footer>' + (first ? '<button class="back">Back</button>' : '') +
+        '<button class="ok" ' + (!on.size || on.size > s.n ? 'disabled' : '') + '>' +
+        (next ? 'Choose return flight' : 'Confirm boarding') + '</button></footer>';
+      for (const b of box.querySelectorAll('[data-row]')) b.onclick = () => {
+        const id = list[b.dataset.row].id, scroll = box.querySelector('.passengers').scrollTop;
+        if (!on.delete(id)) {
+          if (on.size === s.n) return drawAt('Free a seat first.');
+          on.add(id);
+        }
+        drawAt('');
+        function drawAt(msg) {
+          draw(msg);
+          box.querySelector('.passengers').scrollTop = scroll;
+          box.querySelectorAll('[data-row]')[b.dataset.row].focus({ preventScroll: true });
+        }
+      };
+      if (first) box.querySelector('.back').onclick = () => { on = new Set(first); first = null; draw(); };
+      box.querySelector('.ok').onclick = () => {
+        if (!on.size || on.size > s.n) return;
+        if (next) {
+          first = [...on];
+          on = new Set(ready.filter(p => !first.includes(p.id)).slice(0, s.n).map(p => p.id));
+          draw();
+          return;
+        }
+        const current = read(), available = current.filter(p => !p.away);
+        retry = available.length !== ready.length || available.some((p, i) => p.id !== ready[i].id);
+        if (retry) return;
+        result = manifest(current, first ? [first, [...on]] : [[...on]], fuel, s.n);
+      };
+    };
+    let retry = false;
+    draw();
+    yield () => !!result || retry;
+    this.closeSeats();
+    if (retry) return yield* this.seats(s);
+  }
+  L.F.seats_ = result;
+  const { all, left, gave, returnTrip, aboard } = result;
+  return { all, left, gave, returnTrip, aboard };
 };
 // it lifts off. you are in it, or you stand there and watch
 // they come down first, then somebody gets out and counts
 V.landed = function* (s) { if (this.skip) return; const f = this.effects.find(f => f.heli || f.h); if (!f) return; HUD.obj(words(s.t || 'Let them land'), null, 'heli'); let t = 0; yield () => { t += this.dt; return f.down || t > 24; }; yield .6; HUD.obj(''); };
-V.fly = function* () {
-  if (this.skip) return; const f = this.effects.find(f => f.heli); if (!f) return; const h = f.heli, on = L.F.aboard, aboard = !on || on.includes('you') || L.F.seats_?.all, x = h.position.x, z = h.position.z; this.lock(); if (aboard) { P.unseen = 1; P.x = x; P.z = z; } this.board_(f, on, aboard); /* whoever stays behind stands there unharmed and looks up */ if (L.F.left || !aboard) for (const e of Crowd.L.slice()) if (e.dead && e.alive) Crowd.drop(e); f.go = 1; HUD.show(false); Snd.music?.('title'); const a = h.rotation.y, y0 = X.hgt(x, z); let cut = 0;
-  for (let t = 0; t < (aboard ? 14.5 : 9); t += this.dt) {
+// A monthly rescue supplies its own IDs. The storyteller passes a script step.
+V.fly = function* (step) {
+  if (this.skip) return;
+  const monthly = Array.isArray(step);
+  const trips = monthly ? [step] : L.F.seats_?.flights || [L.F.aboard?.map(String)];
+  const pad = monthly ? null : this.at('h');
+  let alreadyLeft = false;
+  for (let i = 0; i < trips.length; i++) {
+    const on = trips[i], aboard = !on || on.includes('you');
+    let f = this.effects.find(q => q.heli && !q.go);
+    if (!f && !monthly) {
+      // A save at 'lift' has a manifest, but its helicopter is a transient effect.
+      f = FXS.heli_(this, pad);
+      f(13);
+      this.cast({ id: 'pilot', at: 'ramp' });
+    }
+    if (!f) return;
+    const last = i === trips.length - 1;
+    yield* this.depart_(f, on, aboard, { monthly, last, alreadyLeft });
+    if (!monthly) {
+      f.end();
+      this.effects.splice(this.effects.indexOf(f), 1);
+    }
+    if (!last) {
+      alreadyLeft = aboard;
+      this.lock();
+      HUD.fade(1, 'Forty minutes later', 'The helicopter comes back.');
+      yield 1;
+      S.clock += 40;
+      const back = FXS.heli_(this, pad);
+      back(13);
+      this.cast({ id: 'pilot', at: 'ramp' });
+      yield 1.4;
+      HUD.fade(0);
+      this.unlock();
+    }
+  }
+  P.unseen = 0;
+};
+V.depart_ = function* (f, on, aboard, { monthly, last, alreadyLeft }) {
+  const h = f.heli, x = h.position.x, z = h.position.z;
+  this.lock();
+  if (aboard) { P.unseen = 1; P.x = x; P.z = z; }
+  this.board_(f, on, aboard, !monthly && last && (aboard || alreadyLeft));
+  if (!monthly && (!last || L.F.left || !aboard)) {
+    for (const e of Crowd.L.slice()) if (e.dead && e.alive) Crowd.drop(e);
+  }
+  f.go = 1;
+  HUD.show(false);
+  Snd.music?.('title');
+  const a = h.rotation.y, y0 = X.hgt(x, z), closeup = aboard || alreadyLeft;
+  let cut = 0;
+  for (let t = 0; t < (closeup ? 14.5 : 9); t += this.dt) {
     const hx = h.position.x, hy = h.position.y, hz = h.position.z; let c, to;
-    if (!aboard) { c = [P.x - sin(a) * 3.2 + cos(a) * 1.1, 0, P.z - cos(a) * 3.2 - sin(a) * 1.1]; c[1] = X.hgt(c[0], c[2]) + 1.9; to = [hx, hy + 1.4, hz]; }
+    if (!closeup) { c = [P.x - sin(a) * 3.2 + cos(a) * 1.1, 0, P.z - cos(a) * 3.2 - sin(a) * 1.1]; c[1] = X.hgt(c[0], c[2]) + 1.9; to = [hx, hy + 1.4, hz]; }
     // on board: first from the ground, then from in front of it, with the field and who is left on it going small below
     else if (t < 3.4) { c = [x - sin(a + 2.5) * 17, 0, z - cos(a + 2.5) * 17]; c[1] = X.hgt(c[0], c[2]) + 1.9; to = [hx, hy + 1.4, hz]; }
     // and at the end from beside the open door, with everybody in it
     else if (t > 9.4) { const w = (u, v) => [hx + u * cos(a) + v * sin(a), hz - u * sin(a) + v * cos(a)], k = (t - 9.4) / 5, q = w(4.3 + k * .5, 2.1 - k * .7), o = w(-.2, 0); c = [q[0], hy + 2.25, q[1]]; to = [o[0], hy + 1.62, o[1]]; }
-    else { if (!cut) { cut = 1; /* the sun is almost down when they look back */ const d0 = Math.floor(S.clock / 1440) * 1440; S.clock = max(S.clock, d0 + 19.45 * 60); for (let i = 0; i < (L.F.left ? 0 : 16); i++) { const b = i * 2.4, r = 9 + i * 1.7, q = snap(x + sin(b) * r, z + cos(b) * r, P, { r: 5 }); if (q) { const e = Crowd.one(i % 5 ? 'walk' : 'soldier', q[0], q[1], 0, { yaw: b + PI }); if (e) { e.horde = 1; e.seenT = 1; } } } } c = [hx + sin(a + .5) * 15, hy + 4.6, hz + cos(a + .5) * 15]; to = [hx * .8 + x * .2, hy * .8 + y0 * .2 + .6, hz * .8 + z * .2]; }
+    else { if (!monthly && last && !cut) { cut = 1; /* the sun is almost down when they look back */ const d0 = Math.floor(S.clock / 1440) * 1440; S.clock = max(S.clock, d0 + 19.45 * 60); for (let i = 0; i < (L.F.left ? 0 : 16); i++) { const b = i * 2.4, r = 9 + i * 1.7, q = snap(x + sin(b) * r, z + cos(b) * r, P, { r: 5 }); if (q) { const e = Crowd.one(i % 5 ? 'walk' : 'soldier', q[0], q[1], 0, { yaw: b + PI }); if (e) { e.horde = 1; e.seenT = 1; } } } } c = [hx + sin(a + .5) * 15, hy + 4.6, hz + cos(a + .5) * 15]; to = [hx * .8 + x * .2, hy * .8 + y0 * .2 + .6, hz * .8 + z * .2]; }
     cam.scene = { mode: 'scene', t: 9, time: .1, from: { x: c[0], y: c[1], z: c[2] }, at: { x: c[0], y: c[1], z: c[2] }, to: { x: to[0], y: to[1], z: to[2] } }; yield;
   }
-  for (const e of this.aboard_ || []) Crowd.drop(e); this.aboard_ = null; P.unseen = 0; cam.scene = null; HUD.show(true); this.unlock();
+  for (const e of this.aboard_ || []) Crowd.drop(e); this.aboard_ = null; cam.scene = null; HUD.show(true); this.unlock();
 };
 // everybody who goes takes a seat: whoever flies it in front, you beside the open door, the others on the benches
-V.board_ = function (f, on, aboard) {
-  const D = f.deck, l = this.aboard_ = [], p = this.body('pilot'), go = this.followers().filter(e => !on || on.includes(e.key || e.id));
+V.board_ = function (f, on, aboard, wave = aboard) {
+  const D = f.deck, l = this.aboard_ = [], p = this.body('pilot'), followers = this.followers().filter(e => !e.gone && !e.animal);
+  const bodies = new Map(followers.map(e => [passengerId(e), e]));
+  const go = on ? on.filter(id => id !== 'you').map(id => bodies.get(id)).filter(Boolean) : followers;
   // whoever stays while you go doesn't run after you: they stand together at the edge of the H, between the lens and the helicopter, and wave
-  if (aboard && on) { const h = f.heli, a0 = h.rotation.y + 2.5 + PI; this.followers().filter(e => !go.includes(e)).forEach((e, i) => { const b = a0 + (i % 2 ? 1 : -1) * (.3 + (i >> 1) * .22), r = 8.2 + (i % 3) * .8, q = snap(h.position.x + sin(b) * r, h.position.z + cos(b) * r, P, { r: 3 }); e.follow = 0; e.state = 'stand'; e.keep = 1; e.safe = 1; e.path = null; e.held = null; if (q) { const yaw = atan2(h.position.x - q[0], h.position.z - q[1]); this.put(e, { x: q[0], z: q[1], yaw }); } if (!e.animal) e.act = 'wave'; }); }
+  if (wave && on) { const h = f.heli, a0 = h.rotation.y + 2.5 + PI; followers.filter(e => !go.includes(e) && atPad(e, h.position)).forEach((e, i) => { const b = a0 + (i % 2 ? 1 : -1) * (.3 + (i >> 1) * .22), r = 8.2 + (i % 3) * .8, q = snap(h.position.x + sin(b) * r, h.position.z + cos(b) * r, P, { r: 3 }); e.follow = 0; e.state = 'stand'; e.keep = 1; e.safe = 1; e.path = null; e.held = null; if (q) { const yaw = atan2(h.position.x - q[0], h.position.z - q[1]); this.put(e, { x: q[0], z: q[1], yaw }); } if (!e.animal) e.act = 'wave'; }); }
   if (!D) { for (const e of go) Crowd.drop(e); if (p) Crowd.drop(p); return; } if (p) { D.board(p, .5, 2.35, 0, { act: 'sit', up: -.2, now: 1 }); l.push(p); }
   if (aboard) { const e = Crowd.one('person', P.x, P.z, 0, { look: { ...heroDress(L.job, L.hero.g), ...L.hero.look }, name: '' }); if (e) { e.script = 1; e.keep = 1; e.safe = 1; D.sit(e, D.seats[0]); l.push(e); } }
   for (const e of go) { e.follow = 0; e.state = 'stand'; e.keep = 1; e.safe = 1; e.held = null; const s = D.free(); if (s && !e.animal) { D.sit(e, s); l.push(e); } else Crowd.drop(e); }

@@ -18,6 +18,7 @@ import { heroDress, kinDress } from './dress.js';
 import { HUD } from './hud.js';
 import { Snd } from './snd.js';
 import { Saves } from './save.js';
+import { link, bagSnapshot } from './bag.js';
 import { give, take, count, ITEM, itemOf, load, roomOf } from './items.js';
 import { FXS } from './effects.js';
 import { Save } from '../../engine/contracts.js';
@@ -47,14 +48,23 @@ export const Game = {
   async world(w, x, z, yaw) { await this.storey(w.floor || null); const n = w.past !== L.world.past || w.stage !== L.world.stage || (w.floor || null) !== (L.world.floor || null); L.world = { ...w }; if (n) setWorld({ ...w, floor: w.floor || null }); Traffic.mode = w.past ? 'calm' : 'dead'; teleport(x, z, yaw || 0); await arrive(x, z, yaw || 0); War.field.fill(P.x, P.z); },
   on() { if (S.lf?.defenseRun || S.lf?.outingRun) Save.hold?.add('lf-defense'); Fort.stand(); L.on = true; L.title = false; G.menu = null; HUD.show(true); Cam.mode('third'); cam.want = Slider.get('camdist') ?? 4.1; HUD.fade(0); X.touchButtons?.(); },
   // ---------- telling it ----------
-  tell(part, from) { const st = L.stage = new Stage(), T = L.teller = new Teller({ job: L.job, weekend, others: L.others, F: L.F, stage: st, seed: L.seed }), me = this; st.run(function* () { let p = part, f = from; if (p === 'job') { yield* T.tell('job', f); f = null; yield* me.after(); p = 'weekend'; } const e = yield* T.tell('weekend', f); yield* me.last(e); }(), { main: 1 }); return st; },
+  tell(part, from) { const st = L.stage = new Stage(), T = L.teller = new Teller({ job: L.job, weekend, others: L.others, F: L.F, stage: st, seed: L.seed }), me = this; st.run(function* () { let p = part, f = from;
+      if (p === 'weekend' && L.F.over) {
+        // Loading an ending should not fly the same people out again.
+        T.at = f;
+        T.part = p;
+        Game.onEnd?.(L.F.over);
+        yield () => false;
+        return;
+      }
+      if (p === 'job') { yield* T.tell('job', f); f = null; yield* me.after(); p = 'weekend'; } const e = yield* T.tell('weekend', f); yield* me.last(e); }(), { main: 1 }); return st; },
   // between the job and the way home: what you carry out of there
   *after() { const k = L.job.kit || {}, st = L.stage; if (!L.F.kit) { L.F.kit = 1; const f = k.food || ['beans']; for (let i = 0; i < (k.n || 4); i++) give(P, f[i % f.length], 1); give(P, 'water', k.water || 3); for (const m of k.med || []) give(P, m, 1); if (k.hand) st.arm({ id: k.hand }); for (const [a, n] of Object.entries(k.ammo || {})) give(P, a, n); } if (!L.kinOut) L.F.kinout = 0; st.calm(); st.bodies(); L.F.out = 1; },
   *last(e) { L.F.over = e; Bus.emit('ending', { id: e }); this.save('end'); Game.onEnd?.(e); yield () => false; },
-  stop() { Save.hold?.delete('lf-defense'); Fort.stopDefense?.(); Raids.reset(); if (P.rest) { P.rest = null; P.pose = null; } L.on = false; Fort.clear(); if (Fort.on) Fort.mode(false); L.hot = false; L.place = null; L.traveling = 0; if (L.stage) { L.stage.clear(); L.stage.strike(); L.stage = null; } L.teller = null; Snd.stopBeds?.(); HUD.route = null; for (const k of Object.keys(HUD.btns || {})) HUD.button(k); Time.scale = 1; S.dark = 0; P.frozen = 0; P.scenePose = null; },
+  stop() { Save.hold?.delete('lf-defense'); Fort.stopDefense?.(); Raids.reset(); if (P.rest) { P.rest = null; P.pose = null; } L.on = false; Fort.clear(); if (Fort.on) Fort.mode(false); L.hot = false; L.place = null; L.traveling = 0; if (L.stage) { if (L.stage.aboard_) { P.unseen = 0; cam.scene = null; } L.stage.clear(); L.stage.strike(); L.stage = null; } L.teller = null; Snd.stopBeds?.(); HUD.route = null; for (const k of Object.keys(HUD.btns || {})) HUD.button(k); Time.scale = 1; S.dark = 0; P.frozen = 0; P.scenePose = null; },
   // ---------- saving ----------
   // what the story needs to go on from here lies in S.lf and changes only at quiet moments; so a save made at any time goes on from the last one
-  mark() { const f = S.lf; if (!f) return; Combat.opt.mercy = 1; const c = v => JSON.parse(JSON.stringify(v ?? null)); Object.assign(f, { F: c(L.F), part: f.endless ? 'after' : L.teller?.part || f.part, scene: L.teller?.at || f.scene, checks: L.stage?.checks || 0, clock: S.clock, world: { ...L.world }, place: L.place || 'work', name: this.where(), me: { x: P.x, z: P.z, y: P.y, yaw: P.yaw, hp: Math.max(20, P.hp), inv: c(P.inv), arms: c(P.arms), hand: P.hand?.id, wear: c(P.wear), needs: c(P.needs), wounds: c(P.wounds), sick: P.sick || 0, anti: P.anti || 0, perk: P.perk }, met: L.met ? L.met.id : null, with: Crowd.L.filter(e => e.follow && e.alive && !e.dead && e.key && !e.folk).map(e => e.key), ...this.around() }); this.point = JSON.stringify(f); },
+  mark() { const f = S.lf; if (!f) return; Combat.opt.mercy = 1; const c = v => JSON.parse(JSON.stringify(v ?? null)); Object.assign(f, { F: c(L.F), part: f.endless ? 'after' : L.teller?.part || f.part, scene: L.teller?.at || f.scene, checks: L.stage?.checks || 0, clock: S.clock, world: { ...L.world }, place: L.place || 'work', name: this.where(), me: { x: P.x, z: P.z, y: P.y, yaw: P.yaw, hp: Math.max(20, P.hp), inv: bagSnapshot(), arms: c(P.arms), hand: P.hand?.id, wear: c(P.wear), needs: c(P.needs), wounds: c(P.wounds), sick: P.sick || 0, anti: P.anti || 0, perk: P.perk }, met: L.met ? L.met.id : null, with: Crowd.L.filter(e => e.follow && e.alive && !e.dead && e.key && !e.folk).map(e => e.key), ...this.around() }); this.point = JSON.stringify(f); },
   // who else is here: the named ones where they stand, and how many of the rest
   around() { const st = L.stage, cast = [], n = v => +v.toFixed(2); if (!st?.who) return {}; for (const [id, e] of st.who) if (e && e.alive && !e.dead && !e.gone && !e.follow && !e.hidden && !e.deck && !e.folk && hyp(e.x - P.x, e.z - P.z) < 170) cast.push([id, n(e.x), n(e.z), n(e.face ?? e.yaw), n(e.y), e.act || '', e.fixed ? 1 : 0]); const q = st.folks_, k = q && q.place === (L.place || 'work') ? Crowd.L.filter(e => e.alive && !e.dead && !e.key && !e.follow && !e.folk).length : 0; return { cast, folks: k > 3 ? { ...q.s, n: k, n0: q.s.n } : null }; },
   // slot 'auto' by itself; without a slot a new one
@@ -64,8 +74,24 @@ export const Game = {
   async load(row) { HUD.fade(1, row.name, ''); this.stop(); if (!await Saves.load(row.id)) { HUD.fade(0); return false; } if (S.lf?.run && Saves.bit('over.' + S.lf.run)) { HUD.fade(1, 'That life is over', 'One life, you said.'); await new Promise(r => setTimeout(r, 2600)); HUD.fade(0); return false; } await this.resume(); this.peace(); return true; },
   // S.lf is there: stand everything up again
   async resume() {
-    const f = JSON.parse(JSON.stringify(S.lf)); this.stop(); await this.setup({ ...f, g: f.hero.g, first: f.hero.first, last: f.hero.last, look: f.hero.look, rec: f.hero.rec, trade: f.hero.trade, perk: f.me.perk, home: f.home, F: f.F, kin: f.kin }); S.lf = { ...f, F: L.F }; S.clock = f.clock ?? S.clock; Object.assign(P, { hp: f.me.hp, sta: 100, inv: f.me.inv || {}, arms: f.me.arms || [], wear: f.me.wear || {}, needs: f.me.needs, wounds: f.me.wounds || [] }); P.hand = P.arms.find(a => a.id === f.me.hand) || { id: 'fists' }; L.world = { past: -1 }; L.place = f.place; await this.world(f.world || { past: 1, stage: 0 }, f.me.x, f.me.z, f.me.yaw); if (f.part === 'weekend') { placeOf(f.place, L); X.placeReady?.(f.place); } teleport(f.me.x, f.me.z, f.me.yaw, f.me.y); War.field.fill(P.x, P.z); P.sick = f.me.sick || 0; P.anti = f.me.anti || 0; L.place = f.place; if (f.part === 'after') { L.free = 1; await Game.later.stand({ x: f.me.x, z: f.me.z, yaw: f.me.yaw }); L.place = f.place; this.point = JSON.stringify(f); return; } if (f.part === 'job') L.site.open?.(f.scene); const st = this.tell(f.part, f.scene); if (f.part === 'weekend') st.site = placeOf(f.place, L); st.site.got = {}; st.site.anchor = { x: P.x, z: P.z }; if (L.F.power === 0) { S.dark = 1; st.powerOut?.(1); }
-    if (f.checks > 0) { st.skipTo_ = f.checks; st.skip = 1; st.skipEnd = () => { st.skipEnd = null; teleport(f.me.x, f.me.z, f.me.yaw, f.me.y); st.gather?.(); this.air(); }; } if (f.met) { const j = L.others.find(q => q.id === f.met); if (j) L.stage.hero?.(j); } for (const k of f.with || []) if (k === 'kin' || k === 'hero' && L.met || L.job.cast[k] || weekend.cast[k]) { const e = st.cast({ id: k, at: 'you' }); if (e) st.fol(e); } for (const [id, x, z, yaw, y, act, fixed] of f.cast || []) if (!st.who.get(id) && st.def(id)) { const e = st.cast({ id, at: { x, z, yaw, y }, act: act || undefined }); if (e && fixed) e.fixed = 1; } if (f.folks) { const k = Slider.get('packed') ?? 1; st.crowdOf?.({ ...f.folks, n: f.folks.n / k / (G.low ? .6 : 1), keep: 1 }); st.had_ = f.folks; st.folks_ = { place: f.place, s: { ...f.folks, n: f.folks.n0 } }; } this.point = JSON.stringify(f); this.on(); st.gather?.(); this.air();
+    const f = JSON.parse(JSON.stringify(S.lf)); this.stop(); await this.setup({ ...f, g: f.hero.g, first: f.hero.first, last: f.hero.last, look: f.hero.look, rec: f.hero.rec, trade: f.hero.trade, perk: f.me.perk, home: f.home, F: f.F, kin: f.kin });
+    // Live gear, ammo and needs must not change a checkpoint after resuming.
+    S.lf = { ...f, F: L.F, me: JSON.parse(JSON.stringify(f.me)) }; S.clock = f.clock ?? S.clock; Object.assign(P, { hp: f.me.hp, sta: 100, inv: f.me.inv || {}, arms: f.me.arms || [], wear: f.me.wear || {}, needs: f.me.needs, wounds: f.me.wounds || [] }); link(); P.hand = P.arms.find(a => a.id === f.me.hand) || { id: 'fists' }; L.world = { past: -1 }; L.place = f.place; await this.world(f.world || { past: 1, stage: 0 }, f.me.x, f.me.z, f.me.yaw); if (f.part === 'weekend') { placeOf(f.place, L); X.placeReady?.(f.place); } teleport(f.me.x, f.me.z, f.me.yaw, f.me.y); War.field.fill(P.x, P.z); P.sick = f.me.sick || 0; P.anti = f.me.anti || 0; L.place = f.place; if (f.part === 'after') { L.free = 1; await Game.later.stand({ x: f.me.x, z: f.me.z, yaw: f.me.yaw }); L.place = f.place; this.point = JSON.stringify(f); return; } if (f.part === 'job') L.site.open?.(f.scene); const st = this.tell(f.part, f.scene); if (f.part === 'weekend') st.site = placeOf(f.place, L); st.site.got = {}; st.site.anchor = { x: P.x, z: P.z }; if (L.F.power === 0) { S.dark = 1; st.powerOut?.(1); }
+    // In older saves the actor had a different ID from the rescue flag.
+    if (f.F?.lost === 'in' && f.F.mates?.includes('renata')) {
+      f.with = [...new Set((f.with || []).map(id => id === 'lost' ? 'renata' : id))];
+      if (f.cast?.some(row => row[0] === 'lost') && !f.with.includes('renata')) f.with.push('renata');
+      f.cast = f.cast?.filter(row => row[0] !== 'lost');
+    }
+    if (f.checks > 0) { st.skipTo_ = f.checks; st.skip = 1; st.skipEnd = () => { st.skipEnd = null; teleport(f.me.x, f.me.z, f.me.yaw, f.me.y); st.gather?.(); this.air(); }; } if (f.met) { const j = L.others.find(q => q.id === f.met); if (j) L.stage.hero?.(j); } for (const k of f.with || []) if (k === 'kin' || k === 'hero' && L.met || L.job.cast[k] || weekend.cast[k]) { const e = st.cast({ id: k, at: 'you' }); if (e) st.fol(e); } for (const [id, x, z, yaw, y, act, fixed] of f.cast || []) if (!st.who.get(id) && st.def(id)) { const e = st.cast({ id, at: { x, z, yaw, y }, act: act || undefined }); if (e && fixed) e.fixed = 1; } if (f.scene === 'lift' && !L.F.over && L.F.seats_?.flights) {
+      // Restore confirmed passengers even if the autosave came mid-animation.
+      for (const p of L.F.seats_.people) {
+        if (p.id === 'you' || p.away || st.body(p.id)) continue;
+        const e = st.cast({ id: p.id, n: p.n, at: 'you', kid: p.kid });
+        if (e) st.fol(e);
+      }
+    }
+    if (f.folks) { const k = Slider.get('packed') ?? 1; st.crowdOf?.({ ...f.folks, n: f.folks.n / k / (G.low ? .6 : 1), keep: 1 }); st.had_ = f.folks; st.folks_ = { place: f.place, s: { ...f.folks, n: f.folks.n0 } }; } this.point = JSON.stringify(f); this.on(); st.gather?.(); this.air();
   },
   // you went down
   async down() { if (this.falling) return; this.falling = 1; const one = S.lf?.lives === 'one'; if (one && !(S.lf.endless && S.lf.folk?.some(r => r.st === 'home' || r.st === 'with' || r.st === 'wait'))) Saves.bit('over.' + S.lf.run, 1); Time.scale = .25; Snd.play('breath', { v: .8 }); await new Promise(r => setTimeout(r, 1500)); Time.scale = 1; this.onDown?.(one); },

@@ -35,6 +35,7 @@ export class Stage {
   }
   // everything that belongs to one scene is put away
   clear() {
+    this.closeSeats?.();
     if (this.tillE) {
       clearTimeout(this.tillT); this.tillE.remove(); this.tillE = null; this.atReg = 0;
       document.body.classList.remove('ringing');
@@ -189,7 +190,7 @@ export class Stage {
   give(s) { if (this.skip) return; const it = itemOf(s.id); if (!it) return; giveTo(P, s.id, s.n); HUD.tally(it.n + (s.n > 1 ? ' × ' + s.n : ''), it.ic); Snd.play('pick', { v: .5 }); }
   take(s) { if (this.skip) return; const it = itemOf(s.id), n = takeFrom(P, s.id, s.n); if (n) HUD.tally('− ' + it.n + (n > 1 ? ' × ' + n : ''), it.ic); }
   arm(s) { if (this.skip) return; if (!s.id) { const b = (P.arms || []).find(a => ARMS[a.id].c === 'melee'); P.hand = b || { id: 'fists' }; return; } const h = armUp(P, s.id); if (h) { P.hand = h; HUD.tally(ARMS[s.id].n, ITEM[s.id]?.ic); HUD.hot.hand = 8; Snd.play('metal', { v: .5 }); } }
-  mate(s) { for (const id of [].concat(s.id)) { const e = this.body(id); if (e && e.alive && !e.dead) this.fol(e); if (!this.skip) { const d = this.def(id); HUD.card((this.name(id) || 'Somebody') + ' is with you', d.role ? 'They know how to help. They follow you until you tell them to wait.' : 'They follow you until you tell them to wait.', 'person', 5); } } }
+  mate(s) { for (const id of [].concat(s.id)) { const e = this.body(id); if (e && e.alive && !e.dead) { if (id === 'renata') e.name = this.def(id).n; this.fol(e); } if (!this.skip) { const d = this.def(id); HUD.card((this.name(id) || 'Somebody') + ' is with you', d.role ? 'They know how to help. They follow you until you tell them to wait.' : 'They follow you until you tell them to wait.', 'person', 5); } } }
   medal(s) { if (!this.skip) Bus.emit('medal', { id: s.id }); }
   flag(k) { if (k === 'stays') return L.job?.homesite ? 1 : 0; if (k === 'bitten') return P.wounds?.some(w => w.bite) ? 1 : 0; if (k === 'mate') return (L.F.mates || []).length ? 1 : 0; if (k === 'who') return this.followers().length > 1 ? 1 : 0; if (k === 'truck' || k === 'car') return L.F[k] || (P.car ? 1 : 0); return undefined; }
   chosen(s, o) { Bus.emit('chose', { id: s.id, v: o.v }); } enter(id, part) { this.checks = 0; Bus.emit('scene', { id, part }); } chapter(id) { Bus.emit('chapter', { id }); }

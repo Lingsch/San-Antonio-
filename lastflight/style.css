@@ -34,7 +34,11 @@ html:root{--g:#0b5d3f;--gd:#083f2c;--gk:#06281d;--w:#fbfaf2;--y:#f4b61f;--b:#1c4
 #hHurt{inset:0;opacity:0;background:radial-gradient(ellipse at center,transparent 42%,#7a0f12b8 118%)}#hDot{left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #0009;opacity:0;transition:opacity .15s}#hDot.on{opacity:.95}#hDot.red{background:#ff6a4a}#hDot.hit::after{content:"";position:absolute;inset:-8px;border:2px solid #fff;border-radius:50%;animation:hitm .22s forwards}@keyframes hitm{to{transform:scale(1.5);opacity:0}}
 #hTally{right:var(--sr);top:calc(var(--st) + 58px);display:grid;gap:5px;justify-items:end}#hTally div{background:var(--plate);border-radius:8px;padding:5px 11px 3px;font-weight:700;font-size:14px;display:flex;gap:8px;align-items:center;animation:uin .2s}#hTally .ic{color:var(--y);font-size:17px}
 #hSide{right:var(--sr);top:calc(var(--st) + 58px);display:grid;gap:8px;justify-items:end}#hSide .side{display:flex;gap:9px;align-items:center;background:var(--g);border:2px solid var(--w);border-radius:9px;box-shadow:0 0 0 3px var(--g),0 4px 12px #0006;padding:9px 14px 7px;margin:3px;font-weight:800;font-size:15px;min-height:42px}#hSide .side .ic{font-size:19px;color:var(--y)}#hSide .side:hover{background:var(--y);color:#1b1408}.touch #hSide{top:calc(var(--st) + 112px)}#hSide:not(:empty)~#hTally{top:calc(var(--st) + 120px)}
-#hSeats{left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,92vw);max-height:88vh;overflow:auto;background:var(--plate2);border:3px solid var(--w);border-radius:14px;padding:18px 20px;display:grid;gap:8px}#hSeats h3{margin:0;font-weight:900;font-size:26px}#hSeats p{margin:0 0 6px}#hSeats button{display:flex;justify-content:space-between;background:#04140ecc;border:2px solid var(--line);border-radius:9px;padding:11px 15px 9px;font-weight:800;min-height:46px}#hSeats button.on{background:var(--g);border-color:var(--w)}#hSeats .ok{justify-content:center;background:var(--y);color:#1b1408;margin-top:6px}#hSeats .ok[disabled]{opacity:.4}
+#hSeats{left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,92vw);max-height:88vh;max-height:88dvh;grid-template-rows:auto minmax(0,1fr) auto;background:var(--plate2);border:3px solid var(--w);border-radius:14px;padding:12px 14px;display:grid;gap:8px}#hSeats h3{margin:0;font-weight:900;font-size:21px}#hSeats p{margin:2px 0 0}#hSeats button{display:flex;justify-content:space-between;background:#04140ecc;border:2px solid var(--line);border-radius:9px;padding:11px 15px 9px;font-weight:800;min-height:46px}#hSeats button.on{background:var(--g);border-color:var(--w)}#hSeats .ok{justify-content:center;background:var(--y);color:#1b1408;flex:1}#hSeats .ok[disabled]{opacity:.4}
+#hSeats .passengers{display:grid;gap:6px;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+#hSeats .passengers button{touch-action:pan-y;gap:8px;text-align:left;overflow-wrap:anywhere}
+#hSeats .passengers span{flex-shrink:0}#hSeats footer{display:flex;gap:8px}
+
 /* a till */
 #hTill{right:calc(var(--sr) + 4px);top:22%;width:min(270px,40vw);background:#f3f0e4;color:#1c2420;border-radius:6px 6px 0 0;padding:12px 16px 14px;font:700 14px/1.5 ui-monospace,Menlo,monospace;box-shadow:0 10px 30px #0006}#hTill h4{margin:0 0 6px;text-align:center;font:800 15px var(--font)}#hTill div{display:flex;justify-content:space-between;gap:10px}#hTill .sum{border-top:2px dashed #1c242066;margin-top:6px;padding-top:6px;font-size:18px;font-weight:800}
 /* on a phone the receipt lies under the small map, out of the way of the thumbs */
@@ -261,4 +265,13 @@ body:has(#fbar) #hSay.sub{bottom:calc(var(--sb) + 172px)}body:has(#fbar) #hSay.s
 @media (orientation:portrait) and (max-width:410px){
   .touch.ringing #hObj .taskLine:has(#hStep:not([hidden])) .ic{display:none}
   .touch.ringing #hObj .taskLine .t:not(:has(.navToggle)){padding-inline:6px}
+}
+
+@media(max-height:480px){
+  #mPage.ending .pg{gap:6px;padding:14px 18px}
+  #mPage.ending .pg h3{margin:3px 0 0}
+  #mPage.ending .pg p{margin:0;line-height:1.25}
+  #hSeats{width:min(510px,90vw)}
+  #hSeats .passengers{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #hSeats .passengers button{padding:10px;font-size:15px}
 }
